@@ -74,6 +74,28 @@ def install_exiftool(zip_path: Path, app_folder: Path) -> str:
     return out.stdout.strip()
 
 
+OWN_PACKAGES = ("gui", "engine", "utils", "db", "widgets", "settings", "dialogs", "batch")
+
+
+def missing_own_modules(pyz_toc: Path) -> list[str]:
+    """Our own modules (speciesviewer/<package>/*.py) that are not in the
+    build's PYZ table of contents."""
+    import re
+    text = pyz_toc.read_text(encoding="utf-8", errors="replace")
+    have = set(re.findall(r"'((?:%s)(?:\.[A-Za-z_0-9]+)*)'" % "|".join(OWN_PACKAGES), text))
+    sv = ROOT / "speciesviewer"
+    want = set()
+    for pkg in OWN_PACKAGES:
+        for f in (sv / pkg).rglob("*.py"):
+            parts = f.relative_to(sv).with_suffix("").parts
+            if "__pycache__" in parts:
+                continue
+            if parts[-1] == "__init__":
+                parts = parts[:-1]
+            want.add(".".join(parts))
+    return sorted(want - have)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--exiftool-zip", help=f"path to {PIN['zip']}")
@@ -111,6 +133,14 @@ def main() -> int:
         return 1
     if not (folder / "_internal" / "manual" / manual.DEFAULT_OUT.name).is_file():
         print("FAILED: the reference manual is missing from the build")
+        return 1
+    # Build rule 3: every module of our own packages is in the build — some are
+    # only imported by name at run time, and one missing (gui.master_move_undo,
+    # 2026-11-28) killed the program right after the splash.
+    missing = missing_own_modules(work / "SpeciesViewer" / "PYZ-00.toc")
+    if missing:
+        print(f"FAILED: {len(missing)} of our own module(s) not in the build: "
+              f"{', '.join(missing)}")
         return 1
     # matplotlib comes along only because pygbif imports it; its demo pictures
     # (grace_hopper.jpg, …) are no use to anyone and look odd in the folder.

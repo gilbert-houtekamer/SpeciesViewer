@@ -21,7 +21,20 @@ SV = ROOT / "speciesviewer"
 # cannot see those.
 OWN_PACKAGES = ["gui", "engine", "utils", "db", "widgets", "settings",
                 "dialogs", "batch"]
-hidden = [m for p in OWN_PACKAGES for m in collect_submodules(p)]
+# collect_submodules imports by name, so speciesviewer/ must be on the path
+# HERE (pathex below only helps the Analysis). Without it every package came
+# back EMPTY, silently: the 0.5.1.dev package lacked gui.master_move_undo and
+# gui.connection_status, and died after the splash (laptop, 2026-11-28).
+import sys
+if str(SV) not in sys.path:
+    sys.path.insert(0, str(SV))
+hidden = []
+for p in OWN_PACKAGES:
+    found = collect_submodules(p)
+    if len(found) < 2:
+        raise SystemExit(f"collect_submodules({p!r}) found {len(found)} module(s): "
+                         f"is speciesviewer/ on the path?")
+    hidden += found
 
 # Resources the code finds relative to the speciesviewer/ folder
 # (Path(__file__).parent.parent / "dist", …). In the build that folder is

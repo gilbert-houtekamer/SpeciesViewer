@@ -1,6 +1,7 @@
 import html
 import logging
 import logging.handlers
+import sys
 from pathlib import Path
 
 from PyQt6.QtCore import QObject, pyqtSignal
@@ -219,6 +220,83 @@ def _enable_crash_trace(path: Path) -> None:
         faulthandler.enable(file=_crash_trace_file, all_threads=True)
     except Exception:
         _crash_trace_file = None
+
+
+_startup_trace_file = None
+
+
+def enable_startup_crash_trace() -> None:
+    """The same crash trace from the first line of main(), into
+    logs/startup-crash.log — before the log exists. A crash right after the
+    splash (the 0.5.1.dev package on the laptop, 2026-11-28) otherwise left
+    nothing at all: no log, and a windowed package has no console. Once the
+    log is opened, _enable_crash_trace moves the trace there. Never raises."""
+    global _startup_trace_file
+    if _startup_trace_file is not None:
+        return
+    try:
+        import faulthandler
+        path = log_file("startup-crash.log")
+        _startup_trace_file = open(path, "w", encoding="utf-8")
+        faulthandler.enable(file=_startup_trace_file, all_threads=True)
+    except Exception:
+        _startup_trace_file = None
+        return
+    _install_fatal_hooks()
+
+
+def _crash_note(text: str) -> None:
+    """Into startup-crash.log, the log (once it exists) and a console if any."""
+    for stream in (_startup_trace_file, _crash_trace_file, sys.stderr):
+        try:
+            if stream is not None:
+                stream.write(text if text.endswith("\n") else text + "\n")
+                stream.flush()
+        except Exception:
+            pass
+
+
+def _install_fatal_hooks() -> None:
+    """The two ways the program ends inside Qt6Core (0xC0000409) that the crash
+    trace cannot see, because Qt aborts on purpose (qFatal):
+
+    - a Python error nobody caught inside a Qt slot or timer — PyQt prints it
+      (to no console in the package) and calls qFatal. Our hook writes the
+      traceback first, then ends the program as before (os.abort);
+    - Qt's own fatal message — the message handler writes it first.
+    Nothing else changes: the program still stops where it stopped."""
+    import os
+    import traceback
+
+    def _hook(etype, value, tb):
+        _crash_note("Unhandled Python error — SpeciesViewer stops:\n"
+                    + "".join(traceback.format_exception(etype, value, tb)))
+        try:
+            logging.getLogger("speciesviewer").critical(
+                f"Unhandled error, SpeciesViewer stops: {etype.__name__}: {value}")
+        except Exception:
+            pass
+        os.abort()
+
+    sys.excepthook = _hook
+    try:
+        from PyQt6.QtCore import qInstallMessageHandler, QtMsgType
+        def _qt_messages(kind, context, message):
+            if kind in (QtMsgType.QtFatalMsg, QtMsgType.QtCriticalMsg):
+                _crash_note(f"Qt {kind.name}: {message}")
+            elif sys.stderr is not None:
+                try:
+                    sys.stderr.write(message + "\n")
+                except Exception:
+                    pass
+        global _qt_handler
+        _qt_handler = _qt_messages          # keep a reference for Qt's lifetime
+        qInstallMessageHandler(_qt_messages)
+    except Exception:
+        pass
+
+
+_qt_handler = None
 
 
 # Logger initializer

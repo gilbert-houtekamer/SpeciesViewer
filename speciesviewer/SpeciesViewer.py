@@ -278,6 +278,8 @@ def _set_windows_app_id() -> None:
 
 
 def main():
+    from utils.logger_support import enable_startup_crash_trace
+    enable_startup_crash_trace()          # a crash before the log opens leaves a trace
     _set_windows_app_id()
     app = QApplication(sys.argv)
     from utils import single_instance
