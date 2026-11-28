@@ -1951,8 +1951,9 @@ class ReadSDCardDialog(QDialog):
         from gui.card_ai import CardAiWorker
         master = _config.get("master", "masterbiotadatabase", fallback="").strip().strip('"')
         aggressive = _config.get("ai", "group_aggressively", fallback="no") == "yes"
-        self._ai = CardAiWorker(master, aggressive, self)
+        self._ai = CardAiWorker(master, aggressive, self, expected=self._expected_per_day())
         self._ai.state.connect(self._on_ai_state)
+        self._ai.overall.connect(self._on_ai_overall)
         self._ai.all_done.connect(self._on_ai_done)
         self.days_table.setColumnHidden(AI_COL, False)
         self.ai_status_label.setText("⏳ The AI looks at the pictures as soon as they are copied "
@@ -1960,6 +1961,29 @@ class ReadSDCardDialog(QDialog):
         self.ai_status_label.setVisible(True)
         self._ai.start()
         self._ai.setPriority(QThread.Priority.LowPriority)   # the copy comes first
+
+    def _expected_per_day(self) -> dict:
+        """Ticked day → the pictures it will bring (as _selected_file_count
+        counts them), for the AI's "1750 of 2180"."""
+        out = {}
+        recull = (self.recull_checkbox.isVisible() and self.recull_checkbox.isChecked())
+        for r in range(self.days_table.rowCount()):
+            day_item = self.days_table.item(r, DAY_COL)
+            if day_item is None or day_item.checkState() != Qt.CheckState.Checked:
+                continue
+            kept = self._kept_on_day(day_item.text()) if recull else None
+            if kept is None:
+                try:
+                    kept = int(self.days_table.item(r, FILES_COL).text())
+                except (AttributeError, ValueError):
+                    kept = 0
+            out[day_item.text()] = kept
+        return out
+
+    def _on_ai_overall(self, text: str):
+        if self._ai is not None:              # not after the done line is up
+            self.ai_status_label.setText(f"⏳ {text}…")
+            self.ai_status_label.setVisible(True)
 
     def _on_ai_state(self, day: str, text: str):
         table = getattr(self, "days_table", None)

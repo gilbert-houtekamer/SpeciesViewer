@@ -148,6 +148,37 @@ def test_the_ai_counts_a_day_in_parts_once(monkeypatch):
     w.no_more()
     w.run()                                   # on this thread: no event loop needed
     assert done[0]["days"] == 2 and done[0]["pictures"] == 6 and done[0]["animals"] == 4
-    assert ("2023-08-03", "✓ 3 pictures so far — copying the rest") in states
+    assert ("2023-08-03", "3 so far · waiting for the next part") in states   # no count known
     assert ("2023-08-03", "✓ 3 of 5 with an animal") in states
     assert sum(1 for d, t in states if t == "waiting") == 2      # once per day
+
+
+def test_the_ai_shows_a_running_total_with_the_time_left(monkeypatch):
+    """The day column says "N of M"; the whole read one line, with the time
+    left only once the copy is over (laptop, 2026-11-28: 8 min after the copy
+    with only "part 9: … 15/180" to go by)."""
+    import engine.day_measure as dm
+    from gui.card_ai import CardAiWorker
+    monkeypatch.setattr(dm, "card_batch", lambda paths: [{"src": p} for p in paths])
+    monkeypatch.setattr(dm, "measure_day", lambda pics, *a, **k: None)
+    w = CardAiWorker("", expected={"2024-06-25": 5})
+    states, overall = [], []
+    w.state.connect(lambda d, t: states.append(t))
+    w.overall.connect(overall.append)
+    w.add("2024-06-25", ["a1", "a2"], last=False)
+    w.add("2024-06-25", ["a3", "a4", "a5"], last=True)
+    w.no_more()
+    w.run()
+    assert "2 of 5 · waiting for the next part" in states
+    assert "2 of 5 · part 2: reading the dates" in states
+    assert overall[0] == "AI: 0 of 5 pictures looked at"          # the copy is over
+    assert overall[-1] == "AI: 5 of 5 pictures looked at"
+
+
+def test_overall_line():
+    from gui.card_ai import overall_line
+    assert overall_line(250, 2180, 150, False) ==         "AI: 250 of 2180 pictures looked at — the card is still copying"
+    assert overall_line(1750, 2180, 1050, True) ==         "AI: 1750 of 2180 pictures looked at — about 4 min left"     # 0.6 s a picture
+    assert overall_line(2150, 2180, 1290, True).endswith("less than a minute left")
+    assert overall_line(10, 0, 5, True) == "AI: 10 pictures looked at"
+    assert overall_line(2200, 2180, 1, True) == "AI: 2200 of 2200 pictures looked at"
