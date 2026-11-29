@@ -4081,7 +4081,7 @@ class ImportTripDialog(QDialog):
         import time as _time
         from engine.trip_transfer import (restore_identity, merge_species_collection,
                                           restore_baseline, merge_transcache, merge_aliases,
-                                          pull_trip_admin)
+                                          merge_aliases_to_master, pull_trip_admin)
         from utils.batch_config import generate_svconfig_ini
         from utils.trip_identity import resolve_trip_picture_root
         from utils.config import get_currentpictures_root
@@ -4159,6 +4159,15 @@ class ImportTripDialog(QDialog):
             names_added = merge_aliases(zip_path, dest)
             if names_added:
                 notes.append(f"Species names merged: {names_added} new.")
+            try:
+                to_master = merge_aliases_to_master(
+                    zip_path, _config.get("master", "masterbiotadatabase", fallback="").strip("'\""))
+                if to_master:
+                    notes.append(f"Species names added to your master: {to_master}.")
+            except Exception as e:
+                logger.warning(f"Import: species names not merged into the master: {e}")
+                notes.append(f"⚠ Species names could not be added to your master ({e}); "
+                             f"they are in the trip and reach the master with Publish Species Names.")
             tc = merge_transcache(zip_path, dest)
             if tc:
                 kept = (f", {tc['kept_verified']} checked translations kept"

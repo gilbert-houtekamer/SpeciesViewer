@@ -198,6 +198,12 @@ def restore_trip_identity(identity_zip, trip_root, logger_=None) -> dict:
             str(identity_zip), str(trip_root))
         if out["aliases"]:
             log.info(f"Restore: {out['aliases']} species name(s) merged from the card.")
+        from utils.config import _config
+        to_master = trip_transfer.merge_aliases_to_master(
+            str(identity_zip),
+            _config.get("master", "masterbiotadatabase", fallback="").strip("'\""))
+        if to_master:
+            log.info(f"Restore: {to_master} species name(s) added to the master.")
     except Exception as e:
         out["errors"].append(f"species names: {e}")
         log.warning(f"Restore: could not merge the species names: {e}")

@@ -442,6 +442,16 @@ def merge_aliases(zip_path, dest_root):
     return merge_alias_text(text, os.path.join(dest_root, ALIASES_REL.replace("/", os.sep)))
 
 
+def merge_aliases_to_master(zip_path, master_root):
+    """The same union into this machine's MASTER, right at import: a name
+    learned on the laptop is then known here at once, not only after the trip's
+    Publish Species Names. The master keeps its table at the same relative path.
+    Returns the number of names added, or None without a master (or table)."""
+    if not master_root or not os.path.isdir(os.path.join(master_root, "metadata", "active")):
+        return None
+    return merge_aliases(zip_path, master_root)
+
+
 def restore_baseline(zip_path, dest_root):
     """Put the trip's frozen lifer baseline back — but NEVER over one that is
     already there. The baseline is written once and never touched again

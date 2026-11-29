@@ -96,6 +96,25 @@ def test_trip_zip_carries_the_table(tmp_path):
     assert trip_transfer.merge_aliases(str(tmp_path / "old.zip"), str(dest)) is None
 
 
+def test_import_puts_the_names_in_the_master_at_once(tmp_path):
+    zpath = tmp_path / "trip.zip"
+    with zipfile.ZipFile(zpath, "w") as zf:
+        zf.writestr(trip_transfer.ALIASES_REL,
+                    "Name;Language;PointsTo;Kind;Source\r\nboerenkip;local;gallus gallus;local name;nametestdb\r\n")
+    master = tmp_path / "naturedb"
+    (master / "metadata" / "active").mkdir(parents=True)
+    _write(master / "metadata" / "active" / "speciesnames.csv",
+           ["Name", "Language", "PointsTo", "Kind", "Source"],
+           [["drijfsijs", "local", "anas platyrhynchos", "local name", "2026najaardb"]])
+    assert trip_transfer.merge_aliases_to_master(str(zpath), str(master)) == 1
+    assert _names(master / "metadata" / "active" / "speciesnames.csv").keys() >= {"boerenkip", "drijfsijs"}
+    assert trip_transfer.merge_aliases_to_master(str(zpath), str(master)) == 0
+    # no master on this machine: nothing is created
+    assert trip_transfer.merge_aliases_to_master(str(zpath), str(tmp_path / "none")) is None
+    assert trip_transfer.merge_aliases_to_master(str(zpath), "") is None
+    assert not (tmp_path / "none").exists()
+
+
 # ── removing a name (backlog 1.1): the row stays, marked; merges carry it ─────
 
 def _names(path):
