@@ -61,6 +61,23 @@ to understand than it needs to be.
 - **Manual v2** — your review (chapters 5–10 never reviewed); `GH:` notes, then `tools/svr_manual_build.py --feedback`.
 - **Capabilities Added**: still no write-up for ch. 17–22.
 
+## 7. Species names that went out of date (collected 29 Nov)
+
+The main master was converted to the new species list on 17 Oct (ch. 6). Trips, albums and
+outside lists still carry old names here and there. **Parked on purpose:** functionality and
+bugs come first; this is the place to drop each new case as it turns up, so they can be done
+together in one sweep later.
+
+| # | What | Size |
+|---|------|------|
+| 7.1 | **Old trips on the old list** — e.g. Gambia and South Africa. Reset Trip gives a trip the new list; a trip still on the old one cannot publish into the converted master. | M |
+| 7.2 | **Albums with old names** — most albums probably; their pages and blogs show names the master no longer uses. Check per album, then rebuild its site. | M |
+| 7.3 | **The AI's lists use their own names** — eBird's (birds) and iNaturalist's (others) names can differ from the master's after a split or lump. Seen 29 Nov: the AI says *southern giraffe* (0 days in the master, no Dutch name) on a ZA day; the master may file giraffes under another name. Accepting such a name could start a new species beside the existing one. Map AI names through the alias table before showing them. | M |
+| 7.4 | **Names the checker cannot settle** (`tools/svr_trip_names_check.py`, 28 Nov): 6 "two meanings" — one old name now covers two species (black-eared wheatear, blonde tapuit, common chaffinch, intermediate egret) — and 6 "contested" split names. Decide per name, by place. | S |
+| 7.5 | **Splits still to re-file in the master** — 58 split names exist; only 6 were re-filed (21 Oct). Re-file the others as soon as pictures use them (folder move + Refresh + Recount). | S each |
+| 7.6 | **Subspecies, step 2** — still open since the conversion. | M |
+| 7.7 | **Links from blogs and trip pages** to species pages that moved — planned as an automatic upgrade, low priority. | M |
+
 ---
 
 *Done and removed 19 Nov: 1.1–1.5 (wrong coordinates, trip dates vs days, Read-Card
