@@ -42,7 +42,6 @@ to understand than it needs to be.
 | # | What | Chapter |
 |---|------|---------|
 | 4.1 | **Decide how capture time is stored** — A (camera's own, today), B (normalise to local), C (add a UTC column). Touches sidecars, data_files, website and master; the backlog leans to C. | 17 |
-| 4.2 | **Create JPG size for a RAW** — 3200–8640 px depending on the body; resize like the others? NEEDS DECISION. | 7 |
 | 4.4 | **Wikipedia beside the species** — a link (or summary) on the species page and in the app, EN and NL. Link free; quoting needs attribution (CC BY-SA). | 6 |
 | 4.5 | **Aliases elsewhere** — reading a tour operator's list, the waarneming.nl import, search by a remembered name. | 6 |
 | 4.6 | **Another language *instead of* Dutch** — English stays; the second language becomes the user's own (French, German, …), so the program suits every user. Design together with the species list (ch. 6). | 24 |
@@ -77,6 +76,7 @@ together in one sweep later.
 | 7.5 | **Splits still to re-file in the master** — 58 split names exist; only 6 were re-filed (21 Oct). Re-file the others as soon as pictures use them (folder move + Refresh + Recount). | S each |
 | 7.6 | **Subspecies, step 2** — still open since the conversion. | M |
 | 7.7 | **Links from blogs and trip pages** to species pages that moved — planned as an automatic upgrade, low priority. | M |
+| 7.8 | **Brazil's house wrens filed as *Troglodytes aedon*** (northern house wren) — South American birds are now *T. musculus* (southern house wren). Seen 29 Nov on the published Brazil 2026 page (Aymara, Poconé). | S |
 
 ---
 
@@ -84,5 +84,5 @@ together in one sweep later.
 re-centre, master sidecar colours, XMP repair tool retired), 2.2–2.3 (Overview parity,
 🛰️ row action), 3.1–3.2 (Local name… in the Species Editor, "all N files are here"),
 4.3 (album Count Species), 4.7 (uncertain identifications), 5.1 (`trip_process.py` split).
-Since then also: free-space check before Freeze (d29f030), unreadable `.hif/.pef/.srw`
+Removed 29 Nov: 4.2 (Create JPG size for a RAW — already decided 24 Sep, b248522: one rule for every format, longest edge over 3200 → 2000 after the crop). Since then also: free-space check before Freeze (d29f030), unreadable `.hif/.pef/.srw`
 named on card read and blocking Empty a Card (927bad7), manual v2 (b30b9aa).*

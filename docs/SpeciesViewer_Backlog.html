@@ -725,7 +725,7 @@ in one sweep.</p>
     difference), so it would overwrite an original — “I would never do an update in place”. A
     suffixed copy (<code>_sv</code>) was his own alternative and his own verdict was that it is
     not worth the work. Verified the source JPG stays byte-identical.</li>
-  <li><span class="tag-open">NEEDS DECISION</span> <strong>A RAW's Create JPG is 3200–8640 px
+  <li><span class="tag-complete">DONE</span> <strong>A RAW's Create JPG is 3200–8640 px
     depending on the body</strong> — raised by him on 2026-09-24 (“do you also resize RAWs that
     are larger than say 2200 pixels?”). Today: no. The code's stated reason was that a RAW bake
     “has to match what every other body gives”, and measuring the actual embedded previews shows
@@ -733,7 +733,7 @@ in one sweep.</p>
     Nikon D500 3712×5568, OM-1 II 3200×2400. Every one is over 2200, and they differ by a factor
     of nearly three. So a cap would CREATE the consistency the comment claims to protect, and
     would stop a 47-megapixel JPG reaching the website. It changes the output of every future RAW
-    bake, so it is his call, not a tidy-up.</li>
+    bake, so it is his call, not a tidy-up.<br><em>Decided 24 Sep (b248522), closed 29 Nov:</em> the one resize rule (longest edge over 3200 → 2000, after the crop) covers RAW bakes too. It only shapes the JPG written for the website; the viewers keep the full embedded preview.</li>
   <li><strong>One HEIC of a 322-picture day came up “(no image)”</strong>
     <span class="tag-shipped">FIXED</span> (2026-09-24) — the HEIC preview cache was written
     with <code>im.save(cache)</code> straight onto the destination. Decoding a 12 MP HEIC takes
