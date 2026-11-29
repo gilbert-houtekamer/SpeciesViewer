@@ -147,7 +147,9 @@ class SpeciesPicker(QObject):
 
     # The combo's entries changed: (re)index their names. `names_for(data)` gives
     # every name of the species behind an entry's data (display name first).
-    def set_names(self, names_for) -> None:
+    # `count_for(data)`, if given, is how many pictures the species has here;
+    # it is shown at the end of the popup row (never searched).
+    def set_names(self, names_for, count_for=None) -> None:
         self._entries = []
         for row in range(self._combo.count()):
             data = self._combo.itemData(row)
@@ -157,6 +159,9 @@ class SpeciesPicker(QObject):
             names = [n for n in (names_for(data) or []) if n]
             extra = [n for n in names if n.casefold() != str(data).casefold()]
             popup = " · ".join([label] + extra)
+            count = count_for(data) if count_for is not None else None
+            if count:
+                popup += f"  —  {count} picture{'s' if count != 1 else ''}"
             self._entries.append((row, popup, [n.casefold() for n in [label] + names]))
 
     def _matches(self, text: str) -> list:

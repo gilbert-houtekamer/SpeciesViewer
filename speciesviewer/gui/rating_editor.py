@@ -3043,10 +3043,14 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
             for rows in by_day.values():
                 for r in rows:
                     sci = (r.get("WetSoortNaam") or "").strip()
-                    if sci and sci not in self._album_species:
+                    if not sci:
+                        continue
+                    if sci not in self._album_species:
                         self._album_species[sci] = {
                             k: r.get(k, "") for k in
                             ("NLSoortNaam", "EngSoortNaam", "WetSoortNaam")}
+                        self._album_species[sci]["n"] = 0
+                    self._album_species[sci]["n"] += 1   # pictures in the window
             self._album_db = db
             self._album_range = (fromdate, todate)
             if self._master_db is None:      # the Master scope wants the same DB
@@ -3164,6 +3168,8 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         self._name_to_sci = {}               # display name → scientific name
         # display name → all its names (NL/EN/sci): what the picker searches
         self._species_all_names: dict[str, list] = {}
+        # display name → how many pictures it has here (shown in the picker)
+        self._species_n: dict[str, int] = {}
         from utils.name_profile import all_names_ordered
         col = self._collection
         # An ALBUM's species are the ones its date window holds, resolved with
@@ -3185,6 +3191,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
                     continue
                 names.add(name)
                 self._name_to_sci.setdefault(name, sci)
+                self._species_n[name] = self._species_n.get(name, 0) + int(row.get("n") or 0)
                 self._species_all_names.setdefault(
                     name, [n for n, _s in all_names_ordered(row, self._species_lang)])
             if review:
@@ -3205,6 +3212,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
             if not name:
                 continue
             names.add(name)
+            self._species_n[name] = self._species_n.get(name, 0) + 1
             if name not in self._species_all_names:
                 self._species_all_names[name] = [
                     n for n, _s in all_names_ordered(upn_row, self._species_lang)]
@@ -3233,7 +3241,8 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         """Pick the entry to show once the combo is filled: the one that was
         selected before the reload, else a one-shot jump target, else nothing."""
         self._species_combo._species_picker.set_names(
-            lambda name: self._species_all_names.get(name, []))
+            lambda name: self._species_all_names.get(name, []),
+            lambda name: self._species_n.get(name, 0))
         if restore_selection:
             idx = self._species_combo.findData(restore_selection)
             if idx >= 0:
