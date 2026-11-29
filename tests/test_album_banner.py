@@ -31,3 +31,28 @@ def test_set_banner_writes_name_ini_and_keeps_old(tmp_path):
     assert "trip_banner = tripbanner.jpg" in (tmp_path / "virttrip.ini").read_text("utf-8")
     kept = [p for p in tmp_path.glob("tripbanner-*.jpg")]
     assert len(kept) == 1 and kept[0].read_bytes() == b"an earlier banner"
+
+
+# ── 3.5: switching a trip from its own banner name to tripbanner.jpg ──────────
+def _trip_ini(tmp_path, banner):
+    (tmp_path / "trip.ini").write_text(
+        f"[trip_config]\ntrip_banner = {banner}\ntrip_name = t\n", encoding="utf-8")
+    return tmp_path
+
+
+def test_switch_from_own_banner_name_is_reported(tmp_path):
+    from utils.album_banner import trip_banner_switch
+    assert trip_banner_switch(_trip_ini(tmp_path, "madagascar band.jpg")) == \
+        "madagascar band.jpg"
+
+
+def test_no_switch_when_already_tripbanner_or_site_default(tmp_path):
+    from utils.album_banner import trip_banner_switch
+    assert trip_banner_switch(_trip_ini(tmp_path, "tripbanner.jpg")) == ""
+    assert trip_banner_switch(_trip_ini(tmp_path, "includes web/tripbanner.jpg")) == ""
+    assert trip_banner_switch(_trip_ini(tmp_path, "")) == ""
+
+
+def test_no_trip_ini_means_no_switch(tmp_path):
+    from utils.album_banner import trip_banner_switch
+    assert trip_banner_switch(tmp_path) == ""

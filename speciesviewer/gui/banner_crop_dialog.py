@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel,
                              QMessageBox, QSlider, QVBoxLayout, QWidget)
 
 from utils.album_banner import (BANNER_NAME, RATIO, banner_box, output_size,
-                                render_banner, set_banner)
+                                render_banner, set_banner, trip_banner_switch)
 
 logger = logging.getLogger("speciesviewer")
 
@@ -169,10 +169,12 @@ class BannerCropDialog(QDialog):
         self._preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(self._preview)
 
+        self._kind = kind
+        when = ("The next Publish Day puts it on the site." if kind == "trip" else
+                "The next Write All Blogs or Rebuild website puts it on the site.")
         note = QLabel(
             f"Saved as {BANNER_NAME} in the {kind} folder; the banner it replaces is "
-            f"kept as a dated copy. The next Write All Blogs or Rebuild website "
-            f"puts it on the site.")
+            f"kept as a dated copy. {when}")
         note.setWordWrap(True)
         note.setStyleSheet("color: #888;")
         lay.addWidget(note)
@@ -222,6 +224,7 @@ class BannerCropDialog(QDialog):
         self._preview.setPixmap(pix)
 
     def _save(self):
+        old = trip_banner_switch(self._root) if self._kind == "trip" else ""
         try:
             self.written = set_banner(self._img, self._view.box(), self._root,
                                       ini_name=self._ini)
@@ -229,4 +232,15 @@ class BannerCropDialog(QDialog):
             logger.warning(f"banner: {e}")
             QMessageBox.warning(self, "Banner", f"The banner was not saved:\n\n{e}")
             return
+        if old:
+            # The trip used its own banner name until now. Every page already on
+            # the site has that name written in, so it keeps the old banner.
+            QMessageBox.information(
+                self, "Banner",
+                f"This trip used the banner {old} until now.\n\n"
+                f"Days you publish from now on show the new banner. Days already "
+                f"on the website keep the old one until their pages are written "
+                f"again: Reset Trip, then publish the days again.\n\n"
+                f"If nothing of this trip is on the website yet, there is "
+                f"nothing to do.")
         self.accept()

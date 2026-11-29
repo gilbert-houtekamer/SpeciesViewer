@@ -80,6 +80,22 @@ def _is_shipped_default(path: Path) -> bool:
         return False
 
 
+def trip_banner_switch(root) -> str:
+    """The trip's own banner name when "Use as banner" would switch it to
+    tripbanner.jpg, else "". Pages already on the site have that old name
+    written in, so they keep the old banner until they are written again.
+    Only trips: an album's Write All Blogs rewrites every page anyway."""
+    from utils.trip_config import read_trip_ini
+    try:
+        ini = read_trip_ini(str(root)) or {}
+    except Exception:
+        return ""
+    old = (ini.get("trip_banner") or "").strip()
+    if not old or old == BANNER_NAME or "/" in old:   # none, same, or site default
+        return ""
+    return old
+
+
 def set_banner(img: Image.Image, box: tuple, root, *, ini_name: str) -> Path:
     """Write the band as <root>/tripbanner.jpg and point <ini_name> at it.
     Returns the path written. Raises OSError when it can't be written."""
