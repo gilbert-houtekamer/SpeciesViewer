@@ -32,6 +32,7 @@ from pathlib import Path
 
 SPARQL = "https://query.wikidata.org/sparql"
 AGENT = "SpeciesViewer/0.5 (species pages trial; https://speciesviewer.com)"
+MAP_WIDTH = 160      # px on the page: about 45 % of the first sample
 SUMMARY = "https://{lang}.wikipedia.org/api/rest_v1/page/summary/{title}"
 FIELDS = ["ScientificName", "EnglishName", "Pictures", "Items", "EnTitle", "EnChars",
           "NlTitle", "NlChars", "RangeMap", "Status", "ObservationOrg", "Note"]
@@ -117,25 +118,34 @@ def best_item(items: list[dict]) -> dict:
 
 
 def sample_block(sci: str, item: dict, en: dict) -> str:
-    """One species block, the way a species page could show it."""
-    map_html = ""
+    """One species block, the way a species page could show it: a small map on
+    the left (a click opens the Wikipedia article, which shows the map with its
+    context), the text on the right, the credits as the last lines under the
+    text (the "Range map: …" line links to the map's own Commons page)."""
+    map_html, map_credit = "", ""
     if item.get("map"):
         file = urllib.parse.unquote(item["map"].rsplit("/", 1)[1])
-        src = f"https://commons.wikimedia.org/wiki/Special:FilePath/{urllib.parse.quote(file)}?width=360"
-        map_html = (f'<figure style="float:left;margin:0 16px 8px 0;width:360px"><img src="{src}" width="360">'
-                    f'<figcaption style="font-size:11px">Range map: <a href="https://commons.wikimedia.org/wiki/File:'
-                    f'{urllib.parse.quote(file)}">{html.escape(file)}</a>, Wikimedia Commons</figcaption></figure>')
+        page = f"https://commons.wikimedia.org/wiki/File:{urllib.parse.quote(file)}"
+        src = f"https://commons.wikimedia.org/wiki/Special:FilePath/{urllib.parse.quote(file)}?width={MAP_WIDTH * 2}"
+        map_html = (f'<a href="{en.get("url", "") or page}" title="Read the full article on Wikipedia" '
+                    f'style="flex:0 0 {MAP_WIDTH}px"><img src="{src}" width="{MAP_WIDTH}" '
+                    f'style="display:block;border:1px solid #ccc"></a>')
+        map_credit = (f'<p style="font-size:11px;color:#555;margin:2px 0">Range map: '
+                      f'<a href="{page}">{html.escape(file)}</a>, Wikimedia Commons</p>')
     extras = []
     if item.get("statusLabel"):
         extras.append(f"Conservation status (IUCN): {html.escape(item['statusLabel'])}")
     if item.get("obs"):
         extras.append(f'<a href="https://observation.org/species/{item["obs"]}/">Observation.org</a>')
-    return (f'<section style="overflow:hidden;margin:24px 0;font-family:sans-serif;max-width:900px">'
-            f'<h3>{html.escape(sci)}</h3>{map_html}{en.get("html", "")}'
-            f'<p style="font-size:12px;color:#555">From Wikipedia, the free encyclopedia: '
+    return (f'<section style="margin:24px 0;font-family:sans-serif;max-width:900px">'
+            f'<h3>{html.escape(sci)}</h3>'
+            f'<div style="display:flex;gap:16px;align-items:flex-start">{map_html}<div>'
+            f'{en.get("html", "")}'
+            f'<p style="font-size:12px;margin:6px 0">{" · ".join(extras)}</p>'
+            f'<p style="font-size:11px;color:#555;margin:2px 0">From Wikipedia, the free encyclopedia: '
             f'<a href="{en.get("url", "")}">{html.escape(en.get("title", ""))}</a> · text under '
             f'<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>'
-            f'<p style="font-size:12px">{" · ".join(extras)}</p></section>')
+            f'{map_credit}</div></div></section>')
 
 
 def main():

@@ -1549,6 +1549,11 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                             + '</a></td><td>' + (n[second] or '').capitalize() + '</td><td><i>'
                             + n['ScientificName'].capitalize() + '</i></td><td>' + str(count) + '</td></tr>\n')
             return workstr + '</TABLE>\n'
+        elif tokenno == 187:         # species page: the Wikipedia block (backlog 4.4)
+            if species_param.get('Level') != Level.SPECIES:
+                return ""
+            from engine.webwiki import species_block
+            return species_block(MyProject, species_local or species_param)
         elif tokenno == 180:         # published occurrence map (Maps Phase 4)
             # "Where I have seen this species" — a Leaflet map over the species'
             # own master pictures. Returns "" for an obscure family (a published

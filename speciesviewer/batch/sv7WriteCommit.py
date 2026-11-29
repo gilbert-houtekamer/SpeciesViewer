@@ -187,6 +187,11 @@ def putRecursiveTreeWeb(MyProject, config):
     ensureSiteSkeletons(MyProject, sftp)
     putSharedWebAssets(MyProject, sftp)
     putTripImages(MyProject, sftp)
+    try:                    # the range maps the species pages' Wikipedia block shows
+        from engine.webwiki import put_maps
+        put_maps(MyProject, sftp)
+    except Exception as e:
+        logger.warning(f"Range maps not uploaded: {e}")
     sftp.put_r_portable(os.path.join(fromdisk, 'biota/'), toweb + 'biota/', preserve_mtime=True)
 
     fromintro = MyProject.getBiotaDir()

@@ -53,6 +53,7 @@ import batch.svu5SyncSidecars
 import batch.svu8PhotoMechanic
 import batch.svu6EmptyTripData
 import batch.svu9SmallMaster
+import batch.svu7Wikipedia
 import batch.svv1MakeVirtualRepository
 import batch.svv3WriteBlog
 import batch.svv4BuildWebsite
@@ -941,6 +942,25 @@ def build_menu_spec(main_window):
         }
     )
     small_master.callback = lambda: SmallMasterDialog(main_window, small_master).exec()
+
+    wikipedia_item = MenuSpec(
+        callback=None,
+        title="Get Wikipedia Texts…",
+        enabled=has_master,
+        tooltip="Look up every species on Wikipedia once, for the species pages",
+        showsubdirectory=False,
+        batch_parms={
+            'statusname': "",
+            'module_called': batch.svu7Wikipedia.main,
+            'before_msg': "Looking up the species on Wikipedia...",
+            'after_msg': "✅ Wikipedia texts fetched.",
+        }
+    )
+
+    def _open_wikipedia():
+        from gui.wikipedia_dialog import WikipediaDialog
+        WikipediaDialog(main_window, wikipedia_item).exec()
+    wikipedia_item.callback = _open_wikipedia
 
     install_small_master = MenuSpec(
         callback=lambda: InstallSmallMasterDialog(main_window).exec(),
@@ -2062,6 +2082,9 @@ def build_menu_spec(main_window):
                 tooltip="The master pictures you deleted: put some back, or "
                         "delete them for good",
                 showsubdirectory=False),
+            # Backlog 4.4: the Wikipedia block on every species page — fetched
+            # once into the master, read by every website build.
+            "Get Wikipedia Texts…": wikipedia_item,
             # One window for every site: the master and/or all albums.
             "Rebuild Websites…": MenuSpec(
                 callback=lambda: _rebuild_all_websites(),

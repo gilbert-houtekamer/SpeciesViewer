@@ -9,6 +9,7 @@ Writes smallmaster.zip into the target directory containing:
                          EXIF and dimensions from metadata/active, and it is
                          read-only, so nothing ever writes the sidecar back
   metadata/active/       all CSVs; data_files.csv paths are made root-relative
+  metadata/wikipedia/    the species pages' Wikipedia texts and range maps
   smallmaster.json       when this snapshot was taken (engine/smallmaster_stamp)
 RAWs, .dop, HTML and web/ output are excluded.
 
@@ -241,6 +242,22 @@ def main(args, config):
                     copied_meta += 1
                 except Exception as e:
                     logger.warning(f"  ZIP metadata failed {fname}: {e}")
+                    errors += 1
+
+        # ── metadata/wikipedia: the species pages' Wikipedia texts + maps ────
+        # In the master so the laptop builds those pages without internet.
+        wiki_src = os.path.join(source_root, "metadata", "wikipedia")
+        for dirpath, _dirs, files in os.walk(wiki_src):
+            for fname in files:
+                if fname.endswith(".tmp"):
+                    continue
+                src_file = os.path.join(dirpath, fname)
+                arc_name = os.path.relpath(src_file, source_root).replace("\\", "/")
+                try:
+                    zf.write(src_file, arc_name, compress_type=zipfile.ZIP_DEFLATED)
+                    copied_meta += 1
+                except Exception as e:
+                    logger.warning(f"  ZIP metadata failed {arc_name}: {e}")
                     errors += 1
 
         # ── the snapshot's own date, written LAST ────────────────────────────

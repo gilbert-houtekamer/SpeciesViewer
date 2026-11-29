@@ -200,7 +200,7 @@ def _upload_species_pictures(MyProject, config, sftp, toweb, target_path, progre
     return sent
 
 
-def _upload_species(MyProject, config, target_path, progress_cb):
+def _upload_species(MyProject, config, target_path, progress_cb, sci=""):
     """SFTP-upload the one species' web subtree (HTML + JPGs) to the live site.
     Mirrors sv7WriteCommit.putRecursiveTreeWeb, scoped to this species folder."""
     import engine.sftplib
@@ -230,6 +230,13 @@ def _upload_species(MyProject, config, target_path, progress_cb):
                 assets_dir,
                 sftp.remotePrefix() + MyProject.getBiotaWebRoot() + "includes web",
                 preserve_mtime=True)
+        # The range map of this page's Wikipedia section, if it has one.
+        if sci:
+            try:
+                from engine.webwiki import put_map_for
+                put_map_for(MyProject, sftp, sci)
+            except Exception as e:
+                logger.warning(f"regenerate: range map for {sci} not uploaded: {e}")
     finally:
         sftp.closeFTPCache(location_cache)
         sftp.disconnect()
@@ -321,7 +328,8 @@ def regenerate_species_page(scientific_name, master_db, progress_cb=None, upload
 
     if upload:
         try:
-            _upload_species(MyProject, config, target_path, progress_cb)
+            _upload_species(MyProject, config, target_path, progress_cb,
+                            sci=scientific_name)
         except Exception as e:
             logger.warning(f"regenerate_species: upload failed: {e}")
             return {"ok": False, "rendered": True,
