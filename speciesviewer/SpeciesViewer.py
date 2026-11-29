@@ -293,7 +293,8 @@ def main():
         app.setPalette(theme.build_palette())
     app.setStyleSheet(build_base_qss())  # ch.15 global QSS theme, Phase 1 — see gui/theme.py
     ex = start_main()
-    # print("QApplication exists in TripCreationDialog?", QApplication.instance())
+    from utils.logger_support import keep_running_after_errors
+    keep_running_after_errors()          # from here an error in a handler is shown, not fatal (1.26)
     sys.exit(app.exec())
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ to understand than it needs to be.
 | 1.20 | **Sex / age / plumage is weak.** Fine for most birds, but no age classes for large birds (1st–4th year) and nothing for insects (larva, pupa, adult…). Settle the vocabulary per group, then document it. | M |
 | 1.24 | **Dead links in the shipped manual.** Help ▸ Reference Manual opens the copy shipped with the program, but its few links into the technical manual (`docs/technical/`) go nowhere there, because the technical manual is not shipped. Either point them to the online copy (GitHub) or leave them out of the built page. | S |
 | 1.25 | **7 species lost their pictures before July, and nobody knows how** (investigated 21 Nov). The master list has 11 species with 0 pictures, all names from the shipped starter list. **4 are explained:** old names of split species, their pictures re-filed in Oct to the new name (*Rallus longirostris* 70 → *R. obsoletus*, *Cecropis daurica* 50 → *C. rufula*, *Cistothorus platensis* 6 → *C. stellaris*, *Gymnopithys leucaspis* 7 → *G. bicolor*). **7 are not:** sheep *Ovis aries* (5), red junglefowl *Gallus gallus* (3), Spanish imperial eagle *Aquila adalberti* (3), marsh owl *Asio capensis* (5), yellow canary *Crithagra flaviventris* (2), *Empis opaca* (6), *Sympetrum meridionale* (2) — (n) = the count they claimed until the recount. No master picture list since July (13 Jul, 24 Jul, 24 Sep backups), no current trip and no folder on disk holds them. Deleted before July when deletes did not lower counters — or lost (ghost-row incident?). Older backups or retired trips might tell. Keep the rows: they carry the Dutch and English names. | S |
-| 1.26 | **A programming error closes SpeciesViewer without a word** (found 22 Nov). When something goes wrong inside a button, menu or key handler, PyQt6 ends the whole program on the spot — no message, nothing in the log, possibly halfway through an action. Twice today during development. Catch such errors in one place: write the full error to the log, show a short message ("Something went wrong in …; the details are in the log"), and keep the program running. | S |
+| 1.26 | **DONE 29 Nov:** logged + short message, the program keeps running (not while starting up). **A programming error closes SpeciesViewer without a word** (found 22 Nov). When something goes wrong inside a button, menu or key handler, PyQt6 ends the whole program on the spot — no message, nothing in the log, possibly halfway through an action. Twice today during development. Catch such errors in one place: write the full error to the log, show a short message ("Something went wrong in …; the details are in the log"), and keep the program running. | S |
 
 ## 2. Built, waiting for a live test
 
@@ -32,9 +32,7 @@ to understand than it needs to be.
 
 | # | What | Chapter |
 |---|------|---------|
-| 3.3 | Master Species Viewer search: show the **photo count next to each match**. | 3 |
 | 3.4 | **AVI lists: choose the sheet** of a workbook with several sheets. *Skipped for now (15 Nov).* | 9 |
-| 3.5 | **Trip banner, leftover:** a trip still on its own banner name needs its pages written once after switching to `tripbanner.jpg`; a banner reaches the server only at Publish / Rebuild website. Until a trip runs into it. | 7 |
 | 3.6 | Filter a viewer by camera (wishlist; typing `img` in Find file works today). *Skipped for now (15 Nov).* | 9 |
 
 ## 4. Bigger features and decisions (L)

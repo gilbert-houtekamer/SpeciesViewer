@@ -256,29 +256,111 @@ def _crash_note(text: str) -> None:
             pass
 
 
-def _install_fatal_hooks() -> None:
-    """The two ways the program ends inside Qt6Core (0xC0000409) that the crash
-    trace cannot see, because Qt aborts on purpose (qFatal):
+# Backlog 1.26: once the main window is up, an error nobody caught inside a
+# button, menu, key or timer handler is logged and shown — the program goes on.
+_keep_running = False
+_notifier = None          # QObject in the GUI thread; its signal carries a message across threads
+_last_shown = {}          # error text -> time.monotonic() it was last shown
+_box_open = False
+SAME_ERROR_QUIET = 30     # s: the same error again within this time is only logged
 
-    - a Python error nobody caught inside a Qt slot or timer — PyQt prints it
-      (to no console in the package) and calls qFatal. Our hook writes the
-      traceback first, then ends the program as before (os.abort);
-    - Qt's own fatal message — the message handler writes it first.
-    Nothing else changes: the program still stops where it stopped."""
-    import os
+
+def keep_running_after_errors() -> None:
+    """Call in the GUI thread once the main window is up (just before
+    app.exec()). From then on an uncaught error no longer ends the program."""
+    global _keep_running, _notifier
+    try:
+        from PyQt6.QtCore import QObject, pyqtSignal
+
+        class _Notifier(QObject):
+            show = pyqtSignal(str, str)
+
+        _notifier = _Notifier()
+        _notifier.show.connect(_show_error_box)   # queued when emitted from another thread
+        _keep_running = True
+    except Exception:
+        _keep_running = False
+
+
+def _show_error_box(summary: str, details: str) -> None:
+    """The short message, in the GUI thread. One box at a time; the same error
+    again within SAME_ERROR_QUIET seconds is only logged (a handler that fails
+    on every repaint must not bury the screen in boxes)."""
+    global _box_open
+    import time
+    now = time.monotonic()
+    if _box_open or now - _last_shown.get(summary, -1e9) < SAME_ERROR_QUIET:
+        return
+    _last_shown[summary] = now
+    try:
+        from PyQt6.QtWidgets import QApplication, QMessageBox
+        box = QMessageBox(QApplication.activeWindow())
+        box.setIcon(QMessageBox.Icon.Warning)
+        box.setWindowTitle("Something went wrong")
+        box.setText("Something went wrong inside SpeciesViewer, so what you just did "
+                    "may not have finished. SpeciesViewer keeps running.")
+        box.setInformativeText(f"{summary}\n\nThe details are in the log:\n{log_path()}")
+        box.setDetailedText(details)
+        _box_open = True
+        box.exec()
+    except Exception:
+        pass
+    finally:
+        _box_open = False
+
+
+def _report_error(etype, value, tb, where: str = "") -> bool:
+    """Log an uncaught error and, when the program goes on, show it.
+    True = the program goes on; False = it must stop (still starting up)."""
     import traceback
-
-    def _hook(etype, value, tb):
-        _crash_note("Unhandled Python error — SpeciesViewer stops:\n"
-                    + "".join(traceback.format_exception(etype, value, tb)))
+    details = "".join(traceback.format_exception(etype, value, tb))
+    going_on = _keep_running and _notifier is not None
+    _crash_note(("Unhandled Python error" + (f" in {where}" if where else "")
+                 + (" — SpeciesViewer keeps running:\n" if going_on else " — SpeciesViewer stops:\n"))
+                + details)
+    try:
+        logging.getLogger("speciesviewer").critical(
+            f"Unhandled error{' in ' + where if where else ''}, SpeciesViewer "
+            f"{'keeps running' if going_on else 'stops'}: {etype.__name__}: {value}")   # the traceback: _crash_note above
+    except Exception:
+        pass
+    if going_on:
         try:
-            logging.getLogger("speciesviewer").critical(
-                f"Unhandled error, SpeciesViewer stops: {etype.__name__}: {value}")
+            _notifier.show.emit(f"{etype.__name__}: {value}", details)
         except Exception:
             pass
-        os.abort()
+    return going_on
+
+
+def _install_fatal_hooks() -> None:
+    """The ways the program ends that the crash trace cannot see:
+
+    - a Python error nobody caught inside a Qt slot or timer — PyQt calls
+      qFatal unless sys.excepthook is replaced. Ours writes the traceback to
+      startup-crash.log and the log; while starting up it then ends the
+      program (os.abort: a half-built window is no use), once the main window
+      is up (keep_running_after_errors) it shows a short message and the
+      program goes on (backlog 1.26);
+    - an error that ends a Python worker thread — logged and shown the same way;
+    - Qt's own fatal message — the message handler writes it first."""
+    import os
+    import threading
+
+    def _hook(etype, value, tb):
+        if issubclass(etype, KeyboardInterrupt):
+            sys.__excepthook__(etype, value, tb)
+            return
+        if not _report_error(etype, value, tb):
+            os.abort()
+
+    def _thread_hook(args):
+        if args.exc_type is SystemExit:
+            return
+        _report_error(args.exc_type, args.exc_value, args.exc_traceback,
+                      where=f"background task {getattr(args.thread, 'name', '')}".strip())
 
     sys.excepthook = _hook
+    threading.excepthook = _thread_hook
     try:
         from PyQt6.QtCore import qInstallMessageHandler, QtMsgType
         def _qt_messages(kind, context, message):
