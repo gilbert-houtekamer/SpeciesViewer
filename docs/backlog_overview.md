@@ -26,7 +26,7 @@ to understand than it needs to be.
 
 | # | What | Size |
 |---|------|------|
-| 2.1 | **Local names** — the laptop → BigBoy round trip (ch. 6). Planned late November. | S |
+| 2.1 | **DONE 29 Nov** (4b9e889: import now also merges names into the master). **Local names** — the laptop → BigBoy round trip (ch. 6). | S |
 
 ## 3. Small features (S–M)
 
