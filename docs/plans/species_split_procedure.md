@@ -167,5 +167,5 @@ takes them from the species list.
 | 2 Where each picture goes | a rule per country (or location, or trip); the pictures it cannot place shown to decide by hand |
 | 3 Move | files, keywords (qualifiers kept), the names on the rows, Refresh + Recount — verified writes |
 | 4 Other names | point 3 above, one decision per name |
-| 5 Websites | the master (species pages, all-species page, the count), and the albums step 1 found — with the blogs |
+| 5 Websites | the master (species pages, all-species page, the count), and the albums step 1 found — with the blogs. Today: a full Rebuild Websites (15 min, upload cached); plan to update only the touched pages: [split_website_update_plan.md](split_website_update_plan.md) |
 | 6 Check again | step 1 once more, until only OK |
