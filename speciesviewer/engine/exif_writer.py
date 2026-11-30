@@ -159,6 +159,28 @@ def exiftool_write(
             pass
 
 
+def exiftool_read_json(option_args, files) -> list[dict]:
+    """Read tags of a few `files` as exiftool -j gives them, through the shared
+    stay-open process (no ~270 ms start per call — a master move reads a
+    picture's Lightroom fields this way). Falls back to a fresh process."""
+    import json
+    files = [str(f) for f in files]
+    if not files:
+        return []
+    with _writer_lock:
+        try:
+            out = _get_writer().execute("-j", *option_args, *files) or ""
+            return json.loads(out) if out.strip() else []
+        except Exception as e:
+            logger.warning(f"persistent exiftool read failed: {e}")
+            _drop_writer()
+    res = run_exiftool_files(["-j"] + list(option_args), files)
+    try:
+        return json.loads(res.stdout or "[]")
+    except ValueError:
+        return []
+
+
 def exiftool_write_batch(items, *, overwrite_original: bool = True) -> int:
     """Write DIFFERENT tags to many files in ONE exiftool run.
 

@@ -125,12 +125,29 @@ def master(tmp_path, monkeypatch):
     monkeypatch.setattr(mdb.MasterCheckpointWorker, "get", classmethod(lambda cls, r: _NoWorker()))
     import engine.exif_writer
     writes = []
-    monkeypatch.setattr(engine.exif_writer, "exiftool_write",
-                        lambda path, args, **k: writes.append((Path(path).name, args[0])))
+    lr = {}           # file name -> Lightroom fields, as the fake ExifTool holds them
+
+    def fake_write(path, args, **k):
+        if not args[0].startswith("-XMP-lr:"):
+            writes.append((Path(path).name, args[0]))
+            return
+        # real list semantics: the first -TAG=v replaces, the next ones add
+        held = lr.setdefault(Path(path).name, {})
+        fresh = {}
+        for a in args:
+            tag, v = a[len("-XMP-lr:"):].split("=", 1)
+            fresh.setdefault(tag, [])
+            if v:
+                fresh[tag].append(v)
+        held.update(fresh)
+    monkeypatch.setattr(engine.exif_writer, "exiftool_write", fake_write)
+    monkeypatch.setattr(engine.exif_writer, "exiftool_read_json", lambda opts, files: [
+        {"SourceFile": str(f), **lr.get(Path(f).name, {})} for f in files])
 
     db = mdb.MasterDB(root, cache_name="test_move_jpg")
     db.rebuild()
     db.writes = writes            # the keyword writes, for the tests to read
+    db.lr = lr
     yield root, db
     db.close()
 
@@ -390,3 +407,17 @@ def test_a_typed_group_is_filed_in_the_species_list_and_becomes_a_target(master)
     targets = {t["sci"] for t in mm.collection_species_targets(db, root)}
     assert "sterna sp" in targets
     assert mm.file_group(root, "sterna hirundo") == ""        # no group: nothing filed
+
+
+def test_move_fixes_lightroom_fields_and_undo_puts_them_back(master):
+    root, db = master
+    before = {"HierarchicalSubject": ["Vogels|kleine mantelmeeuw", "Vogels|larus fuscus"],
+              "WeightedFlatSubject": ["larus fuscus", "Vogels"]}
+    db.lr["p1.xmp"] = {k: list(v) for k, v in before.items()}
+    r = mm.move_picture_to_species(db, root, "p1", db.species_row("larus argentatus"))
+    assert r["keyword_failed"] == [] and r["lr_fixed"] == 1
+    # the old species AND the keyword's old name; doubles once; "Vogels" untouched
+    assert db.lr["p1.xmp"] == {"HierarchicalSubject": ["Vogels|larus argentatus"],
+                               "WeightedFlatSubject": ["larus argentatus", "Vogels"]}
+    mm.undo_move(db, root, r["batch"])
+    assert db.lr["p1.xmp"] == before

@@ -285,12 +285,12 @@ def plan_moves(by_place: dict, rule: dict, by_hand: dict) -> list[tuple[str, str
 def move_pictures(db, master_root, moves, old: str, *, progress=None,
                   stopped=None) -> dict:
     """Move each (upn, target) with master_mutate.move_picture_to_species, all
-    in ONE undo group, then put the new name in the Lightroom keyword fields
-    that still say `old`. {"moved": {target: n}, "failed": [(upn, why)],
+    in ONE undo group (each move also puts the new name in the Lightroom
+    keyword fields that still say the old one). {"moved": {target: n}, "failed": [(upn, why)],
     "keyword_failed": [file], "lr_fixed": n, "group", "stopped"}."""
     from db import master_mutate as mm
     group = f"split_{int(time.time() * 1000)}"
-    moved, failed, kw_failed, dests = Counter(), [], [], defaultdict(list)
+    moved, failed, kw_failed, lr_fixed = Counter(), [], [], 0
     for i, (upn, target) in enumerate(moves, 1):
         if stopped and stopped():
             break
@@ -299,79 +299,18 @@ def move_pictures(db, master_root, moves, old: str, *, progress=None,
             r = mm.move_picture_to_species(db, master_root, upn, row, group=group)
             moved[r["target"]] += 1
             kw_failed += r.get("keyword_failed") or []
-            dests[r["target"]] += r.get("moved") or []
+            lr_fixed += r.get("lr_fixed", 0)
         except Exception as e:
             logger.warning(f"Split: {upn} → {target} failed: {e}")
             failed.append((upn, str(e)))
         if progress:
             progress(i, len(moves), upn, target)
-    lr_fixed, lr_failed = 0, []
-    for target, paths in dests.items():
-        n, bad = fix_lightroom_keywords(paths, old, target)
-        lr_fixed += n
-        lr_failed += bad
-    return {"moved": dict(moved), "failed": failed, "keyword_failed": kw_failed + lr_failed,
+    return {"moved": dict(moved), "failed": failed, "keyword_failed": kw_failed,
             "lr_fixed": lr_fixed, "group": group, "stopped": bool(stopped and stopped())}
 
 
-LR_TAGS = ("XMP-lr:HierarchicalSubject", "XMP-lr:WeightedFlatSubject")
-
-
-def fix_lightroom_keywords(paths, old: str, new: str) -> tuple[int, list[str]]:
-    """In the sidecars and JPGs among `paths`, replace `old` by `new` inside
-    Lightroom's two keyword fields (move_picture_to_species writes dc:subject
-    only; these kept the old name in the giraffe split). Only files whose
-    fields name `old` are written; each write is read back. (files fixed,
-    files that failed)."""
-    from engine.exif_writer import exiftool_write, run_exiftool_files
-    cands = [str(p) for p in paths
-             if Path(p).suffix.lower() in (".xmp", ".jpg", ".jpeg") and Path(p).exists()]
-    if not cands:
-        return 0, []
-    # whole words only: "vogel" must not turn "Vogels" into "aves s"
-    want = re.compile(r"(?<!\w)" + re.escape(old) + r"(?!\w)", re.I)
-
-    def read(files):
-        res = run_exiftool_files(["-j"] + [f"-{t}" for t in LR_TAGS], files)
-        try:
-            return {Path(d["SourceFile"]).name.lower(): d for d in json.loads(res.stdout or "[]")}
-        except ValueError:
-            return {}
-
-    def as_list(v):
-        return [str(x) for x in (v if isinstance(v, list) else [v])] if v not in (None, "") else []
-
-    before = read(cands)
-    todo = {}
-    for f in cands:
-        d = before.get(Path(f).name.lower(), {})
-        for t in LR_TAGS:
-            vals = as_list(d.get(t.split(":")[1]))
-            if any(want.search(v) for v in vals):
-                todo.setdefault(f, {})[t] = [want.sub(new, v) for v in vals]
-    fixed, bad = 0, []
-    for f, tags in todo.items():
-        args = []
-        for t, vals in tags.items():
-            # On a list field the FIRST -TAG=v of a command replaces the list
-            # and the next ones add. "-TAG=" then "-TAG+=v" does NOT replace:
-            # ExifTool kept the old name beside the new (giraffe fix, 2026-11-30).
-            args += [f"-{t}={v}" for v in dict.fromkeys(vals)]
-        try:
-            exiftool_write(f, args)
-            fixed += 1
-        except Exception as e:
-            logger.error(f"Split: Lightroom keywords not written to {Path(f).name}: {e}")
-            bad.append(Path(f).name)
-    if todo:
-        after = read(list(todo))
-        for f in todo:
-            d = after.get(Path(f).name.lower(), {})
-            if any(want.search(v) for t in LR_TAGS for v in as_list(d.get(t.split(":")[1]))):
-                if Path(f).name not in bad:
-                    bad.append(Path(f).name)
-                    fixed -= 1
-    return fixed, bad
+# The Lightroom keyword fix lives with the move now: every move does it.
+from db.master_mutate import LR_TAGS, fix_lightroom_keywords  # noqa: E402,F401
 
 
 def albums_naming(albums_root, old: str, staying=()) -> list[tuple[str, int, bool]]:

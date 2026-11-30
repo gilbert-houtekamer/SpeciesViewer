@@ -25,7 +25,7 @@ def test_rule_per_country_and_by_hand():
 
 def test_split_moves_as_one_group_and_one_undo_puts_all_back(master, monkeypatch):  # noqa: F811
     root, db = master
-    monkeypatch.setattr(ss, "fix_lightroom_keywords", lambda paths, old, new: (0, []))
+    monkeypatch.setattr(mm, "fix_lightroom_keywords", lambda *a, **k: (0, []))
     assert ss.species_count(db) == 3
     by_place = ss.pictures_by_place(db, "larus fuscus")
     assert {p["upn"] for p in by_place[ss.NO_COUNTRY]} == {"p1", "p2"}
@@ -59,8 +59,8 @@ def test_lightroom_fields_get_the_new_name_and_are_read_back(tmp_path, monkeypat
         def __init__(self, out):
             self.stdout = out
 
-    monkeypatch.setattr(ew, "run_exiftool_files", lambda args, files: _Res(json.dumps(
-        [{"SourceFile": str(f), **store}])))
+    monkeypatch.setattr(ew, "exiftool_read_json", lambda opts, files: [
+        {"SourceFile": str(f), **store}])
     written = []
 
     def fake_write(path, args):

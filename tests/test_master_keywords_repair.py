@@ -48,8 +48,8 @@ def test_lightroom_fix_matches_whole_words_only(monkeypatch, tmp_path):
     f.write_text("x")
     store = {"HierarchicalSubject": ["Vogels|vogel"], "WeightedFlatSubject": ["Vogels"]}
     writes = []
-    monkeypatch.setattr(ew, "run_exiftool_files", lambda opts, files: type(
-        "R", (), {"stdout": __import__("json").dumps([{"SourceFile": str(f), **store}])})())
+    monkeypatch.setattr(ew, "exiftool_read_json", lambda opts, files: [
+        {"SourceFile": str(f), **store}])
     monkeypatch.setattr(ew, "exiftool_write", lambda p, args: writes.append(args))
     ss.fix_lightroom_keywords([f], "vogel", "aves")
     assert writes == [["-XMP-lr:HierarchicalSubject=Vogels|aves"]]

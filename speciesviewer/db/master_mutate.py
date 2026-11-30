@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import shutil
 import subprocess
 from utils import no_window
@@ -897,11 +898,25 @@ def move_picture_to_species(db, master_root, upn: str, target: dict, *,
     # Keep the keyword in step on the sidecar AND the JPGs — the same files the
     # Sex/age/plumage editor writes. A refused write is reported, never silent.
     failed = _write_keyword([dest for _, _, dest in plan], new_subject)
+    # ...and Lightroom's own keyword fields: the old species, and the name the
+    # keyword had ("mexican duck" filed anas rubripes). What they held goes into
+    # the snapshot, so an undo puts it back.
+    from engine.filepicture import format_subject_for_xmp
+    old_names = [picture.get("WetSoortNaam", "") or "",
+                 format_subject_for_xmp(picture.get("subject", "") or "").split(",", 1)[0]]
+    old_names = [o.strip() for o in old_names
+                 if o.strip() and o.strip().lower() != target_sci.strip().lower()]
+    lr_before = {}
+    lr_fixed, lr_failed = fix_lightroom_keywords([dest for _, _, dest in plan], old_names,
+                                                 target_sci, before=lr_before)
+    if lr_before:
+        snapshot["lightroom"] = lr_before
+        _write_snapshot(master_root, batch, snapshot)
     logger.info(f"Moved master picture {upn} → {target_sci} "
                 f"({len(moved)} files relocated, batch {batch}).")
     return {"upn": upn, "target": target_sci, "moved": moved, "batch": batch,
             "new_species": [r["ScientificName"] for r in new_rows],
-            "keyword_failed": failed}
+            "keyword_failed": failed + lr_failed, "lr_fixed": lr_fixed}
 
 
 def _species_full_row(db, sci: str) -> dict | None:
@@ -964,6 +979,97 @@ def _write_keyword(paths, subject: str) -> list[str]:
         except Exception as e:
             logger.error(f"move: keyword write failed for {p.name}: {e}")
             failed.append(p.name)
+    return failed
+
+
+# Lightroom keeps its own two keyword fields beside dc:subject. A move left the
+# old name there (the giraffe split, 2026-11-30); a Lightroom user would still
+# see it.
+LR_TAGS = ("XMP-lr:HierarchicalSubject", "XMP-lr:WeightedFlatSubject")
+
+
+def _as_list(v) -> list[str]:
+    if v in (None, ""):
+        return []
+    return [str(x) for x in (v if isinstance(v, list) else [v])]
+
+
+def _read_lightroom(files) -> dict[str, dict]:
+    from engine.exif_writer import exiftool_read_json
+    return {Path(d.get("SourceFile", "")).name.lower(): d
+            for d in exiftool_read_json([f"-{t}" for t in LR_TAGS], files)}
+
+
+def _write_tag_lists(f, tags: dict) -> None:
+    """{tag: [values]} onto file `f`. On a list field the FIRST -TAG=v of a
+    command replaces the list and the next ones add; "-TAG=" then "-TAG+=v"
+    does NOT replace: ExifTool kept the old name beside the new (giraffe fix,
+    2026-11-30). An empty list clears the field."""
+    from engine.exif_writer import exiftool_write
+    args = []
+    for t, vals in tags.items():
+        vals = list(dict.fromkeys(vals))
+        args += [f"-{t}={v}" for v in vals] if vals else [f"-{t}="]
+    exiftool_write(f, args)
+
+
+def fix_lightroom_keywords(paths, old, new: str, *, before: dict | None = None
+                           ) -> tuple[int, list[str]]:
+    """In the sidecars and JPGs among `paths`, replace `old` (a name, or several)
+    by `new` inside Lightroom's two keyword fields, whole words only ("vogel"
+    must not turn "Vogels" into "aves s"). Only files whose fields name an old
+    name are written; each write is read back. `before`, when given, receives
+    {file name: {tag: [values as they were]}} of the files written: what an
+    undo puts back. (files fixed, files that failed)."""
+    olds = [o for o in ([old] if isinstance(old, str) else list(old)) if o and o.strip()]
+    cands = [str(p) for p in paths
+             if Path(p).suffix.lower() in (".xmp", ".jpg", ".jpeg") and Path(p).exists()]
+    if not cands or not olds:
+        return 0, []
+    want = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(o.strip()) for o in olds)
+                      + r")(?!\w)", re.I)
+    found = _read_lightroom(cands)
+    todo = {}
+    for f in cands:
+        d = found.get(Path(f).name.lower(), {})
+        for t in LR_TAGS:
+            vals = _as_list(d.get(t.split(":")[1]))
+            if any(want.search(v) for v in vals):
+                todo.setdefault(f, {})[t] = [want.sub(new, v) for v in vals]
+                if before is not None:
+                    before.setdefault(Path(f).name, {})[t] = vals
+    fixed, bad = 0, []
+    for f, tags in todo.items():
+        try:
+            _write_tag_lists(f, tags)
+            fixed += 1
+        except Exception as e:
+            logger.error(f"Lightroom keywords not written to {Path(f).name}: {e}")
+            bad.append(Path(f).name)
+    if todo:
+        after = _read_lightroom(list(todo))
+        for f in todo:
+            d = after.get(Path(f).name.lower(), {})
+            if any(want.search(v) for t in LR_TAGS for v in _as_list(d.get(t.split(":")[1]))):
+                if Path(f).name not in bad:
+                    bad.append(Path(f).name)
+                    fixed -= 1
+    return fixed, bad
+
+
+def _restore_lightroom(paths, saved: dict) -> list[str]:
+    """Put Lightroom's keyword fields back as a move found them. Failed names."""
+    failed = []
+    by_name = {Path(p).name: p for p in paths}
+    for fname, tags in (saved or {}).items():
+        p = by_name.get(fname)
+        if p is None or not Path(p).exists():
+            continue
+        try:
+            _write_tag_lists(p, tags)
+        except Exception as e:
+            logger.error(f"undo: Lightroom keywords not restored on {fname}: {e}")
+            failed.append(fname)
     return failed
 
 
@@ -1049,6 +1155,7 @@ def undo_move(db, master_root, batch: str) -> dict:
                           drop_if_empty=list(reversed(snap.get("new_species") or [])))
     from engine.filepicture import format_subject_for_xmp
     failed = _write_keyword(restored, format_subject_for_xmp(picture.get("subject", "")))
+    failed += _restore_lightroom(restored, snap.get("lightroom"))
     snap["undone"] = datetime.now().isoformat(timespec="seconds")
     sp.write_text(json.dumps(snap, ensure_ascii=False, indent=1), encoding="utf-8")
     logger.info(f"Undid move batch {batch}: {len(restored)} files restored to {src_rel}.")
