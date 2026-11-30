@@ -210,7 +210,7 @@ class SpeciesSplitWindow(QDialog):
 
     @property
     def old(self) -> str:
-        return _sci_of(self._old_edit.text())
+        return self._to_sci(self._old_edit.text())
 
     @property
     def new(self) -> list[str]:
@@ -280,6 +280,7 @@ class SpeciesSplitWindow(QDialog):
         self._old_edit = QLineEdit()
         self._old_edit.setPlaceholderText("type a scientific, Dutch or English name")
         self._old_edit.setCompleter(self._completer(old_choices))
+        self._old_edit.editingFinished.connect(self._show_old_in_full)
         lay.addWidget(self._old_edit)
         lay.addWidget(QLabel("Into (species from your species list — add them there "
                              "first, with a Dutch and an English name):"))
@@ -299,6 +300,18 @@ class SpeciesSplitWindow(QDialog):
         self._new_list.setMaximumHeight(90)
         lay.addWidget(self._new_list)
         self._names = dict((c.split(" — ")[0].lower(), c) for c in all_choices)
+        self._old_names = dict((c.split(" — ")[0].lower(), c) for c in old_choices)
+        # A name typed by hand — scientific, Dutch or English — finds its species.
+        # The master's own species win over the list's (the old species is one).
+        self._name_to_sci = {}
+        for choices in (all_choices, old_choices):
+            for c in choices:
+                sci, _, rest = c.partition(" — ")
+                sci = sci.strip().lower()
+                for name in [sci] + rest.split(" / "):
+                    name = name.strip().lower()
+                    if name and name != "—":
+                        self._name_to_sci[name] = sci
         look = QPushButton("Look")
         self._now_out = QPlainTextEdit()
         self._now_out.setReadOnly(True)
@@ -317,8 +330,20 @@ class SpeciesSplitWindow(QDialog):
         c.setFilterMode(Qt.MatchFlag.MatchContains)
         return c
 
+    def _to_sci(self, text: str) -> str:
+        """The scientific name of what was typed or picked: 'iduna pallida —
+        oostelijke vale spotvogel / …', 'iduna pallida' or 'Oostelijke vale
+        spotvogel' all give 'iduna pallida'. Unknown text comes back as typed."""
+        typed = _sci_of(text)
+        return getattr(self, "_name_to_sci", {}).get(typed, typed)
+
+    def _show_old_in_full(self):
+        full = self._old_names.get(self.old)
+        if full and self._old_edit.text() != full:
+            self._old_edit.setText(full)
+
     def _add_new(self):
-        sci = _sci_of(self._new_edit.text())
+        sci = self._to_sci(self._new_edit.text())
         if not sci:
             return
         if sci not in self._names:
@@ -381,6 +406,14 @@ class SpeciesSplitWindow(QDialog):
         finally:
             db.close()
         self._by_place = {"__for__": (self.old, tuple(self.new)), **by_place}
+        if not by_place:
+            self._place_table.setRowCount(0)
+            self._pic_table.setRowCount(0)
+            self._where_sum.setText(
+                f"Your master has no pictures of “{self.old}”. Choose the species you "
+                "split in step 1 — from the list that opens while you type, or by its "
+                "scientific, Dutch or English name.")
+            return
         self._place_table.setRowCount(0)
         for country, pics in sorted(by_place.items(), key=lambda kv: -len(kv[1])):
             r = self._place_table.rowCount()

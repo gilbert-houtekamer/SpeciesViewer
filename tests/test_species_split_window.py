@@ -17,8 +17,16 @@ def test_window_plans_the_moves(master, monkeypatch):  # noqa: F811
     monkeypatch.setattr(sys, "excepthook", lambda t, v, tb: errors.append((t, v, tb)))
     from gui import species_split_window as sw
     w = sw.SpeciesSplitWindow(None, str(root))
+    # A species the master does not have: step 2 says so instead of an empty page
+    w._old_edit.setText("no such bird")
+    w._steps.setCurrentRow(1)
+    assert "no pictures of “no such bird”" in w._where_sum.text()
+    w._steps.setCurrentRow(0)
     w._old_edit.setText("larus fuscus — — / —")
-    for sci in ("larus argentatus", "rynchops niger"):
+    # typed by its English name (as Gilbert typed a Dutch one), found all the same
+    assert w._to_sci("Black Skimmer") == "rynchops niger"
+    assert w._to_sci("amerikaanse schaarbek") == "rynchops niger"
+    for sci in ("larus argentatus", "Black skimmer"):
         w._new_edit.setText(sci)
         w._add_new()
     assert w.old == "larus fuscus" and w.new == ["larus argentatus", "rynchops niger"]
