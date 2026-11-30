@@ -13,10 +13,13 @@ kc = kr.kc
 
 
 class FakeList:
-    known = {"rallus obsoletus", "butorides atricapilla", "ophrys scolopax"}
+    known = {"rallus obsoletus", "butorides atricapilla", "ophrys scolopax",
+             "cygnus cygnus", "bucephala clangula", "cygnus cygnus islandicus"}
+    names = {"wilde zwaan": "cygnus cygnus", "brilduiker": "bucephala clangula"}
+    sc_dict = {"cygnus cygnus islandicus": {"SubspeciesOf": "cygnus cygnus"}}
 
     def getKnownSpecies(self, name, *a, **k):
-        return name if name in self.known else ""
+        return name if name in self.known else self.names.get(name, "")
 
 
 def test_the_plan():
@@ -53,3 +56,22 @@ def test_lightroom_fix_matches_whole_words_only(monkeypatch, tmp_path):
     monkeypatch.setattr(ew, "exiftool_write", lambda p, args: writes.append(args))
     ss.fix_lightroom_keywords([f], "vogel", "aves")
     assert writes == [["-XMP-lr:HierarchicalSubject=Vogels|aves"]]
+
+
+def test_two_species_keep_the_folder_species_only():
+    sc = FakeList()
+    assert kr.folder_only(sc, "['brilduiker', 'wilde zwaan', 'male', 'vogel']",
+                          "cygnus cygnus") == ("cygnus cygnus, male, vogel",
+                                               ["brilduiker", "wilde zwaan"])
+    # a subspecies of the folder species stays; one species twice is not two
+    assert kr.folder_only(sc, "wilde zwaan, cygnus cygnus islandicus, brilduiker",
+                          "cygnus cygnus")[0] == "cygnus cygnus, cygnus cygnus islandicus"
+    assert kr.folder_only(sc, "wilde zwaan, cygnus cygnus, male", "cygnus cygnus") is None
+    # the folder species not named at all: not this case (a misfiling?)
+    assert kr.folder_only(sc, "brilduiker, rallus obsoletus", "cygnus cygnus") is None
+    rows = [("x", "cygnus cygnus", "brilduiker, wilde zwaan", kc.OTHER, "bucephala clangula"),
+            ("y", "cygnus cygnus", "wilde zwaan, brilduiker", kc.OK, "cygnus cygnus")]
+    todo, _ = kr.plan(rows, sc)
+    assert todo == []                                    # only with --two-species
+    todo, _ = kr.plan(rows, sc, two_species=True)
+    assert [t["new"] for t in todo] == ["cygnus cygnus", "cygnus cygnus"]
