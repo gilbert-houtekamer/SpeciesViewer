@@ -95,11 +95,7 @@ def check(master, old: str, new: list[str], trips_root: str = "",
     for s in every:
         r = sp.get(s)
         if s == old:
-            if r is not None and any(_low(r.get(c)) not in ("", "0") for c in
-                                     ("iPictureCollectionCount", "iSpeciesCollectionCount")):
-                say(TODO, f"species.csv still counts pictures for {old} "
-                          f"(pictures {r.get('iPictureCollectionCount')}) → Recount Species Counters")
-            continue
+            continue                     # its counter is checked in 2, against its pictures
         if r is None:
             say(TODO, f"{s}: not in species.csv yet (it comes with its first picture)")
         elif not (r.get("DutchName") or "").strip() and (sc.get(s, {}).get("DutchName") or "").strip():
@@ -110,10 +106,13 @@ def check(master, old: str, new: list[str], trips_root: str = "",
     per = defaultdict(Counter)
     stale_names = defaultdict(int)
     files_of = defaultdict(list)
+    staying = []                         # UPNs of the pictures still on the old species
     for r in _rows(master / ACTIVE / "data_pictures.csv"):
         s = _low(r.get("WetSoortNaam"))
         if s not in every:
             continue
+        if s == old:
+            staying.append(_low(r.get("UniquePictureName")))
         per[s][(r.get("Country") or "").strip() or NO_COUNTRY] += 1
         files_of[s].append((r.get("TargetPath") or "", r.get("Files") or ""))
         if s in new:
@@ -121,12 +120,27 @@ def check(master, old: str, new: list[str], trips_root: str = "",
             for col, src in (("NLSoortNaam", "DutchName"), ("EngSoortNaam", "EnglishName")):
                 if _low(want.get(src)) and _low(r.get(col)) != _low(want.get(src)):
                     stale_names[(s, col)] += 1
-    if per.get(old):
-        say(TODO if new else OK,
-            f"{old} still has {sum(per[old].values())} picture(s): "
-            + ", ".join(f"{c} {n}" for c, n in per[old].most_common()))
+    left_n = sum(per[old].values()) if per.get(old) else 0
+    if left_n:
+        where = ", ".join(f"{c} {n}" for c, n in per[old].most_common())
+        if old in sc:
+            # the old name is still a species: what stays is meant to stay
+            say(OK, f"{old} keeps {left_n} picture(s): {where} — it is still a species")
+        else:
+            say(TODO, f"{old} still has {left_n} picture(s): {where} — and it is no "
+                      f"longer in the species list")
     else:
         say(OK, f"{old}: no pictures left")
+    r = sp.get(old)
+    counted = 0
+    if r is not None:
+        try:
+            counted = int(float(r.get("iPictureCollectionCount") or 0))
+        except ValueError:
+            counted = -1
+    if counted != left_n:
+        say(TODO, f"species.csv counts {counted} picture(s) for {old}, the master has "
+                  f"{left_n} → Recount Species Counters")
     for s in new:
         if not per.get(s):
             say(TODO, f"{s}: no pictures yet")
@@ -188,12 +202,17 @@ def check(master, old: str, new: list[str], trips_root: str = "",
         say(NOTE, f"the master site still has the old species' page folder "
                   f"({web_old[0]}) — no rebuild removes it; harmless once nothing links to it")
     if albums_root and Path(albums_root).is_dir():
-        hits = albums_naming(albums_root, old)
+        found = albums_naming(albums_root, old, staying)
+        hits = [(a, k) for a, k, shows_staying in found if not shows_staying]
+        kept = [a for a, k, shows_staying in found if shows_staying]
+        if kept:
+            say(OK, "album pages that name it show a picture that stays "
+                    f"{old}: {', '.join(kept)}")
         if hits:
             say(TODO, "album pages still name it: "
                       + ", ".join(f"{a} ({n})" for a, n in hits)
                       + " — Master ▸ Rebuild Websites…, albums, with the blogs")
-        else:
+        elif not kept:
             say(OK, "no album page names it")
 
     sec[0] = "6  Trips"
@@ -354,9 +373,11 @@ def fix_lightroom_keywords(paths, old: str, new: str) -> tuple[int, list[str]]:
     return fixed, bad
 
 
-def albums_naming(albums_root, old: str) -> list[tuple[str, int]]:
-    """[(album folder name, pages)] of the albums whose web pages still name
-    `old` — the albums a split must rebuild (with their blogs)."""
+def albums_naming(albums_root, old: str, staying=()) -> list[tuple[str, int, bool]]:
+    """[(album folder name, pages, shows_staying)] of the albums whose web
+    pages still name `old`. shows_staying: one of those pages shows a picture
+    whose UPN is in `staying` (it stays the old species) — then the album names
+    it rightly. The others are what a split must rebuild (with their blogs)."""
     pat = re.compile(re.escape(old).replace(r"\ ", r"(?:\s|%20|_)"), re.I)
     hits = []
     if not albums_root or not Path(albums_root).is_dir():
@@ -365,10 +386,11 @@ def albums_naming(albums_root, old: str) -> list[tuple[str, int]]:
         web = d / "web"
         if not web.is_dir():
             continue
-        pages = [f for f in web.rglob("*.html")
-                 if pat.search(f.read_text(encoding="utf-8", errors="replace"))]
-        if pages:
-            hits.append((d.name, len(pages)))
+        texts = [t for t in (f.read_text(encoding="utf-8", errors="replace").lower()
+                             for f in web.rglob("*.html")) if pat.search(t)]
+        if texts:
+            hits.append((d.name, len(texts),
+                         any(u and u in t for u in staying for t in texts)))
     return hits
 
 

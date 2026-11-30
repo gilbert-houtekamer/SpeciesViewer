@@ -64,3 +64,37 @@ def test_it_finds_what_the_giraffe_split_left(tmp_path, capsys):
 def test_quiet_when_the_split_is_complete(tmp_path):
     _master(tmp_path, alias=False, leftover=False, old_keyword=False)
     assert _run(tmp_path) == 0
+
+
+def test_a_picture_that_stays_on_the_old_species_is_not_a_fault(tmp_path, capsys):
+    # The weaver split: the Gambian ones moved, the Kenyan one stays — the old
+    # name is still a species. Its picture, its counter and the album that shows
+    # it are right; an album naming it WITHOUT showing that picture is not.
+    _master(tmp_path, alias=False, leftover=False, old_keyword=False)
+    a = tmp_path / "metadata" / "active"
+    with open(a / "data_pictures.csv", "a", encoding="utf-8") as f:
+        f.write(f"2025 kenya-k1;giraffa camelopardalis;northern giraffe;noordelijke giraffe;"
+                f"Kenya;{FAM}/giraffa camelopardalis/;['2025 Kenya-K1.ORF']\n")
+    with open(a / "species.csv", "a", encoding="utf-8") as f:
+        f.write("Level.SPECIES;giraffa camelopardalis;noordelijke giraffe;northern giraffe;"
+                "giraffidae;[];1\n")
+    albums = tmp_path / "albums"
+    for name, html in (("kenyadb", 'giraffa camelopardalis <img src="2025 Kenya-K1_DxO.jpg">'),
+                       ("safaridb", '<a href="giraffa%20camelopardalis-nl.html">')):
+        (albums / name / "web").mkdir(parents=True)
+        (albums / name / "web" / "p.html").write_text(html, encoding="utf-8")
+    assert _run(tmp_path, albums=str(albums)) == 1          # only safaridb
+    out = capsys.readouterr().out
+    assert "keeps 1 picture(s): Kenya 1 — it is still a species" in out
+    assert "show a picture that stays giraffa camelopardalis: kenyadb" in out
+    assert "still name it: safaridb (1)" in out
+    assert "species.csv counts" not in out
+
+
+def test_a_wrong_counter_on_the_old_species_is_reported(tmp_path, capsys):
+    _master(tmp_path, alias=False, leftover=False, old_keyword=False)
+    with open(tmp_path / "metadata" / "active" / "species.csv", "a", encoding="utf-8") as f:
+        f.write("Level.SPECIES;giraffa camelopardalis;;;giraffidae;[];5\n")
+    assert _run(tmp_path) == 1
+    assert "species.csv counts 5 picture(s) for giraffa camelopardalis, the master has 0" \
+        in capsys.readouterr().out

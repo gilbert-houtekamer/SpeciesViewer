@@ -123,7 +123,7 @@ class _Web(QThread):
             if not connectivity.publish_reachable():
                 self.done.emit(connectivity.publish_unreachable_msg())
                 return
-            albums = [a for a, _ in ss.albums_naming(get_virttrips_root(), self._old)]
+            albums = [a for a, *_ in ss.albums_naming(get_virttrips_root(), self._old)]
             self.line.emit("Albums to rebuild: " + (", ".join(albums) or "none"))
 
             class Args:
