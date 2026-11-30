@@ -29,6 +29,10 @@ def main(argv=None):
                     help="a species it was split into (repeat)")
     ap.add_argument("--master", help="the master folder (default: from the settings)")
     a = ap.parse_args(argv)
+    try:                                   # a piped Windows console is cp1252
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
     master = Path(a.master or _config.get("master", "masterbiotadatabase",
                                           fallback="").strip().strip('"'))
     if not (master / ss.ACTIVE / "speciescollection.csv").is_file():

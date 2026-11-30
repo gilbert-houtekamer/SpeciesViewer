@@ -342,8 +342,10 @@ def fix_lightroom_keywords(paths, old: str, new: str) -> tuple[int, list[str]]:
     for f, tags in todo.items():
         args = []
         for t, vals in tags.items():
-            args.append(f"-{t}=")
-            args += [f"-{t}+={v}" for v in dict.fromkeys(vals)]
+            # On a list field the FIRST -TAG=v of a command replaces the list
+            # and the next ones add. "-TAG=" then "-TAG+=v" does NOT replace:
+            # ExifTool kept the old name beside the new (giraffe fix, 2026-11-30).
+            args += [f"-{t}={v}" for v in dict.fromkeys(vals)]
         try:
             exiftool_write(f, args)
             fixed += 1

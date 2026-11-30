@@ -64,11 +64,20 @@ def test_lightroom_fields_get_the_new_name_and_are_read_back(tmp_path, monkeypat
     written = []
 
     def fake_write(path, args):
+        # As real ExifTool does on a list field, seen on the giraffe sidecars:
+        # the first non-empty -TAG=v of a command replaces the list, later ones
+        # add; an empty -TAG= followed by -TAG+=v does NOT clear — it adds.
         written.append(args)
         for tag in ("HierarchicalSubject", "WeightedFlatSubject"):
-            vals = [a.split("+=", 1)[1] for a in args if a.startswith(f"-XMP-lr:{tag}+=")]
-            if vals:
-                store[tag] = vals
+            cur = store[tag] if isinstance(store[tag], list) else [store[tag]]
+            replaced = False
+            for a in args:
+                if a.startswith(f"-XMP-lr:{tag}+="):
+                    cur = cur + [a.split("+=", 1)[1]]
+                elif a.startswith(f"-XMP-lr:{tag}=") and a.split("=", 1)[1]:
+                    cur = (cur if replaced else []) + [a.split("=", 1)[1]]
+                    replaced = True
+            store[tag] = cur
     monkeypatch.setattr(ew, "exiftool_write", fake_write)
     assert ss.fix_lightroom_keywords([f, tmp_path / "p1.ORF"], "giraffa camelopardalis",
                                      "giraffa giraffa") == (1, [])
