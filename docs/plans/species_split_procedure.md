@@ -148,10 +148,18 @@ Tanzania → *giraffa tippelskirchi* 18). The check found nine things:
    the count before and after.
 5. **The old page folder** on the site is never removed — no issue (decided).
 
-## Next: Master ▸ Split a Species… (one large window, with progress)
+## Master ▸ Split a Species… (one large window, with progress) — BUILT 2026-11-30
 
-Like Clean Up the Master: the steps down the side, each a dry run first and
-applied after an OK, with a progress bar.
+Like Clean Up the Master: the steps down the side, each a look first and
+applied after an OK, with a progress bar. Code: `gui/species_split_window.py`
+on `engine/species_split.py` (the check, pictures by place, the moves as one
+undo group via `master_mutate.move_picture_to_species`, Lightroom keyword
+fields, name suggestions, the species count). The tool
+`tools/svr_species_split_check.py` runs the same check.
+
+Found while building it: a move to a species NEW to the master left the
+picture's Dutch and English names empty (the giraffe symptom) — the move now
+takes them from the species list.
 
 | Step | What it does |
 |---|---|

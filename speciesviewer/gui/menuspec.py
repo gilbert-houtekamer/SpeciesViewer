@@ -917,6 +917,12 @@ def build_menu_spec(main_window):
         if root:
             RestoreTrashDialog(main_window, root).exec()
 
+    def _open_species_split():
+        from gui.species_split_window import SpeciesSplitWindow
+        root = _config.get("master", "masterbiotadatabase", fallback="").strip().strip('"')
+        if root:
+            SpeciesSplitWindow(main_window, root).exec()
+
     def _open_master_cleanup():
         from gui.master_cleanup import MasterCleanupWindow
         root = _config.get("master", "masterbiotadatabase", fallback="").strip().strip('"')
@@ -2082,6 +2088,16 @@ def build_menu_spec(main_window):
             # Browsing the master by taxonomy / as a flat species index, and the
             # Species Map, live in the Browser menu.
             "Species Without a Website Picture…": no_display_item,
+            # One species becomes two or more (a split), decided by place — the
+            # procedure of docs/plans/species_split_procedure.md, step by step.
+            "Split a Species…": MenuSpec(
+                callback=lambda: _open_species_split(),
+                title="Split a Species…",
+                enabled=has_master,
+                tooltip="Move the pictures of a species that was split to the new "
+                        "species, by country — files, names and keywords — as one "
+                        "action you can undo",
+                showsubdirectory=False),
             # A species move (card menu ▸ Move to another species) is reversible
             # here, newest first. Grey when there is nothing to undo.
             "Undo Last Species Move…": MenuSpec(

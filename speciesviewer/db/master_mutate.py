@@ -852,10 +852,17 @@ def move_picture_to_species(db, master_root, upn: str, target: dict, *,
         if _carries_keyword(fname):
             file_updates[fname]["XMP:Subject"] = new_subject
 
+    # The names: the caller's, else the master's species row, else (a species
+    # new to the master) the species list's — a move to a new species used to
+    # leave both names EMPTY on the picture (the giraffe split, 2026-11-30).
+    names_from = new_rows[-1] if new_rows else {}
+    known_names = known or {}
     picture_fields = {
         "WetSoortNaam": target_sci,
-        "NLSoortNaam": target.get("nl") or "",
-        "EngSoortNaam": target.get("en") or "",
+        "NLSoortNaam": (target.get("nl") or known_names.get("nl")
+                        or names_from.get("DutchName") or ""),
+        "EngSoortNaam": (target.get("en") or known_names.get("en")
+                         or names_from.get("EnglishName") or ""),
         "subject": new_subject,
         "TargetPath": target_rel,
         # The picture's JPG folder is its species folder; a picture without a

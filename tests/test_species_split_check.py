@@ -1,13 +1,8 @@
 """tools/svr_species_split_check.py on a tiny made-up master: it finds what still
 names the old species after a split, and is quiet once nothing does."""
-import importlib.util
 from pathlib import Path
 
-_spec = importlib.util.spec_from_file_location(
-    "svr_species_split_check",
-    Path(__file__).resolve().parents[1] / "tools" / "svr_species_split_check.py")
-chk = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(chk)
+from engine import species_split as ss
 
 H_SC = "Level;ScientificName;DutchName;EnglishName;Up;Leaves;Sequence;SubspeciesOf\n"
 H_SP = "Level;ScientificName;DutchName;EnglishName;Up;Leaves;iPictureCollectionCount\n"
@@ -46,9 +41,9 @@ def _master(root: Path, *, dutch_on_pictures="zuidelijke giraffe", alias=True,
 
 
 def _run(root, albums="", trips=""):
-    rep = chk.Report()
-    chk.check(root, "giraffa camelopardalis", ["giraffa giraffa"], rep, trips, albums)
-    return rep.todo
+    lines = ss.check(root, "giraffa camelopardalis", ["giraffa giraffa"], trips, albums)
+    print(ss.check_text(lines))
+    return sum(1 for _, level, _ in lines if level == ss.TODO)
 
 
 def test_it_finds_what_the_giraffe_split_left(tmp_path, capsys):
@@ -59,8 +54,8 @@ def test_it_finds_what_the_giraffe_split_left(tmp_path, capsys):
     assert _run(tmp_path, albums=str(tmp_path / "albums")) == 6
     out = capsys.readouterr().out
     assert "species.csv has no Dutch name" in out
-    assert "Dutch name on 1 picture row" in out
-    assert "1 file(s) left in the old folder" in out
+    assert "Dutch name on 1 picture row(s) is not the species list" in out
+    assert "1 file(s) in the old folder belong to no picture" in out
     assert "lr:hierarchicalSubject 1" in out
     assert "“giraffe” (en) still means" in out
     assert "safaridb (1)" in out
