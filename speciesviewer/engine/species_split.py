@@ -328,7 +328,8 @@ def fix_lightroom_keywords(paths, old: str, new: str) -> tuple[int, list[str]]:
              if Path(p).suffix.lower() in (".xmp", ".jpg", ".jpeg") and Path(p).exists()]
     if not cands:
         return 0, []
-    want = re.compile(re.escape(old), re.I)
+    # whole words only: "vogel" must not turn "Vogels" into "aves s"
+    want = re.compile(r"(?<!\w)" + re.escape(old) + r"(?!\w)", re.I)
 
     def read(files):
         res = run_exiftool_files(["-j"] + [f"-{t}" for t in LR_TAGS], files)
