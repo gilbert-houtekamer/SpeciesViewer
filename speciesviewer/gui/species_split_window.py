@@ -2,7 +2,8 @@
 
 ONE JOB: lead through the six steps of docs/plans/species_split_procedure.md
 on top of engine.species_split: (1) what is there now, (2) where each picture
-goes, (3) move them, (4) the other names, (5) the websites, (6) check again.
+goes, (3) move them, (4) the other names, (5) the websites — only the pages
+the split touched, (6) check again.
 The window decides nothing itself; the rules are the engine's.
 
 INVARIANTS
@@ -99,6 +100,51 @@ class _Move(QThread):
                 db.close()
 
 
+class _Web(QThread):
+    """Step 5: the websites, for this split only — the master pages of these
+    species, their parents, the all-species pages and count, and the albums
+    whose pages still name the old species (with their blogs). The same code
+    as Master ▸ Rebuild Websites…, scoped (svrRebuildAllWebsites)."""
+    line = pyqtSignal(str)
+    done = pyqtSignal(str)             # "" = success, else what went wrong
+
+    def __init__(self, old, species, parent=None):
+        super().__init__(parent)
+        self._old, self._species = old, species
+
+    def run(self):
+        import contextlib
+        import batch.svrRebuildAllWebsites as sweep
+        import engine.connectivity as connectivity
+        from engine import species_split as ss
+        from gui.rebuild_all_dialog import _LineStream
+        from utils.config import _config
+        try:
+            if not connectivity.publish_reachable():
+                self.done.emit(connectivity.publish_unreachable_msg())
+                return
+            albums = [a for a, _ in ss.albums_naming(get_virttrips_root(), self._old)]
+            self.line.emit("Albums to rebuild: " + (", ".join(albums) or "none"))
+
+            class Args:
+                apply = True
+                blogs = True
+                website = True
+                master = True
+                only = ""
+            Args.albums = bool(albums)
+            Args.album_names = albums
+            Args.only_species = self._species
+            stream = _LineStream(self.line.emit)
+            with contextlib.redirect_stdout(stream):
+                rc = sweep.main(Args(), _config)
+            stream.flush()
+            self.done.emit("" if not rc else "a part failed — see the lines above")
+        except Exception as e:
+            logger.error(f"Split a Species: the website update failed: {e}", exc_info=True)
+            self.done.emit(str(e))
+
+
 class SpeciesSplitWindow(QDialog):
     def __init__(self, parent, master_root: str):
         super().__init__(parent)
@@ -185,6 +231,7 @@ class SpeciesSplitWindow(QDialog):
 
     def _show_step(self, i):
         self._pages.setCurrentIndex(i)
+        self._next_btn.setEnabled(i < len(STEPS) - 1)      # no step after the last
         if i == 1 and self.old:
             self._load_places()
         elif i == 2:
@@ -552,24 +599,76 @@ class SpeciesSplitWindow(QDialog):
         lay = QVBoxLayout(w)
         self._web_text = wrapped("")
         lay.addWidget(self._web_text)
-        b = QPushButton("Rebuild Websites…")
-        b.clicked.connect(self._open_rebuild)
-        lay.addWidget(b)
+        row = QHBoxLayout()
+        self._web_btn = QPushButton("Update the websites for this split…")
+        self._web_btn.clicked.connect(self._ask_web)
+        row.addWidget(self._web_btn)
+        full = QPushButton("Rebuild all websites…")
+        full.setToolTip("Every page of the master and every album — "
+                        "after a change to the page design, not needed for a split")
+        full.clicked.connect(self._open_rebuild)
+        row.addWidget(full)
+        row.addStretch(1)
+        lay.addLayout(row)
         lay.addStretch(1)
         return w
 
+    def _web_species(self) -> list[str]:
+        return [self.old] + [n for n in self.new if n != self.old]
+
     def _describe_web(self):
         before, after = self._count
-        count = (f"Species in the master: {before} → {after}. " if before is not None else "")
+        count = (f"Species in the master: {before} → {after}.\n\n" if before is not None else "")
         albums = [t for s, level, t in self._checks.get(0, []) if t.startswith("album pages")]
+        self._web_btn.setEnabled(bool(self.old and self.new) and not self._busy())
         self._web_text.setText(
-            count + "The website follows only at a rebuild: the new species' pages, the "
-            "family page, the all-species page and its count. Rebuild the master, and "
-            "the albums with the blogs ticked — that is what fixes a blog that linked to "
-            "the old species' page."
-            + (f"\n\nFrom step 1: {albums[0]}" if albums else "")
-            + "\n\nThe old species' page folder stays on the site; nothing links to it "
-              "any more.")
+            count + "The website shows the split only after its pages are made again. "
+            "This makes again only what the split touched:\n"
+            f"• on the master site: the pages of {', '.join(self._web_species())}, "
+            "their family and order pages, the all-species page and its count, and "
+            "the moved pictures;\n"
+            "• the albums whose pages still name the old species, with their blogs "
+            "(that is what fixes a blog that linked to the old species' page)."
+            + (f"\n\nStep 1 found: {albums[0].split(' — ')[0]}" if albums else "")
+            + "\n\nNo master data is changed. The old species' page folder stays on the "
+              "site; nothing links to it any more.")
+
+    def _ask_web(self):
+        if self._busy() or not self._ready():
+            return
+        if QMessageBox.question(
+                self, "Split a Species",
+                "Make the pages of this split again and put them on the website?\n\n"
+                f"Master: {', '.join(self._web_species())}, their family pages and the "
+                "all-species page. Albums: those whose pages still name "
+                f"{self.old}, with their blogs.\n\nThis takes a few minutes; it "
+                "cannot be stopped halfway.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.Yes) != QMessageBox.StandardButton.Yes:
+            return
+        self._t0 = time.time()
+        self._log.appendPlainText("── Updating the websites for this split ──")
+        self._bar.setRange(0, 0)                 # busy, no count known
+        self._bar.setVisible(True)
+        self._status.setText("Updating the websites…")
+        self._web_btn.setEnabled(False)
+        self._run = _Web(self.old, self._web_species(), self)
+        self._run.line.connect(self._log.appendPlainText)
+        self._run.done.connect(self._on_web_done)
+        self._run.start()
+
+    def _on_web_done(self, err):
+        self._bar.setVisible(False)
+        took = round(time.time() - self._t0)
+        took = f"{took // 60} min {took % 60} s" if took >= 60 else f"{took} s"
+        if err:
+            self._status.setText(f"The website update stopped: {err}")
+            self._log.appendPlainText(f"⚠ {err}")
+        else:
+            self._status.setText(f"The websites are up to date for this split ({took}). "
+                                 "Step 6 checks it.")
+            self._log.appendPlainText(f"Websites updated in {took}.")
+        self._web_btn.setEnabled(True)
 
     def _open_rebuild(self):
         from gui.rebuild_all_dialog import RebuildAllWebsitesDialog
@@ -600,6 +699,11 @@ class SpeciesSplitWindow(QDialog):
     def _may_close(self) -> bool:
         if not self._busy():
             return True
+        if isinstance(self._run, _Web):
+            QMessageBox.information(self, "Split a Species",
+                                    "The websites are being updated; that cannot be "
+                                    "stopped halfway. Close the window when it is done.")
+            return False
         if QMessageBox.question(self, "Split a Species",
                                 "Something is still running. Stop it and close?",
                                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,

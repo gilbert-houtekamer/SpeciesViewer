@@ -193,6 +193,14 @@ def main(args, config):
     only = (getattr(args, "only", "") or "").lower()
     if only:
         albums = [a for a in albums if only in Path(a).name.lower()]
+    # An exact list (Split a Species: the albums that name the old species).
+    # Not --only: that matches part of a name, so "costa" took "costarica2" too.
+    names = getattr(args, "album_names", None)
+    if names is not None:
+        want = {n.lower() for n in names}
+        albums = [a for a in albums if Path(a).name.lower() in want]
+    # A master rebuild of these species only (their pages, parents, all-species).
+    only_species = list(getattr(args, "only_species", None) or [])
 
     apply_it = getattr(args, "apply", False)
     do_master = getattr(args, "master", False)
@@ -216,6 +224,9 @@ def main(args, config):
         master_web = config.get('master', 'masterbiotawebroot', fallback='/nature/')
         n = _master_species_count(config)
         how_many = f"all {n} species pages" if n else "every species page"
+        if only_species:
+            how_many = ("the pages of " + ", ".join(only_species)
+                        + ", their family pages")
         print(f"{chr(10) if album_scope else ''}Re-rendering {how_many} of the master "
               f"and copying them to {master_web}, together with the all-species "
               f"overviews and the stylesheet.")
@@ -263,7 +274,9 @@ def main(args, config):
                 "base_url": config.get("websettings", "base_url", fallback=""),
             }
             m0 = time.time()
-            mod.main(_Args(), mcfg)
+            margs = _Args()
+            margs.only_species = only_species
+            mod.main(margs, mcfg)
             print(f"  master finished in {_hms(time.time() - m0)}")
             ok.append("(master)")
         except Exception as e:

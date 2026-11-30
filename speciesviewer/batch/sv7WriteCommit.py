@@ -222,7 +222,7 @@ def putRecursiveTreeWeb(MyProject, config):
 
     return
 
-def putAllPictures(MyProject, config):
+def putAllPictures(MyProject, config, folders=None):
     """Publish every JPG of the master's biota/ tree to the same path on the site.
 
     A normal build publishes a full-size JPG only in the run that adds it; after
@@ -230,30 +230,39 @@ def putAllPictures(MyProject, config):
     again. When the tree itself changes (ch.6: a species-list conversion moves
     folders) the site still has the pictures at their OLD paths only. This sends
     each one once to its current path; the upload cache skips any file already
-    there, so a second run costs nothing. Old copies are not deleted here."""
+    there, so a second run costs nothing. Old copies are not deleted here.
+
+    `folders` (paths relative to the master, e.g. a species' TargetPath) limits
+    it to those folders — a rebuild of a few species walks only theirs."""
+    root = MyProject.getRepositoryPath()
+    tops = ([os.path.join(root, f.replace('/', os.sep)) for f in folders]
+            if folders is not None else [os.path.join(root, 'biota')])
+    tops = [t for t in tops if os.path.isdir(t)]
+    if not tops:
+        return 0
     password = config.get("websettings", "Sftppwd").strip("'")
     sftp = engine.sftplib.open_site(password=password)
     location_cache = os.path.join(MyProject.getRepositoryPath(), 'admin/FTPcache.json')
     sftp.openFTPCache(location_cache)
     sftp.connect()
-    root = MyProject.getRepositoryPath()
     toweb = sftp.remotePrefix() + MyProject.getBiotaWebRoot()
     sent = skipped = 0
     try:
-        for dirpath, dirs, files in os.walk(os.path.join(root, 'biota')):
-            dirs[:] = [d for d in dirs if not d.startswith('.')]
-            for f in files:
-                if not f.lower().endswith('.jpg'):
-                    continue
-                local = os.path.join(dirpath, f)
-                remote = toweb + os.path.relpath(local, root).replace('\\', '/')
-                # both publishers: True = already there (skipped), False = sent
-                if sftp.cachedUpload(local, remote, preserve_mtime=True):
-                    skipped += 1
-                else:
-                    sent += 1
-                    if sent % 250 == 0:
-                        logger.info(f"  pictures published: {sent}…")
+        for top in tops:
+            for dirpath, dirs, files in os.walk(top):
+                dirs[:] = [d for d in dirs if not d.startswith('.')]
+                for f in files:
+                    if not f.lower().endswith('.jpg'):
+                        continue
+                    local = os.path.join(dirpath, f)
+                    remote = toweb + os.path.relpath(local, root).replace('\\', '/')
+                    # both publishers: True = already there (skipped), False = sent
+                    if sftp.cachedUpload(local, remote, preserve_mtime=True):
+                        skipped += 1
+                    else:
+                        sent += 1
+                        if sent % 250 == 0:
+                            logger.info(f"  pictures published: {sent}…")
     finally:
         sftp.closeFTPCache(location_cache)
         sftp.disconnect()

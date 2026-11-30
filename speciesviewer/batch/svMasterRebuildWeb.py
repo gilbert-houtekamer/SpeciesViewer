@@ -61,8 +61,77 @@ from utils.runtime_files import svconfig_path
 logger = logging.getLogger("speciesviewer")
 
 
+PARTIAL = "master_partial"      # the staging tree of a rebuild of a few species
+
+
+def _has_pictures(s) -> bool:
+    return (int(s.get('iPicturesWithJPGsThisRun', 0) or 0)
+            + int(s.get('iPicturesWithJPGsCollection', 0) or 0)) > 0
+
+
+def touched_pages(species_dict, files_dict, scis):
+    """The pages a change to `scis` touches: (taxa, species).
+
+    species = those of `scis` that a full rebuild would give a page (pictures,
+    and a JPG of its list really in the files — makeWebDirectories' own test).
+    taxa = every ancestor of ANY of `scis` up to 'biota', each once, that a full
+    rebuild renders (it has pictures) — the old species' family too, even when
+    the old species itself has no page any more: its list lost a member."""
+    species, taxa, seen = [], [], set()
+    for sci in scis:
+        s = species_dict.get(sci)
+        if s is None:
+            continue
+        if (s.get('Level') == Level.SPECIES and _has_pictures(s)
+                and any(os.path.basename(j) in files_dict for j in s.get('JPGmap') or [])):
+            species.append(sci)
+        up = s.get('Up') or ""
+        while up and up in species_dict and up not in seen:
+            seen.add(up)
+            if _has_pictures(species_dict[up]):
+                taxa.append(up)
+            nxt = species_dict[up].get('Up') or ""
+            up = "" if nxt == up else nxt
+    return taxa, species
+
+
+def _clear_partial_stage(MyProject):
+    """Empty this build's OWN staging tree (metadata/review/master_partial/frozen:
+    HTML rendered by the previous partial build, nothing else), so the upload,
+    which ships the whole tree, ships only the pages of this build."""
+    import shutil
+    frozen = MyProject.ReviewFrozen()
+    if os.path.basename(os.path.dirname(frozen)) == PARTIAL and os.path.isdir(frozen):
+        shutil.rmtree(frozen)
+
+
+def _render_partial(MyProject, only):
+    """Render the pages `only` touches, with the full rebuild's own functions,
+    into the staging tree; then the all-species pages and the intro."""
+    sd = MyProject.sp.species_dict
+    taxa, species = touched_pages(sd, MyProject.files_dict, only)
+    logger.info(f"MasterRebuildWeb: {len(species)} species page(s) and {len(taxa)} "
+                f"parent page(s) for {', '.join(only)}.")
+    MyProject.setAllOrNew('New')
+    MyProject.force_all = True          # as a full rebuild: hasWebPage() reads it
+    for language in ('nl', 'en'):
+        MyProject.setLanguage(language)
+        for t in taxa:
+            MyProject.makeWebLevel(sd[t], 'New')
+        for s in species:
+            MyProject.makeSpeciesWebDirectory(s, 'New')
+        MyProject.makeAllSpeciesPage('biota', language)
+    makeIntroPages(MyProject)
+    return [sd[s].get('TargetPath', '') for s in species if sd[s].get('TargetPath')]
+
+
 def main(args, config):
     starttime = time.time()
+    # A rebuild of a few species (after Split a Species): their pages, their
+    # parents' pages, the all-species pages. Same render and upload code as
+    # the full rebuild, so the pages are the same.
+    only = [s.strip().lower() for s in (getattr(args, "only_species", None) or [])
+            if s and s.strip()]
 
     MyProject = engine.projectlib.Project(config.get("repository", "BiotaDatabase"),
                                           config.get("project", "PictureDirectory"),
@@ -74,7 +143,7 @@ def main(args, config):
     # trip's name (PictureDirectory stem), which would land the rebuilt pages under
     # review/<trip>/. Pin a dedicated name so the local frozen tree is isolated at
     # <master>/metadata/review/master_rebuild/frozen.
-    MyProject.projectName = "master_rebuild"
+    MyProject.projectName = PARTIAL if only else "master_rebuild"
 
     sc = engine.speciesclassification.SpeciesClassification(MyProject)
     MyProject.registerSpeciesClassification(sc)
@@ -90,6 +159,23 @@ def main(args, config):
     if 'biota' not in MyProject.sp.species_dict:
         logger.info("MasterRebuildWeb: no recognized species — nothing to rebuild.")
         return engine.statemachine.nothing_to_do("no species — nothing to rebuild.")
+
+    if only:
+        _clear_partial_stage(MyProject)
+        saveSkipJPGs = MyProject.getSkipJPGs()
+        MyProject.setSkipJPGs(True)
+        try:
+            folders = _render_partial(MyProject, only)
+        finally:
+            MyProject.setSkipJPGs(saveSkipJPGs)
+        logger.info(f"MasterRebuildWeb: rendered in {time.time() - starttime:.1f}s.")
+        if getattr(args, "upload", True):
+            sv7WriteCommit.putRecursiveTreeWeb(MyProject, config)
+            # the full-size pictures of these species only, at their place now
+            sv7WriteCommit.putAllPictures(MyProject, config, folders=folders)
+        logger.info(f"✅ MasterRebuildWeb ({len(only)} species) complete in "
+                    f"{time.time() - starttime:.1f}s.")
+        return "Successfully run."
 
     # HTML-only: do not copy full-size JPGs into frozen (they already exist on
     # the server; the small-JPG resize/upload in putRecursiveTreeWeb still runs

@@ -187,17 +187,8 @@ def check(master, old: str, new: list[str], trips_root: str = "",
     if web_old:
         say(NOTE, f"the master site still has the old species' page folder "
                   f"({web_old[0]}) — no rebuild removes it; harmless once nothing links to it")
-    pat = re.compile(re.escape(old).replace(r"\ ", r"(?:\s|%20|_)"), re.I)
     if albums_root and Path(albums_root).is_dir():
-        hits = []
-        for d in sorted(Path(albums_root).iterdir()):
-            web = d / "web"
-            if not web.is_dir():
-                continue
-            pages = [f for f in web.rglob("*.html")
-                     if pat.search(f.read_text(encoding="utf-8", errors="replace"))]
-            if pages:
-                hits.append((d.name, len(pages)))
+        hits = albums_naming(albums_root, old)
         if hits:
             say(TODO, "album pages still name it: "
                       + ", ".join(f"{a} ({n})" for a, n in hits)
@@ -361,6 +352,24 @@ def fix_lightroom_keywords(paths, old: str, new: str) -> tuple[int, list[str]]:
                     bad.append(Path(f).name)
                     fixed -= 1
     return fixed, bad
+
+
+def albums_naming(albums_root, old: str) -> list[tuple[str, int]]:
+    """[(album folder name, pages)] of the albums whose web pages still name
+    `old` — the albums a split must rebuild (with their blogs)."""
+    pat = re.compile(re.escape(old).replace(r"\ ", r"(?:\s|%20|_)"), re.I)
+    hits = []
+    if not albums_root or not Path(albums_root).is_dir():
+        return hits
+    for d in sorted(Path(albums_root).iterdir()):
+        web = d / "web"
+        if not web.is_dir():
+            continue
+        pages = [f for f in web.rglob("*.html")
+                 if pat.search(f.read_text(encoding="utf-8", errors="replace"))]
+        if pages:
+            hits.append((d.name, len(pages)))
+    return hits
 
 
 # ── 4 — the other names ─────────────────────────────────────────────────────

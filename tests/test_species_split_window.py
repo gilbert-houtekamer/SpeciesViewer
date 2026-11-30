@@ -33,6 +33,17 @@ def test_window_plans_the_moves(master, monkeypatch):  # noqa: F811
     assert "1 → larus argentatus" in w._where_sum.text() and "1 stay" in w._where_sum.text()
     w._steps.setCurrentRow(2)
     assert "1 picture(s) will move" in w._move_text.text()
+    # step 5: the update for THIS split — the old species and the new ones
+    w._steps.setCurrentRow(4)
+    assert w._web_species() == ["larus fuscus", "larus argentatus", "rynchops niger"]
+    assert w._web_btn.isEnabled()
+    assert "larus fuscus, larus argentatus, rynchops niger" in w._web_text.text()
+    # the last step has no next step; going back enables it again
+    assert w._next_btn.isEnabled()
+    w._steps.setCurrentRow(5)
+    assert not w._next_btn.isEnabled()
+    w._steps.setCurrentRow(3)
+    assert w._next_btn.isEnabled()
     w.close()
     import traceback
     assert not errors, "".join(traceback.format_exception(*errors[0]))

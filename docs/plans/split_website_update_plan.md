@@ -1,7 +1,17 @@
 # Split a Species, step 5 — update only what the split touched (plan A)
 
-*Written 2026-11-30. Status: PLAN, not built. Belongs to
+*Written 2026-11-30. Status: BUILT 2026-11-30, awaiting the test. Belongs to
 [species_split_procedure.md](species_split_procedure.md).*
+
+**As built:** `svMasterRebuildWeb.main` takes `only_species` (`touched_pages`,
+`_render_partial`, staging tree `metadata/review/master_partial/frozen`,
+emptied before each run) and `putAllPictures(folders=…)`;
+`svrRebuildAllWebsites` takes `album_names` (exact) and passes `only_species`;
+`species_split.albums_naming`; step 5's "Update the websites for this split…"
+(`_Web` worker). Checked on the real master: the giraffe pages (2 species,
+6 parents, all-species page) rendered in 3.4 s, **byte-identical** to the full
+rebuild's. The old species' own page is skipped when no picture stayed (open
+question 1: skip).
 
 ## Why
 
