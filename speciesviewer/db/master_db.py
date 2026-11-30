@@ -1924,6 +1924,54 @@ class MasterDB:
         logger.debug(f"master: set provenance on {len(present)} picture(s).")
         return len(present)
 
+    PICTURE_NAME_COLUMNS = ("NLSoortNaam", "EngSoortNaam")
+    SPECIES_NAME_COLUMNS = ("DutchName", "EnglishName")
+
+    def apply_species_names(self, pictures: dict, species: dict) -> tuple[int, int]:
+        """Set the COPIES of the Dutch and English species names: on picture rows
+        {upn: {NLSoortNaam/EngSoortNaam: name}} and species rows {sci:
+        {DutchName/EnglishName: name}}. The species list (speciescollection.csv)
+        is the truth; these copies are what the pages read, and a name edited in
+        the list never reached them (2026-11-30: 2,065 pictures in 83 species —
+        engine/species_name_copies.py works out which).
+
+        ONE journal entry for the whole batch. Only these four name columns are
+        writable here, so a caller cannot change a species or a counter; rows the
+        master lacks are skipped. Returns (pictures, species) set."""
+        pics = {u: {k: v for k, v in (f or {}).items() if k in self.PICTURE_NAME_COLUMNS}
+                for u, f in (pictures or {}).items()}
+        pics = {u: f for u, f in pics.items() if u and f}
+        spec = {s: {k: v for k, v in (f or {}).items() if k in self.SPECIES_NAME_COLUMNS}
+                for s, f in (species or {}).items()}
+        spec = {s: f for s, f in spec.items() if s and f}
+        con = self._connect()
+        pics = {u: f for u, f in pics.items() if con.execute(
+            'SELECT 1 FROM pictures WHERE "UniquePictureName"=?', (u,)).fetchone()}
+        try:
+            spec = {s: f for s, f in spec.items() if con.execute(
+                'SELECT 1 FROM species WHERE "ScientificName"=?', (s,)).fetchone()}
+        except sqlite3.OperationalError:      # a master without species.csv
+            spec = {}
+        if not pics and not spec:
+            return 0, 0
+        entry = {"op": "species_names", "ts": time.time()}
+        if pics:
+            entry["pictures"] = pics
+        if spec:
+            entry["species"] = spec
+        with self._append_lock:
+            entry["seq"] = self._next_seq()
+            self._append_jsonl(entry)
+        with con:
+            for upn, fields in pics.items():
+                self._set_picture_fields(con, upn, fields)
+            for sci, fields in spec.items():
+                self._set_species_fields(con, sci, fields)
+        MasterCheckpointWorker.get(self.master_root).notify()
+        logger.debug(f"master: species names on {len(pics)} picture(s), "
+                     f"{len(spec)} species.")
+        return len(pics), len(spec)
+
     def pictures_missing_place_or_provenance(self, from_date=None,
                                              to_date=None) -> list[dict]:
         """Master pictures carrying a coordinate whose place name OR provenance flag

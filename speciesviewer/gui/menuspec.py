@@ -451,6 +451,43 @@ def build_menu_spec(main_window):
     )
     publish_day.callback = lambda: PublishDayDialog(main_window, publish_day).exec()
 
+    def _update_master_name_copies(master_db, changed):
+        """After Edit Species List: the edited species' Dutch/English names onto
+        the master's picture rows and species.csv (engine.species_name_copies) —
+        asked first, with the count. Before 2026-11-30 they never followed."""
+        from db.master_db import MasterDB
+        from engine import species_name_copies as snc
+        db = MasterDB(master_db)
+        try:
+            db.ensure_fresh()
+            p = snc.plan(db, master_db, only=changed)
+            if not p["pictures"] and not p["species"]:
+                return
+            lines = [f"• {sci}: “{old or '—'}” → “{new}” ({n} pictures)"
+                     for sci, col, old, new, n in p["changes"][:8]]
+            more = len(p["changes"]) - len(lines)
+            if QMessageBox.question(
+                    main_window, "Edit Species List",
+                    f"The names you changed are also on {snc.summary(p)} in your "
+                    f"master — that is what the website shows. Change them there too?"
+                    f"\n\n" + "\n".join(lines) + (f"\n… and {more} more" if more > 0 else "")
+                    + "\n\nThe pages show the new names after the next website rebuild.",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.Yes) != QMessageBox.StandardButton.Yes:
+                return
+            n_pic, n_sp = snc.apply(db, p)
+            logger.info(f"Species names: changed on {n_pic:,} picture(s) and {n_sp:,} "
+                        f"species in the master. The website shows them after a rebuild "
+                        f"(Master ▸ Rebuild Websites…).")
+        except Exception as e:
+            logger.warning(f"Could not update the species names in the master: {e}",
+                           exc_info=True)
+            QMessageBox.warning(main_window, "Edit Species List",
+                                f"The species list is saved, but the names on the master's "
+                                f"pictures could not be changed:\n\n{e}")
+        finally:
+            db.close()
+
     # ONE species list. It used to be two entries on two files — "Edit Trip
     # Species List" and the master's "Edit Species List" — and which one you
     # happened to open decided who saw the correction. Now the shared master
@@ -488,6 +525,11 @@ def build_menu_spec(main_window):
                     appendRowsToSpeciesCollection(trip_csv, rows)
                 except Exception as e:
                     logger.warning(f"Could not mirror species names into the trip: {e}")
+
+        # The names are also COPIED onto the master's pictures and species rows,
+        # which is what the pages read — bring the edited ones along.
+        if master_db and changed:
+            _update_master_name_copies(master_db, changed)
 
         # A name change → offer to re-summarize all days so it reaches the
         # pipeline (see MainWindow.rerun_summary_all_days).

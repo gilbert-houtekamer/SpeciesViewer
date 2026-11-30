@@ -1680,10 +1680,12 @@ class MainWindow(QMainWindow):
         # submenus recursively rather than only the top level (a plain .get here
         # returned None once the step was demoted into Advanced — this re-run was
         # silently a no-op).
-        spec_obj = self._find_trip_menu_spec("Write Summary")
-        if not spec_obj or not spec_obj.get_batch_parms():
-            return
-        module_called = spec_obj.get_batch_parms()["module_called"]
+        # The step itself, not its menu entry: the entry moved twice (Trips ▸
+        # Advanced ▸ Legacy, then Developer Tools ▸ Legacy Steps — only there
+        # with debug on), and each time this re-run quietly did nothing after the
+        # user's Yes (again 2026-11-30).
+        import batch.sv3WritePictures
+        module_called = batch.sv3WritePictures.main
 
         day_steps = []
         for day_str in eligible:
