@@ -740,13 +740,20 @@ class DayAiDialog(QDialog):
         write_btn.setText("Write")
         close_btn = bb.button(QDialogButtonBox.StandardButton.Cancel)
         bar = QProgressBar()
+        keep = bar.sizePolicy()           # room for the bar from the start, so showing
+        keep.setRetainSizeWhenHidden(True)    # it never squeezes the text above
+        bar.setSizePolicy(keep)
         bar.hide()
         status = QLabel("")
         status.setWordWrap(True)
+        status.setMinimumHeight(2 * status.fontMetrics().lineSpacing())
         lay.addWidget(bar)
         lay.addWidget(status)
         lay.addWidget(bb)
         bb.rejected.connect(dlg.reject)
+        from PyQt6.QtWidgets import QLayout
+        lay.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)   # never smaller than its text
+        dlg.setMinimumWidth(dlg.fontMetrics().horizontalAdvance("M") * 42)
 
         def write():
             n_names = dict(names if cb_names.isChecked() else {})

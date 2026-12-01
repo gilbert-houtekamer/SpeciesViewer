@@ -865,7 +865,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                 out[name] = 0
         dt = _time.perf_counter() - _t0
         if dt > 0.05:
-            logger.info("_colour_counts: %.2f s over 6×%d keys", dt, len(coll.all_keys()))
+            logger.debug("_colour_counts: %.2f s over 6×%d keys", dt, len(coll.all_keys()))
         return out
 
     def _init_start_subset(self):
