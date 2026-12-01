@@ -307,6 +307,25 @@ def test_a_sitting_takes_one_name_by_vote():
     assert leaders[1]["names"][1]["sci"] == "B b"      # its own guess kept below
 
 
+def test_a_sure_name_is_never_outvoted():
+    """Polder 2026-11-23: two 98 % buzzards, then two 99 % herons and a 99 %
+    lapwing, all looking alike (far-off birds on one field). Each keeps its own
+    name; an unsure pose beside the herons still follows them."""
+    t0 = datetime(2026, 11, 23, 13, 26, 0)
+    def lead(i, sci, prob):
+        return {"time": t0 + timedelta(seconds=20 * i),
+                "names": [{"sci": sci, "name": sci, "prob": prob, "how": "exact"}]}
+    leaders = [lead(0, "Buteo buteo", 0.981), lead(1, "Buteo buteo", 0.986),
+               lead(2, "Ardea cinerea", 0.994), lead(3, "Ardea cinerea", 0.996),
+               lead(4, "Ardea alba", 0.40), lead(5, "Vanellus vanellus", 0.994)]
+    v = [1.0, 0.0]
+    changed = day_ai.vote_sittings(leaders, [v] * 6)
+    assert [l["names"][0]["sci"] for l in leaders] == [
+        "Buteo buteo", "Buteo buteo", "Ardea cinerea", "Ardea cinerea", "Ardea cinerea",
+        "Vanellus vanellus"]
+    assert changed == 1
+
+
 def test_no_vote_across_a_long_gap():
     t0 = datetime(2024, 6, 25, 8, 0, 0)
     a = {"time": t0, "names": [{"sci": "A a", "prob": 0.9}]}

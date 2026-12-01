@@ -304,6 +304,7 @@ def still_leaders(pics: list[dict], s: DaySettings | None = None) -> list[dict]:
 
 
 ALIKE = 0.85    # cosine of two poses' animal vectors: the same animal (calibrated below)
+SURE = 0.95     # a name this certain is never outvoted, and two such names split a sitting
 
 
 def vote_sittings(leaders: list[dict], vecs: list) -> int:
@@ -316,11 +317,20 @@ def vote_sittings(leaders: list[dict], vecs: list) -> int:
     775 neighbours of which 0.9 % two species, catches 89 % of same-species
     neighbours; the right-rate hardly moves (82.3 → 82.5 %) — it makes a
     sitting consistent, it does not make the AI cleverer.
+    A SURE name (>= SURE) is never changed, and two neighbours each SURE of a
+    different species are two animals — the sitting splits there (GH 2026-12-01,
+    polder 2026-11-23: far-off birds on one field look alike at 0.85-0.87, and
+    two 98 % buzzards and a 99 % lapwing were outvoted into grey herons).
     Returns how many poses changed name."""
     import numpy as np
     n = len(leaders)
     unit = [None if v is None else np.asarray(v, np.float32) / (np.linalg.norm(v) or 1.0)
             for v in vecs]
+
+    def sure(ld):
+        nm = ld.get("names") or []
+        return (nm[0].get("sci") or "").lower() if nm and nm[0]["prob"] >= SURE else ""
+
     sittings, cur = [], [0] if n else []
     for i in range(1, n):
         a, b = leaders[i - 1], leaders[i]
@@ -328,7 +338,8 @@ def vote_sittings(leaders: list[dict], vecs: list) -> int:
                 and abs((b["time"] - a["time"]).total_seconds()) <= JOIN_GAP)
         alike = (unit[i - 1] is not None and unit[i] is not None
                  and float(unit[i - 1] @ unit[i]) >= ALIKE)
-        if near and alike:
+        two = sure(a) and sure(b) and sure(a) != sure(b)
+        if near and alike and not two:
             cur.append(i)
         else:
             sittings.append(cur)
@@ -354,7 +365,7 @@ def vote_sittings(leaders: list[dict], vecs: list) -> int:
         win = max(tally, key=tally.get)
         for i in sit:
             nm = leaders[i].get("names") or []
-            if nm and (nm[0].get("sci") or "").lower() != win:
+            if nm and (nm[0].get("sci") or "").lower() != win and nm[0]["prob"] < SURE:
                 leaders[i]["names"] = [dict(best[win])] + [
                     x for x in nm if (x.get("sci") or "").lower() != win]
                 changed += 1
