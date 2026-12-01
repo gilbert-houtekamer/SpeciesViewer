@@ -127,14 +127,25 @@ sources, each under the **Creative Commons Attribution 4.0** licence (CC BY 4.0)
 **eBird** (Cornell Lab of Ornithology, `api.ebird.org`) — the bird list per country the AI
 chooses its names from; needs your own eBird key.
 
+**iNaturalist** (`api.inaturalist.org`) — for the AI, the species of the other groups
+(mammals, insects, plants, …) observed in a country. Observation data are shared by the
+iNaturalist community under the licences each observer chose.
+
 **The AI models** — an optional download (*File ▸ Settings ▸ AI Models…*) from
 `houtekamer.com/speciesviewer/ai/`, not inside the program:
 - **MegaDetector v5a** (Microsoft AI for Good Lab), MIT licence — where the animal is.
 - **BioCLIP 2** (Imageomics Institute), MIT licence — what it is.
 - the species names and taxonomy of **TreeOfLife-200M** (Imageomics Institute), CC0 1.0.
+  Its English names come from the vernacular names of the **GBIF Backbone Taxonomy**
+  (GBIF Secretariat, doi:10.15468/39omei), CC BY 4.0.
 
 Both models are converted to ONNX at 16 bit (half precision), and so are the name vectors. A
 `NOTICE.txt` with these licences comes with the download.
+
+BioCLIP 2 is described in: Gu, J. et al. (2025), *BioCLIP 2: Emergent Properties from
+Scaling Hierarchical Contrastive Learning*, NeurIPS 2025, arXiv:2505.23883. MegaDetector in:
+Beery, S., Morris, D. & Yang, S. (2019), *Efficient Pipeline for Camera Trap Image Review*,
+arXiv:1907.06772.
 
 **Google Translate**, reached through `deep-translator` — for translating blog text between
 Dutch and English.

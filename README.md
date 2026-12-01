@@ -7,8 +7,9 @@
 <p align="center"><em>Organize species. Explore collections. Bring biodiversity to life.</em></p>
 
 > [!NOTE]
-> **SpeciesViewer 0.4 is a beta.** It does real work every day for its author, and it is ready
-> for others to try. Expect rough edges, and please tell us about them — feedback is what this
+> **SpeciesViewer 0.6 is a beta.** It does real work every day for its author, and it is ready
+> for others to try. New in 0.6: an AI that culls and names — see
+> [What's new](docs/release_notes.md). Expect rough edges, and please tell us about them — feedback is what this
 > beta is for. See [Questions, ideas and contributions](#questions-ideas-and-contributions).
 
 SpeciesViewer is a desktop program for nature photographers who think in **species**, not in
@@ -39,6 +40,9 @@ lists. There is no database to install, and no database upgrade with a new versi
 
 - **From card to keepers.** Read a memory card, cull with colour labels and ratings, and name
   the species in each picture — RAW, HEIC and JPG, with the camera's own preview for speed.
+- **An AI that helps cull and name** *(optional)*. It suggests which pictures of a day could
+  go and names the species in the rest, from your country's species list. It runs on your
+  own computer; you check and accept.
 - **One collection that lasts.** The *master* holds the best pictures of every species you have
   photographed, with their date, place and rating. Adding a day or a trip updates it; a better
   picture replaces a weaker one.

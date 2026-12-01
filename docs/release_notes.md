@@ -1,0 +1,75 @@
+# What's new in SpeciesViewer
+
+## 0.6.0 — December 2026
+
+The AI release: SpeciesViewer can now look at a day of pictures for you, say which ones
+could go, and name the species in the ones that stay. The AI runs on your own computer,
+also without internet; nothing about your pictures is sent anywhere.
+
+### The AI (optional)
+
+- **Get it once** in *File ▸ Settings ▸ AI Models…*: a download of about 2.3 GB that
+  carries on where it stopped if the connection breaks. Without it everything works as
+  before.
+- **AI… for a whole day** in culling: it marks the pictures that are out of focus, cut off,
+  too small or show no animal, suggests the best picture of each species per encounter
+  (Yellow), and names the species in every pose. You look it over, change what you
+  disagree with, and **Accept**. Undo puts everything back.
+- **Names from your country's list.** The AI only chooses among the species of the
+  picture's country: birds from eBird (needs a free eBird key), other groups — mammals,
+  butterflies, dragonflies, plants and more — from iNaturalist. Tick the groups you
+  photograph in *Settings ▸ AI species lists*.
+- **During the card read.** Read SD Card can run the AI on each day while it copies the
+  next, and open the pictures with the AI's suggestion ready to accept.
+- **AI: name a part** — draw a square around an animal and the AI names just that.
+- **Sharpness tab** in the Editor: where the animal is, how sharp it is, and the AI's three
+  best guesses. Nikon pictures also show the focus point.
+- **Clean Up the Master…** — the same suggestion for every species in your collection:
+  which pictures could go, with your own say per picture.
+- **AI…** also in the Trip and Album Species Viewers.
+
+### Species names
+
+- **Split a Species…** (Master menu): when one species becomes two, move its pictures by
+  place, keyword or other name, check the result, and update only the web pages involved.
+- **Move to another species** now also fixes the keyword fields Lightroom keeps, and Undo
+  puts them back. Pictures with JPGs can be moved too.
+- **Type a short genus**: "D. jimela" finds *Damaliscus jimela*.
+- **Uncertain identifications**: mark a picture *probable* or *possible*; only certain
+  pictures count as a species seen. Group names such as "Oplurus sp." are allowed.
+- **Local names**: remember a guide's local name as another name for a species.
+- **Other Species Names…** shows, filters, adds and removes the extra names of a species.
+- Typing any name — Dutch, English or scientific — finds the species in every species
+  picker.
+
+### Trips, albums and the master
+
+- **Export Trip** and **Import Trip** — take a trip to another computer and bring it home.
+- **Check the Master…** — every repair in one window, with a report first.
+- **Master Trash…**, **Empty Master Trash…** and **Days ▸ Trash…** — see and restore what
+  was deleted before it goes for good.
+- **Place and time fixes**: remove a wrong GPS position, set a date for pictures without
+  one, move pictures to another day of the trip, place master pictures on the map.
+- **Albums**: count species, choose pictures and a picture per day for the blog, and make
+  the banner inside SpeciesViewer.
+- **Wikipedia on the species page** of the website: text, range map and IUCN status.
+- **Countries** appear in your own language everywhere.
+- **Map** in a window of its own.
+- **Help ▸ Reference Manual** (F1).
+
+### Fixes worth knowing
+
+- The camera-clock warning after a card read no longer mistakes summer time for a time zone.
+- Translations of blog texts are remembered once per computer and requested at a steady
+  pace, so a website rebuild no longer leaves texts untranslated.
+- Saving the species list can no longer empty it.
+- An error inside one window no longer closes SpeciesViewer.
+- Every day of a multi-day card shows in the Trip Overview right after the read.
+- Pictures whose preview Capture NX replaced are shown correctly again.
+
+The licences of the AI models and the services they use are in [NOTICE.md](../NOTICE.md).
+
+## 0.5.0 — October 2026
+
+The second public beta: a website on your own computer as well as on a server, multiple
+masters, the Setup Checklist, and the fixes from a release test on a clean computer.

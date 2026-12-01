@@ -42,18 +42,24 @@ REPLACES = ["megadetector_v5a.onnx", "bioclip2_image.onnx"]   # v1's models
 NOTICE = """SpeciesViewer — the optional AI models
 
 megadetector_v5a_fp16.onnx
-  MegaDetector v5a (Microsoft AI for Good Lab), MIT licence.
+  MegaDetector v5a (Microsoft AI for Good Lab), MIT licence,
+  Copyright (c) Microsoft Corporation.
   https://github.com/agentmorris/MegaDetector — converted to ONNX, 16 bit.
+  Beery, Morris & Yang (2019), Efficient Pipeline for Camera Trap Image
+  Review, arXiv:1907.06772.
 
 bioclip2_image_fp16.onnx, bioclip2.json
-  BioCLIP 2 (Imageomics Institute), MIT licence.
-  https://huggingface.co/imageomics/bioclip-2 — the image encoder, converted to
-  ONNX, 16 bit.
+  BioCLIP 2 (Imageomics Institute), MIT licence, Copyright (c) the BioCLIP 2
+  authors. https://huggingface.co/imageomics/bioclip-2 — the image encoder,
+  converted to ONNX, 16 bit. Gu et al. (2025), BioCLIP 2: Emergent Properties
+  from Scaling Hierarchical Contrastive Learning, NeurIPS 2025, arXiv:2505.23883.
 
 bioclip2_names.npy, bioclip2_names.json
   BioCLIP 2's text vectors for the species names of TreeOfLife-200M
   (names and taxonomy: CC0 1.0), stored at half precision.
   https://huggingface.co/datasets/imageomics/TreeOfLife-200M
+  The English names come from the vernacular names of the GBIF Backbone
+  Taxonomy, GBIF Secretariat, doi:10.15468/39omei, CC BY 4.0.
 
 The MIT licence: Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation files (the
