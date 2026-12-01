@@ -611,10 +611,13 @@ class MasterCardMenuMixin:
         combo.addItems(names)
         combo.setCurrentIndex(-1)
         combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
-        combo.lineEdit().setPlaceholderText("Type a Dutch, English or scientific name…")
-        completer = QCompleter(names, dlg)
-        completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        completer.setFilterMode(Qt.MatchFlag.MatchContains)
+        combo.lineEdit().setPlaceholderText(
+            "Type a Dutch, English or scientific name (or D. jimela)…")
+        from gui.widgets import ShortGenusCompleter
+        own_sci = ((getattr(getattr(self, "_collection", None), "_master_upn", {}) or {})
+                   .get(upn_key, {}).get("WetSoortNaam") or "")
+        completer = ShortGenusCompleter(               # "a. acuta" shows anas acuta
+            names, (t.get("sci") or "" for t in targets), lambda: own_sci, dlg)
         completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
         combo.setCompleter(completer)
         lay.addWidget(combo)
@@ -628,6 +631,16 @@ class MasterCardMenuMixin:
             return None
         chosen = combo.currentText().strip()
         row = name_to_row.get(chosen.casefold())
+        from engine.short_genus import expand, is_short
+        if row is None and is_short(chosen):          # "D. jimela"
+            full, fits = expand(chosen, (t.get("sci") or "" for t in targets), own_sci)
+            if full:
+                row = name_to_row.get(full.casefold())
+            elif fits:
+                QMessageBox.warning(
+                    self, "Which genus?",
+                    f"“{chosen}” could be {' or '.join(fits)}. Type the full name.")
+                return None
         if row is None:
             row = self._group_target(chosen)
         if row is None:

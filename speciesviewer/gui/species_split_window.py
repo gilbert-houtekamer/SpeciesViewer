@@ -324,10 +324,13 @@ class SpeciesSplitWindow(QDialog):
         # Both need a Qt parent: QLineEdit.setCompleter does not take ownership,
         # so without one Python frees them while Qt still uses them — a hard
         # crash (the "keep a reference" trap).
-        c = QCompleter(self)
+        from gui.widgets import ShortGenusCompleter
+
+        def own():                                  # "D. jimela" beside damaliscus
+            box = getattr(self, "_old_edit", None)
+            return _sci_of(box.text()) if box is not None else ""
+        c = ShortGenusCompleter([], [_sci_of(x) for x in items], own, self)
         c.setModel(QStringListModel(items, c))
-        c.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        c.setFilterMode(Qt.MatchFlag.MatchContains)
         return c
 
     def _to_sci(self, text: str) -> str:
@@ -335,7 +338,15 @@ class SpeciesSplitWindow(QDialog):
         oostelijke vale spotvogel / …', 'iduna pallida' or 'Oostelijke vale
         spotvogel' all give 'iduna pallida'. Unknown text comes back as typed."""
         typed = _sci_of(text)
-        return getattr(self, "_name_to_sci", {}).get(typed, typed)
+        known = getattr(self, "_name_to_sci", {})
+        if typed not in known:
+            from engine.short_genus import expand
+            old_box = getattr(self, "_old_edit", None)     # not self.old: it calls us
+            own = known.get(_sci_of(old_box.text()), "") if old_box is not None else ""
+            full, _ = expand(typed, set(known.values()), own)
+            if full:                          # "D. jimela" → "damaliscus jimela"
+                return full
+        return known.get(typed, typed)
 
     def _show_old_in_full(self):
         full = self._old_names.get(self.old)

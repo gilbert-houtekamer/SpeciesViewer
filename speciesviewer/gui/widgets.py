@@ -40,6 +40,25 @@ class BusyBar(QProgressBar):
             p.end()
 
 
+class ShortGenusCompleter(QCompleter):
+    """A contains-completer that also understands "a. acuta": while typing the
+    short form it searches for "anas acuta", so the popup shows the species.
+    names: the scientific names; own_genus: a callable giving the genus that
+    wins (the picture's, or the species being split)."""
+
+    def __init__(self, items, names, own_genus=lambda: "", parent=None):
+        super().__init__(items, parent)
+        self._sci_names = list(names)
+        self._own_genus = own_genus
+        self.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        self.setFilterMode(Qt.MatchFlag.MatchContains)
+
+    def splitPath(self, path):
+        from engine.short_genus import search_text
+        s = search_text(path, self._sci_names, self._own_genus() or "")
+        return [s] if s is not None else super().splitPath(path)
+
+
 def wrapped(text: str, parent=None) -> QLabel:
     """A QLabel that wraps — use this for any explanatory paragraph.
 
