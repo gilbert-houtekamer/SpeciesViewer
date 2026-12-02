@@ -1,0 +1,58 @@
+# Mac port — status and open items
+
+**ONE JOB:** the shared list of what works on macOS and what still needs fixing, so work on
+Windows and on the Mac starts from the same picture.
+**Started:** 2026-12-02, the first run of SpeciesViewer on a Mac (Apple chip, macOS 27.2.1,
+`arm64`), from source on branch `SpeciesViewer04` (0.6.2.dev).
+
+## What works
+
+The app starts from source and from VS Code (F5): splash, Welcome, Setup Checklist, a new
+master, the main window with its log, and the AI model download (both models, fast).
+Settings and caches go to `~/Library/Application Support/SpeciesViewer`, as
+`utils/cache_paths.py` intends.
+
+## Setup that worked (for someone new to the Mac)
+
+1. **Developer tools** (for git): in Terminal `xcode-select --install`, then *Install*.
+   Not Xcode itself.
+2. **Python 3.12.10** from python.org: `python.org/ftp/python/3.12.10/` →
+   `python-3.12.10-macos11.pkg`. At the end, double-click `Install Certificates.command`
+   in the Finder window the installer opens — without it, HTTPS (GBIF, AI download) fails.
+3. **The source:**
+   ```
+   mkdir ~/code && cd ~/code
+   git clone https://github.com/gilbert-houtekamer/SpeciesViewer.git
+   cd SpeciesViewer && git checkout SpeciesViewer04
+   python3.12 -m venv .venv
+   source .venv/bin/activate
+   pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
+   Everything installed, `bm3d` included. Each new Terminal needs
+   `source .venv/bin/activate` once.
+4. **ExifTool** from exiftool.org: the **MacOS Package** (`ExifTool-<version>.pkg`), not
+   the *Perl distribution* (`.tar.gz`, which Safari unpacks into a folder of sources).
+   ExifTool needs Perl; macOS 27 still ships it (5.34). Check with `exiftool -ver`.
+5. **Run:** `python speciesviewer/SpeciesViewer.py`.
+6. **The master folder:** make it in the home folder (e.g. `~/svdata`), **not** in
+   Documents or on the Desktop — on a new Mac those are often synced to iCloud, and
+   SpeciesViewer data stays out of cloud-synced folders (the same rule as Dropbox).
+7. **VS Code:** download from code.visualstudio.com, drag it into *Applications*. Extensions
+   *Python* (Microsoft); *File ▸ Open Folder* on `~/code/SpeciesViewer` (that folder, not
+   `~/code`); *Python: Select Interpreter* → `.venv`. F5 may need **fn + F5**.
+
+## Open items
+
+| # | What | Where to look | Notes |
+|---|---|---|---|
+| 1 | **Welcome looks bare.** On Windows the splash photo is up long enough to frame it; on the Mac the splash shows only 1–2 s. Welcome wants a picture of its own. | `gui/welcome.py` | Not a cartoon beside a photo: pick a drawing or photo that suits a first start. |
+| 2 | **AI Models window clips its text.** The paragraphs at the top are cut off ("With the AI models…", "The download is about 2.3 GB…"): the window is too low for its text with the Mac's font. | `gui/ai_models_dialog.py` | Long labels through `gui.widgets.wrapped()`; check `minimumSizeHint()`. First thing a new Mac user sees after Welcome. |
+| 3 | **The menu bar says "Python".** Run from source, macOS names the app after the interpreter. | `SpeciesViewer.py` | Expected from source; a packaged `.app` (Info.plist `CFBundleName`) fixes it. |
+| 4 | **ExifTool from a packaged app.** An app started from Finder does not get the Terminal's `PATH`, so `/usr/local/bin/exiftool` may not be found there. | `utils/exiftool_path.py` | Not seen yet (from source the Terminal's PATH is used). Check when a `.app` is built: try `/usr/local/bin` and `/opt/homebrew/bin` explicitly. |
+
+## Not tried yet
+
+Reading an SD card (the card shows up under `/Volumes/<name>`), DxO PhotoLab, the AI on a
+day of pictures (CoreML or the CPU?), publishing over SFTP, the local website, and a
+packaged build (`tools/svr_build_zip.py` builds Windows only).
