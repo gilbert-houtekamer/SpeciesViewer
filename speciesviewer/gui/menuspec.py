@@ -315,7 +315,8 @@ def build_menu_spec(main_window):
             'statusname': "SyncSidecars",
             'module_called': batch.svu5SyncSidecars.main,
             'before_msg': "Synchronizing DOP and XMP sidecars...",
-            'after_msg': "✅ Sidecar sync complete."
+            'after_msg': "✅ Sidecar sync complete.",
+            'wait_picture': "mannikin"   # as its window
         }
     )
     sync_sidecars.callback = lambda: SyncSidecarsDialog(main_window, sync_sidecars).exec()
@@ -402,7 +403,8 @@ def build_menu_spec(main_window):
             'statusname': "Freeze",
             'module_called': batch.sv6Freeze.main,
             'before_msg': "Freeze all collected data ...",
-            'after_msg': "✅ Data frozen."
+            'after_msg': "✅ Data frozen.",
+            'wait_picture': "golden_macaws"   # as its window
         }
     )
     freeze_data.callback = lambda: FreezeDialog(main_window, freeze_data).exec()    
@@ -416,7 +418,8 @@ def build_menu_spec(main_window):
             'statusname': "WriteCommit",
             'module_called': batch.sv7WriteCommit.main,
             'before_msg': "Update the trip website ...",
-            'after_msg': "✅ Please review updated Website."
+            'after_msg': "✅ Please review updated Website.",
+            'wait_picture': "golden_macaws"   # as its window
         }
     )
     commit_website.callback = lambda: WriteCommitDialog(main_window, commit_website).exec()
@@ -626,7 +629,8 @@ def build_menu_spec(main_window):
             'statusname': "",
             'module_called': batch.svr9RedoBlog.main,
             'before_msg': "Adding species links & navigation to the blogs ...",
-            'after_msg': "✅ Blogs are now clickable (species links + navigation)."
+            'after_msg': "✅ Blogs are now clickable (species links + navigation).",
+            'wait_picture': "golden_macaws"   # as its window
         }
     )
     redo_trip_blogs.callback = lambda: RedoTripBlogsDialog(main_window, redo_trip_blogs).exec()
@@ -986,7 +990,7 @@ def build_menu_spec(main_window):
             'module_called': batch.svu9SmallMaster.main,
             'before_msg': "Copying master biota files (JPG/XMP only)...",
             'after_msg': "✅ SmallMaster copy complete.",
-            'wait_picture': "martial_eagle",   # a long copy (Gilbert's Firefly set, 2026-10-18)
+            'wait_picture': "tody_flycatcher",   # as its window (2026-12-02)
         }
     )
     small_master.callback = lambda: SmallMasterDialog(main_window, small_master).exec()
@@ -1002,6 +1006,7 @@ def build_menu_spec(main_window):
             'module_called': batch.svu7Wikipedia.main,
             'before_msg': "Looking up the species on Wikipedia...",
             'after_msg': "✅ Wikipedia texts fetched.",
+            'wait_picture': "galapagos_flycatcher"   # as its window,
         }
     )
 

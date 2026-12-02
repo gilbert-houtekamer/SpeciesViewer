@@ -341,8 +341,9 @@ class RetireTripDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Retire Trip to Album")
         self.setModal(True)
-        self.resize(580, 0)
-        layout = QVBoxLayout(self)
+        self.resize(830, 0)
+        from gui.wait_picture import picture_column
+        layout = picture_column(self, "tortoise")    # the same tortoise as its wait
 
         header = ("An album already exists — it will be rebuilt end-to-end."
                   if exists else
@@ -1182,18 +1183,19 @@ class VirtualTripCreationDialog(QDialog):
         )
 
 
-def _virttrip_spec(module_fn, before_msg, after_msg):
-    """Return a MenuSpec that runs a virtual-trip batch module."""
-    return MenuSpec(
-        callback=None,
-        batch_parms={
-            "statusname":    "",
-            "module_called": module_fn,
-            "before_msg":    before_msg,
-            "after_msg":     after_msg,
-            "virttrip_mode": True,
-        },
-    )
+def _virttrip_spec(module_fn, before_msg, after_msg, wait_picture=None):
+    """Return a MenuSpec that runs a virtual-trip batch module. `wait_picture`:
+    the drawing in its wait box — the same one as the window that starts it."""
+    parms = {
+        "statusname":    "",
+        "module_called": module_fn,
+        "before_msg":    before_msg,
+        "after_msg":     after_msg,
+        "virttrip_mode": True,
+    }
+    if wait_picture:
+        parms["wait_picture"] = wait_picture
+    return MenuSpec(callback=None, batch_parms=parms)
 
 
 class ExportVirtualTripDialog(QDialog):
@@ -1208,7 +1210,7 @@ class ExportVirtualTripDialog(QDialog):
     def __init__(self, parent, menu_spec):
         super().__init__(parent)
         self.setWindowTitle("Export Album")
-        self.resize(650, 320)
+        self.resize(900, 320)
         self.menu_spec = menu_spec
         self.logger = parent.logger
         self.passed_parent = parent
@@ -1217,7 +1219,8 @@ class ExportVirtualTripDialog(QDialog):
         trip_data = read_virttrip_ini(virttrip_root) if virttrip_root else {}
         trip_name = (trip_data or {}).get("trip_name", Path(virttrip_root).name if virttrip_root else "?")
 
-        layout = QVBoxLayout(self)
+        from gui.wait_picture import picture_column
+        layout = picture_column(self, "short_eared_owl")   # as Export Trip
 
         info = QLabel(
             "<b>Export Album</b><br>"
@@ -1276,11 +1279,12 @@ class ImportVirtualTripDialog(QDialog):
     def __init__(self, parent):
         super().__init__(parent)
         self.setWindowTitle("Import Album")
-        self.resize(680, 420)
+        self.resize(930, 420)
         self.logger = parent.logger
         self.passed_parent = parent
 
-        layout = QVBoxLayout(self)
+        from gui.wait_picture import picture_column
+        layout = picture_column(self, "short_eared_owl")   # as Import Trip
 
         self._locked = _config.get(
             "master", "readonly_locked", fallback="no").strip().lower() == "yes"
@@ -1437,9 +1441,10 @@ class VirttripWriteBlogDialog(QDialog):
         self.logger       = parent.logger
         self.passed_parent = parent
         self.setWindowTitle("Write Album Blogs")
-        self.resize(580, 300)
+        self.resize(830, 300)
 
-        layout = QVBoxLayout(self)
+        from gui.wait_picture import picture_column
+        layout = picture_column(self, "monk_parakeet")   # the Album's chatting parrots
 
         virttrip_root = _config.get("virttrip", "virttripbiotadatabase", fallback="")
         trip_data  = read_virttrip_ini(virttrip_root) if virttrip_root else {}
@@ -1581,6 +1586,7 @@ class VirttripWriteBlogDialog(QDialog):
             batch.svv3WriteBlog.main,
             "Writing album blogs...",
             "✅ All blogs written and uploaded.",
+            wait_picture="monk_parakeet",
         )
         extra = [("blogconfig", "auto_create_blogs", self.auto_create_checkbox.isChecked())]
         # Only a value the person CHANGED here overrides the days; left alone, each
@@ -1607,9 +1613,10 @@ class VirttripRedoBlogDialog(QDialog):
         self.logger        = parent.logger
         self.passed_parent = parent
         self.setWindowTitle("Make the Blogs Clickable")
-        self.resize(580, 300)
+        self.resize(830, 300)
 
-        layout = QVBoxLayout(self)
+        from gui.wait_picture import picture_column
+        layout = picture_column(self, "monk_parakeet")
 
         virttrip_root = _config.get("virttrip", "virttripbiotadatabase", fallback="")
         trip_data  = read_virttrip_ini(virttrip_root) if virttrip_root else {}
@@ -1663,6 +1670,7 @@ class VirttripRedoBlogDialog(QDialog):
             batch.svv6RedoBlog.main,
             "Adding species links & navigation to the blogs (HTML only)...",
             "✅ Blogs are now clickable (species links + Previous/Next navigation).",
+            wait_picture="monk_parakeet",
         )
         run_btn.clicked.connect(self.on_run)
         close_btn.clicked.connect(self.close)
@@ -1696,9 +1704,10 @@ class VirttripBuildWebsiteDialog(QDialog):
         self.logger        = parent.logger
         self.passed_parent = parent
         self.setWindowTitle("Build Album Website")
-        self.resize(560, 260)
+        self.resize(810, 260)
 
-        layout = QVBoxLayout(self)
+        from gui.wait_picture import picture_column
+        layout = picture_column(self, "monk_parakeet")
 
         virttrip_root = _config.get("virttrip", "virttripbiotadatabase", fallback="")
         trip_data = read_virttrip_ini(virttrip_root) if virttrip_root else {}
@@ -1733,6 +1742,7 @@ class VirttripBuildWebsiteDialog(QDialog):
             batch.svv4BuildWebsite.main,
             "Building album species pages...",
             "✅ Album website built.",
+            wait_picture="monk_parakeet",
         )
         run_btn.clicked.connect(self.on_run)
         close_btn.clicked.connect(self.close)
@@ -1766,9 +1776,10 @@ class VirttripAddToMasterDialog(QDialog):
         self.logger        = parent.logger
         self.passed_parent = parent
         self.setWindowTitle("Add Album to Master")
-        self.resize(580, 280)
+        self.resize(830, 280)
 
-        layout = QVBoxLayout(self)
+        from gui.wait_picture import picture_column
+        layout = picture_column(self, "dwarf_mongoose")
 
         virttrip_root = _config.get("virttrip", "virttripbiotadatabase", fallback="")
         trip_data = read_virttrip_ini(virttrip_root) if virttrip_root else {}
@@ -1821,6 +1832,7 @@ class VirttripAddToMasterDialog(QDialog):
             batch.svv5AddToMaster.main,
             "Registering album in master trip index...",
             "✅ Album added to master trip index and uploaded.",
+            wait_picture="dwarf_mongoose",
         )
         if self.local_checkbox.isChecked():
             menu_spec.batch_parms["extra_config"] = [

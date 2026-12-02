@@ -127,7 +127,8 @@ class MasterCleanupWindow(QDialog):
         self._run: _Run | None = None
         self._kind = ""
         self._t0 = 0.0
-        lay = QVBoxLayout(self)
+        from gui.wait_picture import picture_column
+        lay = picture_column(self, "bittern")   # patient; strikes only when sure
         lay.addWidget(wrapped(
             "The AI… suggestion of the master Species Viewer, for every species at "
             "once. Marking only sets the colour Purple; you can look at any species "
@@ -171,7 +172,7 @@ class MasterCleanupWindow(QDialog):
         close = box.addButton(QDialogButtonBox.StandardButton.Close)
         close.clicked.connect(self.reject)
         lay.addWidget(box)
-        self.resize(760, 560)
+        self.resize(1010, 560)
         self._refresh()
 
     # ── buttons ─────────────────────────────────────────────────────────────

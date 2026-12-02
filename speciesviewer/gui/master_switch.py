@@ -88,7 +88,8 @@ class NewMasterDialog(QDialog):
         from PyQt6.QtWidgets import QCheckBox, QHBoxLayout, QPushButton
         super().__init__(parent)
         self.setWindowTitle("New Master")
-        layout = QVBoxLayout(self)
+        from gui.wait_picture import picture_column
+        layout = picture_column(self, "grebe")   # a grebe carrying its young: a new start
         layout.addWidget(wrapped(
             "A new master has its own settings, trips and albums. Your existing "
             "masters are not touched while you work in it.", self))
@@ -129,7 +130,7 @@ class NewMasterDialog(QDialog):
         buttons.accepted.connect(self._check_and_accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
-        self.resize(560, self.sizeHint().height())
+        self.resize(810, self.sizeHint().height())
 
     def _browse(self):
         from PyQt6.QtWidgets import QFileDialog

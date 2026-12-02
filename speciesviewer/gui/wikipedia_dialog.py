@@ -21,7 +21,7 @@ class WikipediaDialog(QDialog):
     def __init__(self, parent, menu_spec):
         super().__init__(parent)
         self.setWindowTitle("Get Wikipedia Texts")
-        self.resize(640, 300)
+        self.resize(890, 300)
         self.menu_spec = menu_spec
         self.logger = logger
         self.passed_parent = parent
@@ -33,7 +33,8 @@ class WikipediaDialog(QDialog):
         so_far = (f"So far {len(rows)} species have been looked up, {found} of them with an article."
                   if rows else "Nothing has been looked up yet.")
 
-        lay = QVBoxLayout(self)
+        from gui.wait_picture import picture_column
+        lay = picture_column(self, "galapagos_flycatcher")   # curious, Darwin's islands
         lay.addWidget(wrapped(
             "Looks up every species in your master on English Wikipedia and keeps, for "
             "each one, the opening paragraph of its article, a link to it, a small range "

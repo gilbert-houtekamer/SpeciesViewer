@@ -48,7 +48,7 @@ class PublishDialog(QDialog):
         self.logger = parent.logger
         self.passed_parent = parent
         self.setWindowTitle(f"Manage {self.NOUN} Publication")
-        self.setMinimumWidth(560)
+        self.setMinimumWidth(800)
 
         root = (_config.get(self.SECTION, self.DB_KEY, fallback="")
                 or "").replace('"', "").replace("'", "").strip()
@@ -59,7 +59,8 @@ class PublishDialog(QDialog):
         web = (_config.get(self.SECTION, self.WEB_KEY, fallback="")
                or "").replace('"', "").replace("'", "").strip()
 
-        layout = QVBoxLayout(self)
+        from gui.wait_picture import picture_column
+        layout = picture_column(self, "sedge_warbler")   # sings it out loud
         layout.setSpacing(8)
 
         if not root or not Path(root).is_dir():

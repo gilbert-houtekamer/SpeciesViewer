@@ -2136,6 +2136,7 @@ class BuildWebsiteDialog(BaseTripModuleDialog):
             parent,
             menu_spec,
             title="Build Website",
+            picture="golden_macaws",   # the same chatting macaws as its wait
             info_text="Prepare all web files and site structure for publication."
         )
         # self.dialog.exec()
@@ -2147,6 +2148,7 @@ class FreezeDialog(BaseTripModuleDialog):
             parent,
             menu_spec,
             title="Freeze Data",
+            picture="golden_macaws",   # the same chatting macaws as its wait
             info_text="Finalize and lock down all collected information for archival or publishing."
         )
         # self.dialog.exec()
@@ -2158,6 +2160,7 @@ class SyncSidecarsDialog(BaseTripModuleDialog):
             parent,
             menu_spec,
             title="Sync Sidecars",
+            picture="mannikin",        # mannikins side by side, in step
             info_text="Synchronize crop and exposure edits between DxO PhotoLab (.dop) and Lightroom (.xmp) sidecar files."
         )
 
@@ -2214,6 +2217,7 @@ class WriteCommitDialog(BaseTripModuleDialog):
             parent,
             menu_spec,
             title="Write Website Commit",
+            picture="golden_macaws",   # the same chatting macaws as its wait
             info_text="Finalize and lock down all collected information for archival or publishing."
         )
         # self.dialog.exec()
@@ -2809,6 +2813,7 @@ class RedoTripBlogsDialog(BaseTripModuleDialog):
             parent,
             menu_spec,
             title="Make the Blogs Clickable",
+            picture="golden_macaws",   # the same chatting macaws as its wait
             info_text=("Adds species links & Previous/Next navigation to the "
                        "published day blogs (HTML only — no pictures moved). "
                        "Run once all days are committed."),
@@ -3695,14 +3700,15 @@ class SmallMasterDialog(QDialog):
     def __init__(self, parent, menu_spec):
         super().__init__(parent)
         self.setWindowTitle("Create Small Master Database")
-        self.resize(650, 320)
+        self.resize(900, 320)
         self.menu_spec = menu_spec
         self.logger = logging.getLogger("speciesviewer")
         self.passed_parent = parent
 
         master_root = _config.get("master", "masterbiotadatabase", fallback="")
 
-        layout = QVBoxLayout(self)
+        from gui.wait_picture import picture_column
+        layout = picture_column(self, "tody_flycatcher")   # small, but a whole bird
 
         info = QLabel(
             "<b>Create SmallMaster ZIP</b><br>"
@@ -4262,9 +4268,10 @@ class InstallSmallMasterDialog(QDialog):
     def __init__(self, parent):
         super().__init__(parent)
         self.setWindowTitle("Install Small Master Database")
-        self.resize(680, 400)
+        self.resize(930, 400)
 
-        layout = QVBoxLayout(self)
+        from gui.wait_picture import picture_column
+        layout = picture_column(self, "tody_flycatcher")
 
         info = QLabel(
             "<b>Install SmallMaster from a ZIP file</b><br>"
@@ -4442,7 +4449,7 @@ class InstallSmallMasterDialog(QDialog):
 
     def _install_wait_box(self):
         """The wait window shown while the ZIP is extracted and the database built:
-        the cooper's hawk beside the progress line. Modal, so the dialog's own
+        the tody-flycatcher beside the progress line. Modal, so the dialog's own
         Install/Close cannot be pressed mid-install. Returns (box, say) — say(text)
         updates the line and lets the window repaint (the install runs on the GUI
         thread, in steps)."""
@@ -4451,7 +4458,7 @@ class InstallSmallMasterDialog(QDialog):
         box.setWindowTitle("Installing SmallMaster…")
         box.setModal(True)
         box.setWindowFlag(Qt.WindowType.WindowCloseButtonHint, False)
-        column = wait_layout(box, "coopers_hawk", 380, 120)
+        column = wait_layout(box, "tody_flycatcher", 380, 120)
         line = QLabel("Opening the ZIP…")
         line.setWordWrap(True)
         line.setAlignment(Qt.AlignmentFlag.AlignVCenter)
