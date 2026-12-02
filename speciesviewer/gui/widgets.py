@@ -90,6 +90,25 @@ def wrapped(text: str, parent=None) -> QLabel:
     return label
 
 
+def fit_height(dialog, width: int) -> None:
+    """Size a window with wrapped() paragraphs to `width`, tall enough for them.
+
+    ⚠ WHY THIS EXISTS. A wrapped label's sizeHint() is measured at a width Qt
+    picks for itself, not at the width the window gets, and a top-level window
+    does not grow to fit wrapped text on its own. So `resize(w, sizeHint().height())`
+    is short whenever the font is larger than where the dialog was tried: the
+    Mac's 13 pt system font cut off the AI Models text (251 px given, 267 needed,
+    2026-12-02). The layout's height-for-width at the real width is the true answer.
+
+    Never shrinks: call it again after a text changes, and a window the user made
+    bigger stays as big.
+    """
+    lay = dialog.layout()
+    need = lay.totalHeightForWidth(width) if lay.hasHeightForWidth() else -1
+    height = max(need, dialog.sizeHint().height(), dialog.height())
+    dialog.resize(max(width, dialog.width()), height)
+
+
 class _TypeAheadToTop(QObject):
     """Event filter on a combo's popup list: after a typed letter, scroll the
     match to the TOP. Lives on the view (parented to it), so it dies with it."""

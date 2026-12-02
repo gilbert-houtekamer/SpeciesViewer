@@ -1,6 +1,13 @@
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QMenuBar, QMenu
 
+# macOS: Qt moves a menu item into the application menu when its text looks like
+# "About", "Quit" or settings ("setup", "config", "options", …): Help ▸ About and
+# Help ▸ Setup Checklist… vanished from the Help menu on the Mac (2026-12-02).
+# Every item stays where the menu spec puts it, the same on every platform.
+# (No effect on Windows.)
+_KEEP_IN_PLACE = QAction.MenuRole.NoRole
+
 class AppMenuBar(QMenuBar):
     def __init__(self, parent, callbacks, menu_spec):
         super().__init__(parent)
@@ -11,6 +18,7 @@ class AppMenuBar(QMenuBar):
                 callback = callbacks.get(callback_key)
                 if callback:
                     act = QAction(action_name, self)
+                    act.setMenuRole(_KEEP_IN_PLACE)
                     act.triggered.connect(callback)
                     menu.addAction(act)
 
@@ -40,6 +48,7 @@ def _populate_menu(menu, actions, parent, separator_marker):
             continue                      # non-separator placeholder — skip
         else:
             action = QAction(_esc(spec_obj.get_title(label)), parent)
+            action.setMenuRole(_KEEP_IN_PLACE)
             action.triggered.connect(spec_obj.callback)
             action.setEnabled(spec_obj.is_enabled())
             tooltip = spec_obj.get_tooltip()

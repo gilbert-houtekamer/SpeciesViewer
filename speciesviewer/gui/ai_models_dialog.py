@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QProgressB
                              QPushButton, QVBoxLayout)
 
 from gui import theme
-from gui.widgets import wrapped
+from gui.widgets import fit_height, wrapped
 
 INTRO = (
     "With the AI models SpeciesViewer can suggest which pictures of a day could go "
@@ -112,7 +112,8 @@ class AiModelsDialog(QDialog):
         self._bar.setTextVisible(False)
         self._bar.hide()
         lay.addWidget(self._bar)
-        self._line = QLabel("")
+        # Wrapped: "Done in … Removed the older model files …" is longer than the window.
+        self._line = wrapped("", self)
         self._line.setStyleSheet(f"color: {theme.INK_FAINT};")
         lay.addWidget(self._line)
         # The same choice as in the AI… dialog of culling ([ai] group_aggressively).
@@ -141,14 +142,21 @@ class AiModelsDialog(QDialog):
         lay.addLayout(row)
         self._job = None
         self._t0 = 0.0
-        self.resize(560, self.sizeHint().height())
-        self._show_state()
+        self.resize(560, 0)
+        self._show_state()              # fills the bold line, then sizes the window
+
+    def _fit(self):
+        # Only as a window of its own (Setup checklist): inside the Settings window
+        # this page is a tab, and that window has its own size.
+        if self.isWindow():
+            fit_height(self, 560)
 
     def _show_state(self):
         from engine import ai_models
         mark, text = state()
         self._state.setText(text)
         self._go.setVisible(ai_models.runtime_available() and mark != "ok")
+        self._fit()
 
     def _start(self):
         self._go.hide()
@@ -171,6 +179,7 @@ class AiModelsDialog(QDialog):
         left = (total - done) / speed if speed > 0 else 0
         self._line.setText(f"{done / 1e9:.2f} of {total / 1e9:.2f} GB · {speed / 1e6:.1f} MB/s"
                            f" · about {left / 60:.0f} min to go · {name}")
+        self._fit()
 
     def _on_stop(self):
         if self._job:
