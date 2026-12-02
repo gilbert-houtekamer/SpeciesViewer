@@ -1,5 +1,19 @@
 # What's new in SpeciesViewer
 
+## 0.6.1 — December 2026
+
+A small update to 0.6.0: two fixes in the AI and drawings in more windows.
+
+- **The AI keeps a sure name.** When it named the species of a day, a bird it was
+  sure of (95 % or more) could be outvoted by look-alike pictures taken just before
+  or after it: a buzzard became a grey heron. A sure name now always stays, and two
+  pictures each sure of a different species are never counted as the same bird.
+- **Accept the AI's suggestion**: the explanation no longer gets squeezed when the
+  progress bar appears.
+- **Drawings in 18 more windows**, each the same one you see while that job runs:
+  New Master, Clean Up the Master, Get Wikipedia Texts, Manage Publication, the
+  Album steps, Export and Import Album, and more.
+
 ## 0.6.0 — December 2026
 
 The AI release: SpeciesViewer can now look at a day of pictures for you, say which ones
