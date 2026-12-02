@@ -50,5 +50,24 @@ def to_fs_path(stored: str, root: str | None = None) -> Path:
         return Path(stored)
     if is_windows_absolute(stored):
         return Path(stored)
+    if root and _already_under(stored, root):
+        return Path(stored)
     rel = str(stored).replace("\\", "/").lstrip("/")
     return (Path(root) / rel) if root else Path(rel)
+
+
+def _already_under(stored: str, root) -> bool:
+    """True if `stored` is an absolute path that already starts with `root`.
+
+    ⚠ WHY. A root-relative value is stored with a leading '/' ("/biota/aves/…"),
+    and on macOS/Linux a FULL path starts with '/' too ("/Users/me/svdata/master/
+    biota/…"). Joined onto the root, a full path came out doubled
+    (".../master/Users/me/svdata/master/biota/…") — the master moves wrote such
+    rows on the Mac (2026-12-02). A relative value never starts with the root
+    itself, so this test cannot misread one. Checked against the root as given
+    and resolved (/var ↔ /private/var on macOS)."""
+    s = to_stored(stored).rstrip("/")
+    for r in {to_stored(root).rstrip("/"), to_stored(Path(root).resolve()).rstrip("/")}:
+        if r and r != "." and (s == r or s.startswith(r + "/")):
+            return True
+    return False

@@ -41,6 +41,11 @@ Settings and caches go to `~/Library/Application Support/SpeciesViewer`, as
 7. **VS Code:** download from code.visualstudio.com, drag it into *Applications*. Extensions
    *Python* (Microsoft); *File ▸ Open Folder* on `~/code/SpeciesViewer` (that folder, not
    `~/code`); *Python: Select Interpreter* → `.venv`. F5 may need **fn + F5**.
+8. **Pushing to GitHub:** run `git push` once in VS Code's own Terminal (*Terminal ▸ New
+   Terminal*). VS Code offers to sign in to GitHub through the browser; allow it, and pushes
+   work from then on — no Homebrew, no `gh`, no token needed. (Outside VS Code, the Mac's
+   Terminal app asks for a user name and a *token* as password: github.com/settings/tokens/new,
+   scope **repo**; the Keychain remembers it.)
 
 ## Open items
 
@@ -50,7 +55,7 @@ Settings and caches go to `~/Library/Application Support/SpeciesViewer`, as
 | 2 | **AI Models window clips its text.** The paragraphs at the top are cut off ("With the AI models…", "The download is about 2.3 GB…"): the window is too low for its text with the Mac's font. | `gui/ai_models_dialog.py` | Long labels through `gui.widgets.wrapped()`; check `minimumSizeHint()`. First thing a new Mac user sees after Welcome. |
 | 3 | **The menu bar says "Python".** Run from source, macOS names the app after the interpreter. | `SpeciesViewer.py` | Expected from source; a packaged `.app` (Info.plist `CFBundleName`) fixes it. |
 | 4 | **ExifTool from a packaged app.** An app started from Finder does not get the Terminal's `PATH`, so `/usr/local/bin/exiftool` may not be found there. | `utils/exiftool_path.py` | Not seen yet (from source the Terminal's PATH is used). Check when a `.app` is built: try `/usr/local/bin` and `/opt/homebrew/bin` explicitly. |
-| 5 | **⚠ Master paths doubled in the CSVs.** Two tests fail on the Mac only: `test_master_move_jpg::test_the_csvs_hold_the_move` and `test_refile_new_species::test_refresh_refiles_into_a_species_new_to_the_master`. The written path is the master folder with the full path glued on again: `…/master/private/var/folders/…/master/biota/aves/…/p1-small.jpg`. Likely the Mac's `/var` → `/private/var` link: one side of a "path relative to the master" sees the resolved path and the other does not, so the relative step fails and the absolute path is appended. | the master move / re-file code; `python -m pytest tests/test_master_move_jpg.py -vv` | **Data safety** — fix before any real master work on the Mac. Could also hit a master reached through any link. |
+| 5 | **⚠ Master paths wrong on the Mac** (two tests failed on the Mac only). Two separate causes, neither the `/var` link first suspected. **(a)** Stored paths relative to the master start with `/` (`/biota/…`); on the Mac a *full* path does too, so a full path written by a master move was read back glued onto the master folder: `…/master/Users/…/master/biota/…`. **(b)** Refresh/heal lower-cases paths for comparing; the Mac's `relpath` is case-sensitive, so a master folder with a capital in its path gave `../../t/…/biota/…` as a species folder. | (a) `utils/paths.py` `to_fs_path`; (b) `engine/admin_rebuild.py` `_relative_species_dir` | FIXED (awaiting review): (a) a stored path that already starts with the master folder is kept as it is (`tests/test_paths_to_fs.py`); (b) both sides lower-cased. All 439 tests pass on the Mac. Still open: the master moves write *full* paths into `data_files.csv` (on Windows too), so those rows break if the master folder moves; writing them relative is the lasting fix. |
 | 6 | **Help ▸ About and Help ▸ Setup Checklist… missing.** macOS moved them into the app menu ("Python") because of their wording. | `gui/menu.py` | FIXED (awaiting test): every menu item keeps its place (`NoRole`). |
 
 ## Not tried yet

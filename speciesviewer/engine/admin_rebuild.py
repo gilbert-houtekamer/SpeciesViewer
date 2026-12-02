@@ -98,8 +98,12 @@ def _collection_names(master_repo):
 
 
 def _relative_species_dir(master_repo, path):
-    """'biota/…/<species>/' — the TargetPath form — for a file's absolute path."""
-    rel = os.path.relpath(os.path.dirname(path), master_repo).replace("\\", "/")
+    """'biota/…/<species>/' — the TargetPath form — for a file's absolute path.
+
+    Both sides through _norm(): `path` comes from _index_disk, already lower-cased.
+    Windows' relpath ignores case; macOS' does not, and a master folder with a
+    capital in it ("…/T/…", "~/SVData") gave "../../t/…/biota/…" (2026-12-02)."""
+    rel = os.path.relpath(_norm(os.path.dirname(path)), _norm(master_repo)).replace("\\", "/")
     return rel.rstrip("/") + "/"
 
 
