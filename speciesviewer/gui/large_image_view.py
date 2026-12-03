@@ -126,6 +126,7 @@ def handover_around_launch(raw, name_for=None) -> None:
         _log_handover_summary(folder.name, res, name_for, note)
         if res["waiting"]:
             _follow_waiting(res["waiting"], name_for, clicked)
+        return res
 
     if not photolab_running():
         _run("PhotoLab was closed")
@@ -141,7 +142,13 @@ def handover_around_launch(raw, name_for=None) -> None:
         note = (f"PhotoLab re-read {len(touched)} picture(s) in "
                 f"{max(touched) - clicked:.1f} s" if touched else
                 "PhotoLab re-read nothing new")
-        _run(note)
+        res = _run(note)
+        if res["done"] and sys.platform == "darwin":
+            # PhotoLab on the Mac reads a folder's .dop files only on entering
+            # the folder; the running one shows the crop after Sidecars ▸ Import
+            # (docs/plans/mac_port.md item 12).
+            logger.info("   In PhotoLab: File ▸ Sidecars ▸ Import to see this — "
+                        "PhotoLab on a Mac does not notice the change by itself.")
 
     QTimer.singleShot(int(delay * 1000), _later)
 
@@ -170,8 +177,9 @@ def _log_handover_summary(folder_name, res, name_for, note):
         logger.info(f"   … {_pic_label(r, name_for)} — {', '.join(fields)}: PhotoLab "
                     f"has no recipe for it yet; handed over as soon as it has")
     if waiting:
-        logger.info("   Tip: in PhotoLab, select all (Ctrl-A) and Write sidecars once per "
-                    "day — then every picture has its recipe and nothing has to wait.")
+        keys = "⌘A" if sys.platform == "darwin" else "Ctrl-A"
+        logger.info(f"   Tip: in PhotoLab, select all ({keys}) and Write sidecars once per "
+                    f"day — then every picture has its recipe and nothing has to wait.")
 
 
 def _follow_waiting(waiting, name_for, clicked):
