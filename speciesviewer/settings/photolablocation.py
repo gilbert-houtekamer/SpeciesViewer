@@ -10,6 +10,8 @@ move with it (large_image_view.dxo_executable is the reader).
 """
 
 import os
+import sys
+from pathlib import Path
 
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
@@ -18,7 +20,33 @@ from PyQt6.QtWidgets import (
 
 from utils.config import _config, persist_config
 
-_DEFAULT = r"C:\Program Files\DxO\DxO PhotoLab 9\DxO.PhotoLab.exe"
+_WIN_DEFAULT = r"C:\Program Files\DxO\DxO PhotoLab 9\DxO.PhotoLab.exe"
+
+
+def default_path() -> str:
+    """Where PhotoLab is installed when nothing is set: on Windows the standard
+    install folder; on a Mac the newest PhotoLab app in /Applications (an
+    install by dragging is named DXOPhotoLab9.app)."""
+    if sys.platform == "darwin":
+        apps = Path("/Applications")
+        found = sorted(apps.glob("DXOPhotoLab*.app")) + sorted(apps.glob("DxO PhotoLab*.app"))
+        return str(found[-1]) if found else "/Applications/DXOPhotoLab9.app"
+    return _WIN_DEFAULT
+
+
+def is_program(path) -> bool:
+    """A PhotoLab program is there: the .exe on Windows; on a Mac the .app,
+    which is a folder, not a file (2026-12-03: a working PhotoLab 9 was
+    reported "Nothing at that path")."""
+    if not path:
+        return False
+    p = Path(path)
+    if sys.platform == "darwin" and p.suffix.lower() == ".app":
+        return p.is_dir()
+    return p.is_file()
+
+
+_DEFAULT = default_path()       # kept for readers of the old name
 
 
 class PhotoLabLocationDialog(QDialog):
@@ -39,7 +67,7 @@ class PhotoLabLocationDialog(QDialog):
         row = QHBoxLayout()
         row.addWidget(QLabel("PhotoLab program"))
         self.field = QLineEdit(
-            _config.get("Global", "dxo_path", fallback=_DEFAULT))
+            _config.get("Global", "dxo_path", fallback=default_path()))
         row.addWidget(self.field)
         browse = QPushButton("Browse")
         browse.clicked.connect(self._browse)
@@ -70,7 +98,7 @@ class PhotoLabLocationDialog(QDialog):
         if not path:
             self.hint.setText("No path set — the default install location will be tried.")
             self.hint.setStyleSheet("color: #888; font-size: 11px;")
-        elif os.path.isfile(path):
+        elif is_program(path):
             self.hint.setText("✅ Found.")
             self.hint.setStyleSheet("color: #2e7d32; font-size: 11px;")
         else:
@@ -79,10 +107,11 @@ class PhotoLabLocationDialog(QDialog):
 
     def _browse(self):
         from utils.start_folder import start_folder
-        start = start_folder(self.field.text(), "C:/Program Files")
+        mac = sys.platform == "darwin"
+        start = start_folder(self.field.text(), "/Applications" if mac else "C:/Program Files")
         path, _ = QFileDialog.getOpenFileName(
             self, "Select the DxO PhotoLab program", start,
-            "Programs (*.exe);;All files (*)")
+            "Apps (*.app)" if mac else "Programs (*.exe);;All files (*)")
         if path:
             self.field.setText(path)
 

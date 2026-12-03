@@ -48,9 +48,8 @@ _DISCARD_COLORS = ("Blue", "Purple")
 _DISCARD_GREYED_TIP = ("Has a JPG — kept for the website and a future DxO "
                        "re-export, so it can't be a deletion candidate.")
 
-# Where DxO PhotoLab is installed. The path is configurable in Settings →
-# Global Settings ([Global] dxo_path); this is the fallback used when unset.
-_DEFAULT_DXO_PATH = r"C:\Program Files\DxO\DxO PhotoLab 9\DxO.PhotoLab.exe"
+# Where DxO PhotoLab is installed: Settings ([Global] dxo_path), else the
+# platform's default install (settings.photolablocation.default_path).
 
 
 def _make_pl_icon(size: int = 18) -> QIcon:
@@ -217,7 +216,8 @@ def _dop_mtimes(raws) -> dict:
 
 def dxo_executable() -> str:
     """The configured DxO PhotoLab path, falling back to the default install."""
-    return (get_setting("Global", "dxo_path", fallback="") or "").strip() or _DEFAULT_DXO_PATH
+    from settings.photolablocation import default_path
+    return (get_setting("Global", "dxo_path", fallback="") or "").strip() or default_path()
 
 # ── Filmstrip geometry ─────────────────────────────────────────────────────────
 _THUMB_W   = 144   # px — thumbnail width inside a strip cell

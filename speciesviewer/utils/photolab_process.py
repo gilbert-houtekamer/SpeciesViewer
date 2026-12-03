@@ -18,7 +18,9 @@ import sys
 logger = logging.getLogger(__name__)
 
 _WIN_IMAGE = "DxO.PhotoLab.exe"
-_MAC_PATTERN = "DxO PhotoLab"
+# The process is "DXOPhotoLab9" for an app installed by dragging (2026-12-03),
+# "DxO PhotoLab" in older installs: any case, with or without the space.
+_MAC_PATTERN = "dxo ?photolab"
 
 
 def photolab_running() -> bool:
@@ -30,7 +32,7 @@ def photolab_running() -> bool:
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
             return _WIN_IMAGE.lower() in out.lower()
         if sys.platform == "darwin":
-            return subprocess.run(["pgrep", "-f", _MAC_PATTERN],
+            return subprocess.run(["pgrep", "-if", _MAC_PATTERN],
                                   capture_output=True, timeout=5).returncode == 0
     except Exception as e:
         logger.warning(f"photolab_running: could not check ({e}); assuming not running")

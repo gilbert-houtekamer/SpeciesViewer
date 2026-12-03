@@ -201,9 +201,9 @@ def decode_quality_state():
 
 
 def photolab_state():
-    from settings.photolablocation import _DEFAULT
-    path = _config.get("Global", "dxo_path", fallback=_DEFAULT).strip()
-    if path and Path(path).is_file():
+    from settings.photolablocation import default_path, is_program
+    path = (_config.get("Global", "dxo_path", fallback="") or "").strip() or default_path()
+    if is_program(path):
         return OK, path
     return OPTIONAL, "Not found — only needed to open pictures in DxO PhotoLab."
 
