@@ -154,7 +154,11 @@ def remove_replaced(m: dict, folder: Path | None = None) -> list[tuple[str, int]
     for name in m.get("replaces", []):
         if name in keep or "/" in name or "\\" in name:
             continue
-        for p in (folder / name, folder / (name + ".ok"), folder / (name + ".part")):
+        # the Mac's 32-bit copy (engine/ai_fp32.py) goes with its 16-bit model
+        wide = folder / name.replace("_fp16", "_fp32") if "_fp16" in name else None
+        for p in (folder / name, folder / (name + ".ok"), folder / (name + ".part"), wide):
+            if p is None:
+                continue
             if p.is_file():
                 size = p.stat().st_size
                 p.unlink()

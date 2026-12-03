@@ -19,6 +19,9 @@ opencv-python
 # package (CoreML on a Mac, else the CPU). See docs/plans/ai_day_plan.md.
 onnxruntime-directml; sys_platform == "win32"
 onnxruntime; sys_platform != "win32"
+# On a Mac the 16-bit models are widened once to 32 bit (engine/ai_fp32.py):
+# 36x faster detector on CoreML, 3x faster BioCLIP on the CPU.
+onnx; sys_platform == "darwin"
 # pygbif 0.6.6 changed name_backbone: request param name -> scientificName and a
 # nested response shape (engine/speciesclassification.py adapts to it). Older
 # 0.6.x raise TypeError on that call, so pin the version the code targets.

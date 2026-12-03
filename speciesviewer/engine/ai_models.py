@@ -8,7 +8,8 @@ ONNX Runtime offers one (DirectML on Windows, CoreML on a Mac), else on the CPU.
 
 INVARIANT: optional. `available()` says whether the runtime and all model files
 are present; nothing else in SpeciesViewer may assume they are. Read-only: the
-model files are never written here (tools/ml/svr_onnx_export.py makes them).
+downloaded model files are never written here (tools/ml/svr_onnx_export.py makes
+them); on a Mac engine/ai_fp32.py adds a 32-bit copy beside them.
 See docs/plans/ai_day_plan.md.
 """
 from __future__ import annotations
@@ -84,13 +85,46 @@ def providers() -> list[str]:
                         "CUDAExecutionProvider") if p in have] + ["CPUExecutionProvider"]
 
 
-def _session(path: Path):
+def _mac_providers(path: Path, coreml: bool) -> list:
+    """On a Mac: the 32-bit detector on CoreML (all units, "NeuralNetwork"
+    format: 49 ms a picture), BioCLIP on the CPU (CoreML was slower or crashed
+    for it, 2026-12-03). CoreML compiles a model for ~30 s; the compiled model is
+    kept in a cache folder named after the file's size and date, so a new file
+    gets a new folder and the old ones are cleared."""
+    if not coreml or "_fp32" not in path.name:
+        return ["CPUExecutionProvider"]
+    import shutil
+    st = path.stat()
+    root = ai_dir() / "coreml-cache"
+    key = f"{path.stem}-{st.st_size}-{int(st.st_mtime)}"
+    try:
+        for old in root.glob(f"{path.stem}-*"):
+            if old.name != key and old.is_dir():
+                shutil.rmtree(old, ignore_errors=True)
+        (root / key).mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+    return [("CoreMLExecutionProvider",
+             {"ModelFormat": "NeuralNetwork", "MLComputeUnits": "ALL",
+              "ModelCacheDirectory": str(root / key)}),
+            "CPUExecutionProvider"]
+
+
+def _session(path: Path, coreml: bool = True):
     import onnxruntime as ort
+    from engine import ai_fp32
     opt = ort.SessionOptions()
     opt.log_severity_level = 3
     opt.enable_mem_pattern = False                       # what DirectML asks for
     opt.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
-    return ort.InferenceSession(str(path), opt, providers=providers())
+    if ai_fp32.wanted():
+        path = ai_fp32.for_this_machine(path)
+        provs = _mac_providers(path, coreml)
+    else:
+        provs = providers()
+    sess = ort.InferenceSession(str(path), opt, providers=provs)
+    logger.info(f"AI models: {path.name} on {sess.get_providers()[0]}")
+    return sess
 
 
 def detector() -> "MegaDetector":
@@ -116,7 +150,7 @@ class BioClip:
         self.mean = np.array(cfg["mean"], np.float32).reshape(1, 3, 1, 1)
         self.std = np.array(cfg["std"], np.float32).reshape(1, 3, 1, 1)
         self.scale = float(cfg["logit_scale"])
-        self.sess = _session(folder / CLIP_IMAGE_FILE)
+        self.sess = _session(folder / CLIP_IMAGE_FILE, coreml=False)
         self.vectors = np.load(folder / "bioclip2_names.npy").astype(np.float32)   # 768 × N
         names = json.loads((folder / "bioclip2_names.json").read_text(encoding="utf-8"))
         self.sci = [" ".join(t[-2:]).strip().capitalize() for t, _c in names]
