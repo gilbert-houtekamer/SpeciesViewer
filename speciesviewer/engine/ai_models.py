@@ -35,7 +35,11 @@ BIOCLIP_FILES = (CLIP_IMAGE_FILE, "bioclip2_names.npy", "bioclip2_names.json",
 # would make every master picture be looked at again (and empty the yardstick).
 MODEL_VERSION = "md5a+bioclip2"
 
-_lock = threading.Lock()
+# One lock per model for loading it, and a loaded model is handed out without
+# any lock: the detector is asked for at every picture, and must not wait
+# while BioCLIP loads alongside it (engine/day_measure.start_early).
+_detector_lock = threading.Lock()
+_bioclip_lock = threading.Lock()
 # ONE model run at a time: the DirectML route on Windows does not allow two runs
 # on a session at once (an access violation that takes the program down — seen
 # 2026-11-24 while scrolling fast through the Editor). The GPU is one device anyway.
@@ -74,7 +78,7 @@ def available() -> bool:
 def reset() -> None:
     """Forget the loaded models (after a download replaced their files)."""
     global _detector, _bioclip
-    with _lock:
+    with _detector_lock, _bioclip_lock:
         _detector = _bioclip = None
 
 
@@ -136,7 +140,10 @@ def _bioclip_session(folder: Path):
 
 def detector() -> "MegaDetector":
     global _detector
-    with _lock:
+    d = _detector
+    if d is not None:
+        return d
+    with _detector_lock:
         if _detector is None:
             _detector = MegaDetector(ai_dir())
         return _detector
@@ -144,7 +151,10 @@ def detector() -> "MegaDetector":
 
 def bioclip() -> "BioClip":
     global _bioclip
-    with _lock:
+    b = _bioclip
+    if b is not None:
+        return b
+    with _bioclip_lock:
         if _bioclip is None:
             _bioclip = BioClip(ai_dir())
         return _bioclip
@@ -157,7 +167,11 @@ class BioClip:
         self.mean = np.array(cfg["mean"], np.float32).reshape(1, 3, 1, 1)
         self.std = np.array(cfg["std"], np.float32).reshape(1, 3, 1, 1)
         self.scale = float(cfg["logit_scale"])
-        self.sess, self.one_at_a_time = _bioclip_session(folder)
+        # Under the run lock: BioCLIP may be loaded while the detector runs
+        # (engine/day_measure.start_early), and on Windows two sessions must not
+        # use the graphics card at the same moment.
+        with _run_lock:
+            self.sess, self.one_at_a_time = _bioclip_session(folder)
         self.vectors = np.load(folder / "bioclip2_names.npy").astype(np.float32)   # 768 × N
         names = json.loads((folder / "bioclip2_names.json").read_text(encoding="utf-8"))
         self.sci = [" ".join(t[-2:]).strip().capitalize() for t, _c in names]

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import io
 import logging
+import threading
 import time
 from pathlib import Path
 
@@ -33,6 +34,32 @@ def load_upright(src):
     from engine.picture_score import image_bytes
     data = image_bytes(src)
     return ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+
+
+def start_early(fn):
+    """Run fn() on a helper thread now; returns wait(), which blocks until it
+    has finished — and runs fn() once more here if it failed there, so an error
+    surfaces where it always did. For loading BioCLIP and its names (disk and
+    processor) while the detector has the graphics card: 7 s a day on BigBoy,
+    14 s on SmallBoy were spent waiting for it after the animals (2026-12-03)."""
+    failed = []
+
+    def run():
+        try:
+            fn()
+        except Exception as e:
+            failed.append(e)
+
+    th = threading.Thread(target=run, name="ai-names-early", daemon=True)
+    th.start()
+
+    def wait():
+        th.join()
+        if failed:
+            logger.info(f"Day AI: loading the names early failed ({failed[0]}); "
+                        f"loading them now")
+            fn()
+    return wait
 
 
 def measure_day(pics: list[dict], region: str = "", master_root=None, *,
@@ -88,6 +115,10 @@ def measure_day(pics: list[dict], region: str = "", master_root=None, *,
                 p.update({"box": None, "names": [], "px": 0, "sharp_pct": 0.0})
         with clock.part("starting the detector"):
             ai_models.detector()
+        # BioCLIP and the names load alongside the animal step (only the file
+        # reading overlaps: BioCLIP's session opens under the models' run lock).
+        names_loaded = start_early(
+            (lambda: ai_measure.prepare_names(region)) if names else ai_models.bioclip)
         count = day_ai.find_animals(
             pics, measure_one, load_upright, aic,
             progress=lambda i, k: progress("Looking for the animals", i, k),
@@ -99,10 +130,7 @@ def measure_day(pics: list[dict], region: str = "", master_root=None, *,
         took("animals")
         with clock.part("starting the names (BioCLIP, eBird's list)" if names
                         else "starting BioCLIP"):
-            if names:
-                ai_measure.prepare_names(region)
-            else:
-                ai_models.bioclip()
+            names_loaded()                 # the rest of the wait, if any
         _name_animals(pics, aic, region, master_root, names, aggressive,
                       progress, stopped, clock)
         if stopped():
