@@ -94,15 +94,14 @@ def cached_jpg_for(src: Path | None, cache_dir: Path) -> Path | None:
     # which has no preview to find and returns None: a permanently grey card.
     if src.suffix.lower() in HEIC:
         try:
-            import pillow_heif
-            pillow_heif.register_heif_opener()
             from PIL import Image
             from gui.preview_extract import preview_limits
+            from utils.heic_read import open_upright      # macOS first on a Mac
             # Same size rule as a RAW's embedded preview. This used to be a
             # hard-coded 1600, which made an iPhone picture the one thing in the
             # cache that rendered softer than everything else for no stated reason.
             max_edge, quality = preview_limits()
-            im = Image.open(str(src))
+            im = open_upright(src)
             if max_edge > 0:
                 im.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
             # Temp file + os.replace, never a write straight onto `cache`.

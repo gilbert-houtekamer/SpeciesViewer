@@ -140,14 +140,17 @@ def image_bytes(src: Path) -> bytes | None:
             return src.read_bytes()
         if not is_raw(src):
             import io
-            import pillow_heif
             from PIL import Image, ImageOps
-            pillow_heif.register_heif_opener()
-            with Image.open(src) as im:
-                im = ImageOps.exif_transpose(im).convert("RGB")
-                buf = io.BytesIO()
-                im.save(buf, "JPEG", quality=90)
-                return buf.getvalue()
+            from utils.raw_extensions import HEIC
+            if src.suffix.lower() in HEIC:
+                from utils.heic_read import open_upright   # macOS first on a Mac
+                im = open_upright(src)
+            else:
+                with Image.open(src) as opened:
+                    im = ImageOps.exif_transpose(opened).convert("RGB")
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=90)
+            return buf.getvalue()
         from gui.preview_extract import preview_jpeg_bytes
         return preview_jpeg_bytes(src)
     except Exception as e:

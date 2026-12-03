@@ -41,6 +41,22 @@ CROP_PX = 600          # the 100 % block, in picture pixels
 NOT_SURE_PCT = 45      # engine.ai_measure.NOT_SURE, as a percentage
 
 
+def _upright_qimage(data: bytes):
+    """The JPEG bytes as an upright QImage, decoded by Pillow — NOT by a
+    QImageReader on a QBuffer made in Python. Such a reader, on this worker
+    thread, holds Qt's image-plugin lock while it calls back into the Python
+    buffer (which needs the GIL); the main thread, holding the GIL, saving a
+    pixmap, waits for that lock: SpeciesViewer hung for good (Editor, Sharpness
+    tab, a HEIC, 2026-12-03, seen with `sample`). Pillow needs no Qt lock."""
+    import io
+    from PIL import Image, ImageOps
+    from PyQt6.QtGui import QImage
+    with Image.open(io.BytesIO(data)) as im:
+        im = ImageOps.exif_transpose(im).convert("RGB")
+    w, h = im.size
+    return QImage(im.tobytes(), w, h, 3 * w, QImage.Format.Format_RGB888).copy()
+
+
 class _Load(QThread):
     done = pyqtSignal(int, object)          # generation, result dict | None
     ai = pyqtSignal(int, object)            # generation, engine.ai_measure result | {"error"}
@@ -60,14 +76,7 @@ class _Load(QThread):
                 return
             # Upright, like the score's own decode (OpenCV applies the picture's
             # orientation) — otherwise the boxes land wrong on a portrait frame.
-            from PyQt6.QtCore import QBuffer, QByteArray, QIODevice
-            from PyQt6.QtGui import QImageReader
-            buf = QBuffer()
-            buf.setData(QByteArray(data))
-            buf.open(QIODevice.OpenModeFlag.ReadOnly)
-            reader = QImageReader(buf)
-            reader.setAutoTransform(True)
-            img = reader.read()
+            img = _upright_qimage(data)
             cache = Cache()
             try:
                 sc = cache.get(self._src)

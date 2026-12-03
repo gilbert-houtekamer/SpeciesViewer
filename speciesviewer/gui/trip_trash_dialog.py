@@ -73,11 +73,9 @@ class _TrashItem:
         img = QImage(str(src))
         if img.isNull() and suffix in SELF_DESCRIBING:        # HEIC: Qt can't read it
             import io
-            from PIL import Image
-            import pillow_heif
-            pillow_heif.register_heif_opener()
+            from utils.heic_read import via_pillow_heif
             buf = io.BytesIO()
-            Image.open(src).convert("RGB").save(buf, "JPEG", quality=90)
+            via_pillow_heif(src).save(buf, "JPEG", quality=90)
             img = QImage.fromData(buf.getvalue())
         return img if not img.isNull() else None
 

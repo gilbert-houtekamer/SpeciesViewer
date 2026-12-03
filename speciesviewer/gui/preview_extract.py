@@ -467,9 +467,12 @@ def bake_blog_jpg(src: Path, out: Path, crop: dict | None, *,
 
     own = src.suffix.lower() in SELF_DESCRIBING   # opened directly by Pillow
     if own:
-        import pillow_heif
-        pillow_heif.register_heif_opener()   # no-op for PNG, required for HEIC
-        im = Image.open(str(src)).convert("RGB")
+        from utils.raw_extensions import HEIC
+        if src.suffix.lower() in HEIC:       # through macOS on a Mac
+            from utils.heic_read import open_upright
+            im = open_upright(src)
+        else:
+            im = Image.open(str(src)).convert("RGB")
     else:
         data = extract_preview_bytes(src)    # LARGEST embed
         if not data:
