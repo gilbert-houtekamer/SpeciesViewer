@@ -92,7 +92,7 @@ def find_backups(dest_dir, trip_name="") -> dict:
         roots = [dest / trip_name]
     elif dest.is_dir():
         roots = [p for p in sorted(dest.iterdir()) if p.is_dir()]
-        if any(dest.glob("*.zip")):
+        if any(not wb.is_mac_shadow(z.name) for z in dest.glob("*.zip")):
             roots.append(dest)          # pre-per-trip-folder layout
 
     out = {"root": str(dest), "trips": []}
@@ -101,7 +101,8 @@ def find_backups(dest_dir, trip_name="") -> dict:
         # One folder deeper too: backups written while the destination setting
         # pointed at a trip folder sit in <trip>/<trip>/ (Goeree, North Greece,
         # Madagascar). Where a day is at both levels, the newer backup counts.
-        zips = sorted(r.glob("*.zip")) + sorted(r.glob("*/*.zip"))
+        zips = [z for z in sorted(r.glob("*.zip")) + sorted(r.glob("*/*.zip"))
+                if not wb.is_mac_shadow(z.name)]
         for z in zips:
             man = wb.read_manifest(z)
             if man:
@@ -253,7 +254,8 @@ def restore_tracklogs(card_trip_dir, gpslogs_root, logger_=None) -> dict:
         out["reason"] = "the card holds no tracklogs folder"
         return out
     found = [p for p in sorted(src_root.rglob("*"))
-             if p.is_file() and p.suffix.lower() in wb.TRACKLOG_EXTS]
+             if p.is_file() and p.suffix.lower() in wb.TRACKLOG_EXTS
+             and not wb.is_mac_shadow(p.name)]
     out["found"] = len(found)
     if not found:
         out["reason"] = f"no tracklog files in {src_root}"

@@ -78,6 +78,14 @@ SOURCE_EXTS = RAW_OR_HEIC  # canonical table — see utils/raw_extensions.py
 PREFIX_SEPS = " -"
 
 
+def is_mac_shadow(name) -> bool:
+    """A macOS shadow file: '._<name>', written by the Mac beside every file it
+    writes on a card or a Windows-formatted drive (the T7). Not a backup, not a
+    tracklog: '._2026 najaar - 2026-09-27.zip' was taken for the trip ZIP
+    (2026-12-03), because it sorts first and has no day manifest."""
+    return str(name).startswith("._")
+
+
 def observed_prefix(names) -> str:
     """The filename prefix these pictures were read with, or "" if none.
 
@@ -265,7 +273,8 @@ def is_trip_folder(folder) -> bool:
     try:
         for entry in os.scandir(folder):
             name = entry.name
-            if entry.is_file() and name.lower().endswith(".zip"):
+            if entry.is_file() and name.lower().endswith(".zip") \
+                    and not is_mac_shadow(name):
                 return True
             if entry.is_dir() and (name == TRACKLOG_SUBDIR or _day_folder_name(name)):
                 return True
@@ -697,7 +706,8 @@ def backup_tracklogs(gpslogs_root, dest_trip_dir, logger_=None) -> dict:
         return out
     dest = Path(dest_trip_dir) / TRACKLOG_SUBDIR
     for src in sorted(src_root.rglob("*")):
-        if not src.is_file() or src.suffix.lower() not in TRACKLOG_EXTS:
+        if not src.is_file() or src.suffix.lower() not in TRACKLOG_EXTS \
+                or is_mac_shadow(src.name):
             continue
         target = dest / src.relative_to(src_root)
         try:
