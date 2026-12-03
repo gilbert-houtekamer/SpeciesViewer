@@ -96,10 +96,61 @@ def missing_own_modules(pyz_toc: Path) -> list[str]:
     return sorted(want - have)
 
 
+def finish_mac(dist: Path, work: Path, manual_name: str, t0: float,
+               internal: bool = False) -> int:
+    """macOS: the same build rules checked inside SpeciesViewer.app, then one
+    ZIP made with ditto — it keeps the symbolic links inside Qt's frameworks,
+    which a plain ZIP turns into copies (and a broken app). The bundle is not
+    changed after PyInstaller signed it (ad hoc): a change breaks the signature.
+    No exiftool inside: on a Mac it is installed with its own package
+    (utils/exiftool_path.py also looks in /usr/local/bin and /opt/homebrew/bin)."""
+    app = dist / "SpeciesViewer.app"
+    if not app.is_dir():
+        print(f"FAILED: {app} was not made")
+        return 1
+    x265 = [p.name for p in app.rglob("*x265*")]
+    if x265 and not internal:
+        print(f"FAILED: libx265 found in the build: {x265}. On a Mac the HEIC "
+              f"reader is linked to it; --internal builds one for own testing.")
+        return 1
+    if not any(app.rglob(f"manual/{manual_name}")):
+        print("FAILED: the reference manual is missing from the build")
+        return 1
+    missing = missing_own_modules(work / "SpeciesViewer" / "PYZ-00.toc")
+    if missing:
+        print(f"FAILED: {len(missing)} of our own module(s) not in the build: "
+              f"{', '.join(missing)}")
+        return 1
+    check = subprocess.run(["codesign", "--verify", "--deep", str(app)],
+                           capture_output=True, text=True)
+    if check.returncode:
+        print(f"FAILED: the app's signature does not verify: {check.stderr.strip()}")
+        return 1
+    zip_path = BUILD / f"SpeciesViewer-{__version__}-macos{'-internal' if internal else ''}.zip"
+    zip_path.unlink(missing_ok=True)
+    rc = subprocess.call(["ditto", "-c", "-k", "--keepParent", str(app), str(zip_path)])
+    if rc:
+        print(f"FAILED: ditto could not zip the app ({rc})")
+        return rc
+    files = sum(1 for p in app.rglob("*") if p.is_file())
+    size = zip_path.stat().st_size / 1e6
+    print(f"OK {zip_path}\n  {app}\n  {files} files, {size:.0f} MB zipped, "
+          f"no exiftool (installed separately on a Mac) - {time.time() - t0:.0f} s")
+    if internal:
+        print("  INTERNAL build: contains libx265 (GPLv2 HEIC encoder) - not to hand out")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--exiftool-zip", help=f"path to {PIN['zip']}")
+    ap.add_argument("--internal", action="store_true",
+                    help="macOS: a build for own testing, not to hand out — keeps "
+                         "libx265, which the Mac's HEIC reader is linked to")
     args = ap.parse_args()
+    import os
+    if args.internal:
+        os.environ["SV_KEEP_X265"] = "1"
     t0 = time.time()
     windows = sys.platform.startswith("win")
     if windows:                      # fail fast: before the long PyInstaller run
@@ -125,6 +176,8 @@ def main() -> int:
     if rc:
         print(f"PyInstaller failed ({rc})")
         return rc
+    if sys.platform == "darwin":
+        return finish_mac(dist, work, manual.DEFAULT_OUT.name, t0, args.internal)
     folder = dist / "SpeciesViewer"
     # Build rule 2 (NOTICE.md): the GPLv2 HEIC encoder must not ship.
     x265 = [p.name for p in folder.rglob("*x265*")]

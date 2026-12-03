@@ -38,9 +38,21 @@ def chosen() -> Path | None:
     return Path(value) if value and Path(value).is_file() else None
 
 
+# macOS: an app started from Finder gets only /usr/bin:/bin:/usr/sbin:/sbin as
+# its PATH, not the Terminal's — so the ExifTool package (/usr/local/bin) and
+# Homebrew (/opt/homebrew/bin) are looked for by place too (mac_port.md item 4).
+_MAC_PLACES = ("/usr/local/bin/exiftool", "/opt/homebrew/bin/exiftool")
+
+
+def mac_installed() -> Path | None:
+    if sys.platform != "darwin" or shutil.which(_EXE):
+        return None
+    return next((Path(p) for p in _MAC_PLACES if Path(p).is_file()), None)
+
+
 def exe() -> str:
     """What to start: a full path when shipped or chosen, else the name."""
-    found = chosen() or shipped()
+    found = chosen() or shipped() or mac_installed()
     return str(found) if found else _EXE
 
 
@@ -51,5 +63,7 @@ def describe() -> tuple[str | None, str]:
         return str(chosen()), "chosen by you"
     if shipped():
         return str(shipped()), "shipped with SpeciesViewer"
+    if mac_installed():
+        return str(mac_installed()), "installed on this Mac"
     on_path = shutil.which(_EXE)
     return (on_path, "found on the PATH") if on_path else (None, "")

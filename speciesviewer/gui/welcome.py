@@ -3,7 +3,7 @@ nothing gets far without one — so offer to create it straight away, in the
 suggested folder or one the user picks. "Later" leads on to the Setup
 Checklist as before. Once a collection is set, this window never appears."""
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton
 
 from gui.widgets import wrapped
 from utils import default_folders
@@ -21,7 +21,7 @@ class WelcomeDialog(QDialog):
         super().__init__(main_window)
         self.main_window = main_window
         self.setWindowTitle("Welcome to SpeciesViewer")
-        self.setMinimumWidth(520)
+        self.setMinimumWidth(720)
         suggested = default_folders.master_folder()
 
         title = QLabel("Welcome to SpeciesViewer")
@@ -49,8 +49,10 @@ class WelcomeDialog(QDialog):
         buttons.addStretch(1)
         buttons.addWidget(later)
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(24, 20, 24, 18)
+        # The jay beside the welcome (assets/wait_jay.jpg): on the Mac the splash
+        # photo is gone in a second, and the window looked bare without it.
+        from gui.wait_picture import picture_column
+        layout = picture_column(self, "jay", 200)
         layout.setSpacing(12)
         for w in (title, intro, where, note):
             layout.addWidget(w)

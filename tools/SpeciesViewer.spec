@@ -1,4 +1,4 @@
-# PyInstaller recipe for the Windows release ZIP.
+# PyInstaller recipe for the release ZIP: Windows (one folder) and macOS (an .app).
 #
 #   python tools/svr_build_zip.py        <- builds with this file, adds exiftool
 #                                           and "Read me first.txt", and zips it
@@ -62,16 +62,43 @@ a = Analysis(
     # Development-only packages that are installed in the venv.
     excludes=["pytest", "black", "ruff", "bm3d", "PyInstaller"],
 )
-a.binaries = [b for b in a.binaries if "libx265" not in b[0].lower()]
+# On macOS pillow-heif's libheif is LINKED to libx265: without it HEIC does not
+# load at all. tools/svr_build_zip.py --internal (SV_KEEP_X265=1) keeps it for a
+# build that is not handed out; a release build still refuses it (rule 2).
+import os
+if os.environ.get("SV_KEEP_X265") != "1":
+    a.binaries = [b for b in a.binaries if "libx265" not in b[0].lower()]
+    a.datas = [d for d in a.datas if "libx265" not in d[0].lower()]
 
 pyz = PYZ(a.pure)
+MAC = sys.platform == "darwin"
+ICON = SV / "assets" / "icon" / ("speciesviewer.icns" if MAC else "speciesviewer.ico")
 exe = EXE(
     pyz, a.scripts, [],
     exclude_binaries=True,
     name="SpeciesViewer",
-    icon=str(SV / "assets" / "icon" / "speciesviewer.ico"),   # the .exe in File Explorer
+    icon=str(ICON),             # the .exe in File Explorer / the app in Finder
     # No console window for users. For a crash hunt, set True and rebuild:
     # the traceback then shows instead of vanishing.
     console=False,
 )
 coll = COLLECT(exe, a.binaries, a.datas, name="SpeciesViewer")
+
+# macOS: an .app bundle around the same folder. Its name is what the menu bar
+# shows (from source it says "Python", docs/plans/mac_port.md item 3).
+if MAC:
+    from utils.version import __version__
+    app = BUNDLE(
+        coll,
+        name="SpeciesViewer.app",
+        icon=str(ICON),
+        bundle_identifier="com.speciesviewer.app",
+        info_plist={
+            "CFBundleName": "SpeciesViewer",
+            "CFBundleDisplayName": "SpeciesViewer",
+            "CFBundleShortVersionString": __version__,
+            "CFBundleVersion": __version__,
+            "NSHighResolutionCapable": True,
+            "LSMinimumSystemVersion": "13.0",
+        },
+    )
