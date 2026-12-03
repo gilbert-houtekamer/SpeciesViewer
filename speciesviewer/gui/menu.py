@@ -44,6 +44,9 @@ def _populate_menu(menu, actions, parent, separator_marker):
             menu.addSeparator()
         elif isinstance(spec_obj, dict):
             submenu = QMenu(_esc(label), parent)
+            # A submenu too: macOS took File ▸ Settings (a submenu) for the
+            # app's Preferences and it vanished from the File menu (2026-12-03).
+            submenu.menuAction().setMenuRole(_KEEP_IN_PLACE)
             _populate_menu(submenu, spec_obj, parent, separator_marker)
             menu.addMenu(submenu)
         elif spec_obj is None:
@@ -106,6 +109,7 @@ def fill_menubar(menubar, parent, spec):
     separator_marker = MenuSpec.separator()
     for menu_name, actions in spec.items():
         menu = QMenu(_esc(menu_name), parent)
+        menu.menuAction().setMenuRole(_KEEP_IN_PLACE)
         _populate_menu(menu, actions, parent, separator_marker)
         menubar.addMenu(menu)
 
