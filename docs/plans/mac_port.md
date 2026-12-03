@@ -58,6 +58,40 @@ Settings and caches go to `~/Library/Application Support/SpeciesViewer`, as
 | 5 | **⚠ Master paths wrong on the Mac** (two tests failed on the Mac only). Two separate causes, neither the `/var` link first suspected. **(a)** Stored paths relative to the master start with `/` (`/biota/…`); on the Mac a *full* path does too, so a full path written by a master move was read back glued onto the master folder: `…/master/Users/…/master/biota/…`. **(b)** Refresh/heal lower-cases paths for comparing; the Mac's `relpath` is case-sensitive, so a master folder with a capital in its path gave `../../t/…/biota/…` as a species folder. | (a) `utils/paths.py` `to_fs_path`; (b) `engine/admin_rebuild.py` `_relative_species_dir` | FIXED (awaiting review): (a) a stored path that already starts with the master folder is kept as it is (`tests/test_paths_to_fs.py`); (b) both sides lower-cased. All 439 tests pass on the Mac. Still open: the master moves write *full* paths into `data_files.csv` (on Windows too), so those rows break if the master folder moves; writing them relative is the lasting fix. |
 | 6 | **Help ▸ About and Help ▸ Setup Checklist… missing.** macOS moved them into the app menu ("Python") because of their wording. | `gui/menu.py` | FIXED (awaiting test): every menu item keeps its place (`NoRole`). |
 
+## The Mac's role, and the next test
+
+**Decided 2026-12-03:** the full master stays on Windows (BigBoy, `E:\Dropbox\naturedb`).
+The Mac becomes a **travel laptop**: it works from a **SmallMaster** made on Windows, and
+trips go back and forth with *Export Trip* / *Import Trip*. So what must survive a
+different drive letter or operating system is the SmallMaster and the trip transfer — not
+the full master.
+
+Checked on paper (2026-12-03):
+
+| Piece | Paths | Verdict |
+|---|---|---|
+| `smallmaster.zip` (T7 `work/`, 28 Nov) | all 177,065 file rows relative (`/biota/…`) | moves anywhere |
+| *Utilities ▸ Install Small Master* | unpacks into the master folder (`~/svdata`); ZIP entries use `/` | fine on the Mac |
+| *Trips ▸ Export / Import Trip* | picture folder stored relative to each machine's CurrentPictures; each machine keeps its own master and picture folder | built for this |
+| A trip from BigBoy naming `E:/…` as its master | used only when the machine has no master configured, and only if the folder exists | ignored on the Mac |
+
+The full master stores **full** paths in all 172,581 file rows (`tools/svr_fullpath_rows.py`,
+2026-12-03). That only matters if the full master itself moves (e.g. to a new SSD); see item 5.
+
+**Round-trip test** (not done yet; the last round trip, 29 Nov, was with the Windows laptop):
+
+1. **Mac:** *Utilities ▸ Install Small Master*, ZIP `T7 Shield/work/smallmaster.zip`. Restart;
+   the master database is rebuilt on launch. Check a species in the Biota Browser shows its
+   pictures.
+2. **BigBoy:** *Trips ▸ Export Trip…* a small trip to the T7; copy its day folders along.
+3. **Mac:** *Trips ▸ Import Trip…*; copy the day folders as the import window says. Work one
+   day: Read & Summarize, name a species, cull a few pictures.
+4. **Mac:** *Trips ▸ Export Trip…* to the T7. **BigBoy:** *Trips ▸ Import Trip…*; the names,
+   the culling and the trip's identity (title, dates, banner) must have arrived.
+5. **Watch:** the T7 is formatted for Windows, so the Mac leaves `._<name>` shadow files next
+   to what it writes there. Card read and the EXIF scan skip dot-files; check BigBoy shows no
+   `._` pictures in the day after step 4.
+
 ## Not tried yet
 
 Reading an SD card (the card shows up under `/Volumes/<name>`), DxO PhotoLab, the AI on a
