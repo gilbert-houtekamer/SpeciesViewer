@@ -295,6 +295,11 @@ def main():
     if theme.is_dark():
         app.setStyle("Fusion")            # Fusion honours a custom QPalette everywhere
         app.setPalette(theme.build_palette())
+    else:
+        # Mac, native style: forms grow and sit left, as on Windows (Fusion,
+        # in dark mode, already does; changing style there would reset the palette)
+        from gui import form_style
+        form_style.apply(app)
     app.setStyleSheet(build_base_qss())  # ch.15 global QSS theme, Phase 1 — see gui/theme.py
     ex = start_main()
     from utils.logger_support import keep_running_after_errors
