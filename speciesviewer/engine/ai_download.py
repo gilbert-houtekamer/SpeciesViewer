@@ -155,8 +155,10 @@ def remove_replaced(m: dict, folder: Path | None = None) -> list[tuple[str, int]
         if name in keep or "/" in name or "\\" in name:
             continue
         # the Mac's 32-bit copy (engine/ai_fp32.py) goes with its 16-bit model
+        # and BioCLIP's batch-1 copy for the Mac's graphics (engine/ai_coreml.py)
         wide = folder / name.replace("_fp16", "_fp32") if "_fp16" in name else None
-        for p in (folder / name, folder / (name + ".ok"), folder / (name + ".part"), wide):
+        b1 = wide.with_name(wide.stem + "_b1" + wide.suffix) if wide else None
+        for p in (folder / name, folder / (name + ".ok"), folder / (name + ".part"), wide, b1):
             if p is None:
                 continue
             if p.is_file():

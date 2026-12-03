@@ -191,6 +191,10 @@ def start_main():
 
         main_window._report_drive_space()     # ✅ needs the logger, hence here
         main_window._report_master_snapshot()  # ✅ same reason
+        # On a Mac: BioCLIP's GPU version, prepared once in a helper process a
+        # minute after start-up (engine/ai_coreml.py); a no-op everywhere else.
+        from engine.ai_coreml import prepare_in_background as _prepare_ai_gpu
+        QTimer.singleShot(60_000, _prepare_ai_gpu)
         from gui.startup_check import start as _validate_master
         _validate_master(main_window)          # silent unless the lists drifted
         populate_trip_overview(main_window)  # ✅ Now logger is ready

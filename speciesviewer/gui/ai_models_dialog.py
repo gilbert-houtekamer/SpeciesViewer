@@ -87,6 +87,8 @@ class _Fetch(QThread):
                                  cancelled=lambda: self.stop)
             ai_models.reset()
             gone = ai_download.remove_replaced(m)
+            from engine.ai_coreml import prepare_in_background
+            prepare_in_background()          # the Mac's GPU names; else nothing
             self.done.emit("" if not gone else
                            "Removed the older model files, no longer used: "
                            + ", ".join(n for n, _s in gone)
