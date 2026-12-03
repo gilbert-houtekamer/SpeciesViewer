@@ -1,3 +1,5 @@
+import sys
+
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QMenuBar, QMenu
 
@@ -74,15 +76,38 @@ def _populate_menu(menu, actions, parent, separator_marker):
 
 
 def create_menubar(parent, spec):
-    menubar = QMenuBar(parent)
-    separator_marker = MenuSpec.separator()
+    """The main menu bar, filled from spec.
 
+    macOS shows the menu of the window in front, and a window without one gets
+    an empty menu ("Python" only): with the Biota Browser or a viewer in front,
+    SpeciesViewer's menu was gone (2026-12-03). A menu bar WITHOUT a parent is
+    Qt's app-wide menu on macOS, shown for every window that has none of its
+    own — so on the Mac it is made without one and not given to the window.
+    The caller keeps a reference (nothing else does). Elsewhere: unchanged."""
+    menubar = QMenuBar(None if sys.platform == "darwin" else parent)
+    fill_menubar(menubar, parent, spec)
+    return menubar
+
+
+def is_app_wide(menubar) -> bool:
+    """True for the Mac's app-wide menu bar (not to be set on a window)."""
+    return menubar.parent() is None
+
+
+def fill_menubar(menubar, parent, spec):
+    """Empty the menu bar and fill it again from spec. The same menu bar is
+    kept: on the Mac a menu bar swapped for a new one was not always shown
+    until the window was left and entered again."""
+    for act in list(menubar.actions()):
+        old = act.menu()
+        menubar.removeAction(act)
+        if old is not None:
+            old.deleteLater()
+    separator_marker = MenuSpec.separator()
     for menu_name, actions in spec.items():
         menu = QMenu(_esc(menu_name), parent)
         _populate_menu(menu, actions, parent, separator_marker)
         menubar.addMenu(menu)
-
-    return menubar
 
 class MenuSpec:
     REQUIRED_BATCH_KEYS = {"statusname", "module_called", "before_msg", "after_msg"}

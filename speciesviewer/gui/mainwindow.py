@@ -11,7 +11,7 @@ from utils.config import _config, persist_config
 from utils.runtime_files import svconfig_path
 from gui.window_state import restore_window, save_window
 from gui.window_title import window_title
-from gui.menu import create_menubar
+from gui.menu import create_menubar, fill_menubar, is_app_wide
 from gui.menuspec import build_menu_spec
 from gui.trip_overview import populate_trip_overview
 from gui.virttrip_overview import populate_virttrip_overview, TAB_TITLE as VIRTTRIP_TAB_TITLE
@@ -351,7 +351,8 @@ class MainWindow(QMainWindow):
         # define menu structures
         self.menu_spec = build_menu_spec(self)
         self.menu_bar = create_menubar(self, self.menu_spec)
-        self.setMenuBar(self.menu_bar)
+        if not is_app_wide(self.menu_bar):       # the Mac's stays app-wide
+            self.setMenuBar(self.menu_bar)
         # translation just in case we need it
         self.translator = CachedTranslate(_config["master"]["masterbiotadatabase"])
         # self.yellow_builder = YellowPanelBuilder(root_field, self.config)
@@ -863,10 +864,8 @@ class MainWindow(QMainWindow):
             self._master_strip_label.setText(f"Master: {banner} — not your main master")
 
     def rebuild_menu(self):
-        self.menuBar().clear()
         self.menu_spec = build_menu_spec(self)  # Rebuild spec with updated state
-        new_menu_bar = create_menubar(self, self.menu_spec)
-        self.setMenuBar(new_menu_bar)
+        fill_menubar(self.menu_bar, self, self.menu_spec)   # the same bar, refilled
 
     def update_trip_cell(self, day_name, step_key, symbol, tooltip, day_path=None):
         from gui.trip_overview import (SYNC_COL, STATE_COL_START, STATE_COLUMNS,
