@@ -83,7 +83,7 @@ Checked on paper (2026-12-03):
 The full master stores **full** paths in all 172,581 file rows (`tools/svr_fullpath_rows.py`,
 2026-12-03). That only matters if the full master itself moves (e.g. to a new SSD); see item 5.
 
-**Round-trip test** (not done yet; the last round trip, 29 Nov, was with the Windows laptop):
+**Round-trip test** — DONE 2026-12-03: 7 pictures changed on the Mac (colours and species), exported to the T7 and imported on BigBoy; everything arrived. Step 5 (`._` files) not checked separately; nothing odd was seen. The steps, for the next time:
 
 1. **Mac:** *Utilities ▸ Install Small Master*, ZIP `T7 Shield/work/smallmaster.zip`. Restart;
    the master database is rebuilt on launch. Check a species in the Biota Browser shows its
