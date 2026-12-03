@@ -11,6 +11,11 @@ SV = Path(__file__).resolve().parents[1] / "speciesviewer"
 
 SCRIPT = r"""
 import sys
+if sys.platform == "darwin":
+    # A real abort makes macOS show "Python quit unexpectedly" on the desktop at
+    # every test run; end with the same non-zero code without the crash report.
+    import os
+    os.abort = lambda: os._exit(134)
 sys.path.insert(0, r"%s")
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtCore import QTimer

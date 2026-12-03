@@ -6,8 +6,34 @@ from pathlib import Path
 from utils.ini_io import read_ini
 from utils import masters
 
+def _machine_name() -> str:
+    """The name in this machine's file names (sv_config_<name>.ini, days_<name>.json).
+
+    ⚠ It must not change while the machine stays the same, or the settings are
+    "forgotten" (a new, empty file is started). On Windows platform.node() is the
+    computer name — stable, kept as it was so existing files keep their names.
+    On a Mac platform.node() is the NETWORK name, handed out by whatever network
+    it joins: "macbook-pro.home" one day, "mbp-van-gilbert.home" the next, and
+    SpeciesViewer forgot its master and paths (2026-12-03). The Mac's Local
+    Hostname (System Settings ▸ General ▸ Sharing) is set by the owner and does
+    not follow the network."""
+    import sys
+    if sys.platform == "darwin":
+        try:
+            import subprocess
+            out = subprocess.run(["scutil", "--get", "LocalHostName"],
+                                 capture_output=True, text=True, timeout=5)
+            name = out.stdout.strip()
+            if out.returncode == 0 and name:
+                return name.lower()
+        except Exception:
+            pass
+        return platform.node().split(".")[0].lower()   # at least drop the network's domain
+    return platform.node().lower()
+
+
 # 🖥️ Get machine name
-MACHINE_NAME = platform.node().lower()
+MACHINE_NAME = _machine_name()
 
 # 📁 Per-machine files live in the per-OS app-data folder, never in the source
 # tree (docs/plans/config_out_of_repo.md), in the ACTIVE MASTER's folder
