@@ -32,6 +32,20 @@ from utils.raw_extensions import RAW, DXO_RAW, PICTURE, SELF_DESCRIBING
 from utils.day_folders import strip_to_project_root
 from utils.day_folders import strip_to_project_root
 
+# Day scans still running, held here and not only by the window: a scan cannot
+# be stopped half-way (it walks the whole source and reads EXIF dates), and a
+# window closed mid-scan used to let Python drop the QThread while it ran —
+# "QThread: Destroyed while thread is still running", and Qt ends the program
+# (2026-12-03: a whole 3.6 TB drive chosen as the card, the window closed, read
+# again). Each (thread, worker) stays here until the thread has really finished.
+_LIVE_SCANS: list = []
+
+
+def _keep_until_finished(thread, worker):
+    pair = (thread, worker)
+    _LIVE_SCANS.append(pair)
+    thread.finished.connect(lambda: _LIVE_SCANS.remove(pair) if pair in _LIVE_SCANS else None)
+
 
 def _default_year(project_root: str) -> str:
     """Year for the default filename prefix: the leading year of the project-root
@@ -835,11 +849,9 @@ class ReadSDCardDialog(QDialog):
                 self._worker.cancel()
             self._thread.quit()
             self._thread.wait(5000)
-        # The day-scan thread is short-lived but must also finish cleanly before
-        # the dialog (and its QThread) is destroyed.
-        if self._scan_thread is not None and self._scan_thread.isRunning():
-            self._scan_thread.quit()
-            self._scan_thread.wait(5000)
+        # A day scan cannot be stopped half-way, and on a big source it runs for
+        # minutes; _LIVE_SCANS keeps it alive until it ends by itself (see top),
+        # so closing does not wait for it.
         # Same for the tracklog auto-pass — no cancel() (it's meant to be a
         # short, silent pass), just wait for it to actually finish rather than
         # destroy the thread out from under it.
@@ -914,8 +926,26 @@ class ReadSDCardDialog(QDialog):
         if self.trip_mode and not self._auto_scanned:
             self._auto_scanned = True
             src = self.source_field.get_path()
-            if src and os.path.isdir(src):
+            note = self._whole_drive_note(src)
+            if note:
+                self.source_field.show_hint(note)   # not scanned: 3 TB takes ages
+            elif src and os.path.isdir(src):
                 QTimer.singleShot(0, self.on_scan)
+
+    def _whole_drive_note(self, src) -> str:
+        """A sentence when *src* is the top of a whole drive, else "".
+
+        A card is read from its top; on a drive the pictures sit in a folder,
+        and scanning all of it can take hours (2026-12-03: the T7, 3.6 TB)."""
+        from utils import storage_kind as sk
+        from utils.disk_space import human_bytes
+        if not src or not sk.is_whole_drive(src):
+            return ""
+        example = Path(self.trip_picture_root).name if self.trip_picture_root else ""
+        tail = f", e.g. {example}" if example else ""
+        return (f"{sk.device_name(src)} is a whole drive "
+                f"({human_bytes(sk.device_total(src))}). Choose the trip's folder "
+                f"on it{tail}.")
 
     def closeEvent(self, event):
         self._stop_worker()
@@ -1285,6 +1315,18 @@ class ReadSDCardDialog(QDialog):
         if not source or not os.path.isdir(source):
             self.source_field.show_hint("Please select a valid source folder.")
             return
+        if self._scan_thread is not None and self._scan_thread.isRunning():
+            return                         # one scan at a time; its result is on its way
+        note = self._whole_drive_note(source)
+        if note:
+            from PyQt6.QtWidgets import QMessageBox
+            ask = QMessageBox.question(
+                self, "A whole drive", note + "\n\nScan the whole drive anyway?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No)
+            if ask != QMessageBox.StandardButton.Yes:
+                self.source_field.show_hint(note)
+                return
         self.tabs.setCurrentIndex(1)   # the day table/progress live there
         self.scan_btn.setEnabled(False)
         self.read_btn.setEnabled(False)
@@ -1303,6 +1345,10 @@ class ReadSDCardDialog(QDialog):
         self._scan_worker.moveToThread(self._scan_thread)
         self._scan_thread.started.connect(self._scan_worker.run)
         self._scan_worker.finished.connect(self.on_scan_finished)
+        # The worker ends the thread itself, so the thread finishes even when
+        # this window is gone and on_scan_finished never runs.
+        self._scan_worker.finished.connect(self._scan_thread.quit)
+        _keep_until_finished(self._scan_thread, self._scan_worker)
         self._scan_thread.start()
 
     def on_scan_finished(self, days, total, ignored, error):

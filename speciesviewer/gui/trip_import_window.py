@@ -299,7 +299,32 @@ class PicturesStep(QWidget):
     def set_trip(self, trip_root, picture_root):
         self._trip_root = str(trip_root or "")
         self._picture_root = Path(picture_root) if picture_root else None
+        self._propose_drive_folder()
         self.reload()
+
+    def _propose_drive_folder(self):
+        """On a backup DRIVE the pictures sit in the trip's folder
+        (<backup location>/<trip>/<day>), so read from there, not from the top
+        of a 4 TB drive. A card keeps being read from its top, and a folder
+        chosen elsewhere is left alone."""
+        from utils import storage_kind as sk
+        try:
+            from gui.work_backup_dialog import backup_location
+            loc = backup_location()
+        except Exception:
+            return
+        if not loc or not self._picture_root or not sk.is_drive(loc):
+            return
+        top = Path(wb.card_root(loc))
+        folder = top / self._picture_root.name
+        if not folder.is_dir():
+            return
+        cur = self._source()
+        if cur and Path(cur).is_dir() and not sk.is_whole_drive(cur) \
+                and Path(wb.card_root(cur)) != top:
+            return                      # a card or a folder of your own: kept
+        if cur != str(folder):
+            self._set_source(str(folder))
 
     def status(self):
         if not self._trip_root:
