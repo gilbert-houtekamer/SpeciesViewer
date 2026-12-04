@@ -17,6 +17,7 @@ from gui.preview_provider import PreviewCollection, FileListPreviewCollection, p
 from gui.master_ops import MasterCardMenuMixin
 from gui.rating_editor import PictureCard
 from utils.raw_extensions import RAW_OR_HEIC, VIDEO
+from utils.keynames import key_text
 from utils.config import get_setting, set_setting, get_int_setting
 
 logger = logging.getLogger("speciesviewer")
@@ -2942,12 +2943,12 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             if not subject:
                 return ("Nothing to copy — no species on these pictures, "
                         "or more than one between them.")
-            logger.info(f"Copied species {subject!r} — Ctrl+V pastes it.")
+            logger.info(f"Copied species {subject!r} — {key_text('Ctrl+V')} pastes it.")
             return f"Copied species: {subject}"
         if what == "paste_species":
             subject = clip.species_buffer()
             if not subject:
-                return "Nothing copied yet — Ctrl+C copies a species first."
+                return f"Nothing copied yet — {key_text('Ctrl+C')} copies a species first."
             n = self._write_species_to_keys(keys, subject, parent=parent)
             if not n:
                 return ""      # _write_species_to_keys already said why

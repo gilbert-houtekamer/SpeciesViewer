@@ -1642,7 +1642,7 @@ def build_menu_spec(main_window):
                    f"  • REPOINT {plan['repoint']} stale paths (file moved)\n"
                    f"  • RECLASSIFY {plan['species_change']} pictures (folder ≠ admin)\n"
                    f"  • ADD {plan['add']} files not in the admin{add_detail} — not applied\n\n"
-                   f"Nothing has changed. Diff reports written to:\n{out}\\rebuild_*.csv\n\n"
+                   f"Nothing has changed. Diff reports written to:\n{os.path.join(out, 'rebuild_*.csv')}\n\n"
                    f"Also write the full SUGGESTED data_files.csv / data_pictures.csv for an\n"
                    f"Excel comparison, plus the black-image scan? (slower, a few minutes)")
         if QMessageBox.question(main_window, "Refresh Master Database — Review", summary,

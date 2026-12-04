@@ -63,8 +63,9 @@ def reveal_group(folder, query) -> bool:
     confirmed: 0 hits). Instead we search the UPN's unique tail as a filename
     wildcard, `*<last 8 chars>` (e.g. `*n3173237`), which is plain glob matching
     and reliably returns the whole group (.ORF / .XMP / .dop / .jpg) — the exact
-    workaround the user verified in Explorer. macOS/Linux: fall back to opening
-    the folder unfiltered; Finder/xdg-open don't take a search query on argv.
+    workaround the user verified in Explorer. macOS: Finder takes no search on
+    the command line, so the picture's first file is selected in its folder
+    (`open -R`). Linux: the folder, unfiltered.
     """
     if sys.platform.startswith("win"):
         import os
@@ -84,7 +85,22 @@ def reveal_group(folder, query) -> bool:
             return True
         except Exception as e:
             logger.warning(f"reveal_group failed for {folder!r}/{query!r}: {e}")
+    if sys.platform == "darwin":
+        first = first_of_group(folder, query)
+        if first is not None:
+            return reveal_path(first)
     return open_path(folder)
+
+
+def first_of_group(folder, query):
+    """The first file (by name) in *folder* whose name starts with *query*, or None."""
+    q = str(query).lower()
+    try:
+        hits = sorted(p for p in Path(folder).iterdir()
+                      if p.is_file() and p.name.lower().startswith(q))
+    except OSError:
+        return None
+    return hits[0] if hits else None
 
 
 def open_in_browser(path_or_url) -> bool:

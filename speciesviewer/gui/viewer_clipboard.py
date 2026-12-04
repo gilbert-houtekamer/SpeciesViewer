@@ -28,6 +28,8 @@ from __future__ import annotations
 
 import logging
 
+from utils.keynames import key_text
+
 logger = logging.getLogger("speciesviewer")
 
 # Location fields a place is made of. Copied wholesale so a paste reproduces the
@@ -112,7 +114,7 @@ def copy_gps_from(collection, key) -> str:
     place = fields.get("Location") or fields.get("City") or ""
     msg = (f"Copied GPS {latlon[0]:.6f}, {latlon[1]:.6f}"
            f"{(' + ' + place) if place else ''}")
-    logger.info(msg + f" from {key} — Ctrl+Shift+V pastes it onto another picture.")
+    logger.info(msg + f" from {key} — {key_text('Ctrl+Shift+V')} pastes it onto another picture.")
     return msg
 
 
@@ -129,7 +131,7 @@ def paste_gps_into(collection, keys, refresh_key=None) -> tuple:
     per picture — see the comment below for what that cost.
     """
     if not _gps:
-        return (0, "Nothing copied yet — Ctrl+Shift+C copies GPS from a picture first.")
+        return (0, f"Nothing copied yet — {key_text('Ctrl+Shift+C')} copies GPS from a picture first.")
     from PyQt6.QtCore import Qt
     from PyQt6.QtWidgets import QApplication
     from gui.geolocate import write_gps, write_location_batch

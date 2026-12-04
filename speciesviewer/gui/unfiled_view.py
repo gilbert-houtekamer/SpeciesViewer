@@ -192,7 +192,7 @@ def ensure_currentpictures_root(parent) -> str:
         parent, "Where do you keep your pictures?",
         "SpeciesViewer needs to know the folder that holds your picture years "
         "(the one with 2025, 2026, … inside it).\n\n"
-        "Unfiled cards are read into <that folder>\\<year>\\<year> unfiled, and "
+        f"Unfiled cards are read into {os.path.join('<that folder>', '<year>', '<year> unfiled')}, and "
         "trips store their pictures folder relative to it — so a trip stays "
         "readable on another machine.\n\n"
         "You are asked this once."

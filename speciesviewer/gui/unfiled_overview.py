@@ -124,7 +124,7 @@ def populate_unfiled_overview(self):
     header_row.addWidget(read_btn)
 
     open_btn = QPushButton("Open inbox folder")
-    open_btn.setToolTip(f"{base}\\<year>\\<year> unfiled" if base
+    open_btn.setToolTip(os.path.join(base, "<year>", "<year> unfiled") if base
                         else "Not configured yet")
     open_btn.setEnabled(bool(base and os.path.isdir(base)))
     open_btn.clicked.connect(lambda: open_path(base))

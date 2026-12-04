@@ -44,6 +44,7 @@ logger = logging.getLogger("speciesviewer")
 # Re-exported here because many modules import COLORS/COLOR_HEX from rating_editor.
 from gui.label_colors import COLORS, COLOR_HEX, COLOR_SCHEMES  # noqa: F401
 from utils.raw_extensions import RAW
+from utils.keynames import key_text
 
 # Framed-card palette (the Biota-browser look) — sourced from the shared theme
 # so light/dark and the app-wide olive stay in one place.
@@ -5318,12 +5319,12 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
             if not subject:
                 return ("Nothing to copy — no species on these pictures, "
                         "or more than one between them.")
-            logger.info(f"Copied species {subject!r} — Ctrl+V pastes it.")
+            logger.info(f"Copied species {subject!r} — {key_text('Ctrl+V')} pastes it.")
             return f"Copied species: {subject}"
         if what == "paste_species":
             subject = clip.species_buffer()
             if not subject:
-                return "Nothing copied yet — Ctrl+C copies a species first."
+                return f"Nothing copied yet — {key_text('Ctrl+C')} copies a species first."
             n = self._write_species_to_keys(keys, subject, parent=parent)
             if not n:
                 return ""      # _write_species_to_keys already said why

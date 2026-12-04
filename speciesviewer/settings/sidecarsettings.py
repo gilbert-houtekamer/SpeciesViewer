@@ -17,6 +17,8 @@ from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QGroupBox, QLabel, QDialogButtonBox, QFrame,
 )
 
+from utils.keynames import key_text
+
 
 class SidecarSettingsDialog(QDialog):
     def __init__(self, parent=None):
@@ -63,7 +65,7 @@ class SidecarSettingsDialog(QDialog):
             "SpeciesViewer keeps both files in step, and neither surprises the "
             "other.<br><br>"
             "A picture has no .dop until PhotoLab makes one. To create them for a "
-            "whole day, open the folder in PhotoLab, press <b>Ctrl-A</b> and choose "
+            "whole day, open the folder in PhotoLab, press <b>" + key_text("Ctrl+A") + "</b> and choose "
             "<b>write sidecars</b> — from then on SpeciesViewer can put colour, "
             "rating and crop straight into the recipe.")
         tip.setWordWrap(True)

@@ -30,6 +30,7 @@ one reads every .xmp through exiftool (42 s for a 200-picture day), and a trashe
 picture needs nothing from its sidecar — only an image.
 """
 import logging
+import sys
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QSize, QThread, QObject, QTimer, pyqtSignal
@@ -519,7 +520,8 @@ class TripTrashDialog(QDialog):
         box.setText(f"Permanently delete everything of {day} in the trash — {n:,} "
                     f"picture folder(s), {_human_size(size)}?")
         box.setInformativeText("This cannot be undone. The pictures do not go to the "
-                               "Windows recycle bin.")
+                               + ("Trash." if sys.platform == "darwin" else
+                                  "Windows recycle bin."))
         go = box.addButton(f"Delete {n:,} pictures", QMessageBox.ButtonRole.DestructiveRole)
         box.addButton(QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(QMessageBox.StandardButton.Cancel)

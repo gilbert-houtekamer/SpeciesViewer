@@ -44,7 +44,8 @@ def generate_trip_ini(
     ini_path = os.path.join(trip_root, "trip.ini")
 
     master_web = _config.get("master", "masterbiotawebroot", fallback="/nature/")
-    master_disk = _config.get("master", "masterbiotadatabase", fallback="E:\\Dropbox\\naturedb")
+    # No master set: say so ("") — readers then fall back to the configured one.
+    master_disk = _config.get("master", "masterbiotadatabase", fallback="")
     trip_name = Path(trip_name_path).name
     # WP4: the three identities, stored explicitly so nothing has to re-derive
     # them. trip_id = on-disk folder basename; web_slug = URL/registry key.

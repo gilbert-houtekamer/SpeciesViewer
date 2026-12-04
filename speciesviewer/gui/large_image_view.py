@@ -40,6 +40,7 @@ from gui.window_state import restore_window, save_window, clamp_to_visible_scree
 from gui.window_title import window_title
 from utils.open_path import open_path, reveal_group, launch_app_with_file
 from utils.raw_extensions import is_heic
+from utils.keynames import key_text
 from utils.config import get_setting, set_setting, get_window_state
 
 logger = logging.getLogger("speciesviewer")
@@ -177,7 +178,7 @@ def _log_handover_summary(folder_name, res, name_for, note):
         logger.info(f"   … {_pic_label(r, name_for)} — {', '.join(fields)}: PhotoLab "
                     f"has no recipe for it yet; handed over as soon as it has")
     if waiting:
-        keys = "⌘A" if sys.platform == "darwin" else "Ctrl-A"
+        keys = key_text("Ctrl+A")
         logger.info(f"   Tip: in PhotoLab, select all ({keys}) and Write sidecars once per "
                     f"day — then every picture has its recipe and nothing has to wait.")
 
@@ -1463,6 +1464,8 @@ class LargeImageView(QDialog):
         self._explorer_btn.setAutoRaise(True)
         self._explorer_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self._explorer_btn.setToolTip(
+            "Show this picture's file in the Finder (selected in its folder)"
+            if sys.platform == "darwin" else
             "Show this picture's files in Explorer (its folder, searched for the picture's name)")
         self._explorer_btn.clicked.connect(self._open_in_explorer)
 
@@ -3054,7 +3057,7 @@ class LargeImageView(QDialog):
         dir_path = self._collection.file_directory(key)
         # Full filename (dir + UPN + file-types) on hover — the header shows the
         # short UPN, the tooltip gives the whole thing.
-        _full = (dir_path + "\\" if dir_path else "") + item.key
+        _full = os.path.join(dir_path, item.key) if dir_path else item.key
         if exts:
             _full += "  (" + " · ".join(exts) + ")"
         self._file_key_lbl.setToolTip(_full)
@@ -3340,7 +3343,7 @@ class LargeImageView(QDialog):
                 got, _zero, _topic = collect_master_species(master)
                 names = got or None
                 logger.debug(f"NEW SPECIES badge: {len(got)} species with pictures "
-                            f"read from {master}\\metadata\\active\\species.csv")
+                            f"read from {Path(master) / 'metadata' / 'active' / 'species.csv'}")
             else:
                 logger.debug("NEW SPECIES badge: disabled (no master configured)")
         except Exception as e:
@@ -4063,7 +4066,7 @@ class LargeImageView(QDialog):
         elif what == "paste_species":
             subject = clip.species_buffer()
             if not subject:
-                msg = "Nothing copied yet — Ctrl+C copies a species first."
+                msg = f"Nothing copied yet — {key_text('Ctrl+C')} copies a species first."
             else:
                 n = self._write_species_to_keys(subject, keys)
                 msg = (f"Species name set for {n} picture{'s' if n != 1 else ''}"
