@@ -10,6 +10,19 @@ from PyQt6.QtWidgets import QMenuBar, QMenu
 # (No effect on Windows.)
 _KEEP_IN_PLACE = QAction.MenuRole.NoRole
 
+# The one exception: on the Mac our own Quit IS the app menu's "Quit
+# SpeciesViewer ⌘Q" (2026-12-04). Otherwise macOS shows its own Quit there too,
+# with the same ⌘Q, and that one closes the windows one by one in Qt's order —
+# past File ▸ Quit's careful shutdown (grids flushed first, no question asked).
+_ON_MAC = sys.platform == "darwin"
+
+
+def role_for(spec_obj):
+    """The menu role of one item: the app's Quit on the Mac, else stay put."""
+    if _ON_MAC and getattr(spec_obj, "quit_item", False):
+        return QAction.MenuRole.QuitRole
+    return _KEEP_IN_PLACE
+
 class AppMenuBar(QMenuBar):
     def __init__(self, parent, callbacks, menu_spec):
         super().__init__(parent)
@@ -53,7 +66,7 @@ def _populate_menu(menu, actions, parent, separator_marker):
             continue                      # non-separator placeholder — skip
         else:
             action = QAction(_esc(spec_obj.get_title(label)), parent)
-            action.setMenuRole(_KEEP_IN_PLACE)
+            action.setMenuRole(role_for(spec_obj))
             action.triggered.connect(spec_obj.callback)
             action.setEnabled(spec_obj.is_enabled())
             tooltip = spec_obj.get_tooltip()
@@ -125,7 +138,8 @@ class MenuSpec:
         enabled=None,
         icon=None,
         tooltip=None,
-        batch_parms=None
+        batch_parms=None,
+        quit_item=False
     ):
         """
         Encapsulates metadata and behavior for a single menu action.
@@ -137,6 +151,8 @@ class MenuSpec:
         - enabled: Optional function to determine if action is active.
         - icon: Optional icon path (QIcon or string).
         - tooltip: Optional hover message.
+        - quit_item: True for the app's Quit; on the Mac it becomes the
+          application menu's "Quit SpeciesViewer".
         - batch_parms: Optional dictionary:
             {
                 'statusname': str,
@@ -153,6 +169,7 @@ class MenuSpec:
         self.icon = icon
         self.tooltip = tooltip
         self.batch_parms = batch_parms or {}
+        self.quit_item = quit_item
 
         if self.batch_parms:
             missing = self.REQUIRED_BATCH_KEYS - self.batch_parms.keys()

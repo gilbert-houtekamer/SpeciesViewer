@@ -1,6 +1,7 @@
 from pathlib import Path
 import logging
 import os
+import sys
 
 from PyQt6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QSplitter, QStatusBar, QApplication
 from PyQt6.QtWidgets import QPlainTextEdit, QLabel, QSizePolicy, QLineEdit, QTabWidget, QTableWidgetItem, QMessageBox
@@ -36,6 +37,11 @@ from utils.ini_io import read_ini
 from utils.version import APP_NAME, __version__
 
 logger = logging.getLogger("speciesviewer")
+
+# Where the question box points to for quitting without a question.
+_QUIT_HINT = (f"{APP_NAME} ▸ Quit {APP_NAME} (⌘Q) closes it without asking."
+              if sys.platform == "darwin"
+              else "File ▸ Quit (Ctrl+Q) closes it without asking.")
 
 MODE_UNFILED = "Unfiled"
 MODE_DAY = "Day"
@@ -554,7 +560,8 @@ class MainWindow(QMainWindow):
         populate_trip_overview(self)
 
     def quit_app(self):
-        """File ▸ Quit (Ctrl+Q): you asked for it by name, so no question."""
+        """File ▸ Quit (Ctrl+Q) — on the Mac SpeciesViewer ▸ Quit SpeciesViewer
+        (⌘Q): you asked for it by name, so no question."""
         self._quit_confirmed = True
         self.close()
 
@@ -574,7 +581,7 @@ class MainWindow(QMainWindow):
         box.setIcon(QMessageBox.Icon.Question)
         box.setWindowTitle(f"Close {APP_NAME}")
         box.setText(f"Close {APP_NAME}?")
-        box.setInformativeText("File ▸ Quit (Ctrl+Q) closes it without asking.")
+        box.setInformativeText(_QUIT_HINT)
         close_btn = box.addButton("Close", QMessageBox.ButtonRole.AcceptRole)
         keep_btn = box.addButton("Keep it open", QMessageBox.ButtonRole.RejectRole)
         box.setDefaultButton(keep_btn)

@@ -27,6 +27,7 @@ from utils.trip_config import read_trip_ini
 import gui.days_process as days_process
 import gui.unfiled_view as unfiled_view
 import os
+import sys
 from settings.settings_window import SettingsWindow
 from dialogs.setting import AboutDialog
 from utils.batch_config import generate_svconfig_ini
@@ -1907,10 +1908,14 @@ def build_menu_spec(main_window):
                 ),
             },
             **({"Developer Tools": developer_tools_menu} if debug_enabled() else {}),
-            f"{MenuSpec.separator()}_file": None,
+            # On the Mac Quit moves to the SpeciesViewer menu (gui/menu.py
+            # role_for), so no divider is left at the bottom of File there.
+            **({} if sys.platform == "darwin"
+               else {f"{MenuSpec.separator()}_file": None}),
             "Quit": MenuSpec(
                 callback=getattr(main_window, "quit_app", main_window.close),
-                shortcut="Ctrl+Q"
+                shortcut="Ctrl+Q",            # ⌘Q on the Mac (Qt maps it)
+                quit_item=True,
             ),
         },
         # Every way of BROWSING a collection, in one place — the same two views
