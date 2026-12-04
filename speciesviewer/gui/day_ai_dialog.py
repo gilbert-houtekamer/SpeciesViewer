@@ -53,6 +53,20 @@ class _BusyDialog(QDialog):
             super().closeEvent(e)
 
 
+COUNTRY_LOOKS = 24     # pictures looked at, at most, for the day's country
+
+
+def country_sample(pics: list) -> list:
+    """At most COUNTRY_LOOKS pictures spread over the day, in order. A picture
+    whose place is not in memory is read from its file (ExifTool), on the GUI
+    thread: a day without any place (Eempolder, no GPS) read all 363, ~12 s of
+    a spinning ball before the AI window showed (2026-12-04)."""
+    if len(pics) <= COUNTRY_LOOKS:
+        return list(pics)
+    step = len(pics) / COUNTRY_LOOKS
+    return [pics[int(i * step)] for i in range(COUNTRY_LOOKS)]
+
+
 def day_pictures(grid) -> tuple[list[dict], str]:
     """(picture dicts, country ISO code) for every picture of the grid's day —
     read on the GUI thread."""
@@ -89,7 +103,7 @@ def day_pictures(grid) -> tuple[list[dict], str]:
     # The day's country, from the first pictures that have a location.
     found = Counter()
     reader = getattr(coll, "read_location", None)
-    for p in pics:
+    for p in country_sample(pics):
         if reader is None or sum(found.values()) >= 12:
             break
         try:
@@ -361,6 +375,17 @@ class DayAiDialog(QDialog):
         self._folder = (grid.ai_marks_place() if hasattr(grid, "ai_marks_place")
                         else str(pics[0]["src"].parent) if pics else "")
         self._refresh_undo()
+        # No picture of the day says where it was taken: ask the country once
+        # (gui/day_country_dialog) — without one the AI names from everything.
+        self._cancelled = False
+        if not region and pics and self._folder:
+            from gui.day_country_dialog import ask_day_country
+            go, region = ask_day_country(grid, self._folder)
+            self._region = region
+            if not go:
+                self._cancelled = True      # show() closes it unseen
+                self._closed = True         # nothing of it to remember
+                return
         self._stats.setText(f"{len(pics)} pictures" + (f" · {region}" if region else ""))
         self._master_root = master_root
         if region:
@@ -909,13 +934,24 @@ class DayAiDialog(QDialog):
         self._closed = True
         if self._fetch is not None:
             self._fetch.stop = True
-        if self._run.isRunning():
-            self._run.stop()
-            self._run.wait(30000)
+        run = getattr(self, "_run", None)    # none when cancelled before a run
+        if run is not None and run.isRunning():
+            run.stop()
+            run.wait(30000)
         try:
             self._grid.clear_ai_marks()
         except RuntimeError:
             pass
+
+    def show(self):
+        """Cancelled at the country question: end at once, never on screen
+        (finished still fires, so the grid lets go of it)."""
+        if getattr(self, "_cancelled", False):
+            self._finish()
+            self.done(QDialog.DialogCode.Rejected.value)
+            self.deleteLater()
+            return
+        super().show()
 
     def closeEvent(self, e):
         self._finish()
