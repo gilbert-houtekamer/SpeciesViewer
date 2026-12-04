@@ -125,6 +125,9 @@ def fill_menubar(menubar, parent, spec):
         menu.menuAction().setMenuRole(_KEEP_IN_PLACE)
         _populate_menu(menu, actions, parent, separator_marker)
         menubar.addMenu(menu)
+    if _ON_MAC and is_app_wide(menubar):
+        from gui import mac_window_menu      # Mac apps have a Window menu
+        mac_window_menu.add_to(menubar, parent)
 
 class MenuSpec:
     REQUIRED_BATCH_KEYS = {"statusname", "module_called", "before_msg", "after_msg"}

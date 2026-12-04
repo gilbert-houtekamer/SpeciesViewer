@@ -9,7 +9,8 @@ from gui.menu import MenuSpec, create_menubar, fill_menubar, is_app_wide
 
 
 def _titles(bar):
-    return [(a.text(), [x.text() for x in a.menu().actions()]) for a in bar.actions()]
+    return [(a.text(), [x.text() for x in a.menu().actions()]) for a in bar.actions()
+            if a.text() != "Window"]          # the Mac's own (test_mac_window_menu)
 
 
 def test_a_rebuild_refills_the_same_bar():
