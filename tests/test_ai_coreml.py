@@ -94,3 +94,18 @@ def test_nothing_starts_off_the_mac(monkeypatch):
     monkeypatch.setattr(ai_coreml, "wanted", lambda: False)
     assert ai_coreml.prepare_in_background() is False
     assert ai_coreml.ready_model() is None
+
+
+def test_the_packaged_app_uses_a_ready_gpu_version_but_does_not_prepare(ai, monkeypatch):
+    import sys
+    _, wide = ai
+    monkeypatch.setattr(ai_coreml.sys, "platform", "darwin")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    b1 = ai_coreml.b1_path()
+    ai_coreml.static_batch(wide, b1)
+    ai_coreml.cache_dir(b1)
+    from engine import ai_models
+    monkeypatch.setattr(ai_models, "available", lambda: True)
+    assert ai_coreml.prepare_in_background() is False
+    ai_coreml._marker(b1, "ready").write_text("{}")
+    assert ai_coreml.ready_model() == b1

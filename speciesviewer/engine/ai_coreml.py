@@ -39,7 +39,15 @@ _thread: threading.Thread | None = None
 
 
 def wanted() -> bool:
-    return sys.platform == "darwin" and not getattr(sys, "frozen", False)
+    """Use the GPU version on a Mac, also in the packaged app (2026-12-04: the
+    app ran BioCLIP on the processor though the GPU version was ready)."""
+    return sys.platform == "darwin"
+
+
+def can_prepare() -> bool:
+    """Preparing runs a Python helper (_run_helper), which a packaged app
+    cannot start: there the GPU version must have been prepared already."""
+    return wanted() and not getattr(sys, "frozen", False)
 
 
 def _ai_dir() -> Path:
@@ -209,7 +217,7 @@ def _run_helper() -> None:
 def prepare_in_background() -> bool:
     """Start the helper unless there is nothing to do. True = started."""
     global _thread
-    if not wanted() or (_thread is not None and _thread.is_alive()):
+    if not can_prepare() or (_thread is not None and _thread.is_alive()):
         return False
     try:
         from engine import ai_models
