@@ -1,24 +1,26 @@
-"""BioCLIP on the Mac's graphics, prepared in the background.
+"""BioCLIP on the Mac's graphics chip, prepared once, inside SpeciesViewer.
 
-ONE JOB: make BioCLIP's GPU version on a Mac ready, without anyone waiting for
-it, and say when it is ready.
+ONE JOB: have BioCLIP's GPU version ready on a Mac, preparing it the first time
+the AI needs the species names, and say whether it is ready.
 
 Why (2026-12-03, MacBoy, Apple M5): with its batch size fixed at 1, the 32-bit
 BioCLIP runs on CoreML's GPU in 48 ms a picture instead of 165 ms on the CPU —
 the same vectors and names (20 of 20 master pictures). With an open batch size
-CoreML crashes on it. But CoreML needs ~3 minutes to compile it, once; the
-compiled model is kept in a cache folder (0.4 s to load afterwards).
+CoreML crashes on it. CoreML needs ~3 minutes to compile it, once; the compiled
+model is kept (0.4 s to load afterwards).
 
-How: a separate process (low priority) writes the batch-1 copy, compiles it,
-checks its answer against the CPU's and leaves a `.ready` marker. A separate
-process, so the 3 minutes cannot freeze the window and an Apple-side crash
-(seen with the open batch size) cannot take SpeciesViewer down. A process that
-fails or crashes leaves a `.failed` marker: not tried again until the model
-file changes. Until it is ready, BioCLIP runs on the CPU, as before.
+How (2026-12-04): the first AI run that needs the names prepares it on the AI's
+own thread — batch-1 copy, compile, the answer checked against the CPU's, a
+`.ready` marker — while the AI window says it is getting the names ready, only
+the first time. No helper process: the packaged app had none to start, and
+macOS keeps a compiled model per program, so compiling where it is used avoids
+compiling it twice. A `.preparing` marker stands for the minutes of compiling:
+found at the next preparation, SpeciesViewer stopped during it (a crash, or
+quit) and the GPU version is given up (`.failed`), never tried in a loop.
 
-INVARIANT: optional and never in the way. Only on macOS run from source (a
-packaged app has no Python to start the process with); the downloaded files
-are never touched; any failure means the CPU, as before.
+INVARIANT: optional and never in the way of the result: any failure means the
+CPU, as before, and is not tried again until the model file changes. Only on a
+Mac; the downloaded files are never touched.
 """
 from __future__ import annotations
 
@@ -26,28 +28,20 @@ import json
 import logging
 import os
 import shutil
-import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 logger = logging.getLogger("speciesviewer")
 
-SV_DIR = Path(__file__).resolve().parents[1]
 MIN_COSINE = 0.999          # GPU vs CPU answer on the same input
-_thread: threading.Thread | None = None
+_PREPARING_HERE = threading.Lock()
 
 
 def wanted() -> bool:
-    """Use the GPU version on a Mac, also in the packaged app (2026-12-04: the
-    app ran BioCLIP on the processor though the GPU version was ready)."""
+    """The GPU version is for a Mac (source or packaged app)."""
     return sys.platform == "darwin"
-
-
-def can_prepare() -> bool:
-    """Preparing runs a Python helper (_run_helper), which a packaged app
-    cannot start: there the GPU version must have been prepared already."""
-    return wanted() and not getattr(sys, "frozen", False)
 
 
 def _ai_dir() -> Path:
@@ -99,14 +93,15 @@ def _b1_fresh(b1: Path, wide: Path) -> bool:
 
 
 def state() -> str:
-    """'ready', 'failed', or '' (not prepared for the current model yet)."""
+    """'ready', 'failed', 'preparing' (begun, not finished), or '' (not
+    prepared for the current model yet)."""
     from engine import ai_fp32
     from engine.ai_models import CLIP_IMAGE_FILE
     b1 = b1_path()
     wide = ai_fp32.fp32_path(_ai_dir() / CLIP_IMAGE_FILE)
     if not _b1_fresh(b1, wide):
         return ""
-    for kind in ("ready", "failed"):
+    for kind in ("ready", "failed", "preparing"):
         if _marker(b1, kind).exists():
             return kind
     return ""
@@ -153,80 +148,82 @@ def mark_failed(why: str) -> None:
         pass
 
 
-def prepare_now() -> int:
-    """In the helper process: copy, compile, check, mark. 0 = ready."""
-    import time
+def _unmark(b1: Path, kind: str) -> None:
+    try:
+        _marker(b1, kind).unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _prepare() -> bool:
+    """Copy, compile, check, mark — here, now (~3 minutes). True = ready."""
     import numpy as np
     import onnxruntime as ort
     from engine import ai_fp32
     from engine.ai_models import CLIP_IMAGE_FILE
-    try:
-        os.nice(10)
-    except (AttributeError, OSError):
-        pass
     fp16 = _ai_dir() / CLIP_IMAGE_FILE
     wide = ai_fp32.for_this_machine(fp16)
     if wide == fp16:
-        print("no 32-bit copy", file=sys.stderr)
-        return 2
+        logger.info("AI models: species names stay on the processor (no 32-bit copy)")
+        return False
     b1 = b1_path()
     if not _b1_fresh(b1, wide):
         static_batch(wide, b1)
-    opt = ort.SessionOptions()
-    opt.log_severity_level = 3
-    opt.enable_mem_pattern = False
-    t = time.time()
-    gpu = ort.InferenceSession(str(b1), opt, providers=gpu_providers(b1))
-    seconds = time.time() - t
-    if gpu.get_providers()[0] != "CoreMLExecutionProvider":
-        mark_failed("CoreML did not take the model")
-        return 1
-    x = np.random.default_rng(1).random((1, 3, 224, 224), np.float32)
-    a = gpu.run(None, {"image": x})[0][0]
-    cpu = ort.InferenceSession(str(wide), opt, providers=["CPUExecutionProvider"])
-    b = cpu.run(None, {"image": x})[0][0]
-    cos = float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
-    if not cos >= MIN_COSINE:
-        mark_failed(f"the graphics gave another answer (cosine {cos:.4f})")
-        return 1
-    _marker(b1, "ready").write_text(
-        json.dumps({"compile_seconds": round(seconds), "cosine": round(cos, 5)}),
-        encoding="utf-8")
-    return 0
-
-
-def _run_helper() -> None:
-    code = (f"import sys; sys.path.insert(0, {str(SV_DIR)!r}); "
-            f"from engine import ai_coreml; sys.exit(ai_coreml.prepare_now())")
+    cache_dir(b1)
+    _marker(b1, "preparing").write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
+    logger.info("AI models: getting the species names ready for this Mac's graphics "
+                "chip — only the first time, about 3 minutes")
     try:
-        r = subprocess.run([sys.executable, "-c", code], capture_output=True,
-                           text=True, timeout=1800)
-        ok, err = r.returncode == 0, (r.stderr or "").strip()
-    except Exception as e:                       # timeout, cannot start
-        ok, err = False, f"{type(e).__name__}: {e}"
-    if ok and state() == "ready":
-        logger.info("AI models: species names are ready to run on this Mac's "
-                    "graphics — used from the next start of SpeciesViewer")
-        return
-    if state() != "failed":
-        mark_failed(err or "the helper ended without a result")
-    tail = err.splitlines()[-1] if err else "no message"
-    logger.info(f"AI models: species names stay on the processor ({tail[:200]})")
-
-
-def prepare_in_background() -> bool:
-    """Start the helper unless there is nothing to do. True = started."""
-    global _thread
-    if not can_prepare() or (_thread is not None and _thread.is_alive()):
-        return False
-    try:
-        from engine import ai_models
-        if not ai_models.available() or state():
+        opt = ort.SessionOptions()
+        opt.log_severity_level = 3
+        opt.enable_mem_pattern = False
+        t = time.time()
+        gpu = ort.InferenceSession(str(b1), opt, providers=gpu_providers(b1))
+        seconds = time.time() - t
+        if gpu.get_providers()[0] != "CoreMLExecutionProvider":
+            mark_failed("CoreML did not take the model")
             return False
-    except Exception:
-        return False
-    logger.info("AI models: preparing species names for this Mac's graphics, "
-                "in the background (a few minutes, once)")
-    _thread = threading.Thread(target=_run_helper, name="ai-coreml", daemon=True)
-    _thread.start()
-    return True
+        x = np.random.default_rng(1).random((1, 3, 224, 224), np.float32)
+        a = gpu.run(None, {"image": x})[0][0]
+        cpu = ort.InferenceSession(str(wide), opt, providers=["CPUExecutionProvider"])
+        b = cpu.run(None, {"image": x})[0][0]
+        cos = float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
+        if not cos >= MIN_COSINE:
+            mark_failed(f"the graphics gave another answer (cosine {cos:.4f})")
+            logger.info(f"AI models: species names stay on the processor (the "
+                        f"graphics chip answered differently, cosine {cos:.4f})")
+            return False
+        _marker(b1, "ready").write_text(
+            json.dumps({"compile_seconds": round(seconds), "cosine": round(cos, 5)}),
+            encoding="utf-8")
+        logger.info(f"AI models: species names ready on this Mac's graphics chip "
+                    f"(compiled in {seconds:.0f} s)")
+        return True
+    finally:
+        _unmark(b1, "preparing")
+
+
+def ensure_ready() -> Path | None:
+    """The GPU model — prepared now when it never was (the first AI run on this
+    Mac, ~3 minutes). None = the names run on the CPU."""
+    if not wanted():
+        return None
+    try:
+        with _PREPARING_HERE:              # one preparation at a time, in this process
+            st = state()
+            if st == "ready":
+                return b1_path()
+            if st == "failed":
+                return None
+            if st == "preparing":          # left by a SpeciesViewer that stopped during it
+                mark_failed("SpeciesViewer stopped while preparing it")
+                _unmark(b1_path(), "preparing")
+                logger.info("AI models: species names stay on the processor — "
+                            "SpeciesViewer stopped while getting them ready for the "
+                            "graphics chip last time")
+                return None
+            return b1_path() if _prepare() else None
+    except Exception as e:
+        mark_failed(f"{type(e).__name__}: {e}")
+        logger.info(f"AI models: species names stay on the processor ({e})")
+        return None

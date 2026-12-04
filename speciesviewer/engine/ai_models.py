@@ -167,6 +167,10 @@ class BioClip:
         self.mean = np.array(cfg["mean"], np.float32).reshape(1, 3, 1, 1)
         self.std = np.array(cfg["std"], np.float32).reshape(1, 3, 1, 1)
         self.scale = float(cfg["logit_scale"])
+        # On a Mac, the GPU version is prepared the first time (~3 minutes) —
+        # BEFORE the run lock, so the detector is not held up meanwhile.
+        from engine import ai_coreml
+        ai_coreml.ensure_ready()
         # Under the run lock: BioCLIP may be loaded while the detector runs
         # (engine/day_measure.start_early), and on Windows two sessions must not
         # use the graphics card at the same moment.

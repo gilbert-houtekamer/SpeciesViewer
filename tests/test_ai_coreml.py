@@ -1,6 +1,7 @@
 """BioCLIP's GPU version on a Mac (engine/ai_coreml.py): the batch-1 copy gives
 the same answer, the ready/failed markers belong to one version of the file,
-and nothing starts where it is not wanted. CoreML itself is not run here."""
+it is prepared at first use only when never tried, a preparation cut short is
+given up (no loop), and nothing happens off the Mac. CoreML itself is not run."""
 import os
 
 import numpy as np
@@ -71,9 +72,8 @@ def test_a_failure_is_not_tried_again(ai, monkeypatch):
     assert ai_coreml.state() == "failed"
     monkeypatch.setattr(ai_coreml, "wanted", lambda: True)
     assert ai_coreml.ready_model() is None
-    from engine import ai_models
-    monkeypatch.setattr(ai_models, "available", lambda: True)
-    assert ai_coreml.prepare_in_background() is False
+    monkeypatch.setattr(ai_coreml, "_prepare", lambda: pytest.fail("tried again"))
+    assert ai_coreml.ensure_ready() is None
 
 
 def test_a_new_file_version_clears_the_old_cache(ai):
@@ -92,20 +92,37 @@ def test_a_new_file_version_clears_the_old_cache(ai):
 
 def test_nothing_starts_off_the_mac(monkeypatch):
     monkeypatch.setattr(ai_coreml, "wanted", lambda: False)
-    assert ai_coreml.prepare_in_background() is False
+    monkeypatch.setattr(ai_coreml, "_prepare", lambda: pytest.fail("prepared"))
+    assert ai_coreml.ensure_ready() is None
     assert ai_coreml.ready_model() is None
 
 
-def test_the_packaged_app_uses_a_ready_gpu_version_but_does_not_prepare(ai, monkeypatch):
-    import sys
+def test_ready_is_used_as_it_is(ai, monkeypatch):
     _, wide = ai
-    monkeypatch.setattr(ai_coreml.sys, "platform", "darwin")
-    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(ai_coreml, "wanted", lambda: True)
     b1 = ai_coreml.b1_path()
     ai_coreml.static_batch(wide, b1)
     ai_coreml.cache_dir(b1)
-    from engine import ai_models
-    monkeypatch.setattr(ai_models, "available", lambda: True)
-    assert ai_coreml.prepare_in_background() is False
     ai_coreml._marker(b1, "ready").write_text("{}")
-    assert ai_coreml.ready_model() == b1
+    monkeypatch.setattr(ai_coreml, "_prepare", lambda: pytest.fail("prepared again"))
+    assert ai_coreml.ensure_ready() == b1
+
+
+def test_never_tried_is_prepared_at_first_use(ai, monkeypatch):
+    monkeypatch.setattr(ai_coreml, "wanted", lambda: True)
+    calls = []
+    monkeypatch.setattr(ai_coreml, "_prepare", lambda: calls.append(1) or True)
+    assert ai_coreml.ensure_ready() == ai_coreml.b1_path()
+    assert calls == [1]
+
+
+def test_a_preparation_cut_short_is_given_up(ai, monkeypatch):
+    _, wide = ai
+    monkeypatch.setattr(ai_coreml, "wanted", lambda: True)
+    b1 = ai_coreml.b1_path()
+    ai_coreml.static_batch(wide, b1)
+    ai_coreml.cache_dir(b1)
+    ai_coreml._marker(b1, "preparing").write_text("2026-12-04 17:00")   # SV stopped
+    monkeypatch.setattr(ai_coreml, "_prepare", lambda: pytest.fail("tried again"))
+    assert ai_coreml.ensure_ready() is None
+    assert ai_coreml.state() == "failed"
