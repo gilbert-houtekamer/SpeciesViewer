@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import io
 import logging
+import sys
 import threading
 import time
 from pathlib import Path
@@ -36,12 +37,29 @@ def load_upright(src):
     return ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
 
 
-def start_early(fn):
+SLOW_AFTER = 5.0      # seconds before a model's start is called slow
+
+
+def slow_note(what: str) -> str:
+    """What the window says while *what* takes long to start. On a Mac the
+    first start of a model in an app is macOS making its own copy for the
+    graphics chip: 151 s for the species names in SpeciesViewer.app, with the
+    bar standing still at 100 % — it looked hung (2026-12-04)."""
+    if sys.platform == "darwin":
+        return (f"Getting {what} ready for this Mac's graphics chip — only the "
+                f"first time, this can take a few minutes")
+    return f"Getting {what} ready"
+
+
+def start_early(fn, name="ai-names-early"):
     """Run fn() on a helper thread now; returns wait(), which blocks until it
     has finished — and runs fn() once more here if it failed there, so an error
     surfaces where it always did. For loading BioCLIP and its names (disk and
     processor) while the detector has the graphics card: 7 s a day on BigBoy,
-    14 s on SmallBoy were spent waiting for it after the animals (2026-12-03)."""
+    14 s on SmallBoy were spent waiting for it after the animals (2026-12-03).
+
+    wait(note) calls note() once when fn is still busy after SLOW_AFTER
+    seconds, so the window can say why nothing moves."""
     failed = []
 
     def run():
@@ -50,14 +68,17 @@ def start_early(fn):
         except Exception as e:
             failed.append(e)
 
-    th = threading.Thread(target=run, name="ai-names-early", daemon=True)
+    th = threading.Thread(target=run, name=name, daemon=True)
     th.start()
 
-    def wait():
-        th.join()
+    def wait(note=None):
+        th.join(SLOW_AFTER if note else None)
+        if th.is_alive():
+            note()
+            th.join()
         if failed:
-            logger.info(f"Day AI: loading the names early failed ({failed[0]}); "
-                        f"loading them now")
+            logger.info(f"Day AI: {name} failed on its own thread "
+                        f"({failed[0]}); trying once more")
             fn()
     return wait
 
@@ -114,7 +135,8 @@ def measure_day(pics: list[dict], region: str = "", master_root=None, *,
                 logger.warning(f"Day AI: {p['src'].name}: {e}")
                 p.update({"box": None, "names": [], "px": 0, "sharp_pct": 0.0})
         with clock.part("starting the detector"):
-            ai_models.detector()
+            start_early(ai_models.detector, "ai-detector")(
+                note=lambda: progress(slow_note("the animal finder"), 0, 0))
         # BioCLIP and the names load alongside the animal step (only the file
         # reading overlaps: BioCLIP's session opens under the models' run lock).
         names_loaded = start_early(
@@ -130,7 +152,8 @@ def measure_day(pics: list[dict], region: str = "", master_root=None, *,
         took("animals")
         with clock.part("starting the names (BioCLIP, eBird's list)" if names
                         else "starting BioCLIP"):
-            names_loaded()                 # the rest of the wait, if any
+            names_loaded(                  # the rest of the wait, if any
+                note=lambda: progress(slow_note("the species names"), 0, 0))
         _name_animals(pics, aic, region, master_root, names, aggressive,
                       progress, stopped, clock)
         if stopped():

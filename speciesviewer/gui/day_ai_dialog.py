@@ -450,7 +450,7 @@ class DayAiDialog(QDialog):
 
     def _on_progress(self, what, i, n):
         self._bar_text.setText(f"{what}…")
-        self._bar.setRange(0, max(1, n))
+        self._bar.setRange(0, n)          # n = 0: a moving bar, no end known
         self._bar.setValue(i)
 
     def _on_done(self, pics):

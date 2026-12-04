@@ -124,7 +124,8 @@ class CardAiWorker(QThread):
                     if now - shown[0] >= 0.5 or i == n:      # the table, not a flood
                         shown[0] = now
                         self.state.emit(day, self._day_count(day, seen) + tag
-                                        + (f"{what.lower()} {i}/{n}" if n else what.lower()))
+                                        + (f"{what.lower()} {i}/{n}" if n
+                                           else what[:1].lower() + what[1:]))
                 measure_day(pics, "", self._master_root or None, names=False,
                             aggressive=self._aggressive, progress=progress,
                             stopped=lambda: self._stop)

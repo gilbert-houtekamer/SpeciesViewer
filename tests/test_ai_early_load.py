@@ -37,3 +37,29 @@ def test_a_loaded_detector_does_not_wait_for_bioclip_loading(monkeypatch):
         t.start()
         t.join(timeout=2)
     assert got == [loaded]
+
+
+def test_a_slow_start_says_so_once(monkeypatch):
+    from engine import day_measure
+    monkeypatch.setattr(day_measure, "SLOW_AFTER", 0.05)
+    go = threading.Event()
+    notes = []
+    wait = start_early(lambda: go.wait(2))
+    threading.Timer(0.3, go.set).start()
+    wait(note=lambda: notes.append("slow"))
+    assert notes == ["slow"]
+
+
+def test_a_quick_start_says_nothing():
+    notes = []
+    wait = start_early(lambda: None)
+    wait(note=lambda: notes.append("slow"))
+    assert notes == []
+
+
+def test_the_note_names_the_mac_graphics_only_on_a_mac(monkeypatch):
+    from engine import day_measure
+    monkeypatch.setattr(day_measure.sys, "platform", "darwin")
+    assert "Mac's graphics chip" in day_measure.slow_note("the species names")
+    monkeypatch.setattr(day_measure.sys, "platform", "win32")
+    assert day_measure.slow_note("the species names") == "Getting the species names ready"
