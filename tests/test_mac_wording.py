@@ -23,3 +23,16 @@ def test_first_of_group_picks_the_pictures_file(tmp_path):
     assert hit is not None and hit.name.lower().startswith("2026 kreta-n3160346")
     assert first_of_group(tmp_path, "nothing-like-it") is None
     assert first_of_group(tmp_path / "gone", "x") is None
+
+
+def test_note_shows_and_replaces(qapp=None):
+    from PyQt6.QtWidgets import QApplication, QWidget
+    from gui.note_flash import show_note
+    app = QApplication.instance() or QApplication([])
+    w = QWidget()
+    w.resize(400, 300)
+    a = show_note(w, "Copied species: Jay", ms=50)
+    b = show_note(w, "Nothing copied yet", ms=50)
+    assert a is b and b.text() == "Nothing copied yet"
+    assert show_note(w, "  ") is None
+    w.deleteLater()

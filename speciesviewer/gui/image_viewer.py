@@ -1872,11 +1872,13 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
 
     def _cull_clipboard(self, what: str):
         """Ctrl+C / Ctrl+V / Ctrl+Shift+C / Ctrl+Shift+V pressed in this grid.
-        The grid shows its own result (a name under the card, a GPS badge), so
-        only the message goes to the log."""
+        A copy, or a paste with nothing copied, changes nothing on the cards,
+        so the message is shown in the window's corner too, not only logged."""
         msg = self._on_clipboard(what)
         if msg:
             logger.info(msg)
+            from gui.note_flash import show_note
+            show_note(self, msg)
 
     def _on_quick_view_action(self, what: str, keys: set):
         """'a' / 's' / 'c' pressed in the Quick view. That window owns no

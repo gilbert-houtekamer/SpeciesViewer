@@ -5347,11 +5347,14 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         return ""
 
     def _cull_clipboard(self, what: str):
-        """The copy/paste keys pressed in this grid. The grid shows its own
-        result, so only the message goes to the log."""
+        """The copy/paste keys pressed in this grid. A copy, or a paste with
+        nothing copied, changes nothing on the cards, so the message is shown in
+        the window's corner too, not only logged."""
         msg = self._on_clipboard(what)
         if msg:
             logger.info(msg)
+            from gui.note_flash import show_note
+            show_note(self, msg)
 
     def _cull_set_color_quick(self, color: str):
         """Stamp `color` onto the selection (else the focused picture), no
