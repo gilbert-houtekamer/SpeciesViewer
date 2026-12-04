@@ -137,7 +137,11 @@ THUMBNAIL_SUFFIX = "-small.jpg"
 THUMBNAIL_LABEL = "-small.jpg (website thumbnails)"
 
 
-def scan_source(source):
+class ScanStopped(Exception):
+    """The scan was stopped (Stop scan, or its window closed)."""
+
+
+def scan_source(source, should_cancel=None):
     """ONE walk of the source → (pictures, ignored) where `ignored` is
     {extension: count} for files this ingest will NOT take.
 
@@ -167,6 +171,8 @@ def scan_source(source):
         # already culled — the very case _SidecarIndex exists for — copied every
         # deleted picture straight back in. Nothing this project puts behind a
         # dot is ever an ingest source.
+        if should_cancel and should_cancel():
+            raise ScanStopped()            # a whole drive takes minutes to walk
         _prune_walk(dirnames)
         for name in filenames:
             if name.startswith(".") or name == _CardCache._FILENAME:
@@ -653,7 +659,8 @@ class _DestIndex:
 
 # ── EXIF date helpers ─────────────────────────────────────────────────────────
 
-def _read_capture_datetimes(files, log, progress_cb=None) -> dict[str, datetime]:
+def _read_capture_datetimes(files, log, progress_cb=None,
+                            should_cancel=None) -> dict[str, datetime]:
     """{normalised path: datetime} from the file's own capture time, split across
     N parallel exiftool workers (auto_worker_count — see project_exif_parallelism).
     The tag order is engine.capture_time's, so a movie is dated by its QuickTime
@@ -699,6 +706,12 @@ def _read_capture_datetimes(files, log, progress_cb=None) -> dict[str, datetime]
                 executable=exiftool_exe(), common_args=COMMON_ARGS, encoding="utf-8", check_execute=False,
             ) as et:
                 while True:
+                    # Cancel between batches: on a whole drive (106,448 files on
+                    # a T7, 2026-12-04) this stage runs for minutes, and a
+                    # Cancel that is not heard here let the window go while the
+                    # copy ran on — Qt then ended the program.
+                    if should_cancel and should_cancel():
+                        return
                     try:
                         batch = work.get_nowait()
                     except queue.Empty:
@@ -764,7 +777,7 @@ def _partner_dates(undated, buckets: dict[str, str], dated_keys) -> dict[str, st
 
 
 def _build_buckets(files, tz_offset_hours, cache: "_CardCache | None", log,
-                    include_dates=None) -> dict[str, str]:
+                    include_dates=None, should_cancel=None) -> dict[str, str]:
     """{normalised path: 'YYYY-MM-DD'} for all files.
 
     Dates come from the card cache where available; only cache-miss files go
@@ -827,7 +840,8 @@ def _build_buckets(files, tz_offset_hours, cache: "_CardCache | None", log,
             log.info(f"Reading capture dates: {done}/{total} "
                       f"({rate:,.0f} files/s, ~{_fmt_duration(remaining)} left)")
 
-        dt_map = _read_capture_datetimes(need_exif, log, progress_cb=_report)
+        dt_map = _read_capture_datetimes(need_exif, log, progress_cb=_report,
+                                         should_cancel=should_cancel)
         undated: list[Path] = []
         for f in need_exif:
             key = _norm(f)
@@ -894,7 +908,7 @@ def pictures_on_disk_by_day(dest):
 
 
 def scan_days(source, tz_offset_hours=0.0, use_card_cache=True, logger=None,
-              files_by_day=None):
+              files_by_day=None, should_cancel=None):
     """Group the card's pictures by capture day WITHOUT copying anything — a
     preview for the day-picker. For a camera original (RAW, video) the file
     system mtime stands in for the capture date: cheap, already known from the
@@ -914,11 +928,11 @@ def scan_days(source, tz_offset_hours=0.0, use_card_cache=True, logger=None,
 
     `files_by_day`, when a dict is passed, is filled with {date_str: [Path, …]}
     — the same grouping, for a caller that wants to look at the files
-    themselves (preview_read)."""
+    themselves (preview_read). `should_cancel()` True stops it: ScanStopped."""
     from collections import Counter
     log = logger or logging.getLogger("speciesviewer")
     source = Path(source)
-    files, ignored = scan_source(source)
+    files, ignored = scan_source(source, should_cancel)
     total = len(files)
     # Before the copy, not after: this is the moment the answer can still change
     # what you do (point at a different folder, add the format, keep the card).
@@ -949,7 +963,9 @@ def scan_days(source, tz_offset_hours=0.0, use_card_cache=True, logger=None,
     if need_exif:
         log.info(f"Reading the capture date of {len(need_exif)} JPG/HEIC/other "
                  f"picture(s) — their file date may be the day they were exported.")
-        dt_map = _read_capture_datetimes(need_exif, log)
+        dt_map = _read_capture_datetimes(need_exif, log, should_cancel=should_cancel)
+        if should_cancel and should_cancel():
+            raise ScanStopped()
         undated: list[Path] = []
         for f in need_exif:
             dt = dt_map.get(_norm(f))
@@ -1488,7 +1504,8 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
     files_by_key = {_norm(f): f for f in files}
     if bucket_by_date or include_dates is not None or include_names:
         buckets, cached_dates_for_new = _build_buckets(
-            files, tz_offset_hours, cache, log, include_dates=include_dates)
+            files, tz_offset_hours, cache, log, include_dates=include_dates,
+            should_cancel=should_cancel)
     else:
         buckets = {}
         cached_dates_for_new = {}

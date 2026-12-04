@@ -140,20 +140,28 @@ class _SDCardScanWorker(QObject):
         # read would copy and which metadata is newer, here, off the GUI thread.
         self._preview = preview
         self.preview = {}
+        self.stopped = False
+
+    def cancel(self):
+        self.stopped = True
 
     def run(self):
+        from batch.sv0ReadSDCard import ScanStopped
         try:
             from batch.sv0ReadSDCard import scan_days, preview_read
             by_day = {} if self._preview else None
             days, total, ignored = scan_days(self._source,
                                              tz_offset_hours=self._tz_offset_hours,
-                                             files_by_day=by_day)
+                                             files_by_day=by_day,
+                                             should_cancel=lambda: self.stopped)
             if self._preview:
                 try:
                     self.preview = preview_read(by_day, **self._preview)
                 except Exception:
                     self.preview = {}      # an indicator, never a reason to fail
             self.finished.emit(days, total, ignored, "")
+        except ScanStopped:
+            self.finished.emit([], 0, {}, "")
         except Exception as e:
             self.finished.emit([], 0, {}, str(e))
 
@@ -848,10 +856,21 @@ class ReadSDCardDialog(QDialog):
             if self._worker is not None:
                 self._worker.cancel()
             self._thread.quit()
-            self._thread.wait(5000)
-        # A day scan cannot be stopped half-way, and on a big source it runs for
-        # minutes; _LIVE_SCANS keeps it alive until it ends by itself (see top),
-        # so closing does not wait for it.
+            if not self._thread.wait(5000):
+                # Still busy (a stage that stops only between batches): never
+                # destroy it under the copy — keep it until it ends by itself,
+                # and let it report to nobody (this window may be gone by then).
+                for sig in (self._worker.progress, self._worker.finished):
+                    try:
+                        sig.disconnect()
+                    except TypeError:
+                        pass
+                _keep_until_finished(self._thread, self._worker)
+        # A day scan stops at its next folder or batch of files, not at once;
+        # _LIVE_SCANS keeps it alive until it has (see top), so closing does
+        # not wait for it.
+        if self._scan_thread is not None and self._scan_thread.isRunning():
+            self._scan_worker.cancel()
         # Same for the tracklog auto-pass — no cancel() (it's meant to be a
         # short, silent pass), just wait for it to actually finish rather than
         # destroy the thread out from under it.
@@ -860,7 +879,16 @@ class ReadSDCardDialog(QDialog):
         # The AI stops between two pictures; a detector call takes under a second.
         if self._ai is not None and self._ai.isRunning():
             self._ai.stop()
-            self._ai.wait(15000)
+            if not self._ai.wait(15000):
+                # A model's first start on a Mac can take minutes (macOS makes
+                # its own copy): free it from this window and keep it alive.
+                for sig in (self._ai.state, self._ai.overall, self._ai.all_done):
+                    try:
+                        sig.disconnect()
+                    except TypeError:
+                        pass
+                self._ai.setParent(None)
+                _keep_until_finished(self._ai, None)
 
     # Independent taskbar entry: Windows hides any window with a native
     # "owner" HWND from the taskbar regardless of Qt's WindowType, and this
@@ -1316,7 +1344,12 @@ class ReadSDCardDialog(QDialog):
             self.source_field.show_hint("Please select a valid source folder.")
             return
         if self._scan_thread is not None and self._scan_thread.isRunning():
-            return                         # one scan at a time; its result is on its way
+            # The button reads "Stop scan" while a scan runs (2026-12-04: a
+            # whole drive, and no way to stop it but closing the window).
+            self._scan_worker.cancel()
+            self.scan_btn.setEnabled(False)
+            self.scan_btn.setText("Stopping…")
+            return
         note = self._whole_drive_note(source)
         if note:
             from PyQt6.QtWidgets import QMessageBox
@@ -1328,7 +1361,7 @@ class ReadSDCardDialog(QDialog):
                 self.source_field.show_hint(note)
                 return
         self.tabs.setCurrentIndex(1)   # the day table/progress live there
-        self.scan_btn.setEnabled(False)
+        self.scan_btn.setText("Stop scan")
         self.read_btn.setEnabled(False)
         self._log_phase("Scanning the card for capture days — grouping by file "
                         "date, exact dates are read when you Read…")
@@ -1354,9 +1387,13 @@ class ReadSDCardDialog(QDialog):
     def on_scan_finished(self, days, total, ignored, error):
         self._scan_thread.quit()
         self._scan_thread.wait()
+        self.scan_btn.setText("Scan days")
         self.scan_btn.setEnabled(True)
         self.read_btn.setEnabled(True)
         self._set_progress("")
+        if getattr(self._scan_worker, "stopped", False):
+            self.status_label.setText("Scan stopped — nothing was read or copied.")
+            return
         if error:
             self.logger.warning(f"❌ Day scan failed: {error}")
             self.status_label.setText(f"❌ {error}")
