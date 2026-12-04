@@ -13,6 +13,7 @@ from utils.open_path import open_path
 from gui import theme
 
 import re as _re
+from gui.theme import mono_font as _mono_font
 _PATH_ROLE      = Qt.ItemDataRole.UserRole + 1  # trip_dir for all items (highlight)
 _BASE_TEXT_ROLE = Qt.ItemDataRole.UserRole + 2  # base label text without ▶
 _DAY_RE         = _re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -97,7 +98,7 @@ class TripInfoPanel(QWidget):
                     trip_key = f"/trips/{trip_name}"
                     if trip_key in self.trip_project_map:
                         trip_item.setText(0, f"🔗 {trip_dir.name}")
-                        trip_item.setFont(0, QFont("Consolas", 10, QFont.Weight.Bold))
+                        trip_item.setFont(0, _mono_font(10, bold=True))
                         trip_item.setForeground(0, QColor(theme.DONE_FG))
                         trip_item.setData(0, Qt.ItemDataRole.UserRole, trip_dir)
 
@@ -134,15 +135,15 @@ class TripInfoPanel(QWidget):
                 continue
             if active_path and path == active_path:
                 item.setText(0, f"▶ {base_text}")
-                item.setFont(0, QFont("Consolas", 10, QFont.Weight.Bold))
+                item.setFont(0, _mono_font(10, bold=True))
                 item.setForeground(0, QColor(theme.ACTIVE_FG))
             else:
                 item.setText(0, base_text)
                 if base_text.startswith("🔗"):
-                    item.setFont(0, QFont("Consolas", 10, QFont.Weight.Bold))
+                    item.setFont(0, _mono_font(10, bold=True))
                     item.setForeground(0, QColor(theme.DONE_FG))
                 else:
-                    item.setFont(0, QFont("Consolas", 10))
+                    item.setFont(0, _mono_font(10))
                     item.setForeground(0, self.tree.palette().color(
                         self.tree.foregroundRole()))
 

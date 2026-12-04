@@ -124,7 +124,7 @@ def quick_species_subject(keys, species_of) -> str:
 # species popup reads as one system with the large-viewer SpeciesInfoPanel.
 # (Mirrors species_editor's _MICRO / _RECENT_CHIP; kept local rather than
 # importing private names across the two species editors.)
-_MONO = "'Cascadia Mono','Cascadia Code',Consolas,monospace"
+_MONO = "'Cascadia Mono','Cascadia Code',Consolas,Menlo,monospace"
 _MICRO = (f"font-family:{_MONO}; font-size:9.5px; font-weight:600;"
           f" letter-spacing:1.2px; color:{theme.INK_SOFT};")
 _RECENT_CHIP = (

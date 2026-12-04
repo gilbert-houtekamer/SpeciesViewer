@@ -20,6 +20,7 @@ from gui import theme
 from utils.config import _config, get_virttrips_root, persist_config
 from utils.gui_config import load_gui_cache, save_gui_cache, usage_key
 from utils.trip_config import read_trip_ini
+from gui.theme import mono_font as _mono_font
 
 logger = logging.getLogger("speciesviewer")
 
@@ -184,7 +185,7 @@ def retire_trip_dialog(main_window, trip_db):
     lay = QVBoxLayout(dlg)
 
     view = QPlainTextEdit(trs.format_report(rep), readOnly=True)
-    view.setFont(QFont("Consolas", 9))
+    view.setFont(_mono_font(9))
     view.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
     lay.addWidget(view)
 

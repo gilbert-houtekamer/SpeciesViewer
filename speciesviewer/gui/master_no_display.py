@@ -18,6 +18,7 @@ from PyQt6.QtGui import QFont
 
 from gui.preview_provider import FileListPreviewCollection, FilePreviewItem
 import engine.master_no_display as mnd
+from gui.theme import mono_font as _mono_font
 
 logger = logging.getLogger("speciesviewer")
 
@@ -96,7 +97,7 @@ def show(main_window, config):
     dlg.resize(820, 560)
     lay = QVBoxLayout(dlg)
     view = QPlainTextEdit(text, readOnly=True)
-    view.setFont(QFont("Consolas", 9))
+    view.setFont(_mono_font(9))
     view.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
     lay.addWidget(view)
 

@@ -23,6 +23,7 @@ from utils.gui_config import get_all_gui_usage, record_gui_usage
 from utils.sort_modes import sort_items, DEFAULT_MODE
 from utils.open_path import open_path
 from gui import theme
+from gui.theme import mono_font as _mono_font
 
 _FOLDER_ROLE = Qt.ItemDataRole.UserRole + 1
 _FONT = theme.FONT_MONO
@@ -72,7 +73,7 @@ class UnfiledPanel(QWidget):
             note = day_note.read_line(folder)
             item.setToolTip(f"{folder}\n\n{note}" if note else folder)
             if self._selected and _same(self._selected, folder):
-                item.setFont(QFont("Consolas", 10, QFont.Weight.Bold))
+                item.setFont(_mono_font(10, bold=True))
                 item.setForeground(QColor(theme.ACTIVE_FG))
             self.list.addItem(item)
         if self.list.count() == 0:

@@ -148,7 +148,7 @@ class PhotoTile(QFrame):
         # # badge (has a JPG) — the marker the user asked for
         self._hash = QLabel("#")
         self._hash.setStyleSheet(
-            "color:#fff; background:rgba(60,64,58,.78); font-family:Consolas,monospace;"
+            "color:#fff; background:rgba(60,64,58,.78); font-family:Consolas,Menlo,monospace;"
             " font-size:8px; font-weight:700; padding:0px 3px; border-radius:3px;")
         self._photo.add_badge(self._hash, "tl")
         self._hash.setVisible(item.has_jpg)
@@ -178,11 +178,11 @@ class PhotoTile(QFrame):
                 exts = getattr(item, "file_exts", []) or []
                 fname = (exts[0] + " · " if exts else "") + item.key[:14]
         self._fn = QLabel(fname)
-        self._fn.setStyleSheet(f"color:{_FRAME_INK}; font-family:Consolas,monospace; font-size:9px;")
+        self._fn.setStyleSheet(f"color:{_FRAME_INK}; font-family:Consolas,Menlo,monospace; font-size:9px;")
         self._fn.setWordWrap(False)
         cap.addWidget(self._fn, 1)
         self._date = QLabel((item.date or "")[:10])
-        self._date.setStyleSheet("color:rgba(255,255,255,.75); font-family:Consolas,monospace; font-size:9px;")
+        self._date.setStyleSheet("color:rgba(255,255,255,.75); font-family:Consolas,Menlo,monospace; font-size:9px;")
         cap.addWidget(self._date, 0)
         lay.addLayout(cap)
 
@@ -495,16 +495,16 @@ class SpeciesPanel(QWidget):
         gl.setHorizontalSpacing(14)
         gl.setVerticalSpacing(2)
         hdr = QLabel("EXIF")
-        hdr.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace;"
+        hdr.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace;"
                           f" font-size:10px; letter-spacing:1px;")
         gl.addWidget(hdr, 0, 0, 1, 2)
         for r, (label, value) in enumerate(rows, start=1):
             k = QLabel(label)
-            k.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace; font-size:11px;")
+            k.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace; font-size:11px;")
             k.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
             v = QLabel(value)
             v.setWordWrap(True)
-            v.setStyleSheet(f"color:{_INK}; font-family:Consolas,monospace; font-size:11px;")
+            v.setStyleSheet(f"color:{_INK}; font-family:Consolas,Menlo,monospace; font-size:11px;")
             # Copyable like every other fact on this page — a lens name goes
             # straight into a photobook caption.
             _make_copyable(v, value)
@@ -528,12 +528,12 @@ class SpeciesPanel(QWidget):
         if rank:
             c.setStyleSheet(
                 f"color:{_DONE}; background:{_DONE_BG}; border:1px solid {_LINE};"
-                f" border-radius:12px; padding:3px 11px; font-family:Consolas,monospace;"
+                f" border-radius:12px; padding:3px 11px; font-family:Consolas,Menlo,monospace;"
                 f" font-size:11px; font-weight:600;")
         else:
             c.setStyleSheet(
                 f"color:{_INK_SOFT}; background:{_SURFACE2}; border:1px solid {_LINE};"
-                f" border-radius:12px; padding:3px 11px; font-family:Consolas,monospace; font-size:11px;")
+                f" border-radius:12px; padding:3px 11px; font-family:Consolas,Menlo,monospace; font-size:11px;")
         return c
 
     def _country_chip(self, name, iso):
@@ -548,7 +548,7 @@ class SpeciesPanel(QWidget):
         b.setToolTip(f"Show on the map, zoomed to {name}")
         b.setStyleSheet(
             f"QPushButton {{ color:{_INK_SOFT}; background:{_SURFACE2}; border:1px solid {_LINE};"
-            f" border-radius:12px; padding:3px 11px; font-family:Consolas,monospace; font-size:11px; }}"
+            f" border-radius:12px; padding:3px 11px; font-family:Consolas,Menlo,monospace; font-size:11px; }}"
             f"QPushButton:hover {{ color:{_DONE}; border-color:{_DONE}; }}")
         show = lambda: self._host._panel_show_map(self._sci, iso)
         b.clicked.connect(show)
@@ -594,7 +594,7 @@ class SpeciesPanel(QWidget):
     def _build_names(self, src):
         box = QWidget(); bl = QVBoxLayout(box); bl.setContentsMargins(0, 6, 0, 8); bl.setSpacing(6)
         hdr = QLabel("NAMES & CLASSIFICATION")
-        hdr.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace; font-size:10px;"
+        hdr.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace; font-size:10px;"
                           f" letter-spacing:1px;")
         bl.addWidget(hdr)
 
@@ -610,9 +610,9 @@ class SpeciesPanel(QWidget):
             style = (f"border:1px solid {_LINE}; padding:6px 9px; font-size:12.5px;")
             if head:
                 style += (f" background:{_SURFACE2}; color:{_INK_SOFT};"
-                          f" font-family:Consolas,monospace; font-size:9.5px; letter-spacing:.5px;")
+                          f" font-family:Consolas,Menlo,monospace; font-size:9.5px; letter-spacing:.5px;")
             elif tag:
-                style += (f" color:{_INK_SOFT}; font-family:Consolas,monospace; font-size:9px;")
+                style += (f" color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace; font-size:9px;")
             else:
                 style += f" color:{_INK};"
                 if italic:
@@ -655,7 +655,7 @@ class SpeciesPanel(QWidget):
         host = self._host
         box = QWidget(); bl = QVBoxLayout(box); bl.setContentsMargins(0, 6, 0, 8); bl.setSpacing(6)
         hdr = QLabel("SUBSPECIES OF" if parent else "SUBSPECIES")
-        hdr.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace; font-size:10px;"
+        hdr.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace; font-size:10px;"
                           f" letter-spacing:1px;")
         bl.addWidget(hdr)
         grid = QGridLayout(); grid.setSpacing(0); grid.setContentsMargins(0, 0, 0, 0)
@@ -665,7 +665,7 @@ class SpeciesPanel(QWidget):
             style = f"border:1px solid {_LINE}; padding:6px 9px; font-size:12.5px;"
             if head:
                 style += (f" background:{_SURFACE2}; color:{_INK_SOFT};"
-                          f" font-family:Consolas,monospace; font-size:9.5px; letter-spacing:.5px;")
+                          f" font-family:Consolas,Menlo,monospace; font-size:9.5px; letter-spacing:.5px;")
             else:
                 style += f" color:{_INK};" + (" font-style:italic;" if italic else "")
             if link:
@@ -719,7 +719,7 @@ class SpeciesPanel(QWidget):
         head_row = QWidget()
         hrl = QHBoxLayout(head_row); hrl.setContentsMargins(0, 6, 0, 0); hrl.setSpacing(8)
         hdr = QLabel(f"PHOTOS · {n - n_raw}" + (f"  +  {n_raw} RAW" if n_raw else ""))
-        hdr.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace; font-size:10px;"
+        hdr.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace; font-size:10px;"
                           f" letter-spacing:1px;")
         hrl.addWidget(hdr)
         hrl.addStretch(1)
@@ -793,7 +793,7 @@ class SpeciesPanel(QWidget):
         if parent is not None:
             title = QLabel(f"OTHER {parent['sci'].split(' ')[-1].upper()} (FAMILY)"
                            if parent["rank"] == "FAMILY" else "SIBLING SPECIES")
-            title.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace;"
+            title.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace;"
                                 f" font-size:10px; letter-spacing:1px;")
             sl.addWidget(title)
             sibs = src.children(parent["sci"])
@@ -825,7 +825,7 @@ class SpeciesPanel(QWidget):
         if klass is not None:
             sl.addSpacing(10)
             oh = QLabel("ORDERS WITH PHOTOS")
-            oh.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace;"
+            oh.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace;"
                              f" font-size:10px; letter-spacing:1px;")
             sl.addWidget(oh)
             # ALL orders that have photos, in taxonomic order (children() already
@@ -868,7 +868,7 @@ class SpeciesPanel(QWidget):
             tl.addWidget(s)
         lay.addWidget(txt, 1)
         cnt = QLabel(str(host._source.counts(node["sci"])[1]))
-        cnt.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace; font-size:10px; border:none;")
+        cnt.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace; font-size:10px; border:none;")
         lay.addWidget(cnt, 0)
 
         target = node["sci"]

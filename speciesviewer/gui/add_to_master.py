@@ -27,6 +27,7 @@ from PyQt6.QtGui import (
 from utils.config import _config, persist_config
 from gui.image_viewer import ImagePreviewDialog
 from utils.ini_io import read_ini
+from gui.theme import mono_font as _mono_font
 
 logger = logging.getLogger("speciesviewer")
 
@@ -373,7 +374,7 @@ class AddToMasterDialog(QDialog):
         lay.addLayout(btns)
 
         self.out = QPlainTextEdit(readOnly=True)
-        self.out.setFont(QFont("Consolas", 10))
+        self.out.setFont(_mono_font(10))
         self.out.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         lay.addWidget(self.out)
 

@@ -188,7 +188,7 @@ class TaxonCard(QFrame):
         stat = QLabel(sub_html)
         stat.setTextFormat(Qt.TextFormat.RichText)
         stat.setWordWrap(True)      # the card is fixed-width: wrap, never clip
-        stat.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace;"
+        stat.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace;"
                            f" font-size:10.5px; border:none; margin-top:5px;")
         ml.addWidget(stat)
         lay.addWidget(meta)
@@ -604,7 +604,7 @@ class BiotaBrowserDialog(MasterCardMenuMixin, QDialog):
             here.setStyleSheet(f"color:{_INK}; font-weight:700;")
             self._crumbs.addWidget(here)
             tag = QLabel("FLAT INDEX")
-            tag.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace;"
+            tag.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace;"
                               f" font-size:9px; letter-spacing:1px;")
             self._crumbs.addWidget(tag)
             self._crumbs.addStretch(1)
@@ -624,7 +624,7 @@ class BiotaBrowserDialog(MasterCardMenuMixin, QDialog):
                 self._crumbs.addWidget(here)
                 rk = QLabel(("RAWs" if self._mode == "species"
                              else RANK_LABEL.get(node["rank"], node["rank"]).upper()))
-                rk.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace;"
+                rk.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace;"
                                  f" font-size:9px; letter-spacing:1px;")
                 self._crumbs.addWidget(rk)
             else:
@@ -650,7 +650,7 @@ class BiotaBrowserDialog(MasterCardMenuMixin, QDialog):
         if not self._source or not self._cur:
             return
         head = QLabel("JUMP TO RANK")
-        head.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace;"
+        head.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace;"
                            f" font-size:9px; letter-spacing:1px; padding:2px 6px;")
         self._rail.addWidget(head)
 
@@ -696,7 +696,7 @@ class BiotaBrowserDialog(MasterCardMenuMixin, QDialog):
             wl.setSpacing(0)
             wl.addWidget(row, 1)
             tag = QLabel(RANK_LABEL[rk].upper())
-            tag.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace;"
+            tag.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace;"
                               f" font-size:8px; letter-spacing:1px; padding-right:6px;")
             tag.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             wl.addWidget(tag, 0)

@@ -25,7 +25,7 @@ from gui.card_layout import (CORNER_OPTIONS, FRAME_OPTIONS, VIEWERS,
 
 logger = logging.getLogger("speciesviewer")
 
-_MONO = "'Cascadia Mono','Cascadia Code',Consolas,monospace"
+_MONO = "'Cascadia Mono','Cascadia Code',Consolas,Menlo,monospace"
 
 
 def _section(text: str) -> QLabel:

@@ -67,6 +67,8 @@ Settings and caches go to `~/Library/Application Support/SpeciesViewer`, as
 | 16 | **No Window menu**; the Dock's window list leaves out dialogs (the AI window). | `gui/mac_window_menu.py` | FIXED, TESTED 2026-12-04 (55b14a0): every open window, Minimize ⌘M, Show All Windows ⌘⌥W (the Dock's App Exposé notification; starting Mission Control did nothing). |
 | 17 | **The packaged app named species on the CPU** though the GPU version was ready; and each app's **first** start of a model took long (macOS compiles its own copy per app: 151 s names, 23 s detector) with the bar still at 100 % — looked hung. | `engine/ai_coreml.py` `can_prepare`; `engine/day_measure.py` `slow_note` | FIXED, TESTED 2026-12-04 (ff3b9d4, d20306b): the app uses the GPU version (names 1 s); after 5 s the window says it is getting the model ready, only the first time. The app cannot *prepare* the GPU version itself (needs Python): on a fresh Mac, names stay on the CPU until that is solved. |
 | 18 | **Spinning ball ~12 s on the first AI…** of a day without places: finding the country read every picture's place from its file on the GUI thread. | `gui/day_ai_dialog.py` `country_sample`; `gui/day_country_dialog.py` | FIXED 2026-12-04 (74ffcc3): at most 24 pictures; when none has a place, AI asks the country once per day (4 recent as buttons). Not Mac-only. |
+| 19 | **The 100 % view on the Mac: macOS's own RAW decoder.** LibRaw (Decode Quality "Fast with denoise") took 3.2 s an OM-1 picture, lifted and flattened by auto brightness; it cannot read Nikon High Efficiency NEF. | `gui/fullres.py` `decoder`, `_decode_macos`; `settings/rawsettings.py` | DONE, TESTED 2026-12-04 (c88abd0): Decoder choice on the Mac, macOS by default (`sips`, converted to sRGB — it writes Display P3 otherwise): 0.9 s, close to the camera JPEG, feather detail kept; reads HE NEF; each decoder the other's fallback. |
+| 20 | **Cancel during a whole-drive read crashed SpeciesViewer** (new-user test): the capture-date stage did not hear Cancel; the window let go of the running copy and Qt ended the program. The day scan could not be stopped at all. | `batch/sv0ReadSDCard.py`; `gui/sdcard_read.py` | FIXED, TESTED 2026-12-04 (11522b0): Cancel heard between batches; a copy or card AI still running is kept alive, never destroyed; Scan reads "Stop scan" while scanning. Not Mac-only. |
 | 7 | **Settings "forgotten" after a restart** (master, paths, SmallMaster install). The settings file is named after the computer (`sv_config_<name>.ini`); on a Mac `platform.node()` is the *network* name, which changed from `macbook-pro.home` to `mbp-van-gilbert.home`, so a new empty file was started. | `utils/config.py` `_machine_name()` | FIXED, TESTED 2026-12-03: on the Mac the **Local Hostname** is used (System Settings ▸ General ▸ Sharing; here `MacBoy` → `sv_config_macboy.ini`). Windows unchanged. The settings were copied to the new name; the two old files are left as they were. |
 | 6 | **Help ▸ About and Help ▸ Setup Checklist… missing.** macOS moved them into the app menu ("Python") because of their wording. | `gui/menu.py` | FIXED, TESTED 2026-12-03: every menu item keeps its place (`NoRole`). |
 
@@ -112,6 +114,11 @@ Tried 2026-12-03/04 and working: PhotoLab's export speed (a few seconds, far fas
 Windows laptop); colours and a crop made on the Mac seen in BigBoy's PhotoLab; a packaged
 `.app` (`python tools/svr_build_zip.py --internal`, installed in Applications, kept in the Dock).
 
-Still to try: the Welcome / first start as a fresh user with the packaged app (a throw-away
-master); a camera HEIF (.HIF) from Nikon, Canon or Sony (none in `~/code/camerafiles` yet);
+New user with the packaged app (2026-12-04, `HOME=~/sv-fresh`): Setup Checklist with all
+defaults, local website, ExifTool and PhotoLab found, AI models downloaded, SmallMaster
+installed, a card read — fine apart from item 20. Seen in passing: matplotlib builds its font
+list on the very first start (a few seconds, once); something asks for the Windows font
+Consolas (Qt substitutes it). Yes/No order follows macOS (No left, Yes right): kept.
+
+Still to try: a camera HEIF (.HIF) from Nikon, Canon or Sony (none in `~/code/camerafiles` yet);
 BigBoy shows no `._` pictures after a Mac export (step 5 above).

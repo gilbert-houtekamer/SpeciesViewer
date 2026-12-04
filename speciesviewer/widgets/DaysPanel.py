@@ -13,6 +13,7 @@ from utils.gui_config import get_all_gui_usage, record_gui_usage
 from utils.sort_modes import sort_items, DEFAULT_MODE
 from utils.open_path import open_path
 from gui import theme
+from gui.theme import mono_font as _mono_font
 
 _FOLDER_ROLE = Qt.ItemDataRole.UserRole + 1
 _FONT = theme.FONT_MONO
@@ -87,7 +88,7 @@ class DaysPanel(QWidget):
                 item.setForeground(Qt.GlobalColor.gray)
                 item.setToolTip(folder + "  (folder not found)")
             elif active and _same(active, folder):
-                item.setFont(QFont("Consolas", 10, QFont.Weight.Bold))
+                item.setFont(_mono_font(10, bold=True))
                 item.setForeground(QColor(theme.ACTIVE_FG))
             elif done:
                 item.setForeground(Qt.GlobalColor.darkGray)

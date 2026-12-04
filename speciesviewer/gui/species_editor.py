@@ -28,7 +28,7 @@ logger = logging.getLogger("speciesviewer")
 
 # Biota vocabulary — mono utility face for the small uppercase micro-labels, so
 # the embedded editor reads as one system with the restyled large-viewer panel.
-_MONO = "'Cascadia Mono','Cascadia Code',Consolas,monospace"
+_MONO = "'Cascadia Mono','Cascadia Code',Consolas,Menlo,monospace"
 _MICRO = (f"font-family:{_MONO}; font-size:9.5px; font-weight:600;"
           f" letter-spacing:1.2px; color:{theme.INK_SOFT};")
 _RECENT_CHIP = (

@@ -61,6 +61,7 @@ import batch.svv4BuildWebsite
 import batch.svv7ExportVirtualTrip
 from utils.ini_io import read_ini
 from gui.master_switch import masters_menu
+from gui.theme import mono_font as _mono_font
 
 
 def build_menu_spec(main_window):
@@ -1216,7 +1217,7 @@ def build_menu_spec(main_window):
         dlg.resize(760, 520)
         lay = QVBoxLayout(dlg)
         view = QPlainTextEdit(text, readOnly=True)
-        view.setFont(QFont("Consolas", 10))
+        view.setFont(_mono_font(10))
         view.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         lay.addWidget(view)
         # Backlog 1.7: landscapes stay beside the day's pictures (a photobook)
@@ -1433,7 +1434,7 @@ def build_menu_spec(main_window):
         dlg.resize(840, 580)
         lay = QVBoxLayout(dlg)
         view = QPlainTextEdit(text, readOnly=True)
-        view.setFont(QFont("Consolas", 9))
+        view.setFont(_mono_font(9))
         view.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         lay.addWidget(view)
         btn = QPushButton("Close")

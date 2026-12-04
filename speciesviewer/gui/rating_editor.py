@@ -553,7 +553,7 @@ _LANDSCAPE_BG = "#2e7d32"   # a landscape waiting for its headline — not a fau
 
 
 def _corner_badge_style(bg: str, bold: bool) -> str:
-    return (f"color:#fff; background:{bg}; font-family:Consolas,monospace;"
+    return (f"color:#fff; background:{bg}; font-family:Consolas,Menlo,monospace;"
             f" font-size:9px; font-weight:{'700' if bold else '400'};"
             f" padding:1px 6px; border-radius:9px;")
 
@@ -1054,12 +1054,12 @@ class PictureCard(QFrame):
         key_row.setContentsMargins(0, 0, 0, 0)
         key_row.setSpacing(8)
         self._lbl_key = QLabel(self._key_line_text())
-        self._lbl_key.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace; font-size:9.5px;")
+        self._lbl_key.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace; font-size:9.5px;")
         self._lbl_key.setWordWrap(True)
         self._lbl_key.setToolTip(self._item.key)
         key_row.addWidget(self._lbl_key, 1)
         self._lbl_crop = QLabel()
-        self._lbl_crop.setStyleSheet(f"color:{_FRAME}; font-family:Consolas,monospace;"
+        self._lbl_crop.setStyleSheet(f"color:{_FRAME}; font-family:Consolas,Menlo,monospace;"
                                      f" font-size:9.5px; font-weight:700;")
         # 📝 on this line is a link to the Headline/Description editor (⌗ Crop is
         # not — it's just a marker).
@@ -2286,7 +2286,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         self._crumb = QLabel("")
         self._crumb.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self._crumb.setStyleSheet(
-            f"color:{_INK_SOFT}; font-family:Consolas,monospace; font-size:11px;"
+            f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace; font-size:11px;"
             f" padding:1px 2px;")
         self._crumb.setVisible(False)
         main_layout.addWidget(self._crumb)

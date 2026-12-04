@@ -247,7 +247,7 @@ def color_to_css(color: str) -> str:
 
 # Biota vocabulary: mono, letter-spaced uppercase section headers; the display
 # face for names/values you read; the mono utility face for data you scan.
-_MONO = "'Cascadia Mono','Cascadia Code',Consolas,monospace"
+_MONO = "'Cascadia Mono','Cascadia Code',Consolas,Menlo,monospace"
 
 
 def _section_header(title: str) -> QLabel:

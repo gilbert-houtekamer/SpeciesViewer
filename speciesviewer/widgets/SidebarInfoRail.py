@@ -16,7 +16,7 @@ from utils import days_registry
 from gui import theme
 
 _FONT = theme.FONT_MONO
-_SECTION_FONT = f"font-size: 9pt; font-family: Consolas, monospace; color: {theme.NEUTRAL_GRAY}; font-weight: bold;"
+_SECTION_FONT = f"font-size: 9pt; font-family: Consolas, Menlo, monospace; color: {theme.NEUTRAL_GRAY}; font-weight: bold;"
 
 
 class SidebarInfoRail(QWidget):

@@ -139,7 +139,7 @@ class RebuildAllWebsitesDialog(QDialog):
         self.log.setReadOnly(True)
         self.log.setPlaceholderText(
             "Press “Show what would be rebuilt” to list the albums first.")
-        self.log.setStyleSheet("font-family: Consolas, monospace; font-size: 11px;")
+        self.log.setStyleSheet("font-family: Consolas, Menlo, monospace; font-size: 11px;")
         lay.addWidget(self.log, 1)
 
         self.status = QLabel("")

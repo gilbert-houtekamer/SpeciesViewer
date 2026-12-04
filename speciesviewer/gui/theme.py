@@ -127,7 +127,23 @@ SELECT_MULTI = "#B97A57"
 CURRENT_RING = "#8fd3ff" if is_dark() else "#1f5fa8"
 
 # Previously duplicated verbatim in TripInfoPanel/DaysPanel/SidebarInfoRail/VirtTripInfoPanel.
-FONT_MONO = "font-size: 10pt; font-family: Consolas, monospace;"
+# Fixed-width fonts: Windows' Consolas, the Mac's Menlo (the Mac has no
+# Consolas; Qt then guessed a substitute each time, 2026-12-04).
+import sys as _sys
+MONO_FAMILIES = (["Menlo", "Monaco", "Consolas"] if _sys.platform == "darwin"
+                 else ["Consolas", "Menlo", "Monaco"])   # own font first: no lookup
+FONT_MONO = "font-size: 10pt; font-family: Consolas, Menlo, monospace;"
+
+
+def mono_font(size: int, bold: bool = False):
+    """A fixed-width QFont of `size` pt: Consolas on Windows, Menlo on a Mac."""
+    from PyQt6.QtGui import QFont
+    f = QFont()
+    f.setFamilies(MONO_FAMILIES)
+    f.setStyleHint(QFont.StyleHint.Monospace)
+    f.setPointSize(size)
+    f.setBold(bold)
+    return f
 
 
 def build_palette() -> QPalette:

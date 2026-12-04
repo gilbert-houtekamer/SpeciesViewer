@@ -136,7 +136,7 @@ class BlockCard(QFrame):
         chip = QLabel({"done": "DONE", "enabled": "ENABLED", "locked": "LOCKED"}[state])
         chip_fg = _DONE_FG if state == "done" else (_WARN if (warn and state == "enabled") else _RDY_FG if state == "enabled" else _LCK_FG)
         chip.setStyleSheet(
-            f"color:{chip_fg}; font-family:Consolas,monospace; font-size:9px; font-weight:700;"
+            f"color:{chip_fg}; font-family:Consolas,Menlo,monospace; font-size:9px; font-weight:700;"
             f" letter-spacing:1px; border:none;")
         top.addWidget(chip, 0, Qt.AlignmentFlag.AlignTop)
         lay.addLayout(top)
@@ -159,7 +159,7 @@ class BlockCard(QFrame):
             lay.addSpacing(4)
             lay.addWidget(bar)
             cap = QLabel(f"{n} / {tot} days")
-            cap.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace; font-size:10px; border:none;")
+            cap.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace; font-size:10px; border:none;")
             lay.addWidget(cap)
 
     def mouseReleaseEvent(self, event):
@@ -281,13 +281,13 @@ class TripLifecycleBoard(QDialog):
             ph.setStyleSheet(f"color:{_INK}; font-size:13px; font-weight:700; border:none;")
             cl.addWidget(ph)
             sub = QLabel(phase.get("sub", ""))
-            sub.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace; font-size:9px; letter-spacing:1px; border:none;")
+            sub.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace; font-size:9px; letter-spacing:1px; border:none;")
             cl.addWidget(sub)
             cl.addSpacing(8)
 
             for g in phase["groups"]:
                 gl = QLabel(g["label"].upper())
-                gl.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,monospace; font-size:9px; letter-spacing:1px; border:none;")
+                gl.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace; font-size:9px; letter-spacing:1px; border:none;")
                 cl.addWidget(gl)
                 cl.addSpacing(4)
                 for b in g["blocks"]:

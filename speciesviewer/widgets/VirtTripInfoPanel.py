@@ -12,6 +12,7 @@ from utils.gui_config import get_all_gui_usage, record_gui_usage
 from utils.sort_modes import sort_items, DEFAULT_MODE
 from utils.open_path import open_path
 from gui import theme
+from gui.theme import mono_font as _mono_font
 
 _PATH_ROLE = Qt.ItemDataRole.UserRole          # trip_dir Path object
 _BASE_ROLE = Qt.ItemDataRole.UserRole + 1      # base label text without ▶
@@ -198,11 +199,11 @@ class VirtTripInfoPanel(QWidget):
                 continue
             if active_path and d == active_path:
                 item.setText(0, f"▶ {base_text}")
-                item.setFont(0, QFont("Consolas", 10, QFont.Weight.Bold))
+                item.setFont(0, _mono_font(10, bold=True))
                 item.setForeground(0, QColor(theme.ACTIVE_FG))
             else:
                 item.setText(0, base_text)
-                item.setFont(0, QFont("Consolas", 10))
+                item.setFont(0, _mono_font(10))
                 item.setForeground(0, self.tree.palette().color(self.tree.foregroundRole()))
 
     def _handle_click(self, item, column):
