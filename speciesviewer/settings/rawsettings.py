@@ -9,6 +9,8 @@ from PyQt6.QtWidgets import (
     QComboBox, QDoubleSpinBox, QSpinBox, QRadioButton, QPushButton,
     QButtonGroup, QDialogButtonBox, QFrame, QMessageBox, QCheckBox,
 )
+import sys
+
 from utils.config import _config, persist_config
 
 _SECTION = "fullres"
@@ -62,6 +64,35 @@ class RawProcessingDialog(QDialog):
         root = QVBoxLayout(self)
         root.setSpacing(8)
 
+        # ── Decoder (Mac only) ───────────────────────────────────────────
+        # macOS's own RAW decoder: ~4x faster than LibRaw here, a look close to
+        # the camera's, and it reads Nikon High Efficiency NEF (gui/fullres.py).
+        self._mac_rb = self._libraw_rb = None
+        if sys.platform == "darwin":
+            from gui.fullres import decoder
+            self._decoder_at_open = decoder()
+            dec_box = QGroupBox("Decoder")
+            db = QVBoxLayout(dec_box)
+            db.setSpacing(4)
+            self._mac_rb = QRadioButton("macOS — Apple's own RAW decoder (recommended on a Mac)")
+            self._mac_rb.setToolTip(
+                "The decoder Preview and Photos use: about four times faster than "
+                "LibRaw, colours close to the camera's own JPEG, and it reads "
+                "Nikon's High Efficiency NEF. Only the render scale below applies.")
+            self._libraw_rb = QRadioButton("LibRaw — with the presets and settings below")
+            dec_grp = QButtonGroup(self)
+            dec_grp.addButton(self._mac_rb)
+            dec_grp.addButton(self._libraw_rb)
+            (self._mac_rb if self._decoder_at_open == "macos" else self._libraw_rb).setChecked(True)
+            db.addWidget(self._mac_rb)
+            db.addWidget(self._libraw_rb)
+            hint = QLabel("Changing the decoder empties the full-res cache, so every "
+                          "picture is shown by one decoder.")
+            hint.setWordWrap(True)
+            hint.setStyleSheet("color: #888; font-size: 11px;")
+            db.addWidget(hint)
+            root.addWidget(dec_box)
+
         # ── Presets ───────────────────────────────────────────────────────
         preset_box = QGroupBox("Quick presets")
         pb = QVBoxLayout(preset_box)
@@ -113,6 +144,7 @@ class RawProcessingDialog(QDialog):
         self._auto_bright.setChecked(cfg["auto_bright"])
         g.addWidget(self._auto_bright, r, 1); r += 1
 
+        scale_row = r                     # applies to both decoders
         g.addWidget(QLabel("Render scale:"), r, 0)
         self._scale = QSpinBox()
         self._scale.setRange(10, 100)
@@ -137,6 +169,15 @@ class RawProcessingDialog(QDialog):
         g.addWidget(self._hc_lbl, r, 0); g.addWidget(self._hc, r, 1)
 
         root.addWidget(settings_box)
+        self._preset_box = preset_box
+        # Every row of the form but the render scale belongs to LibRaw.
+        self._libraw_only = [preset_box]
+        for row in range(g.rowCount()):
+            for col in range(g.columnCount()):
+                item = g.itemAtPosition(row, col)
+                w = item.widget() if item else None
+                if w is not None and row != scale_row:
+                    self._libraw_only.append(w)
 
         # ── Preview cache ─────────────────────────────────────────────────
         # The OTHER decode path. Everything above governs the 1:1 RAW decode; this
@@ -217,8 +258,17 @@ class RawProcessingDialog(QDialog):
         self._sync_preset_radio()
         self._blocking = False
         self._update_denoise_visibility()
+        if self._mac_rb is not None:
+            self._mac_rb.toggled.connect(self._update_decoder)
+            self._update_decoder()
 
     # ── internals ─────────────────────────────────────────────────────────
+
+    def _update_decoder(self, _=None):
+        """LibRaw's presets and settings only count with LibRaw chosen."""
+        on = not (self._mac_rb is not None and self._mac_rb.isChecked())
+        for w in self._libraw_only:
+            w.setEnabled(on)
 
     def _update_denoise_visibility(self, _=None):
         show = self._denoise.currentText() != "Off"
@@ -288,6 +338,18 @@ class RawProcessingDialog(QDialog):
             "auto_bright": self._auto_bright.isChecked(),
             "scale":       self._scale.value(),
         })
+        if self._mac_rb is not None:
+            chosen = "macos" if self._mac_rb.isChecked() else "libraw"
+            save_fullres_config({"decoder": chosen})
+            if chosen != self._decoder_at_open:
+                # One decoder's look per cache: the cached pictures go (a cache,
+                # rebuilt on the next 100 % view).
+                from gui.fullres import clear_fullres_cache
+                import logging
+                n = clear_fullres_cache()
+                logging.getLogger("speciesviewer").info(
+                    f"Decoder changed to {'macOS' if chosen == 'macos' else 'LibRaw'}: "
+                    f"{n} cached full-res picture(s) removed, to be decoded again.")
         # The preview settings live in their own section: they govern a different
         # decode (the embedded preview, not the RAW), and the two are cleared and
         # rebuilt independently.

@@ -278,26 +278,102 @@ def run_fullres_batch(parent, raw_paths, cache_root=None):
     dlg.exec()
 
 
+# ── The macOS decoder ─────────────────────────────────────────────────────────
+# On a Mac, Apple's own RAW decoder (the one Preview and Photos use), through
+# the system's `sips` command. Measured 2026-12-04 on OM-1 pictures with the
+# "Fast with denoise" settings: 0.8 s against LibRaw's 3.2 s, the look close to
+# the camera JPEG (LibRaw's auto brightness lifted and flattened it), the fine
+# feather pattern kept. It also reads Nikon's High Efficiency NEF, which LibRaw
+# cannot (TicoRAW). sips writes Display P3 unless told otherwise: --matchTo sRGB.
+
+_SRGB_PROFILE = "/System/Library/ColorSync/Profiles/sRGB Profile.icc"
+
+
+def decoder() -> str:
+    """'macos' or 'libraw'. On a Mac the default is macOS; elsewhere LibRaw."""
+    import sys
+    if sys.platform != "darwin":
+        return "libraw"
+    try:
+        from utils.config import _config
+        v = _config.get("fullres", "decoder", fallback="macos").strip().lower()
+    except Exception:
+        v = "macos"
+    return v if v in ("macos", "libraw") else "macos"
+
+
+def _decode_macos(raw_path: Path):
+    """The RAW decoded by macOS as an sRGB uint8 array, upright; None if not."""
+    import subprocess
+    import sys
+    import tempfile
+    if sys.platform != "darwin":
+        return None
+    try:
+        import numpy as np
+        from PIL import Image
+        with tempfile.TemporaryDirectory(prefix="sv-decode-") as tmp:
+            tif = Path(tmp) / "decoded.tif"
+            r = subprocess.run(["sips", "-s", "format", "tiff", "--matchTo", _SRGB_PROFILE,
+                                str(raw_path), "--out", str(tif)],
+                               capture_output=True, text=True, timeout=120)
+            if r.returncode != 0 or not tif.exists():
+                logger.debug(f"macOS decode refused {raw_path.name}: {r.stderr.strip()[:200]}")
+                return None
+            with Image.open(tif) as im:
+                return np.asarray(im.convert("RGB")).copy()
+    except Exception as e:
+        logger.debug(f"macOS decode failed for {raw_path.name}: {e}")
+        return None
+
+
+def _decode_libraw(raw_path: Path):
+    """The RAW decoded by LibRaw with the Decode Quality settings, denoised."""
+    import rawpy
+    with rawpy.imread(str(raw_path)) as raw:
+        rgb = raw.postprocess(**_postprocess_params())
+    return _apply_denoise(_apply_scale(rgb))
+
+
 def ensure_fullres_jpeg(raw_path, cache_root, quality=90):
     """Return a cached full-res JPEG Path for `raw_path`, decoding the RAW once
-    via rawpy if not already cached. Returns None on failure (missing file,
-    decode error, or rawpy unavailable)."""
+    if not already cached — by macOS or LibRaw (decoder()), the other one when
+    the chosen one cannot read the file (a High Efficiency NEF: LibRaw cannot,
+    macOS can). Returns None on failure (missing file, no decoder could)."""
     raw_path = Path(raw_path)
     out = fullres_cache_path(raw_path, cache_root)
     if out.exists():
         return out
     if not raw_path.exists():
         return None
-    try:
-        import rawpy
-        from PIL import Image
-        out.parent.mkdir(parents=True, exist_ok=True)
-        with rawpy.imread(str(raw_path)) as raw:
-            rgb = raw.postprocess(**_postprocess_params())
-        rgb = _apply_scale(rgb)
-        rgb = _apply_denoise(rgb)
-        Image.fromarray(rgb).save(str(out), "JPEG", quality=quality)
-        return out
-    except Exception as e:
-        logger.warning(f"Full-res decode failed for {raw_path.name}: {e}")
+    from PIL import Image
+    rgb, how, first_error = None, "", None
+    order = ("macos", "libraw") if decoder() == "macos" else ("libraw", "macos")
+    for name in order:
+        try:
+            if name == "macos":
+                rgb = _decode_macos(raw_path)
+                if rgb is not None:
+                    rgb = _apply_scale(rgb)        # same scale; LibRaw's denoise not
+            else:
+                rgb = _decode_libraw(raw_path)
+        except Exception as e:
+            first_error = first_error or e
+            rgb = None
+        if rgb is not None:
+            how = name
+            break
+    if rgb is None:
+        logger.warning(f"Full-res decode failed for {raw_path.name}: "
+                       f"{first_error or 'no decoder could read it'}")
         return None
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(rgb).save(str(out), "JPEG", quality=quality)
+    except Exception as e:
+        logger.warning(f"Full-res save failed for {raw_path.name}: {e}")
+        return None
+    if how != order[0]:
+        logger.info(f"Full resolution: {raw_path.name} decoded by "
+                    f"{'macOS' if how == 'macos' else 'LibRaw'} (the other could not)")
+    return out
