@@ -108,10 +108,11 @@ def finish_mac(dist: Path, work: Path, manual_name: str, t0: float,
     if not app.is_dir():
         print(f"FAILED: {app} was not made")
         return 1
-    x265 = [p.name for p in app.rglob("*x265*")]
+    x265 = [p.name for p in app.rglob("*x265*")] + [
+        p.name for p in app.rglob("*pillow_heif*")]
     if x265 and not internal:
-        print(f"FAILED: libx265 found in the build: {x265}. On a Mac the HEIC "
-              f"reader is linked to it; --internal builds one for own testing.")
+        print(f"FAILED: libx265 / pillow-heif found in the build: {x265[:5]}. On a "
+              f"Mac macOS reads HEIC; --internal builds one with them for own testing.")
         return 1
     if not any(app.rglob(f"manual/{manual_name}")):
         print("FAILED: the reference manual is missing from the build")
@@ -137,7 +138,7 @@ def finish_mac(dist: Path, work: Path, manual_name: str, t0: float,
     print(f"OK {zip_path}\n  {app}\n  {files} files, {size:.0f} MB zipped, "
           f"no exiftool (installed separately on a Mac) - {time.time() - t0:.0f} s")
     if internal:
-        print("  INTERNAL build: contains libx265 (GPLv2 HEIC encoder) - not to hand out")
+        print("  INTERNAL build: contains pillow-heif with libx265 (GPLv2) - not to hand out")
     return 0
 
 

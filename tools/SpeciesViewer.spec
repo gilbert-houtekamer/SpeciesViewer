@@ -7,7 +7,9 @@
 #   1. one FOLDER, never one file — Qt6, LibRaw (raw_r.dll), libheif stay
 #      replaceable files, which is what their LGPL licences ask for;
 #   2. no libx265 — pillow-heif's HEIC *encoder* is GPLv2; SpeciesViewer only
-#      decodes HEIC, so the encoder is left out instead of argued about.
+#      decodes HEIC, so the encoder is left out instead of argued about. On a
+#      Mac pillow-heif is left out WHOLE (its libheif is linked to libx265);
+#      macOS reads HEIC itself (utils/heic_read.py).
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_submodules
@@ -54,21 +56,27 @@ MANUAL = ROOT / "docs" / "manual" / "SpeciesViewer_Manual.html"
 if MANUAL.is_file():
     datas.append((str(MANUAL), "manual"))
 
+# On macOS pillow-heif's libheif is LINKED to libx265, so a release leaves the
+# whole of pillow-heif out (macOS reads HEIC itself, 26 of 26 test files the
+# same, 2026-12-04). tools/svr_build_zip.py --internal (SV_KEEP_X265=1) keeps
+# it, for a build that is not handed out.
+import os
+_MAC_HEIF_OUT = (["pillow_heif"] if sys.platform == "darwin"
+                 and os.environ.get("SV_KEEP_X265") != "1" else [])
+
 a = Analysis(
     [str(SV / "SpeciesViewer.py")],
     pathex=[str(SV), str(ROOT)],
     datas=datas,
     hiddenimports=hidden,
-    # Development-only packages that are installed in the venv.
-    excludes=["pytest", "black", "ruff", "bm3d", "PyInstaller"],
+    # Development-only packages that are installed in the venv; on a Mac
+    # also pillow-heif (rule 2: its libheif is linked to libx265).
+    excludes=["pytest", "black", "ruff", "bm3d", "PyInstaller"] + _MAC_HEIF_OUT,
 )
-# On macOS pillow-heif's libheif is LINKED to libx265: without it HEIC does not
-# load at all. tools/svr_build_zip.py --internal (SV_KEEP_X265=1) keeps it for a
-# build that is not handed out; a release build still refuses it (rule 2).
-import os
 if os.environ.get("SV_KEEP_X265") != "1":
-    a.binaries = [b for b in a.binaries if "libx265" not in b[0].lower()]
-    a.datas = [d for d in a.datas if "libx265" not in d[0].lower()]
+    _out = ("libx265",) + (("pillow_heif", "libheif", "libde265") if _MAC_HEIF_OUT else ())
+    a.binaries = [b for b in a.binaries if not any(o in b[0].lower() for o in _out)]
+    a.datas = [d for d in a.datas if not any(o in d[0].lower() for o in _out)]
 
 pyz = PYZ(a.pure)
 MAC = sys.platform == "darwin"

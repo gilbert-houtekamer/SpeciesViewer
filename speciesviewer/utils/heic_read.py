@@ -10,9 +10,11 @@ its contents. Elsewhere — and on a Mac whenever Apple's reader cannot read the
 file — pillow-heif, as before.
 
 Why it matters beyond speed: on the Mac, pillow-heif's library is linked to
-libx265 (a GPLv2 encoder SpeciesViewer does not want to ship). Once camera
-HEIF files (10-bit; Sony 4:2:2) are confirmed to read through macOS, the Mac
-build can leave pillow-heif out (docs/plans/mac_port.md).
+libx265 (a GPLv2 encoder SpeciesViewer does not ship), so the Mac package
+leaves pillow-heif out (2026-12-04): there macOS is the only reader. Checked on
+26 test files (10-bit 4:2:2 camera style, 4:4:4, HDR PQ, P3, all orientations):
+the same picture as pillow-heif. Run from source, pillow-heif stays the
+fallback.
 
 INVARIANT: never worse than before — the Mac path only adds a first try.
 Both paths give an upright picture (HEIF stores its rotation in the container
@@ -51,7 +53,10 @@ def via_macos(path):
 
 def via_pillow_heif(path):
     from PIL import Image, ImageOps
-    import pillow_heif
+    try:
+        import pillow_heif
+    except ImportError:            # the Mac package: macOS is the reader there
+        raise OSError(f"no reader for {Path(path).name}: macOS could not read it")
     pillow_heif.register_heif_opener()
     with Image.open(str(path)) as im:
         return ImageOps.exif_transpose(im).convert("RGB")
