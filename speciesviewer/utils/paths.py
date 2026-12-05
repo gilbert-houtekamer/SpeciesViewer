@@ -14,6 +14,7 @@
 # PureWindowsPath makes the same value parse correctly on both OSes.
 
 import os
+from functools import lru_cache
 from pathlib import Path, PureWindowsPath
 
 
@@ -67,7 +68,19 @@ def _already_under(stored: str, root) -> bool:
     itself, so this test cannot misread one. Checked against the root as given
     and resolved (/var ↔ /private/var on macOS)."""
     s = to_stored(stored).rstrip("/")
-    for r in {to_stored(root).rstrip("/"), to_stored(Path(root).resolve()).rstrip("/")}:
-        if r and r != "." and (s == r or s.startswith(r + "/")):
+    for r in _root_forms(str(root)):
+        if s == r or s.startswith(r + "/"):
             return True
     return False
+
+
+@lru_cache(maxsize=64)
+def _root_forms(root: str) -> tuple:
+    """The root as given and resolved, in stored form — worked out ONCE per root.
+
+    ⚠ resolve() asks the disk. Called per row, it made reading the master's
+    paths ~22x slower on Windows (2026-12-05: 20,000 paths 0.06 s → 1.34 s).
+    A master folder does not move while SpeciesViewer runs, so remembering the
+    answer is safe."""
+    forms = {to_stored(root).rstrip("/"), to_stored(Path(root).resolve()).rstrip("/")}
+    return tuple(r for r in forms if r and r != ".")
