@@ -121,5 +121,13 @@ installed, a card read — fine apart from item 20. Seen in passing: matplotlib 
 list on the very first start (a few seconds, once); something asks for the Windows font
 Consolas (Qt substitutes it). Yes/No order follows macOS (No left, Yes right): kept.
 
-Still to try: a camera HEIF (.HIF) from Nikon, Canon or Sony (none in `~/code/camerafiles` yet);
-BigBoy shows no `._` pictures after a Mac export (step 5 above).
+Tried 2026-12-05 and working: a second Mac → BigBoy export of *2026 najaar* over the T7. The
+T7 is full of `._` files, but none reached BigBoy. Colours and crops arrived, including crops made
+in Mac PhotoLab without SpeciesViewer (`.dop` and `.xmp` written by PhotoLab 9.15 on the Mac).
+Export to a folder of your own on the drive (`T7 Shield/work`) now works (85db4cd).
+Two things that looked like faults and were not: BigBoy ran PhotoLab 9.12 (now 9.15, the Mac's
+version; keep PhotoLab at one version on every computer — SmallBoy still runs 8, which cannot read
+a `.dop` from 9); and three pictures that PhotoLab hid on BigBoy were hidden by a colour-label
+filter left on in PhotoLab's image browser (they were Blue).
+
+Still to try: a camera HEIF (.HIF) from Nikon, Canon or Sony (none in `~/code/camerafiles` yet).
