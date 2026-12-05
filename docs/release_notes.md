@@ -1,5 +1,23 @@
 # What's new in SpeciesViewer
 
+## 0.6.2 — December 2026
+
+SpeciesViewer now also runs on a Mac with Apple silicon, and the card read and the
+AI got a number of fixes on the way.
+
+- **On a Mac**: the AI uses the Mac's graphics (the day's AI is about 8 times
+  faster), HEIC and RAW pictures are read by macOS itself, and menus, keys and
+  wording follow the Mac (⌘, Finder, Trash, a Window menu).
+- **Read SD Card**: Cancel now works while the capture dates are read, there is a
+  Stop for the scan, and a running scan is no longer cut short. A folder on a large
+  drive can be read like a card.
+- **The AI asks the country** of a day that has no places, so it can choose names
+  from the right list. A species without an English or Dutch name shows its
+  scientific name instead of an empty row.
+- **Backups**: a folder of your own on the backup drive is no longer taken for a
+  trip's folder, and the hidden files a Mac leaves on a drive are skipped.
+- **The Sharpness tab** no longer hangs.
+
 ## 0.6.1 — December 2026
 
 A small update to 0.6.0: two fixes in the AI and drawings in more windows.
