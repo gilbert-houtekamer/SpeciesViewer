@@ -1,0 +1,77 @@
+SpeciesViewer for the Mac
+=========================
+
+Organize species. Explore collections. Bring biodiversity to life.
+
+For a Mac with Apple silicon (M1 or later).
+
+
+1. Install ExifTool first
+-------------------------
+SpeciesViewer uses ExifTool by Phil Harvey to read and write picture
+metadata. On the Mac it is not included: install it once from
+
+    https://exiftool.org
+
+Choose the "MacOS Package" (ExifTool-<version>.pkg), not the "Perl
+distribution". Double-click the downloaded .pkg and follow the installer.
+
+
+2. Put SpeciesViewer in Applications
+------------------------------------
+Drag SpeciesViewer.app from this folder into your Applications folder
+(in Finder: Go > Applications). Do not start it from the Downloads
+folder.
+
+
+3. The first start
+------------------
+Double-click SpeciesViewer in Applications. The first time, the Mac shows
+"SpeciesViewer" Not Opened: Apple could not verify it is free of malware.
+SpeciesViewer is free software from a single author and is not registered
+with Apple. Click "Done" (not "Move to Trash"), then:
+
+  - Open System Settings (the Apple menu, top left > System Settings).
+  - Click "Privacy & Security" in the list on the left.
+  - Scroll down to "Security". It says "SpeciesViewer" was blocked.
+    Click "Open Anyway".
+  - The Mac asks once more: click "Open Anyway" and give your Mac's
+    password.
+
+From then on SpeciesViewer starts with a normal double-click. You only do
+this once, and once again after each update.
+
+
+First steps
+-----------
+On first start SpeciesViewer opens Help > Setup Checklist. Follow it from
+the top:
+
+  1. Create a master collection (Master > Masters): the folder where the
+     best pictures of every species will live. Make it in your home folder
+     or on an external drive, not in Documents or on the Desktop: on many
+     Macs those are kept in iCloud, and the master is too big for that.
+  2. Add pictures, from a memory card or a folder of one day's pictures,
+     and name the species.
+  3. Trips, albums and a website are optional; the checklist shows what
+     each one needs when you get there.
+
+
+Good to know
+------------
+- Your settings are kept in ~/Library/Application Support/SpeciesViewer,
+  never inside the app. To update SpeciesViewer, drag the new
+  SpeciesViewer.app into Applications and choose "Replace".
+- The AI (optional) is downloaded once with File > Settings > AI Models:
+  about 2.3 GB. After that it works without internet.
+- Licence and credits: Help > About in the program, or LICENSE and
+  NOTICE.md in this folder.
+
+
+Questions and ideas
+-------------------
+speciesviewer@houtekamer.com
+https://github.com/gilbert-houtekamer/SpeciesViewer
+
+Copyright (c) 2023-2026 Gilbert Houtekamer. Free software under the
+GNU General Public License, version 3.

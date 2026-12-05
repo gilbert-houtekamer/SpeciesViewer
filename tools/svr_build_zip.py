@@ -127,15 +127,32 @@ def finish_mac(dist: Path, work: Path, manual_name: str, t0: float,
     if check.returncode:
         print(f"FAILED: the app's signature does not verify: {check.stderr.strip()}")
         return 1
+    # The ZIP holds one folder, as on Windows: the app with "Read me first.txt"
+    # (ExifTool, the Mac's first-start block, first steps), LICENSE and NOTICE
+    # beside it. The app is copied with ditto, which keeps its links and its
+    # signature; the app itself is not touched.
+    # Its own place: PyInstaller's dist/SpeciesViewer folder sits beside the app.
+    folder = BUILD / "mac-package" / "SpeciesViewer"
+    if folder.exists():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
+    rc = subprocess.call(["ditto", str(app), str(folder / app.name)])
+    if rc:
+        print(f"FAILED: ditto could not copy the app ({rc})")
+        return rc
+    shutil.copy2(ROOT / "tools" / "Read me first (Mac).txt", folder / "Read me first.txt")
+    for name in ("LICENSE", "NOTICE.md"):
+        shutil.copy2(ROOT / name, folder / name)
     zip_path = BUILD / f"SpeciesViewer-{__version__}-macos{'-internal' if internal else ''}.zip"
     zip_path.unlink(missing_ok=True)
-    rc = subprocess.call(["ditto", "-c", "-k", "--keepParent", str(app), str(zip_path)])
+    rc = subprocess.call(["ditto", "-c", "-k", "--keepParent", str(folder), str(zip_path)])
     if rc:
         print(f"FAILED: ditto could not zip the app ({rc})")
         return rc
     files = sum(1 for p in app.rglob("*") if p.is_file())
     size = zip_path.stat().st_size / 1e6
-    print(f"OK {zip_path}\n  {app}\n  {files} files, {size:.0f} MB zipped, "
+    print(f"OK {zip_path}\n  {folder}\n  {files} files, {size:.0f} MB zipped, "
+          f"Read me first.txt beside the app, "
           f"no exiftool (installed separately on a Mac) - {time.time() - t0:.0f} s")
     if internal:
         print("  INTERNAL build: contains pillow-heif with libx265 (GPLv2) - not to hand out")

@@ -2,9 +2,13 @@
 
 ## 0.6.2 — December 2026
 
-SpeciesViewer now also runs on a Mac with Apple silicon, and the card read and the
-AI got a number of fixes on the way.
+SpeciesViewer for the Mac: from this version there is a download for a Mac with
+Apple silicon (M1 or later), next to the one for Windows. The card read and the AI
+got a number of fixes on the way.
 
+- **The Mac download**: install ExifTool first, drag SpeciesViewer into
+  Applications, and allow the first start in System Settings ▸ Privacy & Security —
+  see *Read me first.txt* in the download, or [Installing SpeciesViewer](install.md).
 - **On a Mac**: the AI uses the Mac's graphics (the day's AI is about 8 times
   faster), HEIC and RAW pictures are read by macOS itself, and menus, keys and
   wording follow the Mac (⌘, Finder, Trash, a Window menu).

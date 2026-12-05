@@ -26,12 +26,42 @@ To remove SpeciesViewer, delete the program folder. To remove your settings too,
 `%LOCALAPPDATA%\SpeciesViewer`. Your pictures and your master collection are never inside
 either folder.
 
+## Mac — the download
+
+For a Mac with Apple silicon (M1 or later). The same steps are in `Read me first.txt` inside
+the download.
+
+1. **Install ExifTool first.** On the Mac it is not included. From
+   [exiftool.org](https://exiftool.org) choose the **MacOS Package**
+   (`ExifTool-<version>.pkg`), not the *Perl distribution*; double-click it and follow the
+   installer.
+2. Download `SpeciesViewer-<version>-macos.zip` from the
+   [latest release](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/latest) and
+   double-click it to unpack. Drag `SpeciesViewer.app` into your **Applications** folder; do not
+   start it from Downloads.
+3. Double-click SpeciesViewer in Applications. The first time the Mac says *"SpeciesViewer" Not
+   Opened — Apple could not verify it is free of malware*: SpeciesViewer is free software from a
+   single author and is not registered with Apple. Click **Done** (not *Move to Trash*), open
+   **System Settings ▸ Privacy & Security**, scroll down to *Security* and click
+   **Open Anyway**; the Mac asks once more — **Open Anyway** and your Mac's password. After
+   that it starts with a normal double-click (once again after each update).
+
+Your settings go to `~/Library/Application Support/SpeciesViewer`, never inside the app. Make
+your master collection in your home folder or on an external drive, not in Documents or on the
+Desktop: on many Macs those are kept in iCloud, and a master is too big for that.
+
+The AI models are optional, as on Windows: *File ▸ Settings ▸ AI Models…*. On a Mac the AI
+runs on the Mac's own graphics.
+
+To update, drag the new `SpeciesViewer.app` into Applications and choose *Replace*. To remove
+SpeciesViewer, move the app to the Trash; to remove your settings too, delete
+`~/Library/Application Support/SpeciesViewer`.
+
 ## macOS and Linux — from source
 
-SpeciesViewer is written to be platform independent: it is Python with Qt, both of which run
-on macOS and Linux. A port has not been done yet, though. It is developed and tested on
-Windows, so expect rough edges elsewhere — and reports of what does or does not work are very
-welcome.
+SpeciesViewer is Python with Qt, both of which run on macOS and Linux. It is developed on
+Windows and on a Mac; Linux has not been tried, so expect rough edges there — and reports of
+what does or does not work are very welcome.
 
 You need:
 
