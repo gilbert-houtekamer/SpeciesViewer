@@ -1,4 +1,5 @@
 """Card or drive, by size: under 750 GB a card, 750 GB and up a drive."""
+from pathlib import Path
 import shutil
 from collections import namedtuple
 
@@ -45,4 +46,6 @@ def test_only_the_top_of_a_drive_is_a_whole_drive(tmp_path, monkeypatch):
 
 def test_device_name():
     assert sk.device_name("/Volumes/T7 Shield") == "T7 Shield"
-    assert sk.device_name("/") == "/"
+    # The top of a drive has no name: its path is shown, in this computer's
+    # own writing ('/' on a Mac, '\' on Windows).
+    assert sk.device_name("/") == str(Path("/"))
