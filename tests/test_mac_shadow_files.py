@@ -42,3 +42,24 @@ def test_a_folder_with_only_shadow_zips_is_not_a_trip_folder(tmp_path):
     (d / "._backup.zip").write_bytes(b"\x00")
     assert not wb.is_trip_folder(d)
     assert wb.is_mac_shadow("._a.zip") and not wb.is_mac_shadow(".sv_ingest_cache.json")
+
+
+def test_a_folder_of_your_own_with_zips_is_not_a_trip_folder(tmp_path):
+    """T7/work (2026-12-05): the trip ZIP Export Trip wrote there, plus ZIPs of
+    his own, made it look like a trip folder; the backup was forced to the drive."""
+    work = tmp_path / "work"
+    (work / "2026 nametest").mkdir(parents=True)
+    for n in ("2026najaardb.zip", "smallmaster.zip", "SpeciesViewer-0.6.1-windows.zip",
+              "sv_memory_2026-12-02.zip"):
+        (work / n).write_bytes(b"\x00")
+    assert not wb.is_trip_folder(work)
+    assert wb.card_root(str(work)) == str(work)
+
+
+def test_a_day_zip_still_marks_a_trip_folder(tmp_path):
+    trip = tmp_path / "card" / "2026 najaar"
+    trip.mkdir(parents=True)
+    (trip / "2026 najaar - 2026-09-27.zip").write_bytes(b"\x00")
+    assert wb.is_trip_folder(trip)
+    assert wb._day_zip_name("2026-09-27.zip")
+    assert wb.card_root(str(trip)) == str(tmp_path / "card").replace("\\", "/")

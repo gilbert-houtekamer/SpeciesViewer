@@ -261,22 +261,39 @@ def _day_folder_name(name: str) -> bool:
         and name.replace("-", "").isdigit()
 
 
+def _day_zip_name(name: str) -> bool:
+    """'2026 Goeree - 2026-08-14.zip' or '2026-08-14.zip' — exactly what
+    zip_name writes. 'sv_memory_2026-12-02.zip' is not one."""
+    if not name.lower().endswith(".zip"):
+        return False
+    stem = name[:-4]
+    day = stem[-10:]
+    return _day_folder_name(day) and (stem == day or stem[:-10].endswith(" - "))
+
+
 def is_trip_folder(folder) -> bool:
     """Does this folder look like ONE TRIP's folder on a backup card, rather
     than the card itself? Read-only, judged by contents, never by name.
 
-    A trip folder holds what the two backups write into it: ZIPs (the trip ZIP
-    and the day ZIPs), a tracklogs/ folder, or RAW-backup day folders named
-    YYYY-MM-DD. A card root holds trip folders only (and perhaps a settings/
-    folder from an old layout, which is why settings/ does not count).
+    A trip folder holds what the two backups write into it: day ZIPs
+    ('<trip> - YYYY-MM-DD.zip'), a tracklogs/ folder, or RAW-backup day folders
+    named YYYY-MM-DD. Any other ZIP does NOT count: Export Trip writes the trip
+    ZIP ('2026najaardb.zip') into the folder you choose, and a folder of your
+    own holds ZIPs of its own (smallmaster.zip) — T7/work was taken for a trip
+    folder that way (2026-12-05). A folder holding a folder of its own name is
+    a trip folder (the <trip>/<trip>/ nesting). A settings/ folder from an old
+    layout does not count.
     """
     try:
         for entry in os.scandir(folder):
             name = entry.name
-            if entry.is_file() and name.lower().endswith(".zip") \
-                    and not is_mac_shadow(name):
+            if entry.is_file() and _day_zip_name(name) and not is_mac_shadow(name):
                 return True
             if entry.is_dir() and (name == TRACKLOG_SUBDIR or _day_folder_name(name)):
+                return True
+            # The known nesting: <trip>/<trip>/ — a backup written while the
+            # destination named the trip folder.
+            if entry.is_dir() and name == Path(folder).name:
                 return True
     except OSError:
         return False
@@ -289,14 +306,15 @@ def card_root(folder) -> str:
     Both backups add the trip's own folder themselves, so a trip folder chosen
     as the destination gets a second one inside it: H:/2026 Madagascar/2026
     Madagascar/ (found on three trips, 2026-11-13). Climbs out of trip folders —
-    at most three levels, never above the drive — and returns the folder
+    at most three levels, never above the drive (a mount point) — and returns the folder
     unchanged when it is not one. "" stays "".
     """
     if not folder:
         return folder
     p = Path(folder)
     for _ in range(3):
-        if p.parent == p or not is_trip_folder(p):
+        # Never above the drive: on the Mac the drive's parent is /Volumes.
+        if p.parent == p or os.path.ismount(p) or not is_trip_folder(p):
             break
         p = p.parent
     return str(p).replace("\\", "/") if p != Path(folder) else folder
