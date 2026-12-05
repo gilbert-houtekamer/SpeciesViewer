@@ -542,8 +542,13 @@ class DayAiDialog(QDialog):
         from engine import ai_names
         for r, (name, e) in enumerate(rows):
             yours = ai_names.your_row(e["sci"], self._master_root) if e["how"] else None
+            sci = e["sci"] or name
             en = (yours or {}).get("EnglishName") or ("" if yours else name)
             nl = (yours or {}).get("DutchName") or ""
+            # A species without an English or Dutch name shows its scientific
+            # name there, in italics — never an empty row (2026-12-05).
+            stand_in = {0: not en, 1: not nl}
+            en, nl = en or sci, nl or sci
             if not e["how"]:
                 en += " (not in your list)"
             d = days.get((e["sci"] or "").lower())
@@ -556,6 +561,10 @@ class DayAiDialog(QDialog):
                 it = _SortItem(text, key)
                 if c < 2:
                     it.setToolTip(e["sci"] or "")
+                    if stand_in[c]:
+                        f = it.font()
+                        f.setItalic(True)
+                        it.setFont(f)
                 else:
                     it.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 if c == 0:
