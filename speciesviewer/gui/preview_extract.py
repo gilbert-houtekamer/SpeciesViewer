@@ -437,6 +437,55 @@ def create_jpg_resize_rule() -> tuple[int, int]:
         return 3200, 2000
 
 
+def _crop(im, crop: dict | None):
+    """`im` cut to the sidecar crop (fractions of the upright frame); as is if none."""
+    if not crop:
+        return im
+    w, h = im.size
+    x  = max(0, min(w - 1, round(crop.get("left", 0.0)   * w)))
+    y  = max(0, min(h - 1, round(crop.get("top", 0.0)    * h)))
+    cw = max(1, min(w - x, round(crop.get("width", 1.0)  * w)))
+    ch = max(1, min(h - y, round(crop.get("height", 1.0) * h)))
+    return im.crop((x, y, x + cw, y + ch))
+
+
+def _raw_lane_image(src: Path, crop: dict | None, small_below: int):
+    """The cropped picture a RAW's Create JPG starts from.
+
+    ONE JOB: pick the source with enough pixels. The camera's embedded JPEG is
+    clean and quick but small (OM-1: 3200 long against a 5184 sensor), so a crop
+    of it can come out short of pixels. When the cropped embed is under
+    `small_below` (the resize threshold, 3200) and the full-resolution decoder is
+    macOS, the RAW is decoded by macOS (~1 s) and cropped instead: same crop, about
+    1.6x the pixels on an OM-1. At or over the threshold the embed is kept: the
+    result is resampled to the 2000 target anyway, and an uncropped OM-1 frame
+    (exactly 3200) stays the camera's JPEG as before.
+
+    INVARIANT: never worse than before — if macOS cannot read the file, the
+    embed is used; if there is no embed either, a LibRaw decode, as before."""
+    from io import BytesIO
+    from PIL import Image
+    data = extract_preview_bytes(src)                # LARGEST embed
+    embed = _crop(Image.open(BytesIO(data)).convert("RGB"), crop) if data else None
+    if embed is None or max(embed.size) < small_below:
+        from gui.fullres import decoder, _decode_macos
+        if decoder() == "macos":
+            rgb = _decode_macos(src)
+            if rgb is not None:
+                im = _crop(Image.fromarray(rgb), crop)
+                logger.info(f"Create JPG: {src.name} decoded by macOS "
+                            f"({im.size[0]}x{im.size[1]} after the crop"
+                            + (f", the camera JPEG gave {embed.size[0]}x{embed.size[1]})"
+                               if embed is not None else ")"))
+                return im
+    if embed is not None:
+        return embed
+    data = decode_preview_jpeg(src, 0, 95)
+    if not data:
+        raise ValueError("no preview, and the file could not be decoded")
+    return _crop(Image.open(BytesIO(data)).convert("RGB"), crop)
+
+
 def bake_blog_jpg(src: Path, out: Path, crop: dict | None, *,
                   quality: int = 92) -> tuple[int, int]:
     """Write `out` as a website-ready JPG of `src`, cropped if a crop is given.
@@ -451,7 +500,9 @@ def bake_blog_jpg(src: Path, out: Path, crop: dict | None, *,
 
     Two lanes, chosen by the source:
       * self-describing (HEIC/HEIF/PNG) — opened DIRECTLY at full resolution.
-      * anything else (a RAW) — its embedded preview, else a full LibRaw decode.
+      * anything else (a RAW) — its embedded preview; on a Mac the RAW decoded
+        by macOS when the cropped embed is under the threshold (see
+        _raw_lane_image); a full LibRaw decode when there is no embed.
     Either way the result is resampled only if it is over the threshold (see
     create_jpg_resize_rule), judged after the crop.
 
@@ -461,7 +512,6 @@ def bake_blog_jpg(src: Path, out: Path, crop: dict | None, *,
     Raises on failure; callers already translate an exception into
     {'status': 'failed'}.
     """
-    from io import BytesIO
     from PIL import Image
     from utils.raw_extensions import SELF_DESCRIBING
 
@@ -473,25 +523,14 @@ def bake_blog_jpg(src: Path, out: Path, crop: dict | None, *,
             im = open_upright(src)
         else:
             im = Image.open(str(src)).convert("RGB")
+    above, target = create_jpg_resize_rule()
+    if own:
+        im = _crop(im, crop)
     else:
-        data = extract_preview_bytes(src)    # LARGEST embed
-        if not data:
-            data = decode_preview_jpeg(src, 0, 95)
-        if not data:
-            raise ValueError("no preview, and the file could not be decoded")
-        im = Image.open(BytesIO(data)).convert("RGB")
-
-    if crop:
-        w, h = im.size
-        x  = max(0, min(w - 1, round(crop.get("left", 0.0)   * w)))
-        y  = max(0, min(h - 1, round(crop.get("top", 0.0)    * h)))
-        cw = max(1, min(w - x, round(crop.get("width", 1.0)  * w)))
-        ch = max(1, min(h - y, round(crop.get("height", 1.0) * h)))
-        im = im.crop((x, y, x + cw, y + ch))
+        im = _raw_lane_image(src, crop, above or 3200)
 
     # Resample only what is genuinely oversized — see create_jpg_resize_rule.
     # After the crop, so the rule judges what is actually being written.
-    above, target = create_jpg_resize_rule()
     if above > 0 and target > 0 and max(im.size) > above:
         im.thumbnail((target, target), Image.Resampling.LANCZOS)
 
