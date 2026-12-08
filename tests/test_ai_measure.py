@@ -62,6 +62,21 @@ def test_yardstick_percentile_per_camera():
     assert norm_camera("OM-1 Mark II") == "om-1markii"
 
 
+def test_yardstick_default_until_your_own_has_enough():
+    from engine.ai_yardstick import MIN_PICTURES, quantiles
+    default = {"by_camera": {"OM-1 Mark II": quantiles(range(0, 2000, 2))},
+               "general": quantiles(range(100))}
+    y = Yardstick({"om-1markii": [1, 2, 3], "nikond500": list(range(MIN_PICTURES))}, default)
+    assert y.source("OM-1MarkII") == "default"     # too few of your own: the built-in line
+    assert y.percentile("OM-1MarkII", 1000) == 50.0
+    assert y.source("NIKON D500") == "yours"
+    assert y.source("Canon R5") == "general"        # not in the default: the general line
+    assert y.percentile("Canon R5", 1e9) == 100.0
+    assert Yardstick({}).source("Canon R5") == "none"
+    assert Yardstick({}).percentile("Canon R5", 5) is None
+    assert len(quantiles(range(5000))) == 101 and quantiles([]) == []
+
+
 def test_bioclip_top_within_a_list():
     b = object.__new__(ai_models.BioClip)
     b.scale = 10.0

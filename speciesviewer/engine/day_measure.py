@@ -145,6 +145,9 @@ def measure_day(pics: list[dict], region: str = "", master_root=None, *,
             pics, measure_one, load_upright, aic,
             progress=lambda i, k: progress("Looking for the animals", i, k),
             stopped=stopped, join=aggressive, clock=clock)
+        # what each camera's sharpness was judged against (AI… says so)
+        models = {af_point.lookup_info(af, p["src"]).get("model", "") for p in pics}
+        count["yardstick"] = {m: (yard.source(m) if yard else "none") for m in models if m}
         if stopped():
             return count
         logger.info(f"Day AI: animals detected {count['detected']}, followed "

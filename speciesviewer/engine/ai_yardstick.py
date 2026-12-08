@@ -7,8 +7,12 @@ the caches only (scores + boxes in app-data; no picture is decoded), saved to
 app-data `scores/yardstick.json`, rebuilt when older than a week.
 
 INVARIANT: read-only for the master. A camera with fewer than MIN_PICTURES
-measured master pictures has no yardstick (percentile None), rather than a
-misleading one.
+measured master pictures uses the built-in default shipped with the program
+(assets/ai_yardstick_default.json, made by tools/svr_ai_yardstick_default.py):
+that camera's own line when the default has it, else the general one. Your own
+pictures take over per camera as soon as there are enough. source() says which
+was used, so AI… can tell you (GH 2026-12-08: the Mac judged nothing out of
+focus, silently — its master had too few measured pictures).
 """
 from __future__ import annotations
 
@@ -20,6 +24,8 @@ from pathlib import Path
 
 MIN_PICTURES = 200
 MAX_AGE_S = 7 * 24 * 3600
+DEFAULT_FILE = Path(__file__).resolve().parent.parent / "assets" / "ai_yardstick_default.json"
+QUANTILES = 101      # the default keeps 0 %, 1 %, … 100 % per camera, not every picture
 HOW = "sharpest-animal"   # which box is measured; a saved yardstick of another kind is rebuilt
 _lock = threading.Lock()
 _loaded = None
@@ -30,16 +36,56 @@ def norm_camera(s: str) -> str:
     return "".join((s or "").lower().split())
 
 
+def quantiles(values, n: int = QUANTILES) -> list[float]:
+    """n evenly spread values of the sorted list: its 0 %, …, 100 % points."""
+    v = sorted(values)
+    if not v:
+        return []
+    return [v[round(i * (len(v) - 1) / (n - 1))] for i in range(n)]
+
+
+def load_default() -> dict:
+    """The shipped default {"by_camera": {camera: quantiles}, "general": quantiles};
+    {} when missing, unreadable or measured another way (HOW)."""
+    try:
+        d = json.loads(DEFAULT_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return d if d.get("how") == HOW else {}
+
+
 class Yardstick:
-    def __init__(self, by_camera: dict[str, list[float]]):
+    def __init__(self, by_camera: dict[str, list[float]], default: dict | None = None):
         self.by_camera = {k: sorted(v) for k, v in by_camera.items()
                           if k and len(v) >= MIN_PICTURES}
+        d = default or {}
+        self.default = {norm_camera(k): v for k, v in (d.get("by_camera") or {}).items() if v}
+        self.general = d.get("general") or []
+
+    def _ref(self, camera: str) -> tuple[list, str]:
+        """(the sorted values to compare with, where they come from): "yours"
+        (your master), "default" (built in, this camera), "general" (built in,
+        all cameras), "none"."""
+        k = norm_camera(camera)
+        if k in self.by_camera:
+            return self.by_camera[k], "yours"
+        if k in self.default:
+            return self.default[k], "default"
+        if self.general:
+            return self.general, "general"
+        return [], "none"
+
+    def source(self, camera: str) -> str:
+        return self._ref(camera)[1]
 
     def percentile(self, camera: str, value: float):
-        ref = self.by_camera.get(norm_camera(camera))
+        ref, src = self._ref(camera)
         if not ref or value is None:
             return None
-        return 100.0 * bisect.bisect_left(ref, value) / len(ref)
+        i = bisect.bisect_left(ref, value)
+        if src in ("default", "general"):       # its 0 %, 1 %, … 100 % points
+            return min(100.0, 100.0 * i / (len(ref) - 1))
+        return 100.0 * i / len(ref)
 
     def cameras(self) -> dict[str, int]:
         return {k: len(v) for k, v in self.by_camera.items()}
@@ -87,15 +133,16 @@ def build(master_root) -> Yardstick:
     finally:
         scores.close()
         boxes.close()
-    return Yardstick(by)
+    return Yardstick(by, load_default())
 
 
 def get(master_root) -> Yardstick | None:
     """The yardstick: from memory, else the saved file (when fresh), else built
-    now (about half a minute; call from a worker thread). None without a master."""
+    now (about half a minute; call from a worker thread). Without a master:
+    the built-in default only."""
     global _loaded
     if not master_root:
-        return None
+        return Yardstick({}, load_default())
     with _lock:
         if _loaded is not None:
             return _loaded
@@ -104,7 +151,7 @@ def get(master_root) -> Yardstick | None:
             d = json.loads(p.read_text(encoding="utf-8"))
             if (d.get("master") == str(master_root) and d.get("how") == HOW
                     and time.time() - d.get("built", 0) < MAX_AGE_S):
-                _loaded = Yardstick(d["by_camera"])
+                _loaded = Yardstick(d["by_camera"], load_default())
                 return _loaded
         except (OSError, ValueError, KeyError):
             pass

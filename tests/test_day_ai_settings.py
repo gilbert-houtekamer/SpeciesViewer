@@ -37,3 +37,12 @@ def test_unreadable_value_keeps_the_default(monkeypatch):
     s = remembered_settings()
     assert s.small_px == DaySettings().small_px
     assert s.threshold == 55
+
+
+def test_yardstick_note_only_when_not_your_own():
+    from gui.day_ai_dialog import yardstick_note
+    assert yardstick_note({"OM-1MarkII": "yours"}) == ""
+    note = yardstick_note({"OM-1MarkII": "default", "Canon R5": "general", "X": "none"})
+    assert "OM-1MarkII" in note and "comes with the program" in note
+    assert "Canon R5" in note and "less precise" in note
+    assert "not judged" in note

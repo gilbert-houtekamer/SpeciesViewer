@@ -38,6 +38,25 @@ from gui.widgets import wrapped
 logger = logging.getLogger("speciesviewer")
 
 
+
+def yardstick_note(sources: dict) -> str:
+    """What "out of focus" was judged against, said only when it is not your
+    own master: {camera: "yours" | "default" | "general" | "none"} → text."""
+    from engine.ai_yardstick import MIN_PICTURES
+    said = []
+    for cam, src in sorted(sources.items()):
+        if src == "default":
+            said.append(f"Out of focus ({cam}): judged against a standard that comes with "
+                        f"the program, until your master has {MIN_PICTURES} measured "
+                        f"pictures from this camera.")
+        elif src == "general":
+            said.append(f"Out of focus ({cam}): judged against a general standard for all "
+                        f"cameras — less precise — until your master has {MIN_PICTURES} "
+                        f"measured pictures from this camera.")
+        elif src == "none":
+            said.append(f"Out of focus ({cam}): not judged — nothing to compare it with.")
+    return "\n".join(said)
+
 class _BusyDialog(QDialog):
     """A dialog that cannot be closed while it writes (busy)."""
     busy = False
@@ -296,6 +315,7 @@ class DayAiDialog(QDialog):
 
         self._bar = QProgressBar()
         self._bar_text = QLabel("")
+        self._bar_text.setWordWrap(True)      # the "out of focus judged against" note is long
         lay.addWidget(self._bar_text)
         # Where the time went, in detail (selectable, to copy into a message).
         self._detail = wrapped("", self)
@@ -525,9 +545,11 @@ class DayAiDialog(QDialog):
         self._bar.hide()
         self._stop_btn.hide()
         parts = [f"{s} {v:.0f} s" for s, v in getattr(self._run, "timing", []) if v >= 0.5]
-        self._bar_text.setText(f"Measured in {time.time() - self._t0:.0f} s"
-                               + (f" — {', '.join(parts)}." if parts else "."))
         c = getattr(self._run, "counts", {})
+        note = yardstick_note((c or {}).get("yardstick") or {})
+        self._bar_text.setText(f"Measured in {time.time() - self._t0:.0f} s"
+                               + (f" — {', '.join(parts)}." if parts else ".")
+                               + (f"\n{note}" if note else ""))
         detail = getattr(self._run, "clock", None)
         if detail is not None and detail.secs:
             self._detail.setText(
