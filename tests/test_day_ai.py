@@ -376,3 +376,20 @@ def test_a_much_less_sure_name_does_not_win():
             pic(1, 100, sharp=85, px=900, name=("Buteo buteo", 0.99))]
     day_ai.decide(pics, DaySettings())
     assert [p["key"] for p in pics if p["best"]] == ["k01"]
+
+
+def test_name_runs_cut_where_the_animal_changes():
+    """A pose is named per animal: a big jump in size, or a box of another shape
+    (a duck is wide, a heron tall), starts a new name run (GH 2026-12-08)."""
+    from engine.day_ai import name_runs
+
+    def f(px, w, h):
+        return {"px": px, "box": [0.4, 0.4, 0.4 + w, 0.4 + h]}
+    duck, duck2 = f(185, 0.04, 0.03), f(190, 0.04, 0.03)
+    heron = f(230, 0.04, 0.06)                     # about the same size, but tall
+    cormorant, gadwall = f(1137, 0.22, 0.21), f(464, 0.09, 0.11)
+    bare = {"px": 0, "box": None}
+    assert [len(r) for r in name_runs([duck, duck2, heron])] == [2, 1]
+    assert [len(r) for r in name_runs([cormorant, cormorant, gadwall])] == [2, 1]
+    assert [len(r) for r in name_runs([bare, duck, bare, duck2])] == [4]   # one animal
+    assert name_runs([]) == [[]]

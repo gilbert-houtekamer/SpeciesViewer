@@ -281,18 +281,51 @@ def _find(groups, measure_one, load, cache, done, n, progress, stopped, join, cl
                 progress(i, n)
 
 
+SIZE_JUMP = 1.4    # the animal suddenly this much bigger or smaller = another animal
+SHAPE_JUMP = 1.5   # … or its box this much wider or taller (a duck is wide, a heron tall)
+
+
+def name_runs(g: list[dict]) -> list[list[dict]]:
+    """A pose (frames in time order) cut where the animal changes: a frame whose
+    animal is more than SIZE_JUMP bigger or smaller than the one before, or
+    whose box is more than SHAPE_JUMP wider or taller for its size, is another animal, and gets a name of its own. Only for the names — keeping
+    still counts per pose. A cormorant (1137 px) beside gadwalls, then a frame
+    where the AI's box is on a gadwall (464 px): one pose, and the sharpest
+    frame, the duck's, named the cormorant "krakeend" (GH 2026-12-08)."""
+    def jump(a, b, by):
+        return bool(a and b) and max(a, b) > by * min(a, b)
+
+    runs: list[list[dict]] = [[]]
+    last = None                       # (px, shape) of the animal before
+    for p in g:
+        b = p.get("box")
+        now = None
+        if b and p.get("px"):
+            w, h = b[2] - b[0], b[3] - b[1]
+            now = (p["px"], (w / h) if w > 0 and h > 0 else None)
+        if (now and last and any(q.get("box") for q in runs[-1])
+                and (jump(now[0], last[0], SIZE_JUMP) or jump(now[1], last[1], SHAPE_JUMP))):
+            runs.append([])
+        runs[-1].append(p)
+        if now:
+            last = now
+    return runs
+
+
 def pose_leaders(pics: list[dict], s: DaySettings | None = None) -> list[dict]:
     """Per pose, the frame whose name becomes the pose's name in decide(): the
-    best-ranked frame with an animal. Only these need the AI's names — a day of
-    363 pictures has ~126 poses (GH 2026-11-24: one name per pose)."""
+    best-ranked frame with an animal, per name run (name_runs). Only these need
+    the AI's names — a day of 363 pictures has ~126 poses (GH 2026-11-24: one
+    name per pose)."""
     s = s or DaySettings()
     for p in pics:
         p.setdefault("dhash", "0" * 16)
     out = []
     for g in rd.poses(pics, s.gap, s.change):
-        boxed = [p for p in g if p.get("box")]
-        if boxed:
-            out.append(max(boxed, key=_rank))
+        for r in name_runs(g):
+            boxed = [p for p in r if p.get("box")]
+            if boxed:
+                out.append(max(boxed, key=_rank))
     return out
 
 
@@ -387,15 +420,17 @@ def name_series(pics: list[dict], s: DaySettings | None = None) -> list[list[dic
         p.setdefault("dhash", "0" * 16)
     out: list[list[dict]] = []
     for g in rd.poses(pics, s.gap, s.change):
-        boxed = [p for p in g if p.get("box")]
-        if not boxed:
-            continue
-        lead = max(boxed, key=_rank)
-        # followed = it has an animal, and so had the frame before (the pose before)
-        if g[0].get("followed") and out:
-            out[-1].append(lead)
-        else:
-            out.append([lead])
+        for ri, r in enumerate(name_runs(g)):
+            boxed = [p for p in r if p.get("box")]
+            if not boxed:
+                continue
+            lead = max(boxed, key=_rank)
+            # followed = it has an animal, and so had the frame before (the pose
+            # before); a run cut off inside a pose is another animal: its own series
+            if ri == 0 and g[0].get("followed") and out:
+                out[-1].append(lead)
+            else:
+                out.append([lead])
     return [sorted(x, key=_rank, reverse=True) for x in out]
 
 
@@ -412,31 +447,34 @@ def decide(pics: list[dict], s: DaySettings,
     groups = rd.poses(pics, s.gap, s.change)
     for gi, g in enumerate(groups):
         order = sorted(g, key=_rank, reverse=True)
-        best = next((p for p in order if p.get("box")), None)
-        still = (None if best is not None else
-                 next((p for p in g if p.get("names")), None))   # a plant: the whole picture
-        name, sure = None, False
-        named = best if best is not None else still
-        if named is not None and named.get("names"):
-            first = named["names"][0]
-            sure = first["prob"] * 100 >= s.threshold
-            name = first if sure else None
-        # Too small to name: the frame the name comes from shows the animal
-        # smaller than small_px. Plants (no animal box) are named as a whole.
-        # No size measured (None) = not judged by size.
-        small_pose = bool(best is not None and s.small_px
-                          and best.get("px") is not None and best["px"] < s.small_px)
-        if small_pose:
+        for ri, r in enumerate(name_runs(g)):        # the names: per animal in the pose
+            best = max((p for p in r if p.get("box")), key=_rank, default=None)
+            still = (None if best is not None else
+                     next((p for p in r if p.get("names")), None))   # a plant: the whole picture
             name, sure = None, False
+            named = best if best is not None else still
+            if named is not None and named.get("names"):
+                first = named["names"][0]
+                sure = first["prob"] * 100 >= s.threshold
+                name = first if sure else None
+            # Too small to name: the frame the name comes from shows the animal
+            # smaller than small_px. Plants (no animal box) are named as a whole.
+            # No size measured (None) = not judged by size.
+            small_pose = bool(best is not None and s.small_px
+                              and best.get("px") is not None and best["px"] < s.small_px)
+            if small_pose:
+                name, sure = None, False
+            for p in r:
+                p["run"], p["name"], p["sure"] = ri, name, sure
+                p["has_animal_pose"] = best is not None
+                p["plant_pose"] = still is not None
+                p["small_pose"] = small_pose
         whole = any(p.get("box") and not cut_off(p["box"])
                     and (p.get("sharp_pct") is None or p["sharp_pct"] >= s.sharp_cut)
                     for p in g)
         kept = sum(1 for p in g if rd.is_keeper(p))
         for p in order:
-            p["pose"], p["name"], p["sure"] = gi, name, sure
-            p["has_animal_pose"] = best is not None
-            p["plant_pose"] = still is not None
-            p["small_pose"] = small_pose
+            p["pose"] = gi
             p["why"] = ""
             if not rd.is_candidate(p):
                 p["verdict"] = None
@@ -544,7 +582,13 @@ def summary(pics: list[dict], groups: list[list[dict]]) -> dict:
     why = Counter(p["why"] for p in pics if p.get("verdict") == "purple")
     species: dict[str, dict] = {}
     not_sure = no_animal = too_small = 0
+    runs = []                          # a pose with two animals counts as two
     for g in groups:
+        by_run: dict[int, list[dict]] = {}
+        for p in g:
+            by_run.setdefault(p.get("run", 0), []).append(p)
+        runs += by_run.values()
+    for g in runs:
         p0 = g[0]
         if not p0.get("has_animal_pose") and not p0.get("plant_pose"):
             no_animal += 1
