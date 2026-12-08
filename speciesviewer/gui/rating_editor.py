@@ -441,7 +441,9 @@ class _FramedPhoto(QLabel):
         bg, fg = ("rgba(201,162,39,.92)", "#1d1a10") if sure else ("rgba(60,60,60,.85)", "#ddd")
         self._name_tag.setStyleSheet(
             f"color:{fg}; background:{bg}; font-size:10px; font-weight:600;"
-            f" padding:1px 7px; border-radius:9px;")
+            f" padding:1px 7px; border:none; border-radius:9px;")
+        # border:none — the photo's own style ("border:3px solid …", no
+        # selector) would otherwise reach this child and eat 6 px of its width.
         self._name_tag_text = text
         self._name_tag.setText(text)
         self._name_tag.show()
@@ -454,27 +456,21 @@ class _FramedPhoto(QLabel):
         reused grid card used to keep the width of the first name it showed."""
         if self._name_tag is None or self._name_tag.isHidden():
             return
-        from PyQt6.QtGui import QFontMetrics
         lab = self._name_tag
         lab.setMinimumWidth(0)
         lab.setMaximumWidth(16777215)
-        lab.setText(getattr(self, "_name_tag_text", lab.text()))
+        text = getattr(self, "_name_tag_text", lab.text())
+        lab.setText(text)
         lab.ensurePolished()
-        # Measure in the font the style sheet draws (10 px, weight 600): the
-        # label's own font() can still be the plain one, which is narrower —
-        # "? not sure" lost its last letter (GH 2026-12-08).
-        from PyQt6.QtGui import QFont
-        f = QFont(lab.font())
-        f.setPixelSize(10)
-        f.setWeight(QFont.Weight.DemiBold)
-        fm = QFontMetrics(f)
-        pad = 7 * 2 + 6                     # the style's padding + a little air
+        # The label sizes itself (font, padding, border), as the corner badges
+        # do; only a name wider than the picture is shortened with "…".
         room = max(40, self.width() - 16)
-        text = lab.text()
-        if fm.horizontalAdvance(text) + pad > room:
-            text = fm.elidedText(text, Qt.TextElideMode.ElideRight, room - pad)
-            lab.setText(text)
-        w = min(room, fm.horizontalAdvance(text) + pad)
+        w = lab.sizeHint().width()
+        if w > room:
+            fm = lab.fontMetrics()
+            extra = w - fm.horizontalAdvance(text)          # padding + border
+            lab.setText(fm.elidedText(text, Qt.TextElideMode.ElideRight, room - extra))
+            w = min(room, lab.sizeHint().width())
         lab.setFixedWidth(w)
         lab.adjustSize()
         # Below the top corner badges (file type, attention), centred.
