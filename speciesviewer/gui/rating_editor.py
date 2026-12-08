@@ -460,8 +460,15 @@ class _FramedPhoto(QLabel):
         lab.setMaximumWidth(16777215)
         lab.setText(getattr(self, "_name_tag_text", lab.text()))
         lab.ensurePolished()
-        fm = QFontMetrics(lab.font())
-        pad = 7 * 2 + 4                     # the style's padding + a little air
+        # Measure in the font the style sheet draws (10 px, weight 600): the
+        # label's own font() can still be the plain one, which is narrower —
+        # "? not sure" lost its last letter (GH 2026-12-08).
+        from PyQt6.QtGui import QFont
+        f = QFont(lab.font())
+        f.setPixelSize(10)
+        f.setWeight(QFont.Weight.DemiBold)
+        fm = QFontMetrics(f)
+        pad = 7 * 2 + 6                     # the style's padding + a little air
         room = max(40, self.width() - 16)
         text = lab.text()
         if fm.horizontalAdvance(text) + pad > room:

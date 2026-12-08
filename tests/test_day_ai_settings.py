@@ -19,7 +19,7 @@ def test_defaults_when_nothing_remembered(monkeypatch):
     _store(monkeypatch)
     s = remembered_settings()
     assert s == DaySettings()
-    assert s.small_px == 200
+    assert s.small_px == 250
 
 
 def test_round_trip(monkeypatch):

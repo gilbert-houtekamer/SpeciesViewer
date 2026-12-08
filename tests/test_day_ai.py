@@ -76,14 +76,24 @@ def test_a_weak_name_is_not_sure_and_poses_split_on_time():
     assert st["not_sure_poses"] == 1 and st["species"]["Buteo buteo"]["poses"] == 1
 
 
-def test_small_only_when_the_pose_has_a_bigger_one():
+def test_small_could_go_and_is_not_named():
     pics = [pic(0, 0, px=300, sharp=95), pic(1, 1, px=900, sharp=60)]
     day_ai.decide(pics, DaySettings(thin=True, per_pose=2, small_px=500))
     by = {p["key"]: (p["verdict"], p["why"]) for p in pics}
     assert by["k00"] == ("purple", day_ai.SMALL) and by["k01"] == ("keep", "")
-    alone = [pic(0, 0, px=300)]
-    day_ai.decide(alone, DaySettings(small_px=500))
-    assert alone[0]["verdict"] == "keep"
+    # A pose that is small all through: could go, and no name — "too small".
+    alone = [pic(0, 0, px=138, name=("Larus cachinnans", 0.88))]
+    groups = day_ai.decide(alone, DaySettings(small_px=250))
+    assert alone[0]["verdict"] == "purple" and alone[0]["why"] == day_ai.SMALL
+    assert alone[0]["name"] is None and alone[0]["small_pose"] is True
+    st = day_ai.summary(alone, groups)
+    assert st["too_small_poses"] == 1 and st["not_sure_poses"] == 0
+    # The same pictures with the setting lowered in the same session: named again.
+    day_ai.decide(alone, DaySettings(small_px=100))
+    assert alone[0]["name"]["sci"] == "Larus cachinnans" and alone[0]["verdict"] == "keep"
+    # 0 = off.
+    day_ai.decide(alone, DaySettings(small_px=0))
+    assert alone[0]["name"] is not None and alone[0]["verdict"] == "keep"
 
 
 def test_card_name_tag():

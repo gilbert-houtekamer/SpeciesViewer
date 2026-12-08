@@ -4,7 +4,8 @@ pose is.
 ONE JOB: from the measured pictures of a day (engine.ai_measure: animal box,
 size, sharp on the animal, names; engine.picture_score: the pose hash) decide
 per picture a verdict and per pose a name:
-  verdict  "purple" with a reason — out of focus / small / cut off by the edge,
+  verdict  "purple" with a reason — out of focus / small (an animal below
+           DaySettings.small_px, whatever the rest of its pose) / cut off by the edge,
            and only when thinning (DaySettings.thin) also too many of the same /
            plenty of this species — or "keep"; None for a picture without an
            animal (a landscape, people, a market: never the AI's to judge) and
@@ -13,7 +14,10 @@ per picture a verdict and per pose a name:
            or decided: Blue, Purple), exactly the candidate rule of the master
            suggestion (engine.redundancy.is_candidate);
   name     the first name of the pose's best frame when it is at or above the
-           threshold, else "not sure"; a pose where nothing has an animal is
+           threshold, else "not sure" — and none when that frame's animal is
+           smaller than small_px (p["small_pose"]: too small to name, GH
+           2026-12-08: a gull of 138 px named as a Caspian gull at 88 %); a pose
+           where nothing has an animal is
            named only from its sharpest frame as a whole picture (plants, when
            chosen for the country: still_leaders, engine.ai_measure.plant_names);
            p["plant_pose"] says so.
@@ -55,7 +59,7 @@ class DaySettings:
     threshold: int = 45      # % — a pose's name is used at or above this
     sharp_cut: int = 15      # % — below this, sharp on the animal = out of focus
     per_pose: int = 2        # frames kept per pose (your keepers count)
-    small_px: int = 200      # px — smaller animals go when the pose has a bigger one (0 = off)
+    small_px: int = 250      # px — a smaller animal could go and is not named (0 = off)
     use_master: bool = True  # fewer per day of a species your master has often (thin only)
     thin: bool = False       # also "too many of the same" + the master rule (off: first look)
     gap: float = rd.Settings().gap
@@ -417,7 +421,13 @@ def decide(pics: list[dict], s: DaySettings,
             first = named["names"][0]
             sure = first["prob"] * 100 >= s.threshold
             name = first if sure else None
-        biggest = max((p.get("px") or 0) for p in g)
+        # Too small to name: the frame the name comes from shows the animal
+        # smaller than small_px. Plants (no animal box) are named as a whole.
+        # No size measured (None) = not judged by size.
+        small_pose = bool(best is not None and s.small_px
+                          and best.get("px") is not None and best["px"] < s.small_px)
+        if small_pose:
+            name, sure = None, False
         whole = any(p.get("box") and not cut_off(p["box"])
                     and (p.get("sharp_pct") is None or p["sharp_pct"] >= s.sharp_cut)
                     for p in g)
@@ -426,6 +436,7 @@ def decide(pics: list[dict], s: DaySettings,
             p["pose"], p["name"], p["sure"] = gi, name, sure
             p["has_animal_pose"] = best is not None
             p["plant_pose"] = still is not None
+            p["small_pose"] = small_pose
             p["why"] = ""
             if not rd.is_candidate(p):
                 p["verdict"] = None
@@ -436,7 +447,7 @@ def decide(pics: list[dict], s: DaySettings,
                 p["verdict"] = None
             elif (p.get("sharp_pct") is not None) and p["sharp_pct"] < s.sharp_cut:
                 p["verdict"], p["why"] = "purple", OUT_OF_FOCUS
-            elif s.small_px and (p.get("px") or 0) < s.small_px <= biggest:
+            elif s.small_px and p.get("px") is not None and p["px"] < s.small_px:
                 p["verdict"], p["why"] = "purple", SMALL
             elif whole and cut_off(p["box"]):
                 p["verdict"], p["why"] = "purple", CUT_OFF
@@ -532,14 +543,17 @@ def summary(pics: list[dict], groups: list[list[dict]]) -> dict:
     """The day in numbers, and the species found: {name: {poses, pictures, best}}."""
     why = Counter(p["why"] for p in pics if p.get("verdict") == "purple")
     species: dict[str, dict] = {}
-    not_sure = no_animal = 0
+    not_sure = no_animal = too_small = 0
     for g in groups:
         p0 = g[0]
         if not p0.get("has_animal_pose") and not p0.get("plant_pose"):
             no_animal += 1
             continue
         if p0.get("name") is None:
-            not_sure += 1
+            if p0.get("small_pose"):
+                too_small += 1
+            else:
+                not_sure += 1
             continue
         n = p0["name"]
         key = n.get("name") or n.get("sci")
@@ -564,4 +578,5 @@ def summary(pics: list[dict], groups: list[list[dict]]) -> dict:
         "bytes": sum(p.get("bytes", 0) for p in pics if p.get("verdict") == "purple"),
         "why": dict(why), "species": species,
         "not_sure_poses": not_sure, "no_animal_poses": no_animal,
+        "too_small_poses": too_small,
     }

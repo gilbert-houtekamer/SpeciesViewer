@@ -254,9 +254,9 @@ class DayAiDialog(QDialog):
         self._per_pose = self._spin(1, 20, d.per_pose, "",
                                     "How many frames of one pose stay (your own keepers count)")
         self._small = self._spin(0, 5000, d.small_px, " px",
-                                 "An animal smaller than this could go when the same pose "
-                                 "has a bigger picture of it (0 = off).\nWhen every picture "
-                                 "of a pose is small, they all stay; the names do not change")
+                                 "An animal smaller than this (its longest side on the "
+                                 "full picture) could go, and the AI does not name it: "
+                                 "too small to be sure (0 = off)")
         self._small.setSingleStep(100)
         form.addRow("Name from", self._thr)
         form.addRow("Out of focus below", self._sharp)
@@ -569,7 +569,8 @@ class DayAiDialog(QDialog):
             + (f", of which marked Blue or Purple: {st['marked']} "
                f"({st['marked_bytes'] / 1e9:.1f} GB)" if st['marked'] else "") + "<br>"
             f"Poses named: {sum(e['poses'] for e in st['species'].values())} · "
-            f"not sure: {st['not_sure_poses']} · no animal: {st['no_animal_poses']}"
+            f"not sure: {st['not_sure_poses']} · too small: {st.get('too_small_poses', 0)} · "
+            f"no animal: {st['no_animal_poses']}"
             + (f"<br><span style='color:gray'>Names chosen from {among}</span>" if among else ""))
         self._groups_keys = day_ai.groups_of(self._pics)
         self._groups_keys.update({f"sp:{n}": e["keys"] for n, e in st["species"].items()})
@@ -656,6 +657,8 @@ class DayAiDialog(QDialog):
             if n is not None:
                 names[p["key"]] = dict(n)
                 tag, sure = f"{n.get('name') or n.get('sci')} {n['prob'] * 100:.0f}%", True
+            elif p.get("small_pose"):
+                tag, sure = "? too small", False
             elif p.get("has_animal_pose") or p.get("plant_pose"):
                 tag, sure = "? not sure", False
             else:
