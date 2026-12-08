@@ -1,4 +1,4 @@
-# Viewer key bindings
+# Appendix D — Keys in the picture viewers
 
 These keys work the same in all three picture viewers — the **Species Image
 Preview** grid, the **Rating Editor** grid, and the **Editor** — so
@@ -9,9 +9,6 @@ grid (tree, search results and the flat all-species index). That grid has no
 focused card — it is navigated by clicking — so there the pair scrolls to the
 top / bottom rather than moving a cursor.
 
-Implementation: [`speciesviewer/gui/viewer_keys.py`](../speciesviewer/gui/viewer_keys.py) (one
-definition, called from each viewer's `keyPressEvent`). Keep this file in sync
-when bindings change.
 
 ## Selection
 
@@ -26,7 +23,7 @@ when bindings change.
 (`[` … `]` select an inclusive range in display order.)
 
 The usual Windows clicks work in the grids as well — an extra, never the only
-way ([`gui/click_select.py`](../speciesviewer/gui/click_select.py)):
+way:
 
 | Click | Action |
 |-------|--------|

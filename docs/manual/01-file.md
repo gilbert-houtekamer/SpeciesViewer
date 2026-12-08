@@ -58,7 +58,6 @@ Two habits that pay off immediately:
 - **Watch the bubbles** in the pipeline columns — they tell you which steps a day
   has been through, and hovering explains why a step is not yet available.
 
-
 ### A note on "active"
 
 Many menu items depend on there being an **active trip**, **active album**, or
@@ -239,9 +238,6 @@ Three rules follow from this table:
 - **Caches never go in Dropbox.** They are large, change constantly, and are
   per computer.
 
-> The technical inventory — every file, its scope and what losing it costs —
-> is [configuration_inventory.md](../configuration_inventory.md).
-
 ## Manage Caches…
 
 Shows every cache this computer keeps, with its size, and lets you clear it or
@@ -282,7 +278,8 @@ pictures is sent anywhere.
 same animal share one name.
 
 The models: MegaDetector (where the animal is) and BioCLIP 2 (what it is),
-both MIT-licensed; see [NOTICE.md](../../NOTICE.md).
+both MIT-licensed; see `NOTICE.md`, which comes with the program.
+<!-- Source: ../../NOTICE.md -->
 
 ### AI species lists
 

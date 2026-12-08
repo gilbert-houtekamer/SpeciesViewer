@@ -5,8 +5,7 @@ open* them; this chapter says *what they can do* — and in particular what each
 one's filters mean, because the filters are how a day of 800 frames becomes a
 decision.
 
-The keys are documented separately and are not repeated here:
-[viewer_keybindings.md](../viewer_keybindings.md).
+The keys are listed together in [Appendix D — Keys](appendix-d-keys.md), and are not repeated here.
 
 ## Telling them apart
 
@@ -378,7 +377,7 @@ work the same either way.
 Double-click any card. One picture, as big as the window, with a filmstrip.
 
 Its four tabs (it opens on **Sharpness**), the full-resolution view and the crop tool are documented in
-detail in [viewer_keybindings.md](../viewer_keybindings.md); in summary:
+detail in [Appendix D — Keys](appendix-d-keys.md); in summary:
 
 | Feature | Notes |
 |---|---|

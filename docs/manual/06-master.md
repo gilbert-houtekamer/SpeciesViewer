@@ -162,7 +162,7 @@ learn in one applies to all three.
 
 Its scopes, filters and the master card context menu are in
 [10. The viewers](10-viewers.md#the-species-viewers); its keys are in
-[viewer_keybindings.md](../viewer_keybindings.md).
+[Appendix D — Keys](appendix-d-keys.md).
 
 ## Species Map
 

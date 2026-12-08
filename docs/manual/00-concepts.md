@@ -49,9 +49,6 @@ Your collection stays **plain folders and files**: pictures, their
 sidecars, and lists you can open in a spreadsheet. Nothing is locked inside a
 catalog that only SpeciesViewer can read.
 
-> The same story at a lower level — the physical repositories, the copy gates
-> and the delete arrow — is in the [technical manual](../technical/01-architecture.md).
-
 ## How SpeciesViewer is organised
 
 Everything in SpeciesViewer happens inside one of four **scopes**. Almost every
@@ -81,7 +78,6 @@ The single most important sentence in this manual:
 > the album is a query, and the local working files get deleted on purpose once
 > the master physically holds them. If something must survive, it must be in the
 > master.
-
 
 ---
 

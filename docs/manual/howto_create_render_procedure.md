@@ -65,9 +65,7 @@ sidecar* (steps 1 + 3). Everything downstream — the master's noise-removal
 stamp, the best-JPG pick, the website — reads what PhotoLab actually wrote, so if
 the crop/recipe never made it into the export, none of it can recover the intent.
 
-Related code: the crop writer and the *open in DxO* launch live in
-[`gui/large_image_view.py`](../../speciesviewer/gui/large_image_view.py); the
-new-render detector is `pending_renders` in
-[`gui/sidecar_provider.py`](../../speciesviewer/gui/sidecar_provider.py), backed by
-`untracked_renders_for_upns` in
-[`db/master_mutate.py`](../../speciesviewer/db/master_mutate.py).
+<!-- Related code: the crop writer and the "open in DxO" launch live in
+../../speciesviewer/gui/large_image_view.py; the new-render detector is
+pending_renders in ../../speciesviewer/gui/sidecar_provider.py, backed by
+untracked_renders_for_upns in ../../speciesviewer/db/master_mutate.py. -->

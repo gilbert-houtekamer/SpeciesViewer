@@ -5,9 +5,9 @@ Over time the master metadata (`metadata/active/data_files.csv` and
 `biota/`: an import records a file that never lands, a picture is moved to
 another species folder, an old path string gets mangled. **Refresh Master
 Database** compares the two and offers to reconcile them. It is the first line of
-**Master ▸ Check the Master…** (*Lists vs. Files on Disk*, Review and Apply) and is backed by
-[`engine/admin_rebuild.py`](../../speciesviewer/engine/admin_rebuild.py); the menu
-wiring is in [`gui/menuspec.py`](../../speciesviewer/gui/menuspec.py).
+**Master ▸ Check the Master…** (*Lists vs. Files on Disk*, Review and Apply).
+<!-- Code: ../../speciesviewer/engine/admin_rebuild.py; the menu wiring is in
+../../speciesviewer/gui/menuspec.py. -->
 
 It is metadata-only — it edits the two CSVs, and **never deletes or moves an
 image file**. (Moving stray sidecars to trash is a separate action, *Clean
@@ -66,9 +66,8 @@ fallback) and buckets it `jpg_ok` / `raw_fallback` / `black`. Investigating the
 2. **Preview-tag mismatch (Nikon D90)** — the file is present but the extractor
    looked at the wrong embedded-JPEG tag. Old D90 NEFs carry no
    `PreviewImage`/`ThumbnailImage`; their JPEG sits under `OtherImage` /
-   `JpgFromRaw`. Fixed in
-   [`gui/preview_extract.py`](../../speciesviewer/gui/preview_extract.py) by trying
-   those tags largest-first. This is a code fix, independent of any data change.
+   `JpgFromRaw`. Fixed in the program by trying those tags largest-first.
+   <!-- Code: ../../speciesviewer/gui/preview_extract.py --> This is a code fix, independent of any data change.
 
 ## Safety and recovery
 
@@ -82,5 +81,3 @@ fallback) and buckets it `jpg_ok` / `raw_fallback` / `black`. Investigating the
   and asks first). The master DB cache (`master.db`) rebuilds
   itself on next use.
 
-See also [`configuration_inventory.md`](../configuration_inventory.md) for the file layout
-and [the technical manual](../technical/02-data-structures.md) for the CSV schemas.

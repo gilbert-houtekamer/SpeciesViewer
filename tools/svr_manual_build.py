@@ -524,7 +524,9 @@ def build(manual_dir: Path, out: Path, mermaid: bool = True,
                 toc.append((level, anchor, text, _g))
             return anchor
 
-        md = p.read_text(encoding="utf-8")
+        # <!-- … --> is a note for whoever edits the chapter (a link into the
+        # source code, say): kept in the .md, never shown in the manual.
+        md = re.sub(r"<!--.*?-->\n?", "",p.read_text(encoding="utf-8"), flags=re.S)
         bodies.append(f'<section class="chapter">'
                       + convert(md, rewrite, heading) + "</section>")
 

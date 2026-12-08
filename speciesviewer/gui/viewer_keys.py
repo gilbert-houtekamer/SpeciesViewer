@@ -3,7 +3,7 @@ grid, Rating Editor grid, and the Large Image View).
 
 One definition, three call sites — each viewer calls handle_cull_key() at the
 top of its keyPressEvent and supplies small callbacks for its own cursor model.
-Keep docs/viewer_keybindings.md in sync with the bindings below.
+Keep docs/manual/appendix-d-keys.md in sync with the bindings below.
 
 Bindings (applied to the focused/current picture, then advance to the next):
   Ctrl+1 … Ctrl+5     set rating 1–5      (aliases q w e r t for the same)

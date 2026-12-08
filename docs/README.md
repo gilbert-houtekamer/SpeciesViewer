@@ -11,7 +11,7 @@ Start here when you are looking for "which file explains X".
 | [SpeciesViewer_Capabilities.html](SpeciesViewer_Capabilities.html) | What the application can do, chapter by chapter — the capability history. |
 | [SpeciesViewer_Backlog.html](SpeciesViewer_Backlog.html) | What is planned, in progress, or parked, and why. |
 | [manual/appendix-b-camera-support.md](manual/appendix-b-camera-support.md) | Which cameras have actually been tested, and what works on each — measured, not asserted. Regenerate with `tools/svr_camera_checklist.py`. |
-| [viewer_keybindings.md](viewer_keybindings.md) | Every key that works in the three picture viewers. |
+| [manual/appendix-d-keys.md](manual/appendix-d-keys.md) | Every key that works in the picture viewers (Appendix D of the manual). |
 | [manual/howto_create_render_procedure.md](manual/howto_create_render_procedure.md) | Getting a DxO PhotoLab render as far as the website — the order of steps matters. |
 | [manual/howto_refresh_master_database.md](manual/howto_refresh_master_database.md) | The admin reconcile: when the master's CSVs drift from what is on disk. |
 

@@ -75,7 +75,7 @@ written straight to the sidecars in that folder.
 
 This is the same viewer used everywhere else in the application. Its filters and
 controls are in [10. The viewers](10-viewers.md#the-culling-grid); its keys are
-in [viewer_keybindings.md](../viewer_keybindings.md).
+in [Appendix D — Keys](appendix-d-keys.md).
 
 > Culling writes as you go — there is no *save* step for your ratings and names.
 > The commit that matters is **Add to Master**: until you run it, nothing has

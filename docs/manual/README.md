@@ -67,10 +67,7 @@ as you last saw it (chapters 0–4) or as first written (5–10, never reviewed)
 | [A — Why is this greyed out?](appendix-a-greyed-out.md) | Every gating rule in the menu, in one table. |
 | [B — Camera support](appendix-b-camera-support.md) | Which camera bodies have been **measured**, and what works on each. Generated — regenerate with `tools/svr_camera_checklist.py`. |
 | [C — Developer tools](appendix-c-developer-tools.md) | The diagnostics under *File ▸ Developer Tools*, visible only with debug enabled. Report only; for finding faults in the program. |
-
-> **How the program works inside** — where pictures physically live, the four
-> CSVs, which module each menu item runs, what a page is built from — is the
-> [technical manual](../technical/README.md), written for people who work on the code.
+| [D — Keys](appendix-d-keys.md) | Every key in the picture viewers, in one place. |
 
 ## How to's
 
@@ -87,7 +84,6 @@ document that is still to be written.
 > **These three are provisional.** They may move to a separate task-oriented
 > manual, or be dropped if the application turns out to explain itself well
 > enough. They are here for now because the text exists and is accurate.
-
 
 ## Giving feedback on it
 
@@ -184,12 +180,6 @@ and the file is gitignored either way.
 
 These are not part of the manual but answer neighbouring questions:
 
-- [Technical manual](../technical/README.md) — where pictures physically live,
-  how they move, and the CSVs behind it all. The companion to [Concepts](00-concepts.md).
-- [../viewer_keybindings.md](../viewer_keybindings.md) — every key in the
-  picture viewers, which this manual does not repeat.
-- [../configuration_inventory.md](../configuration_inventory.md) — which setting
-  lives in which file.
 - [The GPS how-to](howto_gps_and_places.md) — how a picture gets a position
   and a place name, and where each tool is.
 - [The Refresh how-to](howto_refresh_master_database.md) — the detail behind
