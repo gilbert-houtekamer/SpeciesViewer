@@ -190,12 +190,51 @@ class _Measure(QThread):
             self.failed.emit(str(e))
 
 
+_REMEMBERED = (("threshold", "day_name_from"), ("sharp_cut", "day_out_of_focus"),
+               ("per_pose", "day_keep_per_pose"), ("small_px", "day_too_small"),
+               ("use_master", "day_master_often"), ("thin", "day_thin_out"))
+
+
+def remembered_settings():
+    """The AI… settings as you left them last time ([ai] in this computer's
+    settings); the defaults for anything never set or unreadable."""
+    from dataclasses import replace
+    from engine.day_ai import DaySettings
+    from utils.config import get_setting
+    d = DaySettings()
+    got = {}
+    for field, key in _REMEMBERED:
+        v = (get_setting("ai", key, "") or "").strip()
+        if not v:
+            continue
+        if isinstance(getattr(d, field), bool):
+            got[field] = v == "yes"
+        else:
+            try:
+                got[field] = int(v)
+            except ValueError:
+                pass
+    return replace(d, **got)
+
+
+def remember_settings(s) -> None:
+    """Keep the AI… settings for the next time the window opens."""
+    from utils.config import set_setting
+    for field, key in _REMEMBERED:
+        v = getattr(s, field)
+        set_setting("ai", key, ("yes" if v else "no") if isinstance(v, bool) else str(v))
+
+
 class DayAiDialog(QDialog):
     def __init__(self, grid, master_root: str):
         super().__init__(grid)
         from engine.day_ai import DaySettings
         self.setWindowTitle(grid.ai_title() if hasattr(grid, "ai_title") else "AI — this day")
         self._grid = grid
+        # The viewer closes → so does its AI… window (its buttons act on that
+        # viewer's grid). Both viewers are QDialogs: finished fires on X and Esc.
+        if hasattr(grid, "finished"):
+            grid.finished.connect(self.close)
         self._pics: list[dict] = []
         self._groups: list = []
         lay = QVBoxLayout(self)
@@ -207,7 +246,7 @@ class DayAiDialog(QDialog):
         self._stats.setAlignment(Qt.AlignmentFlag.AlignTop)
         top.addWidget(self._stats, 1)
         form = QFormLayout()
-        d = DaySettings()
+        d = remembered_settings()
         self._thr = self._spin(0, 100, d.threshold, " %",
                                "A pose gets the AI's name when its first name is at least this sure")
         self._sharp = self._spin(0, 100, d.sharp_cut, " %",
@@ -215,8 +254,9 @@ class DayAiDialog(QDialog):
         self._per_pose = self._spin(1, 20, d.per_pose, "",
                                     "How many frames of one pose stay (your own keepers count)")
         self._small = self._spin(0, 5000, d.small_px, " px",
-                                 "An animal smaller than this could go when its pose has a "
-                                 "bigger one (0 = off)")
+                                 "An animal smaller than this could go when the same pose "
+                                 "has a bigger picture of it (0 = off).\nWhen every picture "
+                                 "of a pose is small, they all stay; the names do not change")
         self._small.setSingleStep(100)
         form.addRow("Name from", self._thr)
         form.addRow("Out of focus below", self._sharp)
@@ -307,9 +347,11 @@ class DayAiDialog(QDialog):
             hh.setSectionResizeMode(c, QHeaderView.ResizeMode.Stretch)
         for c in range(2, len(self._COLUMNS)):
             hh.setSectionResizeMode(c, QHeaderView.ResizeMode.ResizeToContents)
+        hh.setSectionResizeMode(self._COPY_COL, QHeaderView.ResizeMode.Fixed)
+        self._table.setColumnWidth(self._COPY_COL, 30)
         # Sort by clicking a column title: names A-Z first, numbers high to low
         # first; the same title again turns the order round.
-        self._sort = (3, Qt.SortOrder.DescendingOrder)          # most pictures first
+        self._sort = (4, Qt.SortOrder.DescendingOrder)          # most pictures first
         hh.setSectionsClickable(True)
         hh.setSortIndicatorShown(True)
         hh.setSortIndicator(*self._sort)
@@ -552,7 +594,7 @@ class DayAiDialog(QDialog):
             if not e["how"]:
                 en += " (not in your list)"
             d = days.get((e["sci"] or "").lower())
-            cells = [(en, en), (nl, nl), (str(e["poses"]), e["poses"]),
+            cells = [(en, en), (nl, nl), ("", sci.lower()), (str(e["poses"]), e["poses"]),
                      (str(e["pictures"]), e["pictures"]),
                      (f"{e['best'] * 100:.0f} %", e["best"]),
                      ("" if d is None else str(d), -1 if d is None else d),
@@ -570,14 +612,33 @@ class DayAiDialog(QDialog):
                 if c == 0:
                     it.setData(Qt.ItemDataRole.UserRole, name)   # the species' group key
                 self._table.setItem(r, c, it)
+            self._table.setCellWidget(r, self._COPY_COL, self._copy_button(sci))
         self._table.sortItems(*self._sort)
         self._show_on_grid()
 
-    _COLUMNS = ["English name", "Dutch name", "Poses", "Pictures", "Best",
+    _COLUMNS = ["English name", "Dutch name", "", "Poses", "Pictures", "Best",
                 "Days in master", "Kept"]
+    _COPY_COL = 2                       # ⎘: copy the scientific name, as Edit Species List
+
+    def _copy_button(self, sci: str):
+        """⎘ — the scientific name onto the clipboard, as plain text."""
+        b = QPushButton("⎘")
+        b.setFixedSize(24, 24)
+        b.setStyleSheet("QPushButton { padding: 0; }")
+        b.setToolTip(f"Copy the scientific name: {sci}")
+
+        def copy(_c=False, sci=sci):
+            from gui.name_copy import copy_plain
+            copy_plain(sci)
+            self._bar_text.setText(f"Copied: {sci}")
+        b.clicked.connect(copy)
+        return b
 
     def _on_header(self, col: int):
         """Names A-Z first, numbers high to low first; again = the other way."""
+        if col == self._COPY_COL:
+            self._table.horizontalHeader().setSortIndicator(*self._sort)
+            return
         if self._sort[0] == col:
             order = (Qt.SortOrder.DescendingOrder
                      if self._sort[1] == Qt.SortOrder.AscendingOrder
@@ -940,6 +1001,7 @@ class DayAiDialog(QDialog):
             set_setting("ai", "day_dialog_size", f"{self.width()}x{self.height()}")
             set_setting("ai", "day_dialog_place",
                         bytes(self.saveGeometry().toBase64()).decode("ascii"))
+            remember_settings(self._settings())
         self._closed = True
         if self._fetch is not None:
             self._fetch.stop = True

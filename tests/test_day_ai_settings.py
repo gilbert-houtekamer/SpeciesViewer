@@ -1,0 +1,39 @@
+"""AI… remembers its settings (gui.day_ai_dialog remembered_settings /
+remember_settings). The settings store is a dict here: no config is written."""
+
+import utils.config as config
+from engine.day_ai import DaySettings
+from gui.day_ai_dialog import remember_settings, remembered_settings
+
+
+def _store(monkeypatch):
+    store = {}
+    monkeypatch.setattr(config, "get_setting",
+                        lambda sec, key, fallback=None: store.get((sec, key), fallback))
+    monkeypatch.setattr(config, "set_setting",
+                        lambda sec, key, value: store.__setitem__((sec, key), value))
+    return store
+
+
+def test_defaults_when_nothing_remembered(monkeypatch):
+    _store(monkeypatch)
+    s = remembered_settings()
+    assert s == DaySettings()
+    assert s.small_px == 200
+
+
+def test_round_trip(monkeypatch):
+    _store(monkeypatch)
+    mine = DaySettings(threshold=60, sharp_cut=20, per_pose=3, small_px=400,
+                       use_master=False, thin=True)
+    remember_settings(mine)
+    assert remembered_settings() == mine
+
+
+def test_unreadable_value_keeps_the_default(monkeypatch):
+    store = _store(monkeypatch)
+    store[("ai", "day_too_small")] = "lots"
+    store[("ai", "day_name_from")] = "55"
+    s = remembered_settings()
+    assert s.small_px == DaySettings().small_px
+    assert s.threshold == 55

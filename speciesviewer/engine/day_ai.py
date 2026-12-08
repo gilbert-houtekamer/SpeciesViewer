@@ -55,7 +55,7 @@ class DaySettings:
     threshold: int = 45      # % — a pose's name is used at or above this
     sharp_cut: int = 15      # % — below this, sharp on the animal = out of focus
     per_pose: int = 2        # frames kept per pose (your keepers count)
-    small_px: int = 0        # px — smaller animals go when the pose has a bigger one (0 = off)
+    small_px: int = 200      # px — smaller animals go when the pose has a bigger one (0 = off)
     use_master: bool = True  # fewer per day of a species your master has often (thin only)
     thin: bool = False       # also "too many of the same" + the master rule (off: first look)
     gap: float = rd.Settings().gap
