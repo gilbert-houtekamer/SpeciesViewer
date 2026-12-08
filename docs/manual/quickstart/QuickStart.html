@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpeciesViewer — Quick Start</title>
+<style>
+:root { --bg:#F4EDE1; --card:#FBF7F0; --ink:#2E2A24; --muted:#6B6257; --accent:#B4532A; --line:#DCCFBA; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink);
+       font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:860px; margin:0 auto; padding:40px 20px 72px; }
+header { border-bottom:1px solid var(--line); margin-bottom:28px; padding-bottom:16px; }
+header h1 { font-size:2.2rem; margin:0 0 4px; }
+header .sub { color:var(--muted); font-size:.95rem; }
+.top { display:flex; gap:24px; align-items:center; margin:0 0 32px; }
+nav { flex:1; align-self:stretch; background:var(--card); border:1px solid var(--line);
+      border-radius:8px; padding:12px 20px; }
+.cover { width:230px; height:230px; object-fit:cover; border-radius:8px;
+         border:1px solid var(--line); box-shadow:0 4px 18px rgba(0,0,0,.10); }
+@media (max-width:640px) { .top { flex-direction:column-reverse; } .cover { width:100%; height:auto; } }
+nav ol { margin:6px 0 0; padding-left:1.3em; }
+h2 { font-size:1.5rem; margin:48px 0 10px; color:var(--accent); }
+h3 { font-size:1.15rem; margin:28px 0 8px; }
+figure { margin:24px 0 28px; }
+figure img { width:100%; height:auto; border:1px solid var(--line); border-radius:6px;
+             box-shadow:0 4px 18px rgba(0,0,0,.10); background:#fff; }
+figcaption { color:var(--muted); font-size:.92rem; margin-top:8px; }
+.note { background:#FFF3C4; border-left:4px solid #E0B000; padding:8px 14px;
+        margin:16px 0; font-size:.95rem; border-radius:4px; }
+code { font-size:.9em; background:var(--card); padding:1px 4px; border-radius:3px; }
+a { color:var(--accent); }
+@media print {
+  body { background:#fff; font-size:11pt; }
+  main { max-width:none; padding:0; }
+  nav { display:none; }
+  .cover { width:60mm; height:60mm; margin:0 auto; }
+  h2 { break-after:avoid; }
+  figure { break-inside:avoid; }
+  figure img { box-shadow:none; }
+  a { color:inherit; text-decoration:none; }
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>SpeciesViewer — Quick Start</h1>
+<div class="sub">Draft · built 2026-12-08</div></header>
+<div class="top"><nav><strong>Contents</strong><ol><li><a href="#you-want-to-give-speciesviewer-a-try">You want to give SpeciesViewer a try</a></li><li><a href="#getting-ready">Getting ready</a></li><li><a href="#reading-from-a-folder-that-already-exists">Reading from a folder that already exists</a></li><li><a href="#reading-from-a-card">Reading from a card</a></li><li><a href="#what-a-trip-can-do">What a trip can do</a></li><li><a href="#publish">Publish</a></li><li><a href="#next-steps">Next steps</a></li></ol></nav><img class="cover" src="images/duck.jpg" alt="SpeciesViewer: an African pygmy-goose"></div>
+<h2 id="you-want-to-give-speciesviewer-a-try">You want to give SpeciesViewer a try</h2>
+<p>You have read on <a href="https://speciesviewer.com/">speciesviewer.com</a> what SpeciesViewer does, and you have downloaded the version for Windows or for the Mac (Apple silicon, M1 or later). How to install it is in <em>Read me first</em>, which comes with the download.</p>
+<p>Almost everything SpeciesViewer does is described in the reference manual. It helps to read at least its chapter <em>Concepts</em>; chapters 4 (Trips) and 10 (Viewers) help too.</p>
+<p>This Quick Start is for anyone who has a collection of nature pictures and wants to get an impression of what SpeciesViewer can do for them. We hope you will tell us what you find, so that SpeciesViewer becomes useful to more photographers, next to the tools they already use.</p>
+<h2 id="getting-ready">Getting ready</h2>
+<p>The first choice is where your <strong>master collection</strong> goes (<em>Master ▸ Masters</em>): the folder where the best pictures of every species will live. For a first try the master needs little space, but a master with 10,000 or more RAW files takes a lot of space.</p>
+<p>Next, set the folders and the programs SpeciesViewer works with. <em>Help ▸ Setup Checklist…</em> shows what is needed and what is optional. DxO PhotoLab is not required: use any program you like to make the best JPGs from your camera's RAW files. SpeciesViewer can make JPGs itself, but as far as we know it cannot compete with the commercial programs.</p>
+<figure><a href="images/qs-164042.jpg"><img src="images/qs-164042.jpg" alt="The Setup Checklist: the master collection, the folders, ExifTool, DxO PhotoLab and the AI models, each with a tick when it is ready." loading="lazy"></a><figcaption>The Setup Checklist: the master collection, the folders, ExifTool, DxO PhotoLab and the AI models, each with a tick when it is ready.</figcaption></figure>
+<p>If you use Lightroom Classic, your pictures are probably in folders like the "2026 Extramadura" trip in the Lightroom screenshot below: one folder for the trip, and in it one folder per day.</p>
+<figure><a href="images/qs-164911.jpg"><img src="images/qs-164911.jpg" alt="Lightroom Classic: the trip &quot;2026 Extramadura&quot; in D:\CurrentPictures\2026, with a folder for each day." loading="lazy"></a><figcaption>Lightroom Classic: the trip "2026 Extramadura" in D:\CurrentPictures\2026, with a folder for each day.</figcaption></figure>
+<p>Now create a <strong>trip</strong> (<em>Trips ▸ Create Trip…</em>): the days of a holiday or a guided tour, like the "2026 Extramadura" trip in Lightroom. In the example below the trip is called "Spain", and its pictures come from <code>D:\CurrentPictures\2026\2026 Extramadura</code>. A web address is filled in too; you only need it once you publish a website. We recommend that you start with a website on your own computer: in <em>File ▸ Settings ▸ Global</em>, under <em>Website and publishing</em>, choose <strong>On this computer</strong>. Nothing is uploaded then, and you can look at the website in your browser.</p>
+<figure><a href="images/qs-172232.jpg"><img src="images/qs-172232.jpg" alt="Create Trip: the trip &quot;Spain&quot; from 6 to 13 April 2026, using the existing Lightroom Classic folder D:\CurrentPictures\2026\2026 Extramadura." loading="lazy"></a><figcaption>Create Trip: the trip "Spain" from 6 to 13 April 2026, using the existing Lightroom Classic folder D:\CurrentPictures\2026\2026 Extramadura.</figcaption></figure>
+<p>In this example the folder already exists, as the orange text shows: <em>Exists, 8 day folders — this trip will use them.</em></p>
+<h2 id="reading-from-a-folder-that-already-exists">Reading from a folder that already exists</h2>
+<p>The main window now shows the <strong>Trip Overview</strong> with the days of the trip. Double-click the <em>Pictures</em> count of a day. After a few seconds the <strong>Image Viewer</strong> opens, with the pictures in time order. When your pictures have GPS positions, each one shows its place — town, province or state, and country.</p>
+<p>Now click <strong>AI…</strong> (the fifth button on the top row). The AI looks at every picture: how sharp it is, and — when it is sure enough — which species it shows. In general, birds and mammals are named quite accurately when the country is known. The AI takes the country from the pictures' GPS positions; when no picture of the day has one, SpeciesViewer asks you which country to use.</p>
+<figure><a href="images/qs-180741.jpg"><img src="images/qs-180741.jpg" alt="AI — this day: a summary of what could go and a table of the species found, next to the Image Viewer with the AI&#x27;s name on each picture." loading="lazy"></a><figcaption>AI — this day: a summary of what could go and a table of the species found, next to the Image Viewer with the AI's name on each picture.</figcaption></figure>
+<p>Review the suggestions species by species, using the table: click a species, and its pictures are shown.</p>
+<p>When you believe the name is right for all of them, select them all with Ctrl+A, right-click and choose <em>Set species…</em>. The AI's suggestion is offered: click it, and click <em>Commit</em> to confirm the species. You can also do this for a part of the pictures instead of all of them.</p>
+<p>When you do not agree with the AI, remember that the part of the picture the AI looked at matters a lot. In the Editor you can choose that part yourself, which can give a much better answer — especially with insects and reptiles. Use <strong>AI: name a part</strong> (top right in the Editor) and draw a square around the animal. Keep in mind that an AI tends to give an answer, even when it should not. In this example a gull far away was named a Caspian gull (pontische meeuw); with a square drawn around the gull, the answers are quite different.</p>
+<figure><a href="images/qs-191233.jpg"><img src="images/qs-191233.jpg" alt="AI: name a part, in the Editor: for the whole picture the AI said Caspian gull (88 %); for the square around the gull it says great black-backed gull (90 %)." loading="lazy"></a><figcaption>AI: name a part, in the Editor: for the whole picture the AI said Caspian gull (88 %); for the square around the gull it says great black-backed gull (90 %).</figcaption></figure>
+<p>In the end the decision is yours. And as we gain experience, the default settings will get better.</p>
+<p>After the AI has run, each picture has a thin coloured frame: <strong>green</strong> for a good picture, <strong>yellow</strong> for the best of each species, and <strong>purple</strong> for a picture that could go (out of focus, for example). With the default settings almost all pictures are kept (left in the picture below); with <em>Thin out: also too many of the same</em> switched on (right), many more of the same pictures turn purple.</p>
+<figure><a href="images/qs-192513.jpg"><img src="images/qs-192513.jpg" alt="Left: the default settings keep almost every picture. Right: with &quot;Thin out&quot; on, many more of the same pictures are marked purple." loading="lazy"></a><figcaption>Left: the default settings keep almost every picture. Right: with "Thin out" on, many more of the same pictures are marked purple.</figcaption></figure>
+<p>The colours and species from the AI are only suggestions. <strong>Accept…</strong> writes the colours and species you choose. The colours mean:</p>
+<ul><li><strong>red</strong> — a very good picture</li><li><strong>yellow</strong> — the best of this species in this AI run</li><li><strong>green</strong> — a good picture</li><li><strong>blue</strong> or <strong>purple</strong> — suggested to delete</li></ul>
+<p>You delete with the blue and purple buttons at the top right of the Image Viewer. A delete is never final: the pictures are kept in a trash folder until you empty it, from within SpeciesViewer.</p>
+<h2 id="reading-from-a-card">Reading from a card</h2>
+<p>You can also read pictures straight from your memory cards, so that you have a clean new copy to try things on. Use <em>Trips ▸ Read Card or Folder…</em>, as shown below.</p>
+<figure><a href="images/qs-173439.jpg"><img src="images/qs-173439.jpg" alt="Read Card or Folder: from the card J:\DCIM into the trip&#x27;s pictures folder, with the AI looking at the pictures while they are copied." loading="lazy"></a><figcaption>Read Card or Folder: from the card J:\DCIM into the trip's pictures folder, with the AI looking at the pictures while they are copied.</figcaption></figure>
+<p>Depending on your cards and the speed of your computer, there is enough waiting time while copying for the AI to look at each day as soon as it has been read.</p>
+<h2 id="what-a-trip-can-do">What a trip can do</h2>
+<p>We have seen how pictures are read and how the AI helps with the boring part. When you have a first selection for a day, run the step <strong>1. Read &amp; Summarize</strong> for that day. The files it writes make other functions work, in particular <em>Trip Species Viewer</em> and <em>Species per Day…</em>.</p>
+<p>The <strong>Trip Species Viewer</strong> shows one species over all the days of the trip, so you can compare the pictures and give them the colour that says how much you like them. As in the Image Viewer, you can do everything here: give a rating, have second thoughts about the species, or look closely at a picture in the Editor. The Editor has many ways to look at a picture; see below.</p>
+<figure><a href="images/qs-203828.jpg"><img src="images/qs-203828.jpg" alt="The Editor&#x27;s Sharpness tab: a lesser white-fronted goose, with the sharpest tiles, the spot, the camera&#x27;s AF point and the animal the AI found, and the spot at 100 % on the right." loading="lazy"></a><figcaption>The Editor's Sharpness tab: a lesser white-fronted goose, with the sharpest tiles, the spot, the camera's AF point and the animal the AI found, and the spot at 100 % on the right.</figcaption></figure>
+<p>The <strong>Sharpness</strong> tab shows the picture large, with coloured squares: the sharpest tiles (blue), <em>the spot</em> where the eye goes (orange, shown at 100 % on the right), the camera's AF point (yellow) and the animal the AI found (green). That green square is what the AI used to name the species; here it is 99 % sure it is a lesser white-fronted goose (dwerggans).</p>
+<p>The panel on the right shows more: the picture's file and the files that go with it, the place, the key camera data, and more.</p>
+<p><strong>Species per Day…</strong> shows the birds and other species seen on every day of the trip. It also checks that every species has at least one JPG. That matters, because only JPGs can be printed or shown on a website.</p>
+<h2 id="publish">Publish</h2>
+<p>Once <em>1. Read &amp; Summarize</em> has run for a day, you can write its <strong>blog</strong>: a web page with your text and the pictures you made JPGs of. As the picture below shows, a day without JPGs cannot have a blog yet — here 2026-11-22, which has no JPGs.</p>
+<figure><a href="images/qs-084103.jpg"><img src="images/qs-084103.jpg" alt="The Trip Overview with the steps of each day (1 Read &amp; Summarize, 2 Write Blog, 3 Publish Day), and the Configure Blog Post window with its Dutch and English text. The day 2026-11-22 has no JPGs, so it cannot have a blog yet." loading="lazy"></a><figcaption>The Trip Overview with the steps of each day (1 Read &amp; Summarize, 2 Write Blog, 3 Publish Day), and the Configure Blog Post window with its Dutch and English text. The day 2026-11-22 has no JPGs, so it cannot have a blog yet.</figcaption></figure>
+<p>The blog window has a page for Dutch text and a page for English text. You only need to fill in one: <strong>Translate to English</strong> lets Google translate it for you. Or the other way around. This works without anything else, through Google's free translation page. For better and more reliable translations, get a key for Google's Cloud Translation service and enter it in <em>File ▸ Settings ▸ Global</em>, under <em>Google Translate key</em>. Google explains how to get one in <a href="https://cloud.google.com/translate/docs/setup">Set up Cloud Translation</a>; a key that may only use the Cloud Translation API is the safest.</p>
+<p>The last step is <strong>3. Publish Day</strong>: it puts the day on your website — on your own computer or on your web server, whichever you chose. Once published, the day is frozen. To make more changes, use <strong>Reset Trip</strong> (the button at the top right in the picture above); it resets the whole trip, not one day.</p>
+<h2 id="next-steps">Next steps</h2>
+<p>You can use SpeciesViewer simply as an addition to the program you already use: make a trip for each holiday or outing, and never merge the trip into your master. Your pictures then stay where they are.</p>
+<p>When you do merge a trip into the master, the master gets its own copy of the pictures you kept. Your original pictures stay where they are, for example in <code>CurrentPictures</code>, for as long as you like. Removing them (<em>Delete Local Files</em>) is optional: it only frees space, and only removes pictures the master already has.</p>
+<p>The benefit of merging is that all your pictures become one collection. What you can do with a trip, you can also do with the whole master. The trip's pages move to an <strong>album</strong>: a selection of dates from the master, which gives the same pages the trip had.</p>
+<p><em>To Master ▸ Trip to Master Dashboard…</em> takes you through the merge step by step, as shown below.</p>
+<figure><a href="images/qs-085931.jpg"><img src="images/qs-085931.jpg" alt="The Trip to Master dashboard: the steps of a trip (Read &amp; Summarize, Write Blog, Publish Day), the merge into the master, the album, and cleaning up, each enabled or locked." loading="lazy"></a><figcaption>The Trip to Master dashboard: the steps of a trip (Read &amp; Summarize, Write Blog, Publish Day), the merge into the master, the album, and cleaning up, each enabled or locked.</figcaption></figure>
+<p>If you made it this far, you are ready for the reference manual.</p>
+</main>
+</body>
+</html>

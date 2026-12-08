@@ -34,6 +34,7 @@ to understand than it needs to be.
 |---|------|---------|
 | 3.4 | **AVI lists: choose the sheet** of a workbook with several sheets. *Skipped for now (15 Nov).* | 9 |
 | 3.6 | Filter a viewer by camera (wishlist; typing `img` in Find file works today). *Skipped for now (15 Nov).* | 9 |
+| 3.7 | **Accept the AI's name for a species in one step** (8 Dec, from the Quick Start). Now: select the pictures, *Set species…*, click the suggestion, *Commit*. One button or key on the species row in the AI table would do it, without the dialog; Undo puts it back. | 1 |
 
 ## 4. Bigger features and decisions (L)
 
