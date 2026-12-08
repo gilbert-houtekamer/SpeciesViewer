@@ -42,3 +42,20 @@ def test_nothing_there_is_none(tmp_path, monkeypatch):
     app, _ = _checkout(tmp_path)
     monkeypatch.setattr(mp, "_app_dir", lambda: app)
     assert mp.manual_html() is None
+
+
+def test_quickstart_shipped_then_checkout(tmp_path, monkeypatch):
+    app, manual = _checkout(tmp_path)
+    monkeypatch.setattr(mp, "_app_dir", lambda: app)
+    assert mp.quickstart_html() is None
+    folder = manual / "quickstart"
+    folder.mkdir()
+    (folder / "quick-start.md").write_text("# Quick Start")
+    (tmp_path / "tools" / "svr_quickstart_build.py").write_text(
+        "def build(src, out):\n    out.write_text('built')\n")
+    assert mp.quickstart_html() == folder / mp.QUICKSTART       # built: no page yet
+    assert (folder / mp.QUICKSTART).read_text() == "built"
+    shipped = app / "manual" / "quickstart"
+    shipped.mkdir(parents=True)
+    (shipped / mp.QUICKSTART).write_text("shipped")
+    assert mp.quickstart_html() == shipped / mp.QUICKSTART

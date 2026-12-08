@@ -147,8 +147,8 @@ a { color:var(--accent); }
 """
 
 
-def build() -> Path:
-    title, body, toc, cover = convert(SRC.read_text(encoding="utf-8"))
+def build(src: Path = SRC, out: Path = OUT) -> Path:
+    title, body, toc, cover = convert(src.read_text(encoding="utf-8"))
     nav = "".join(f'<li><a href="#{s}">{inline(t)}</a></li>' for s, t in toc)
     page = f"""<!DOCTYPE html>
 <html lang="en">
@@ -168,8 +168,8 @@ def build() -> Path:
 </body>
 </html>
 """
-    OUT.write_text(page, encoding="utf-8")
-    return OUT
+    out.write_text(page, encoding="utf-8")
+    return out
 
 
 def main(argv=None) -> int:

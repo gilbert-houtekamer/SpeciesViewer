@@ -952,6 +952,17 @@ def build_menu_spec(main_window):
             return
         open_in_browser(page)
 
+    def _open_quick_start():
+        from utils.manual_path import quickstart_html
+        from utils.open_path import open_in_browser
+        page = quickstart_html()
+        if page is None:
+            QMessageBox.information(
+                main_window, "Quick Start",
+                "The Quick Start is not included in this copy of SpeciesViewer.")
+            return
+        open_in_browser(page)
+
     # utilities
         # Master updates
     convert_avibase = MenuSpec(
@@ -2242,6 +2253,10 @@ def build_menu_spec(main_window):
                 callback=lambda *_: _open_reference_manual(),
                 shortcut="F1",
                 tooltip="The SpeciesViewer manual, in your web browser — works offline",
+            ),
+            "Quick Start": MenuSpec(
+                callback=lambda *_: _open_quick_start(),
+                tooltip="A short tour with your own pictures, in your web browser — works offline",
             ),
             f"{MenuSpec.separator()}_help0": None,
             "Setup Checklist…": MenuSpec(

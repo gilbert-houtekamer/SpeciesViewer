@@ -186,6 +186,8 @@ def main() -> int:
         return 1
     manual.build(manual.MANUAL_DIR, manual.DEFAULT_OUT)
     print(f"Manual built: {manual.DEFAULT_OUT}")
+    import svr_quickstart_build as quickstart       # Help ▸ Quick Start
+    print(f"Quick Start built: {quickstart.build()}")
 
     dist, work = BUILD / "pyinstaller-dist", BUILD / "pyinstaller-work"
     rc = subprocess.call([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",

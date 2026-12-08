@@ -55,6 +55,12 @@ datas = [
 MANUAL = ROOT / "docs" / "manual" / "SpeciesViewer_Manual.html"
 if MANUAL.is_file():
     datas.append((str(MANUAL), "manual"))
+# Help ▸ Quick Start: its page and pictures (utils/manual_path.py looks in
+# _internal/manual/quickstart/).
+QUICKSTART = ROOT / "docs" / "manual" / "quickstart"
+if (QUICKSTART / "QuickStart.html").is_file():
+    datas.append((str(QUICKSTART / "QuickStart.html"), "manual/quickstart"))
+    datas.append((str(QUICKSTART / "images"), "manual/quickstart/images"))
 
 # On macOS pillow-heif's libheif is LINKED to libx265, so a release leaves the
 # whole of pillow-heif out (macOS reads HEIC itself, 26 of 26 test files the
