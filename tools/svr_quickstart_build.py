@@ -4,7 +4,8 @@ ONE JOB: turn the Quick Start markdown into docs/manual/quickstart/QuickStart.ht
 beside its images/ folder, styled for the screen and for printing to PDF.
 
 INVARIANT: only reads the markdown and writes the one HTML file; the images are
-linked (relative), never copied or changed.
+linked (relative), never changed. With --site it also puts a copy on the website
+(see copy_to_site): only inside that site's quickstart/ folder, never committed.
 
 The markdown is the small subset the Quick Start uses: # / ## / ### headings,
 paragraphs, "- " lists, "> " notes, ![caption](src) pictures, **bold**, *italic*,
@@ -12,12 +13,17 @@ paragraphs, "- " lists, "> " notes, ![caption](src) pictures, **bold**, *italic*
 (svr_manual_build.py); this one stays separate so the two never pull each
 other's files in.
 
-    python tools/svr_quickstart_build.py [--open]
+    python tools/svr_quickstart_build.py [--open] [--site [--site-dir DIR]]
+
+--site copies the page and its pictures into the speciesviewer.com repository
+(by default the folder speciesviewer-site beside this repository) as
+quickstart/index.html + quickstart/images/. Review, commit and push it there.
 """
 from __future__ import annotations
 
 import argparse
 import html
+import shutil
 import re
 import webbrowser
 from datetime import date
@@ -26,6 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "docs" / "manual" / "quickstart" / "quick-start.md"
 OUT = SRC.with_name("QuickStart.html")
+SITE = ROOT.parent / "speciesviewer-site"
 
 
 def inline(text: str) -> str:
@@ -172,13 +179,41 @@ def build(src: Path = SRC, out: Path = OUT) -> Path:
     return out
 
 
+def copy_to_site(site: Path, page: Path = OUT) -> Path:
+    """Mirror the page and its pictures into <site>/quickstart/. A picture no
+    longer in images/ is removed from the copy too, so the site carries no
+    leftovers. Touches nothing outside <site>/quickstart/."""
+    if not (site / "CNAME").is_file():
+        raise SystemExit(f"{site} does not look like the website repository (no CNAME)")
+    dest = site / "quickstart"
+    (dest / "images").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(page, dest / "index.html")
+    src_images = page.parent / "images"
+    keep = {f.name for f in src_images.iterdir() if f.is_file()}
+    for f in src_images.iterdir():
+        if f.is_file():
+            shutil.copy2(f, dest / "images" / f.name)
+    for f in (dest / "images").iterdir():
+        if f.is_file() and f.name not in keep:
+            f.unlink()
+            print(f"  removed from the site copy: {f.name}")
+    return dest / "index.html"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--open", action="store_true", help="open the result in a browser")
+    ap.add_argument("--site", action="store_true",
+                    help="also copy it into the website repository's quickstart/ folder")
+    ap.add_argument("--site-dir", type=Path, default=SITE,
+                    help=f"the website repository (default: {SITE})")
     a = ap.parse_args(argv)
     out = build()
     print(f"Wrote {out} ({out.stat().st_size // 1024} KB)")
+    if a.site:
+        print(f"Copied to {copy_to_site(a.site_dir, out)}; "
+              f"check it, then commit and push in {a.site_dir}")
     if a.open:
         webbrowser.open(out.as_uri())
     return 0
