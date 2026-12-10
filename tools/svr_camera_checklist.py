@@ -17,6 +17,8 @@ can fail at one and work at the other four:
             (they store it under names nothing asks for), Panasonic not at all
   preview   a USABLE preview comes out, i.e. a real JPEG, not merely some embed
   decode    LibRaw decodes the sensor data
+  macOS     (on a Mac only) Apple's decoder reads it — the Mac's default for the
+            full-resolution view, and the one that reads Nikon High Efficiency NEF
 
 Everything is measured through SpeciesViewer's own code, never a re-implementation:
 the RAW extensions come from utils.raw_extensions, the preview from
@@ -30,6 +32,9 @@ Usage
     python tools/svr_camera_checklist.py                    # writes docs/manual/appendix-b-camera-support.md
     python tools/svr_camera_checklist.py --corpus PATH --out FILE
     python tools/svr_camera_checklist.py --json results.json
+
+On a Mac the macOS-decode results are also saved to docs/manual/appendix-b-macos.json;
+on Windows/Linux that file is read back so the macOS column survives (dated).
 
 The corpus itself is NOT in git (1.16 GB); it is fetched by its own download.py and
 lives beside the repository. Only this tool and the table it writes are committed.
@@ -50,6 +55,11 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "speciesviewer"))
 
 OK, BAD, PARTIAL = "yes", "NO", "partial"
+
+# The macOS-decode column can only be measured on a Mac. A Mac run saves it here
+# (committed, beside the appendix); a run elsewhere reads it back, so regenerating
+# the table on Windows keeps the Mac's numbers instead of dropping the column.
+MAC_RESULTS = REPO / "docs" / "manual" / "appendix-b-macos.json"
 
 
 # ── measuring one file ────────────────────────────────────────────────────────
@@ -136,7 +146,7 @@ def check_orientation(path: Path) -> tuple[bool, bool]:
     from io import BytesIO
     from PIL import Image
     from gui.preview_extract import _embed_info, extract_preview_bytes
-    _, orientation = _embed_info(path)
+    _, orientation, _ = _embed_info(path)
     if orientation not in (5, 6, 7, 8):
         return False, True                 # not a vertical frame; nothing to get wrong
     data = extract_preview_bytes(path)
@@ -185,6 +195,21 @@ def check_decode(path: Path) -> dict:
                 "note": type(e).__name__}
 
 
+def check_decode_macos(path: Path) -> dict | None:
+    """Does Apple's RAW decoder read it — through the app's own _decode_macos, the
+    Mac's default for the 100% view and Create JPG. None off a Mac: not measured."""
+    if sys.platform != "darwin":
+        return None
+    from gui.fullres import _decode_macos
+    t0 = time.time()
+    rgb = _decode_macos(path)
+    secs = time.time() - t0
+    if rgb is None:
+        return {"ok": False, "size": "", "secs": secs, "note": "macOS cannot read it"}
+    return {"ok": True, "size": f"{rgb.shape[1]}x{rgb.shape[0]}", "secs": secs,
+            "note": ""}
+
+
 # ── the run ───────────────────────────────────────────────────────────────────
 
 def measure(corpus: Path, scratch: Path) -> list:
@@ -207,10 +232,11 @@ def measure(corpus: Path, scratch: Path) -> list:
     for i, p in enumerate(raws, 1):
         m = meta.get(p, {})
         written, has_date = sidecars.get(p, (False, False))
-        prev, dec = check_preview(p), check_decode(p)
+        prev, dec, mac = check_preview(p), check_decode(p), check_decode_macos(p)
         vertical, upright = check_orientation(p)
         rows.append({
             "file": p.name,
+            "rel": p.relative_to(corpus).as_posix(),
             "body": _label(m),
             "format": p.suffix.upper().lstrip("."),
             # The per-body discriminator, and it differs by maker: Nikon's
@@ -229,16 +255,53 @@ def measure(corpus: Path, scratch: Path) -> list:
             "preview_secs": prev["secs"], "preview_note": prev["note"],
             "decode_ok": dec["ok"], "decode_size": dec["size"],
             "decode_secs": dec["secs"], "decode_note": dec["note"],
+            "macos_ok": mac["ok"] if mac else None,
+            "macos_size": mac["size"] if mac else "",
+            "macos_secs": mac["secs"] if mac else 0.0,
+            "macos_note": mac["note"] if mac else "",
         })
         print(f"  [{i}/{len(raws)}] {p.name:14s} preview "
               f"{'ok' if prev['ok'] else 'FAIL'}  decode "
-              f"{'ok' if dec['ok'] else 'FAIL'}", flush=True)
+              f"{'ok' if dec['ok'] else 'FAIL'}"
+              + (f"  macOS {'ok' if mac['ok'] else 'FAIL'}" if mac else ""),
+              flush=True)
     return rows
 
 
 def _label(m: dict) -> str:
     from gui.preview_extract import format_camera_label
     return format_camera_label(m.get("Make", ""), m.get("Model", "")) or "unknown"
+
+
+def _macos_version() -> str:
+    import platform
+    return platform.mac_ver()[0] or "unknown"
+
+
+def save_mac_results(rows: list, path: Path = MAC_RESULTS) -> None:
+    """On a Mac: keep this run's macOS-decode results for runs on other systems."""
+    data = {"measured": date.today().isoformat(), "macos": _macos_version(),
+            "files": {r["rel"]: {"ok": r["macos_ok"], "size": r["macos_size"],
+                                 "secs": round(r["macos_secs"], 3),
+                                 "note": r["macos_note"]}
+                      for r in rows if r["macos_ok"] is not None}}
+    path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def load_mac_results(rows: list, path: Path = MAC_RESULTS) -> dict | None:
+    """Off a Mac: fill the macOS columns from the last Mac run. A file the Mac never
+    saw stays None (not measured), never a pass. Returns the header info or None."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    files = data.get("files", {})
+    for r in rows:
+        m = files.get(r["rel"])
+        if m:
+            r.update(macos_ok=m["ok"], macos_size=m["size"], macos_secs=m["secs"],
+                     macos_note=m["note"])
+    return {"measured": data.get("measured", "?"), "macos": data.get("macos", "?")}
 
 
 def by_body(rows: list) -> list:
@@ -264,10 +327,24 @@ def by_body(rows: list) -> list:
             "preview": verdict("preview_ok"), "decode": verdict("decode_ok"),
             "preview_secs": sum(r["preview_secs"] for r in rs) / len(rs),
             "decode_secs": sum(r["decode_secs"] for r in rs) / len(rs),
+            "macos": _mac_verdict(rs),
+            "macos_secs": (sum(r["macos_secs"] for r in rs if r["macos_ok"] is not None)
+                           / max(1, sum(1 for r in rs if r["macos_ok"] is not None))),
             "notes": sorted({r["preview_note"] for r in rs if r["preview_note"]} |
-                            {r["decode_note"] for r in rs if r["decode_note"]}),
+                            {f"LibRaw: {r['decode_note']}" for r in rs
+                             if r["decode_note"]} |
+                            {r["macos_note"] for r in rs if r["macos_note"]}),
         })
     return out
+
+
+def _mac_verdict(rs: list):
+    """Like verdict(), over the files the Mac measured; None if it measured none."""
+    seen = [r for r in rs if r["macos_ok"] is not None]
+    if not seen:
+        return None
+    good = sum(1 for r in seen if r["macos_ok"])
+    return OK if good == len(seen) else BAD if good == 0 else PARTIAL
 
 
 # ── the document ──────────────────────────────────────────────────────────────
@@ -291,7 +368,7 @@ def versions() -> dict:
     return v
 
 
-def render(bodies: list, rows: list, v: dict) -> str:
+def render(bodies: list, rows: list, v: dict, mac_from: dict | None = None) -> str:
     L = []
     add = L.append
     add("# Appendix B — Camera support")
@@ -301,19 +378,30 @@ def render(bodies: list, rows: list, v: dict) -> str:
         "measured on this run, not asserted. A body that is not in this table has not "
         "been tested; that is not the same as \"does not work\", and we do not guess.")
     add("")
+    mac = any(b["macos"] for b in bodies)
     add(f"**Measured {date.today().isoformat()}** with exiftool {v['exiftool']}, "
         f"rawpy {v['rawpy']} (LibRaw {v['libraw']}), on {len(rows)} sample files "
-        f"across {len({b['body'] for b in bodies})} bodies.")
+        f"across {len({b['body'] for b in bodies})} bodies"
+        + (", on a Mac." if mac and not mac_from else "."))
+    if mac and mac_from:
+        add("")
+        add(f"The **macOS decode** column was not measured on this run: it comes from "
+            f"the last run on a Mac, {mac_from['measured']} (macOS {mac_from['macos']}). "
+            f"Re-run the tool on a Mac to refresh it.")
     add("")
     add("| Body | Format | Files | Date | Sidecar | Focus dist. | Preview | Decode | "
-        "Vertical | Preview time | Decode time |")
-    add("|---|---|--:|:-:|:-:|:-:|:-:|:-:|:-:|--:|--:|")
+        + ("macOS decode | " if mac else "")
+        + "Vertical | Preview time | Decode time |" + (" macOS time |" if mac else ""))
+    add("|---|---|--:|:-:|:-:|:-:|:-:|:-:|" + (":-:|" if mac else "")
+        + ":-:|--:|--:|" + ("--:|" if mac else ""))
     for b in bodies:
         vert = _MARK[b["vertical"]] if b["vertical"] else "—"
         add(f"| {b['body']} | {b['format']} | {b['files']} | "
             f"{_MARK[b['date']]} | {_MARK[b['sidecar']]} | {_MARK[b['focus']]} | "
-            f"{_MARK[b['preview']]} | {_MARK[b['decode']]} | {vert} | "
-            f"{b['preview_secs']:.2f} s | {b['decode_secs']:.2f} s |")
+            f"{_MARK[b['preview']]} | {_MARK[b['decode']]} | "
+            + (f"{_MARK.get(b['macos'], '—')} | " if mac else "")
+            + f"{vert} | {b['preview_secs']:.2f} s | {b['decode_secs']:.2f} s |"
+            + (f" {b['macos_secs']:.2f} s |" if mac else ""))
     add("")
     add("✅ every sample passed &nbsp;·&nbsp; ⚠️ some passed &nbsp;·&nbsp; "
         "❌ none passed &nbsp;·&nbsp; — not tested")
@@ -346,6 +434,11 @@ def render(bodies: list, rows: list, v: dict) -> str:
     add("| **Decode** | Does LibRaw decode the sensor data? | The 100% view and "
         "Create JPG fall back to the embedded JPEG. DxO PhotoLab is unaffected — it "
         "does its own decoding. |")
+    if mac:
+        add("| **macOS decode** | Does Apple's own RAW decoder (the one Preview and "
+            "Photos use) read it? On a Mac this is the default for the 100% view and "
+            "Create JPG; LibRaw is only the fallback. | As for Decode — but only "
+            "when LibRaw cannot read the file either. |")
     add("| **Vertical** | Does a frame shot with the camera on its side come back the "
         "right way up? | The picture appears rotated 90°. |")
     add("")
@@ -419,18 +512,24 @@ def render(bodies: list, rows: list, v: dict) -> str:
         add("## Failures in detail")
         add("")
         for b in notes:
-            add(f"- **{b['body']}** ({b['format']}) — {'; '.join(b['notes'])}")
+            mac_note = (" — macOS reads every one of these files, so on a Mac the "
+                        "100% view and Create JPG still work"
+                        if b["macos"] == OK and b["decode"] != OK else "")
+            add(f"- **{b['body']}** ({b['format']}) — {'; '.join(b['notes'])}{mac_note}")
         add("")
 
     add("## Every file measured")
     add("")
-    add("| File | Body | Format | Mode | Preview | Decode |")
-    add("|---|---|---|---|---|---|")
+    add("| File | Body | Format | Mode | Preview | Decode |"
+        + (" macOS decode |" if mac else ""))
+    add("|---|---|---|---|---|---|" + ("---|" if mac else ""))
     for r in sorted(rows, key=lambda r: (r["body"], r["file"])):
         prev = r["preview_size"] if r["preview_ok"] else f"❌ {r['preview_note']}"
         dec = r["decode_size"] if r["decode_ok"] else f"❌ {r['decode_note']}"
+        md = ("—" if r["macos_ok"] is None else r["macos_size"] if r["macos_ok"]
+              else f"❌ {r['macos_note']}") if mac else ""
         add(f"| `{r['file']}` | {r['body']} | {r['format']} | {r['mode']} | "
-            f"{prev} | {dec} |")
+            f"{prev} | {dec} |" + (f" {md} |" if mac else ""))
     add("")
     add("---")
     add("")
@@ -455,9 +554,15 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="sv_checklist_") as tmp:
         rows = measure(args.corpus.resolve(), Path(tmp))
+    mac_from = None
+    if sys.platform == "darwin":
+        save_mac_results(rows)
+        print(f"macOS results          -> {MAC_RESULTS}")
+    else:
+        mac_from = load_mac_results(rows)
     bodies = by_body(rows)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(render(bodies, rows, versions()), encoding="utf-8")
+    args.out.write_text(render(bodies, rows, versions(), mac_from), encoding="utf-8")
     print(f"\n{len(bodies)} body/format rows -> {args.out}")
     if args.json:
         args.json.write_text(json.dumps(rows, indent=1), encoding="utf-8")

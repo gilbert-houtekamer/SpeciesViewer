@@ -1,0 +1,354 @@
+{
+ "files": {
+  "Canon/EOS_R5/4693.CR3": {
+   "note": "",
+   "ok": true,
+   "secs": 1.161,
+   "size": "8192x5464"
+  },
+  "Canon/EOS_R5/4697.CR3": {
+   "note": "",
+   "ok": true,
+   "secs": 1.2,
+   "size": "8192x5464"
+  },
+  "Canon/EOS_R5_Mark_II/7881.CR3": {
+   "note": "",
+   "ok": true,
+   "secs": 1.378,
+   "size": "8192x5464"
+  },
+  "Canon/EOS_R5_Mark_II/7882.CR3": {
+   "note": "",
+   "ok": true,
+   "secs": 1.414,
+   "size": "8192x5464"
+  },
+  "Canon/EOS_R5_Mark_II/7883.CR3": {
+   "note": "",
+   "ok": true,
+   "secs": 0.609,
+   "size": "5088x3392"
+  },
+  "Canon/EOS_R5_Mark_II/7884.CR3": {
+   "note": "",
+   "ok": true,
+   "secs": 0.618,
+   "size": "5088x3392"
+  },
+  "Canon/EOS_R5_Mark_II/8246981681.cr3": {
+   "note": "",
+   "ok": true,
+   "secs": 1.31,
+   "size": "5464x8192"
+  },
+  "Canon/EOS_R7/5634.CR3": {
+   "note": "",
+   "ok": true,
+   "secs": 0.997,
+   "size": "6960x4640"
+  },
+  "Canon/EOS_R7/5636.CR3": {
+   "note": "",
+   "ok": true,
+   "secs": 1.002,
+   "size": "6960x4640"
+  },
+  "Nikon/D500/2017 november tucson-DS5_2386.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.637,
+   "size": "3712x5568"
+  },
+  "Nikon/D500/2017 november tucson-DS5_2391.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.613,
+   "size": "3712x5568"
+  },
+  "Nikon/D500/2510.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.602,
+   "size": "5568x3712"
+  },
+  "Nikon/D500/2512.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.616,
+   "size": "5568x3712"
+  },
+  "Nikon/D7100/1855.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.566,
+   "size": "6000x4000"
+  },
+  "Nikon/D7100/1856.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.561,
+   "size": "6000x4000"
+  },
+  "Nikon/D7100/2018 november sri lanka-DSC_5587.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.603,
+   "size": "4000x6000"
+  },
+  "Nikon/D7100/DSC_7953.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.585,
+   "size": "4000x6000"
+  },
+  "Nikon/D7500/1534.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.557,
+   "size": "5568x3712"
+  },
+  "Nikon/D90/1325.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.419,
+   "size": "4288x2848"
+  },
+  "Nikon/Z50_2/7762.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.649,
+   "size": "5568x3712"
+  },
+  "Nikon/Z50_2/7763.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.643,
+   "size": "5568x3712"
+  },
+  "Nikon/Z50_2/7764.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.677,
+   "size": "5568x3712"
+  },
+  "Nikon/Z_50/3647.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.603,
+   "size": "5568x3712"
+  },
+  "Nikon/Z_50/3648.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.603,
+   "size": "5568x3712"
+  },
+  "Nikon/Z_7_2/4213.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 1.185,
+   "size": "8256x5504"
+  },
+  "Nikon/Z_7_2/4217.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 1.115,
+   "size": "8256x5504"
+  },
+  "Nikon/Z_8/6616.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 1.143,
+   "size": "8256x5504"
+  },
+  "Nikon/Z_8/6617.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 1.132,
+   "size": "8256x5504"
+  },
+  "Nikon/Z_8/6618.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 1.148,
+   "size": "8256x5504"
+  },
+  "Nikon/Z_8/nikon-z8-raw-00006.nef": {
+   "note": "",
+   "ok": true,
+   "secs": 1.148,
+   "size": "8256x5504"
+  },
+  "Nikon/Z_8/nikon-z8-raw-00017.nef": {
+   "note": "",
+   "ok": true,
+   "secs": 1.113,
+   "size": "8256x5504"
+  },
+  "Nikon/Z_9/5146.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 1.106,
+   "size": "8256x5504"
+  },
+  "Nikon/Z_9/5147.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 1.128,
+   "size": "8256x5504"
+  },
+  "Nikon/Z_9/5148.NEF": {
+   "note": "",
+   "ok": true,
+   "secs": 1.124,
+   "size": "8256x5504"
+  },
+  "OM_System/OM-1/5283.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.711,
+   "size": "5184x3888"
+  },
+  "OM_System/OM-1/P8243818.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.727,
+   "size": "3888x5184"
+  },
+  "OM_System/OM-1_Mark_II/7262.orf": {
+   "note": "",
+   "ok": true,
+   "secs": 0.694,
+   "size": "5184x3888"
+  },
+  "OM_System/OM-1_Mark_II/7264.ori": {
+   "note": "",
+   "ok": true,
+   "secs": 0.673,
+   "size": "5184x3888"
+  },
+  "OM_System/OM-1_Mark_II/N8240396.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.68,
+   "size": "3888x5184"
+  },
+  "Panasonic/DC-G9M2/6999.RW2": {
+   "note": "",
+   "ok": true,
+   "secs": 0.868,
+   "size": "5776x4336"
+  },
+  "Sony/ILCE-1/4465.ARW": {
+   "note": "",
+   "ok": true,
+   "secs": 1.35,
+   "size": "8640x5760"
+  },
+  "Sony/ILCE-1M2/7828.ARW": {
+   "note": "",
+   "ok": true,
+   "secs": 1.302,
+   "size": "8640x5760"
+  },
+  "Sony/ILCE-1M2/7831.ARW": {
+   "note": "",
+   "ok": true,
+   "secs": 1.184,
+   "size": "8640x5760"
+  },
+  "Sony/ILCE-7RM5/6235.ARW": {
+   "note": "",
+   "ok": true,
+   "secs": 1.477,
+   "size": "9504x6336"
+  },
+  "Sony/ILCE-9M3/7361.ARW": {
+   "note": "",
+   "ok": true,
+   "secs": 0.725,
+   "size": "6000x4000"
+  },
+  "Willcox/2023 Willcox-IMG_2594.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.689,
+   "size": "5184x3888"
+  },
+  "Willcox/2023 Willcox-P4110275.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.695,
+   "size": "5184x3888"
+  },
+  "Willcox/2023 Willcox-P4110332.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.76,
+   "size": "5184x3888"
+  },
+  "Willcox/2023 Willcox-P4130745.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.752,
+   "size": "5184x3888"
+  },
+  "Willcox/2023 Willcox-P4130748.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.757,
+   "size": "5184x3888"
+  },
+  "Willcox/2023 Willcox-P4152163-ORF_DxO_DeepPRIMEXD.dng": {
+   "note": "",
+   "ok": true,
+   "secs": 0.77,
+   "size": "5184x3888"
+  },
+  "Willcox/2023 Willcox-P4152163.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.722,
+   "size": "5184x3888"
+  },
+  "Willcox/2023 Willcox-P4152164-ORF_DxO_DeepPRIMEXD.dng": {
+   "note": "",
+   "ok": true,
+   "secs": 0.747,
+   "size": "5184x3888"
+  },
+  "Willcox/2023 Willcox-P4152164.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.746,
+   "size": "5184x3888"
+  },
+  "Willcox/2023 Willcox-P4160108.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.757,
+   "size": "5184x3888"
+  },
+  "Willcox/2023 Willcox-P4160109.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.72,
+   "size": "5184x3888"
+  },
+  "Willcox/2023 Willcox-P4160114.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.719,
+   "size": "5184x3888"
+  },
+  "Willcox/2023 Willcox-P4160115.ORF": {
+   "note": "",
+   "ok": true,
+   "secs": 0.712,
+   "size": "5184x3888"
+  }
+ },
+ "macos": "27.2.1",
+ "measured": "2026-12-10"
+}
