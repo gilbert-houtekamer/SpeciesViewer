@@ -49,7 +49,6 @@ FOLLOW_SIDE = 960        # following the animal: on the picture at this long sid
 FOLLOW_MIN = 0.8         # match score below this: run the detector after all
 ELSEWHERE = 0.3          # sharp_ratio below this: "the sharpest part is elsewhere"
 DETECT_EDGE = 1280
-NOT_SURE = 0.45          # below this the first name is a guess (GH: 45–50 % per day)
 SIZE_FULL_PX = 2500      # GH 2026-11-23: frame-filling geese
 PLANT_AGREE = 0.15       # a whole picture's plant name: the open first name must be it, this sure
 STILL_GROUPS = ("plants", "fungi")   # named from the whole picture, never as an animal

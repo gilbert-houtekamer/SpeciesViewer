@@ -38,7 +38,6 @@ from gui import theme as _th
 logger = logging.getLogger("speciesviewer")
 
 CROP_PX = 600          # the 100 % block, in picture pixels
-NOT_SURE_PCT = 45      # engine.ai_measure.NOT_SURE, as a percentage
 
 
 def _upright_qimage(data: bytes):
@@ -309,9 +308,12 @@ class _AiPanel(QWidget):
                     " <span style='color:%s'>(not in your list)</span>" % _th.INK_FAINT)
             rows.append(f"<b>{n['prob'] * 100:.0f} %</b> &nbsp;{n.get('name') or ''} "
                         f"<i>{n['sci']}</i>{note}")
-        if names and first < NOT_SURE_PCT:
+        # The same line as the AI… window's "name from" (Settings ▸ AI models too).
+        from gui.day_ai_dialog import remembered_settings
+        sure = remembered_settings().threshold
+        if names and first < sure:
             rows.insert(0, f"<span style='color:{_th.INK_FAINT}'>Not sure — the first "
-                           f"name is below {NOT_SURE_PCT} %</span>")
+                           f"name is below {sure} %</span>")
         if r.get("among"):
             rows.append(f"<span style='color:{_th.INK_FAINT}'>Chosen from "
                         f"{r['among']}</span>")

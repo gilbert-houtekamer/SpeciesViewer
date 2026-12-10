@@ -14,7 +14,7 @@ import time
 
 from PyQt6.QtCore import QThread, pyqtSignal
 from PyQt6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QProgressBar,
-                             QPushButton, QVBoxLayout)
+                             QPushButton, QSpinBox, QVBoxLayout)
 
 from gui import theme
 from gui.widgets import fit_height, wrapped
@@ -59,6 +59,12 @@ def remember_aggressive(on: bool) -> None:
         _config.add_section("ai")
     _config.set("ai", "group_aggressively", "yes" if on else "no")
     persist_config()
+
+
+def remember_name_from(pct: int) -> None:
+    """Save the AI… window's "name from" (also the Editor's "Not sure" line)."""
+    from utils.config import set_setting
+    set_setting("ai", "day_name_from", str(int(pct)))
 
 
 # Running downloads, held here and not by the dialog: closing the window (or the
@@ -127,6 +133,21 @@ class AiModelsDialog(QDialog):
             "look.\nOff: every pose is looked at and named on its own.")
         self._aggressive.toggled.connect(remember_aggressive)
         lay.addWidget(self._aggressive)
+        # The same value as "name from" in the AI… window ([ai] day_name_from).
+        from gui.day_ai_dialog import remembered_settings
+        sure_row = QHBoxLayout()
+        sure_row.addWidget(QLabel("A species name counts as sure from"))
+        self._sure = QSpinBox()
+        self._sure.setRange(0, 100)
+        self._sure.setSuffix(" %")
+        self._sure.setValue(remembered_settings().threshold)
+        self._sure.setToolTip(
+            "Below this the Editor says \"Not sure\", and AI… in culling does not give "
+            "the name.\nThe same setting as \"name from\" in the AI… window.")
+        self._sure.valueChanged.connect(remember_name_from)
+        sure_row.addWidget(self._sure)
+        sure_row.addStretch()
+        lay.addLayout(sure_row)
         lay.addStretch()
         row = QHBoxLayout()
         row.addStretch()
