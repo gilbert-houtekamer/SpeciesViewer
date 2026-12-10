@@ -366,9 +366,12 @@ def _install_fatal_hooks() -> None:
         def _qt_messages(kind, context, message):
             if kind in (QtMsgType.QtFatalMsg, QtMsgType.QtCriticalMsg):
                 _crash_note(f"Qt {kind.name}: {message}")
-            elif sys.stderr is not None:
+            else:
+                # Qt's warnings ("Unable to set geometry", font fallbacks, …) go
+                # to the debug log, not the terminal: they never reach the user
+                # and look like faults there. Still searchable when one matters.
                 try:
-                    sys.stderr.write(message + "\n")
+                    logging.getLogger("speciesviewer").debug(f"Qt {kind.name}: {message}")
                 except Exception:
                     pass
         global _qt_handler

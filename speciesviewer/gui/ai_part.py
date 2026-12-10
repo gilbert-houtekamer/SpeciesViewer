@@ -16,7 +16,7 @@ from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QPushButton,
                              QVBoxLayout)
 
-from gui.widgets import wrapped
+from gui.widgets import fit_height, wrapped
 
 logger = logging.getLogger("speciesviewer")
 
@@ -100,7 +100,10 @@ class PartNamesDialog(QDialog):
             self._names.addWidget(head)
             for n in names:
                 self._names.addWidget(self._button(n))
-        self.adjustSize()
+        # Not adjustSize(): it measures the wrapped lines at a width of Qt's own
+        # choosing, asks for too little height, and Windows refuses it ("Unable to
+        # set geometry", laptop 2026-12-11). fit_height uses the real width.
+        fit_height(self, max(self.minimumWidth(), self.width()))
 
     def _button(self, n: dict) -> QPushButton:
         name, sci = (n.get("name") or "").strip(), n["sci"].strip()
