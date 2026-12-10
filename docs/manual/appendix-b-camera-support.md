@@ -6,29 +6,29 @@ Which cameras SpeciesViewer has actually been tested against, and what works on 
 
 | Body | Format | Files | Date | Sidecar | Focus dist. | Preview | Decode | macOS decode | Vertical | Preview time | Decode time | macOS time |
 |---|---|--:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|--:|--:|--:|
-| Canon EOS R5 | CR3 | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.12 s | 0.99 s | 1.18 s |
-| Canon EOS R5m2 | CR3 | 5 | ✅ | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | 0.13 s | 0.79 s | 1.07 s |
-| Canon EOS R7 | CR3 | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.08 s | 0.74 s | 1.00 s |
-| NIKON D500 | NEF | 4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 0.09 s | 0.55 s | 0.62 s |
-| NIKON D7100 | NEF | 4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 0.08 s | 0.61 s | 0.58 s |
-| NIKON D7500 | NEF | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.02 s | 0.52 s | 0.56 s |
+| Canon EOS R5 | CR3 | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.12 s | 1.02 s | 1.18 s |
+| Canon EOS R5m2 | CR3 | 5 | ✅ | ✅ | ✅ | 🔄 | ✅ | ✅ | ✅ | 0.31 s | 0.79 s | 1.05 s |
+| Canon EOS R7 | CR3 | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.07 s | 0.73 s | 0.97 s |
+| NIKON D500 | NEF | 4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 0.08 s | 0.53 s | 0.58 s |
+| NIKON D7100 | NEF | 4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 0.08 s | 0.62 s | 0.57 s |
+| NIKON D7500 | NEF | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.02 s | 0.53 s | 0.56 s |
 | NIKON D90 | NEF | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.01 s | 0.31 s | 0.42 s |
-| NIKON Z 50 | NEF | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.03 s | 0.53 s | 0.60 s |
-| NIKON Z 7_2 | NEF | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.03 s | 0.97 s | 1.15 s |
-| NIKON Z 8 | NEF | 5 | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ | — | 0.03 s | 0.69 s | 1.14 s |
-| NIKON Z 9 | NEF | 3 | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ | — | 0.03 s | 0.37 s | 1.12 s |
-| NIKON Z50_2 | NEF | 3 | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ | — | 0.02 s | 0.24 s | 0.66 s |
-| OM-1 | DNG | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.04 s | 0.65 s | 0.76 s |
-| OM-1 | ORF | 13 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 0.02 s | 0.66 s | 0.73 s |
+| NIKON Z 50 | NEF | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.02 s | 0.54 s | 0.59 s |
+| NIKON Z 7_2 | NEF | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.02 s | 0.98 s | 1.17 s |
+| NIKON Z 8 | NEF | 5 | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ | — | 0.02 s | 0.70 s | 1.17 s |
+| NIKON Z 9 | NEF | 3 | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ | — | 0.02 s | 0.38 s | 1.12 s |
+| NIKON Z50_2 | NEF | 3 | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ | — | 0.02 s | 0.24 s | 0.63 s |
+| OM-1 | DNG | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.04 s | 0.64 s | 0.74 s |
+| OM-1 | ORF | 13 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 0.02 s | 0.66 s | 0.72 s |
 | OM-1MarkII | ORF | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 0.04 s | 0.62 s | 0.69 s |
-| OM-1MarkII | ORI | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.01 s | 0.60 s | 0.67 s |
-| Panasonic DC-G9M2 | RW2 | 1 | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | — | 0.03 s | 0.63 s | 0.87 s |
-| SONY ILCE-1 | ARW | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.04 s | 0.91 s | 1.35 s |
-| SONY ILCE-1M2 | ARW | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.03 s | 1.16 s | 1.24 s |
-| SONY ILCE-7RM5 | ARW | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.03 s | 1.14 s | 1.48 s |
-| SONY ILCE-9M3 | ARW | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.03 s | 0.45 s | 0.73 s |
+| OM-1MarkII | ORI | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.01 s | 0.61 s | 0.67 s |
+| Panasonic DC-G9M2 | RW2 | 1 | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | — | 0.03 s | 0.63 s | 0.89 s |
+| SONY ILCE-1 | ARW | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.04 s | 0.94 s | 1.38 s |
+| SONY ILCE-1M2 | ARW | 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.03 s | 1.16 s | 1.28 s |
+| SONY ILCE-7RM5 | ARW | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.04 s | 1.16 s | 1.52 s |
+| SONY ILCE-9M3 | ARW | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 0.03 s | 0.47 s | 0.72 s |
 
-✅ every sample passed &nbsp;·&nbsp; ⚠️ some passed &nbsp;·&nbsp; ❌ none passed &nbsp;·&nbsp; — not tested
+✅ every sample passed &nbsp;·&nbsp; ⚠️ some passed &nbsp;·&nbsp; ❌ none passed &nbsp;·&nbsp; — not tested &nbsp;·&nbsp; 🔄 works, but some files carry no embedded JPEG, so their picture is decoded instead
 
 > **Body names are the camera's own.** These are the `Model` strings the cameras write into their files, not marketing names — so the Z 7II calls itself `NIKON Z 7_2`, the Z 50II `NIKON Z50_2`, and the R5 Mark II `Canon EOS R5m2`. They are left exactly as the file reports them, because that is the string SpeciesViewer sees, and a translation table would be one more hand-typed list to drift.
 
@@ -41,14 +41,14 @@ A RAW passes through five independent mechanisms, and a body can fail at one whi
 | **Date** | Does `DateTimeOriginal` read? | Nothing works. Pictures are filed by day. |
 | **Sidecar** | Does an XMP sidecar get written, carrying the date? | Ratings, colour labels and GPS have nowhere to live. |
 | **Focus dist.** | Does a focus distance reach the picture's fields? | The distance line is blank on the website and in the info panel. Nothing else depends on it. |
-| **Preview** | Does a *usable* preview come out — a real JPEG, not merely some embed? | Culling falls back to a full decode: still correct, roughly 30× slower. |
+| **Preview** | Does the card get a picture? First from the camera's embedded JPEG; a file without one is decoded instead (🔄) — the same picture, about a second the first time, then cached. | A blank card. |
 | **Decode** | Does LibRaw decode the sensor data? | The 100% view and Create JPG fall back to the embedded JPEG. DxO PhotoLab is unaffected — it does its own decoding. |
 | **macOS decode** | Does Apple's own RAW decoder (the one Preview and Photos use) read it? On a Mac this is the default for the 100% view and Create JPG; LibRaw is only the fallback. | As for Decode — but only when LibRaw cannot read the file either. |
 | **Vertical** | Does a frame shot with the camera on its side come back the right way up? | The picture appears rotated 90°. |
 
 **Vertical needs its own column because it is the one thing a sample library cannot supply.** Cameras embed the sensor's landscape view and record the turn in a tag; the preview has to be transformed rather than simply handed over. Every file on raw.pixls.us is shot in landscape, so a 90° rendering bug survived a 36-file corpus untouched and was found by the first real vertical photograph put in front of it. A — here means no vertical sample exists for that body, which is not the same as passing.
 
-**No single ❌ above means "unsupported".** Each column has a fallback, and the fallbacks are independent — which is the whole reason for measuring them separately. A body with a red Preview and a green Decode still culls correctly, just slower; a body with a green Preview and a red Decode still shows every picture at full size, because the camera's own JPEG is in the file.
+**No single ❌ above means "unsupported".** Each column has a fallback, and the fallbacks are independent — which is the whole reason for measuring them separately. A body whose camera embeds no JPEG still culls correctly, its pictures decoded instead (🔄); a body with a green Preview and a red Decode still shows every picture at full size, because the camera's own JPEG is in the file.
 
 ## Known gaps
 
@@ -89,9 +89,14 @@ One photograph taken with the camera turned on its side, from each of these, wou
 - **SONY ILCE-7RM5** (ARW)
 - **SONY ILCE-9M3** (ARW)
 
+## Pictures decoded instead of extracted
+
+These files carry no embedded JPEG for the card — the Canon R5 Mark II stores an HEVC image instead when it shoots in its HDR-PQ mode. SpeciesViewer then decodes the RAW itself: the card shows the same picture, it just takes about a second the first time instead of a few hundredths, and is cached after that.
+
+- **Canon EOS R5m2** (CR3) — 2 of 5 samples
+
 ## Failures in detail
 
-- **Canon EOS R5m2** (CR3) — no embedded JPEG
 - **NIKON Z 8** (NEF) — LibRaw: LibRawFileUnsupportedError — macOS reads every one of these files, so on a Mac the 100% view and Create JPG still work
 - **NIKON Z 9** (NEF) — LibRaw: LibRawFileUnsupportedError — macOS reads every one of these files, so on a Mac the 100% view and Create JPG still work
 - **NIKON Z50_2** (NEF) — LibRaw: LibRawDataError — macOS reads every one of these files, so on a Mac the 100% view and Create JPG still work
@@ -102,8 +107,8 @@ One photograph taken with the camera turned on its side, from each of these, wou
 |---|---|---|---|---|---|---|
 | `4693.CR3` | Canon EOS R5 | CR3 | CanonCR3_001/00.10.00/00.00.00 | 8192x5464 | 8191x5463 | 8192x5464 |
 | `4697.CR3` | Canon EOS R5 | CR3 | CanonCR3_001/00.10.00/00.00.00 | 8192x5464 | 8191x5463 | 8192x5464 |
-| `7881.CR3` | Canon EOS R5m2 | CR3 | CanonCR3_003/00.10.00/00.00.00 | ❌ no embedded JPEG | 8222x5488 | 8192x5464 |
-| `7882.CR3` | Canon EOS R5m2 | CR3 | CanonCR3_003/00.10.00/00.00.00 | ❌ no embedded JPEG | 8222x5488 | 8192x5464 |
+| `7881.CR3` | Canon EOS R5m2 | CR3 | CanonCR3_003/00.10.00/00.00.00 | 🔄 3200x2136 (decoded) | 8222x5488 | 8192x5464 |
+| `7882.CR3` | Canon EOS R5m2 | CR3 | CanonCR3_003/00.10.00/00.00.00 | 🔄 3200x2136 (decoded) | 8222x5488 | 8192x5464 |
 | `7883.CR3` | Canon EOS R5m2 | CR3 | CanonCR3_001/00.10.00/00.00.00 | 5088x3392 | 5118x3412 | 5088x3392 |
 | `7884.CR3` | Canon EOS R5m2 | CR3 | CanonCR3_001/00.10.00/00.00.00 | 5088x3392 | 5118x3412 | 5088x3392 |
 | `8246981681.cr3` | Canon EOS R5m2 | CR3 | CanonCR3_001/00.10.00/00.00.00 | 5464x8192 | 5488x8222 | 5464x8192 |

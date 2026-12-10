@@ -55,6 +55,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "speciesviewer"))
 
 OK, BAD, PARTIAL = "yes", "NO", "partial"
+DECODED = "decoded"    # Preview only: no embedded JPEG, the card's picture is decoded instead
 
 # The macOS-decode column can only be measured on a Mac. A Mac run saves it here
 # (committed, beside the appendix); a run elsewhere reads it back, so regenerating
@@ -157,27 +158,38 @@ def check_orientation(path: Path) -> tuple[bool, bool]:
 
 
 def check_preview(path: Path) -> dict:
-    """Does a USABLE preview come out, and how big, and how long. 'Usable' is the
-    point: an embed that is present but not a JPEG (the R5 II's HEVC) is a failure,
-    and used to render a blank card rather than reporting one."""
+    """Does the card get a picture, and how big, and how long — through the same two
+    lanes the app uses: the embedded JPEG first, and for a RAW with none (the R5 II's
+    HDR-PQ CR3 embeds HEVC) the app's own decode fallback. A file that needs the
+    fallback is not a failure — the card shows the picture, once slower — so it is
+    reported as 'decoded', and only a file where BOTH lanes fail is a failure."""
     from io import BytesIO
     from PIL import Image
-    from gui.preview_extract import extract_preview_bytes, embed_lengths
+    from gui.preview_extract import (extract_preview_bytes, embed_lengths,
+                                     decode_preview_jpeg, PREVIEW_MAX_LONG_EDGE,
+                                     PREVIEW_QUALITY)
     t0 = time.time()
     embeds = embed_lengths(path)
     data = extract_preview_bytes(path)
+    decoded = False
+    if not data:
+        data = decode_preview_jpeg(path, PREVIEW_MAX_LONG_EDGE, PREVIEW_QUALITY)
+        decoded = bool(data)
     secs = time.time() - t0
     if not data:
-        return {"ok": False, "size": "", "secs": secs, "embeds": len(embeds),
-                "note": "no embedded JPEG" if embeds else "no embed at all"}
+        return {"ok": False, "decoded": False, "size": "", "secs": secs,
+                "embeds": len(embeds),
+                "note": ("no embedded JPEG, and it could not be decoded" if embeds
+                         else "no embed at all, and it could not be decoded")}
     try:
         with Image.open(BytesIO(data)) as im:
             im.load()
-            return {"ok": True, "size": f"{im.size[0]}x{im.size[1]}", "secs": secs,
+            return {"ok": True, "decoded": decoded,
+                    "size": f"{im.size[0]}x{im.size[1]}", "secs": secs,
                     "embeds": len(embeds), "note": ""}
     except Exception as e:
-        return {"ok": False, "size": "", "secs": secs, "embeds": len(embeds),
-                "note": f"unreadable: {e}"}
+        return {"ok": False, "decoded": False, "size": "", "secs": secs,
+                "embeds": len(embeds), "note": f"unreadable: {e}"}
 
 
 def check_decode(path: Path) -> dict:
@@ -253,6 +265,7 @@ def measure(corpus: Path, scratch: Path) -> list:
             "focus": focus.get(p, False),
             "preview_ok": prev["ok"], "preview_size": prev["size"],
             "preview_secs": prev["secs"], "preview_note": prev["note"],
+            "preview_decoded": prev["decoded"],
             "decode_ok": dec["ok"], "decode_size": dec["size"],
             "decode_secs": dec["secs"], "decode_note": dec["note"],
             "macos_ok": mac["ok"] if mac else None,
@@ -324,7 +337,10 @@ def by_body(rows: list) -> list:
                          else BAD) if verticals else None,
             "date": verdict("date"), "sidecar": verdict("sidecar"),
             "focus": verdict("focus"),
-            "preview": verdict("preview_ok"), "decode": verdict("decode_ok"),
+            "preview": (DECODED if verdict("preview_ok") == OK
+                        and any(r["preview_decoded"] for r in rs)
+                        else verdict("preview_ok")),
+            "decode": verdict("decode_ok"),
             "preview_secs": sum(r["preview_secs"] for r in rs) / len(rs),
             "decode_secs": sum(r["decode_secs"] for r in rs) / len(rs),
             "macos": _mac_verdict(rs),
@@ -349,7 +365,7 @@ def _mac_verdict(rs: list):
 
 # ── the document ──────────────────────────────────────────────────────────────
 
-_MARK = {OK: "✅", BAD: "❌", PARTIAL: "⚠️"}
+_MARK = {OK: "✅", BAD: "❌", PARTIAL: "⚠️", DECODED: "🔄"}
 
 
 def versions() -> dict:
@@ -404,7 +420,9 @@ def render(bodies: list, rows: list, v: dict, mac_from: dict | None = None) -> s
             + (f" {b['macos_secs']:.2f} s |" if mac else ""))
     add("")
     add("✅ every sample passed &nbsp;·&nbsp; ⚠️ some passed &nbsp;·&nbsp; "
-        "❌ none passed &nbsp;·&nbsp; — not tested")
+        "❌ none passed &nbsp;·&nbsp; — not tested &nbsp;·&nbsp; "
+        "🔄 works, but some files carry no embedded JPEG, so their picture is "
+        "decoded instead")
     add("")
     add("> **Body names are the camera's own.** These are the `Model` strings the "
         "cameras write into their files, not marketing names — so the Z 7II calls "
@@ -428,9 +446,9 @@ def render(bodies: list, rows: list, v: dict, mac_from: dict | None = None) -> s
     add("| **Focus dist.** | Does a focus distance reach the picture's fields? | "
         "The distance line is blank on the website and in the info panel. Nothing "
         "else depends on it. |")
-    add("| **Preview** | Does a *usable* preview come out — a real JPEG, not merely "
-        "some embed? | Culling falls back to a full decode: still correct, roughly "
-        "30× slower. |")
+    add("| **Preview** | Does the card get a picture? First from the camera's "
+        "embedded JPEG; a file without one is decoded instead (🔄) — the same "
+        "picture, about a second the first time, then cached. | A blank card. |")
     add("| **Decode** | Does LibRaw decode the sensor data? | The 100% view and "
         "Create JPG fall back to the embedded JPEG. DxO PhotoLab is unaffected — it "
         "does its own decoding. |")
@@ -452,8 +470,8 @@ def render(bodies: list, rows: list, v: dict, mac_from: dict | None = None) -> s
     add("")
     add("**No single ❌ above means \"unsupported\".** Each column has a fallback, and "
         "the fallbacks are independent — which is the whole reason for measuring them "
-        "separately. A body with a red Preview and a green Decode still culls "
-        "correctly, just slower; a body with a green Preview and a red Decode still "
+        "separately. A body whose camera embeds no JPEG still culls correctly, its "
+        "pictures decoded instead (🔄); a body with a green Preview and a red Decode still "
         "shows every picture at full size, because the camera's own JPEG is in the "
         "file.")
     add("")
@@ -507,6 +525,22 @@ def render(bodies: list, rows: list, v: dict, mac_from: dict | None = None) -> s
             add(f"- **{b['body']}** ({b['format']})")
         add("")
 
+    slow = [b for b in bodies if b["preview"] == DECODED]
+    if slow:
+        add("## Pictures decoded instead of extracted")
+        add("")
+        add("These files carry no embedded JPEG for the card — the Canon R5 Mark II "
+            "stores an HEVC image instead when it shoots in its HDR-PQ mode. "
+            "SpeciesViewer then decodes the RAW itself: the card shows the same "
+            "picture, it just takes about a second the first time instead of a "
+            "few hundredths, and is cached after that.")
+        add("")
+        for b in slow:
+            n = sum(1 for r in rows if r["body"] == b["body"]
+                    and r["format"] == b["format"] and r["preview_decoded"])
+            add(f"- **{b['body']}** ({b['format']}) — {n} of {b['files']} samples")
+        add("")
+
     notes = [b for b in bodies if b["notes"]]
     if notes:
         add("## Failures in detail")
@@ -524,7 +558,9 @@ def render(bodies: list, rows: list, v: dict, mac_from: dict | None = None) -> s
         + (" macOS decode |" if mac else ""))
     add("|---|---|---|---|---|---|" + ("---|" if mac else ""))
     for r in sorted(rows, key=lambda r: (r["body"], r["file"])):
-        prev = r["preview_size"] if r["preview_ok"] else f"❌ {r['preview_note']}"
+        prev = (f"🔄 {r['preview_size']} (decoded)" if r["preview_decoded"]
+                else r["preview_size"] if r["preview_ok"]
+                else f"❌ {r['preview_note']}")
         dec = r["decode_size"] if r["decode_ok"] else f"❌ {r['decode_note']}"
         md = ("—" if r["macos_ok"] is None else r["macos_size"] if r["macos_ok"]
               else f"❌ {r['macos_note']}") if mac else ""
