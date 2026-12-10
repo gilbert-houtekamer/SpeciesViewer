@@ -524,7 +524,14 @@ class SharpnessView(QWidget):
             spot += f"; sharpness there: <b>{fine:.0f}</b> (on the preview, {iw}×{ih})"
         rows.append(line("#ff6d00", "The spot", spot))
         af_box, found = afi.get("box"), afi.get("found")
-        if af_box is None:
+        src = Path(str(getattr(self, "_src", None) or "x"))   # no picture yet: as a JPG
+        suffix = src.suffix.lower()
+        from utils.raw_extensions import is_raw
+        if af_box is None and not is_raw(src):
+            af = "not read from a JPG: only the camera's RAW file says where it focused"
+        elif af_box is None and suffix not in (".orf", ".nef"):
+            af = "not read for this camera's RAW files (only OM System and Nikon so far)"
+        elif af_box is None:
             af = "no AF point recorded in this picture"
         elif afi.get("estimated"):
             af = (f"the camera focused on point {afi.get('name')}; its place on the frame is "
