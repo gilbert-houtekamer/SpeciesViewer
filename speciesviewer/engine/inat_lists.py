@@ -112,6 +112,10 @@ def place_id(region: str) -> int | None:
     q = urllib.parse.urlencode({"q": name})
     found = [p for p in _fetch(f"{API}/places/autocomplete?{q}").get("results") or []
              if p.get("admin_level") == 0]
+    # The exact name first: "United States" also finds "United States Minor
+    # Outlying Islands", and iNaturalist may list that one first.
+    exact = [p for p in found if (p.get("name") or "").strip().lower() == name.lower()]
+    found = exact or found
     if not found:
         return None
     places[region] = int(found[0]["id"])

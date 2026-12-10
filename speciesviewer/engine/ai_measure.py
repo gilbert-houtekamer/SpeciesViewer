@@ -19,9 +19,9 @@ engine.picture_score) return
              [{"sci", "name", "prob", "how", "outside"}] — chosen among eBird's
              list for the picture's country (engine.ebird) when there is one,
              plus iNaturalist's species of the chosen groups there (engine.inat_lists,
-             mammals unless the config says more); a weak name gives way to a
-             confident non-bird from everything BioCLIP knows ("outside" = not
-             on the list)
+             mammals unless the config says more); the list's name gives way to
+             a more confident non-bird from everything BioCLIP knows ("outside"
+             = not on the list), however sure the list's name looks
   among      what the names were chosen from, in words
 No animal found = no box, sharp 0, size 0, and no names. Plants and fungi
 (when chosen for the country) are never names for an animal: a picture with
@@ -270,11 +270,14 @@ def names_many(vecs, region: str = "", master_root=None, k: int = 3,
     if not allowed:
         return [(_shown(clip, t, master_root), among) for t in clip.top_many(vecs, k)]
     tops = clip.top_many(vecs, k, allowed=allowed)
-    unsure = [i for i, t in enumerate(tops) if not t or t[0][2] < NOT_SURE]
-    wides = dict(zip(unsure, clip.top_many([vecs[i] for i in unsure], k)))
+    # The open check runs for EVERY picture, not only the unsure ones: a share
+    # within the list says how a name ranks there, not that it is right (a
+    # filigree skimmer got a petrel at 46 % among US birds; GH 2026-12-10).
+    # Batched it costs ~1.6 ms a picture.
+    wides = clip.top_many(vecs, k)
     out = []
     for i, top in enumerate(tops):
-        wide = wides.get(i)
+        wide = wides[i]
         if (wide and clip.group.get(wide[0][0], ("",))[0] != "aves"
                 and wide[0][0].lower() not in allowed
                 and wide[0][2] > (top[0][2] if top else 0)):
