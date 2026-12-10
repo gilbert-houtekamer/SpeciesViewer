@@ -1,5 +1,29 @@
 # What's new in SpeciesViewer
 
+## 0.6.3 — December 2026
+
+A Quick Start to get going, and a first look at what the AI can do for your
+pictures. The AI is still young: it works, but it has not been tested on many
+cameras and countries yet. Try it on a day of your own and tell us what it gets
+right and wrong.
+
+- **Help ▸ Quick Start** takes you from your first master to your first merged
+  trip, in one page. The keyboard keys now have their own appendix in the manual.
+- **AI…** suggests a name for each animal in a pose, chosen from the species seen
+  in that country. An animal under 250 pixels is marked purple and gets no name.
+- Until your own master has enough pictures to compare against, the sharpness is
+  judged against a **built-in yardstick**, and AI… says which one it used.
+- **One setting** for how sure the AI must be before it names a day: in AI…, in
+  the Editor, and in **Settings ▸ AI models**.
+- AI… remembers its settings, copies a scientific name, and closes with its viewer.
+- **United States**: the AI's species lists now hold the whole country, not 20
+  species. If you made a US list before, fetch it again in **Settings ▸ AI
+  species lists**. An animal that is clearly not on the list is no longer forced
+  into a name from it.
+- The Editor's AF point line says why there is no AF point.
+- **On a Mac**: Create JPG of a small crop starts from the RAW file, so the result
+  is much sharper.
+
 ## 0.6.2 — December 2026
 
 SpeciesViewer for the Mac: from this version there is a download for a Mac with
