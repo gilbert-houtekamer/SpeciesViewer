@@ -147,6 +147,9 @@ def test_names_match_your_list(tmp_path, monkeypatch):
     assert ai_names.match("Sitta europaea", tmp_path, family="sittidae") == ("", None)
     d = ai_names.display("Tauraco violaceus", "Violet Turaco", tmp_path, profile="nl_en")
     assert d == {"name": "violette toerako", "sci": "Tauraco violaceus", "how": "exact"}
+    # a species not in your list shows the AI's English name, in lower case like yours
+    d = ai_names.display("Microcarbo pygmeus", "Pygmy cormorant", tmp_path, profile="nl_en")
+    assert d == {"name": "pygmy cormorant", "sci": "Microcarbo pygmeus", "how": ""}
 
 
 def test_ebird_names_in_newer_genera_find_bioclips_older_ones():

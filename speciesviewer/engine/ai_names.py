@@ -86,9 +86,12 @@ def display(sci: str, common: str, master_root, profile: str | None = None,
             family: str = "") -> dict:
     """{"name", "sci", "how"} to show: your own name when the species is in your
     list (in your Preferred names, Global Settings), else the AI's English name."""
+    # The AI's own English names mostly start with a capital ("Pygmy cormorant");
+    # yours are lower case. Shown only — a click passes the scientific name on.
+    common = (common or "").lower()
     how, row = match(sci, master_root, family)
     if row is None:
-        return {"name": common or "", "sci": sci, "how": ""}
+        return {"name": common, "sci": sci, "how": ""}
     from utils.name_profile import effective_profile, name_lines
     sci_yours = (row.get("ScientificName") or sci).strip()
     sci_yours = sci_yours[:1].upper() + sci_yours[1:]
