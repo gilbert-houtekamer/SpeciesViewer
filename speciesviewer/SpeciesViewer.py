@@ -292,6 +292,11 @@ def main():
         app.setStyle("Fusion")            # Fusion honours a custom QPalette everywhere
         app.setPalette(theme.build_palette())
     else:
+        # Light means light, whatever the computer's own setting: in Windows
+        # (or macOS) dark mode Qt would hand out white text, and our light
+        # menus and panels would show it white on white (first user, 11 Dec).
+        from PyQt6.QtCore import Qt
+        app.styleHints().setColorScheme(Qt.ColorScheme.Light)
         # Mac, native style: forms grow and sit left, as on Windows (Fusion,
         # in dark mode, already does; changing style there would reset the palette)
         from gui import form_style

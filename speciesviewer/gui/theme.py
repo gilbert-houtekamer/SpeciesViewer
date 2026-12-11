@@ -300,6 +300,7 @@ def build_base_qss() -> str:
 
         QMenuBar {{
             background-color: {SURFACE};
+            color: {INK};
             border-bottom: 1px solid {LINE};
         }}
         QMenuBar::item:selected {{
@@ -307,7 +308,11 @@ def build_base_qss() -> str:
         }}
         QMenu {{
             background-color: {SURFACE};
+            color: {INK};
             border: 1px solid {LINE};
+        }}
+        QMenu::item:disabled {{
+            color: {INK_FAINT};
         }}
         QMenu::item:selected {{
             background-color: {ACCENT_SOFT};
