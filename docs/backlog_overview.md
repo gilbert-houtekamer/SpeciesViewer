@@ -46,6 +46,7 @@ to understand than it needs to be.
 | 4.6 | **Another language *instead of* Dutch** — English stays; the second language becomes the user's own (French, German, …), so the program suits every user. Design together with the species list (ch. 6). | 24 |
 | 4.8 | **Complexes, defined in SV** — species a photo can't separate, with their own Dutch and English names and members. Parked until a real case; needs a short design first (phase 5 of `docs/plans/uncertain_ids_plan.md`). | 6 |
 | 4.9 | **SQLite as the working store, CSVs as the record** — keep a transaction log of changes instead of rewriting the master CSVs on every edit. To discuss after the manual review; it touches the "CSVs are canonical" rule and the backup/restore story. | — |
+| 4.10 | **Newer animal finder: MegaDetector V6, Apache variant** (11 Dec, idea only). *MDV6-apa-rtdetr-c*: Apache-2.0, ~7× smaller than our v5a, 81% animal recall. Most other V6 models are AGPL — avoid. Needs our own ONNX conversion, a DirectML/CoreML check, and a box comparison with v5a on our pictures (`tools/svr_box_agreement.py`) before any switch. | 1 |
 
 ## 5. Refactors
 

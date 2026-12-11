@@ -95,6 +95,15 @@ reads <em>No current work planned</em>.</p>
     and click <em>Commit</em>. One action — a button or menu item on the species row, with a key —
     would do all of that for the pictures shown, without the dialog. Writes only what the AI
     suggested for those pictures; Undo puts it back. Size S–M.</li>
+  <li><span class="tag-new">NEW</span> <strong>A newer animal finder: MegaDetector V6, Apache
+    variant</strong> (2026-12-11, idea only — no need to change). Today the AI finds the animal with
+    MegaDetector v5a (MIT, 140M parameters). Of the V6 models, <em>MDV6-apa-rtdetr-c</em> is
+    Apache-2.0 (no copyleft questions), about 7× smaller and finds 81% of the animals (the best V6
+    model finds 83%). Most other V6 models are AGPL-3.0; avoid those. Work: convert it to ONNX
+    ourselves (it ships for PyTorch-Wildlife), check it runs on the graphics card (DirectML on
+    Windows, CoreML on the Mac), and compare its boxes with v5a's on our own pictures
+    (<code>tools/svr_box_agreement.py</code>) before switching. Source: the MegaDetector Model Zoo
+    page. Size M.</li>
 </ul>
 <h3>Done</h3>
 <ul>
