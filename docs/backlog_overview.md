@@ -35,6 +35,7 @@ to understand than it needs to be.
 | 3.4 | **AVI lists: choose the sheet** of a workbook with several sheets. *Skipped for now (15 Nov).* | 9 |
 | 3.6 | Filter a viewer by camera (wishlist; typing `img` in Find file works today). *Skipped for now (15 Nov).* | 9 |
 | 3.7 | **Accept the AI's name for a species in one step** (8 Dec, from the Quick Start). Now: select the pictures, *Set species…*, click the suggestion, *Commit*. One button or key on the species row in the AI table would do it, without the dialog; Undo puts it back. | 1 |
+| 3.8 | **Show the AI's English names in lower case** (11 Dec). Your own names are stored in lower case (*pygmy cormorant*); a species not in your list shows the AI's own name, which usually starts with a capital (*Pygmy cormorant*), so one list mixes both. Display only: a click passes only the scientific name, so nothing else changes. | 1 |
 
 ## 4. Bigger features and decisions (L)
 
@@ -77,6 +78,7 @@ together in one sweep later.
 | 7.6 | **Subspecies, step 2** — still open since the conversion. | M |
 | 7.7 | **Links from blogs and trip pages** to species pages that moved — planned as an automatic upgrade, low priority. | M |
 | 7.8 | **Brazil's house wrens filed as *Troglodytes aedon*** (northern house wren) — South American birds are now *T. musculus* (southern house wren). Seen 29 Nov on the published Brazil 2026 page (Aymara, Poconé). | S |
+| 7.9 | **One species, two spellings in the AI's names** (observation, 11 Dec — leave it). BioCLIP's list holds *Microcarbo pygmaeus* (eBird's spelling) and *M. pygmeus* (IOC/BirdLife), both "Pygmy cormorant"; in *AI: name a part* ▸ *Among everything the AI knows* the AI split its answer 69 % / 31 % over the two. The country lists hold one spelling, so only the open list shows it. Merging by English name is not safe (~2,800 groups of different species share an English name within a genus, e.g. "leech"). | — |
 
 ---
 
