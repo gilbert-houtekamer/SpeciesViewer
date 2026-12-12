@@ -253,7 +253,16 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             # use the sidecar-backed collection (reads species/rating/colour).
             # readonly=True keeps display intact but disables all write-back
             # (virtual-trip viewer — master files must never be edited here).
-            if paths and any(Path(p).with_suffix(".xmp").exists() for p in paths):
+            #
+            # A DAY FOLDER (no file list given) always gets it, sidecars or not:
+            # a day of finished JPGs without RAWs (a photographer's culled
+            # exports, 2026-12-12) has no .xmp yet, and the bare file list below
+            # left it read-only — no file for the Editor or the AI, and the
+            # folder's date shown as the species. The sidecar collection groups
+            # JPG-only pictures and writes the first .xmp when you name one.
+            day_folder = self._file_list is None
+            if paths and (day_folder
+                          or any(Path(p).with_suffix(".xmp").exists() for p in paths)):
                 from gui.sidecar_provider import SidecarCollection
                 # allow_geotag: the ONE write a read-only (virtual-trip) viewer may
                 # still make — giving the master's pictures the coordinates they lack.
@@ -789,15 +798,20 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         raw_exts = RAW_OR_HEIC | VIDEO  # canonical table — see utils/raw_extensions.py
         if not path.is_dir():
             return []
+
+        # By suffix, not glob("*.jpg"): on a Mac that misses ".JPG", and neither
+        # caught ".jpeg".
+        def is_jpg(f):
+            return (f.suffix.lower() in (".jpg", ".jpeg")
+                    and not f.name.lower().endswith("-small.jpg"))
+
         if self.mode == "jpg":
-            files = [f for f in path.glob("*.jpg")
-                     if not f.name.lower().endswith("-small.jpg")]
+            files = [f for f in path.iterdir() if is_jpg(f)]
         elif self.mode == "raw":
             files = [f for f in path.iterdir() if f.suffix.lower() in raw_exts]
         elif self.mode == "all":
             files = [f for f in path.iterdir()
-                     if f.suffix.lower() in raw_exts
-                     or (f.suffix.lower() == ".jpg" and not f.name.lower().endswith("-small.jpg"))]
+                     if f.suffix.lower() in raw_exts or is_jpg(f)]
         else:
             return []
         return sorted(files, key=lambda p: p.name)

@@ -255,20 +255,33 @@ def _vectors(leaders, aic, box_of, what, label, progress, stopped, clock) -> lis
 def card_batch(files) -> list[dict]:
     """Picture dicts for files just copied into ONE day folder, one per picture
     the way the culling grid sees it: the RAW (or HEIC) when there is one, else
-    the camera JPG; videos, sidecars and renders (_DxO …) left out. The capture
+    the camera JPG, else a render (_DxO …) — a folder of finished JPGs whose
+    RAWs stayed at home has nothing else to look at. Videos and sidecars are
+    left out. Grouped by picture name (deriveUniquePictureName), as the grid
+    does, so a render beside its RAW is never a second picture. The capture
     time comes from the files (one batched ExifTool run), sorted by time."""
     from engine import redundancy as rd
+    from engine.handling import deriveUniquePictureName
     from utils.raw_extensions import is_jpeg, is_raw_or_heic
-    best: dict[tuple, Path] = {}
+
+    def rank_of(f: Path):
+        if is_raw_or_heic(f):
+            return 0
+        if is_jpeg(f):
+            return 2 if _is_render(f.name) else 1
+        return None
+
+    best: dict[tuple, tuple[int, Path]] = {}
     for f in map(Path, files):
         if not f.exists():
             continue
-        rank = 0 if is_raw_or_heic(f) else 1 if is_jpeg(f) else None
-        if rank is None or _is_render(f.name):
+        rank = rank_of(f)
+        if rank is None or f.name.lower().endswith("-small.jpg"):
             continue
-        k = (str(f.parent).lower(), f.stem.lower())
-        if k not in best or rank < (0 if is_raw_or_heic(best[k]) else 1):
-            best[k] = f
+        k = (str(f.parent).lower(), deriveUniquePictureName(f.name))
+        if k not in best or rank < best[k][0]:
+            best[k] = (rank, f)
+    best = {k: f for k, (_, f) in best.items()}
     srcs = list(best.values())
     times = capture_times(srcs)
     from datetime import datetime

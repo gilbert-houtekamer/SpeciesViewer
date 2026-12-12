@@ -97,6 +97,18 @@ def test_card_batch_one_picture_per_shot(tmp_path):
     assert sorted(p["src"].name for p in pics) == ["P1.ORF", "P2.JPG"]
 
 
+def test_card_batch_a_render_alone_is_the_picture(tmp_path):
+    """A folder of finished DxO JPGs whose RAWs stayed at home (2026-12-12):
+    each render IS the picture — before, the AI saw an empty day."""
+    from engine.day_measure import card_batch
+    day = tmp_path / "2026-09-27"
+    day.mkdir()
+    for name in ("N1_DxO.jpg", "N2.ORF", "N2_DxO.jpg", "N3_DxO-small.jpg"):
+        (day / name).write_bytes(b"x")
+    pics = card_batch(sorted(day.iterdir()))
+    assert sorted(p["src"].name for p in pics) == ["N1_DxO.jpg", "N2.ORF"]
+
+
 def test_a_picture_that_cannot_be_read_does_not_stop_the_day(tmp_path):
     """2023 augustus-P8030779.ORF: its embedded preview is damaged ("image file
     is truncated"); that once stopped AI… for a whole read and a day of the card."""
