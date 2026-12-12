@@ -117,8 +117,8 @@ and how to test a change.
 
 ## Licence
 
-SpeciesViewer is free software under the **GNU General Public License, version 3** — see
-[`LICENSE`](LICENSE). It builds on the work of many others; they are credited in
+SpeciesViewer is free software under the **GNU General Public License, version 3**: anyone
+may use it, for any purpose, at no cost — see [`LICENSE`](LICENSE). It builds on the work of many others; they are credited in
 [`NOTICE.md`](NOTICE.md), which the program also shows under *Help ▸ About ▸ Licences and
 credits*.
 
