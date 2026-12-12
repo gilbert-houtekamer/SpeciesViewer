@@ -101,7 +101,20 @@ class TripNamePanel(QWidget):
         browse.clicked.connect(self._browse_pictures)
         grid.addWidget(browse, 2, 3)
         self.pictures_note = self._note()
-        grid.addWidget(self.pictures_note, 3, 1, 1, 3)
+        # A folder of pictures without day folders: copy them in, sorted into
+        # days, instead of pointing the trip at them (see _copy_toggled).
+        self.copy_from: Path | None = None
+        self.copy_btn = QPushButton("Copy these pictures into the trip…")
+        self.copy_btn.setVisible(False)
+        self.copy_btn.clicked.connect(self._copy_toggled)
+        note_box = QVBoxLayout()
+        note_box.setContentsMargins(0, 0, 0, 0)
+        note_box.addWidget(self.pictures_note)
+        copy_row = QHBoxLayout()
+        copy_row.addWidget(self.copy_btn)
+        copy_row.addStretch()
+        note_box.addLayout(copy_row)
+        grid.addLayout(note_box, 3, 1, 1, 3)
         if self.kind == "album":
             for w in (pictures_label, self.pictures, self.pictures_reset, browse,
                       self.pictures_note):
@@ -140,7 +153,10 @@ class TripNamePanel(QWidget):
     def _reset_button(self, action) -> QPushButton:
         b = QPushButton("↺")
         b.setToolTip("Back to the suggested name")
-        b.setFixedWidth(32)
+        # As wide as the theme's padding needs: a fixed 32 px clipped the ↺
+        # to a "!" sliver at 150 % scaling.
+        b.ensurePolished()
+        b.setFixedWidth(max(40, b.sizeHint().width()))
         b.clicked.connect(action)
         b.setVisible(False)
         return b
@@ -226,17 +242,90 @@ class TripNamePanel(QWidget):
             return self._set_note(self.data_note, f"{folder} exists, empty — will be used.", "ok")
         self._set_note(self.data_note, f"{folder} — will be created.", "ok")
 
+    # ── copy a folder without day folders into the trip ─────────────────────
+    def _copy_toggled(self):
+        """First press: the folder shown becomes the one to copy FROM, and the
+        trip gets a new folder of its own to copy INTO. Second press (the button
+        then reads "Don't copy"): back to the folder as it was."""
+        if self.copy_from is not None:
+            self.pictures.setText(str(self.copy_from))
+            self.copy_from = None
+            self._edited("pictures")
+            return
+        self.copy_from = self.pictures_folder()
+        self.pictures.setText(str(self._new_pictures_folder()))
+        self._edited("pictures")
+
+    def _new_pictures_folder(self) -> Path:
+        """The suggested pictures folder — or, when that is the folder being
+        copied from (or holds something already), the first free
+        "<suggestion> (2)", "(3)", … beside it."""
+        name = self.name.text().strip()
+        if not name or trip_naming.name_problem(name):
+            name = self.copy_from.name          # no usable trip name typed yet
+        base = trip_naming.suggest_pictures_folder(self.pictures_root or str(self.copy_from.parent),
+                                                   name, self._start_date())
+        candidate, n = base, 1
+        while self._overlaps_copy(candidate) or trip_naming.has_entries(candidate):
+            n += 1
+            candidate = base.with_name(f"{base.name} ({n})")
+        return candidate
+
+    def _overlaps_copy(self, folder: Path | None) -> bool:
+        """True when *folder* is the copy source, inside it, or holds it: a copy
+        into itself would read its own output."""
+        if self.copy_from is None or folder is None:
+            return False
+        a, b = Path(folder).resolve(), self.copy_from.resolve()
+        return a == b or b in a.parents or a in b.parents
+
+    def copy_source(self) -> Path | None:
+        """The folder to copy into the new trip after Create, or None."""
+        return self.copy_from
+
     def _refresh_pictures(self):
         if self.kind == "album":
             return
-        if not self.pictures_root and self._follow_pictures:
+        self.copy_btn.setVisible(False)
+        if not self.pictures_root and self._follow_pictures and self.copy_from is None:
             return self._set_note(self.pictures_note, "Choose a Pictures folder first: "
                                   "Help ▸ Setup Checklist ▸ Pictures folder — or Browse.", "bad")
         folder = self.pictures_folder()
         if folder is None:
             return self._set_note(self.pictures_note, "", "ok")
+        if self.copy_from is not None:
+            self.copy_btn.setText("Don't copy")
+            self.copy_btn.setVisible(True)
+            if self._overlaps_copy(folder):
+                return self._set_note(
+                    self.pictures_note,
+                    f"✗ The trip's folder can't be inside {self.copy_from}, the folder "
+                    "you copy from — choose another one.", "bad")
+            state = ("exists, empty — will be used" if folder.is_dir() and not
+                     trip_naming.has_entries(folder) else
+                     "exists — will be used" if folder.is_dir() else "will be created")
+            return self._set_note(
+                self.pictures_note,
+                f"This folder {state}. After Create Trip, the pictures from "
+                f"{self.copy_from} are copied into it, sorted into one folder per day. "
+                "Your own folder is only read: nothing in it changes.", "ok")
         if folder.is_dir():
             days = trip_naming.day_folder_count(folder)
+            if days == 0:
+                if not trip_naming.has_entries(folder):
+                    return self._set_note(self.pictures_note, "Exists, empty — will be used.", "ok")
+                # Pictures straight in the folder, or day folders named
+                # otherwise: the trip would look empty. Say so, and the way out.
+                self.copy_btn.setText("Copy these pictures into the trip…")
+                self.copy_btn.setVisible(True)
+                return self._set_note(
+                    self.pictures_note,
+                    "⚠ This folder has no day folders, so the trip will look empty. "
+                    "SpeciesViewer keeps a trip's pictures in one folder per day, named "
+                    "like 2026-04-06. Copy these pictures into the trip instead: they "
+                    "go into a new folder, sorted into days, and your own folder stays "
+                    "as it is.",
+                    "warn")
             return self._set_note(
                 self.pictures_note,
                 f"⚠ Exists, {days} day folder{'s' if days != 1 else ''} — this {self.kind} will use "
@@ -301,6 +390,8 @@ class TripNamePanel(QWidget):
             out.append(f"{folder} already exists")
         if self.kind == "trip" and self.pictures_folder() is None:
             out.append("the pictures folder is not set")
+        elif self.kind == "trip" and self._overlaps_copy(self.pictures_folder()):
+            out.append("the trip's pictures folder can't be inside the folder you copy from")
         if self.slug() in self.used:
             out.append(f"the web name “{self.slug()}” is already used")
         return out

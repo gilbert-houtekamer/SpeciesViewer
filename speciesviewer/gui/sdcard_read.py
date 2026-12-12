@@ -87,8 +87,10 @@ class _SDCardCopyWorker(QObject):
 
     def __init__(self, source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0,
                  write_sidecars=True, include_dates=None, trip_stamp=None,
-                 include_names=None, newer_wins=False, on_day_copied=None):
+                 include_names=None, newer_wins=False, on_day_copied=None,
+                 use_card_cache=True):
         super().__init__()
+        self._use_card_cache = use_card_cache   # False: write nothing into the source
         self._on_day_copied = on_day_copied     # the AI (gui.card_ai), or None
         self._newer_wins = newer_wins
         self._source = source
@@ -115,6 +117,7 @@ class _SDCardCopyWorker(QObject):
                 trip_stamp=self._trip_stamp,
                 include_names=self._include_names,
                 newer_wins=self._newer_wins,
+                use_card_cache=self._use_card_cache,
                 on_day_copied=self._on_day_copied,
                 progress=lambda done, total, name: self.progress.emit(done, total, name),
                 should_cancel=lambda: self._cancel,
@@ -132,9 +135,10 @@ class _SDCardScanWorker(QObject):
     the dialog stays responsive while the card is walked / dates are read."""
     finished = pyqtSignal(list, int, dict, str)   # days [(date, count)], total, ignored, error
 
-    def __init__(self, source, tz_offset_hours=0.0, preview=None):
+    def __init__(self, source, tz_offset_hours=0.0, preview=None, use_card_cache=True):
         super().__init__()
         self._source = source
+        self._use_card_cache = use_card_cache   # False: write nothing into the source
         self._tz_offset_hours = tz_offset_hours
         # Trip mode: {"dest", "prefix", "include_names"} — also work out what a
         # read would copy and which metadata is newer, here, off the GUI thread.
@@ -152,6 +156,7 @@ class _SDCardScanWorker(QObject):
             by_day = {} if self._preview else None
             days, total, ignored = scan_days(self._source,
                                              tz_offset_hours=self._tz_offset_hours,
+                                             use_card_cache=self._use_card_cache,
                                              files_by_day=by_day,
                                              should_cancel=lambda: self.stopped)
             if self._preview:
@@ -214,9 +219,15 @@ class ReadSDCardDialog(QDialog):
     no deletion from the card — pictures already copied are skipped so re-runs
     are safe."""
     def __init__(self, parent, menu_spec, days_mode=False, unfiled_mode=False,
-                 trip_mode=False):
+                 trip_mode=False, own_folder=""):
         super().__init__(parent)
         self.menu_spec = menu_spec
+        # Own-folder mode: opened from Create Trip's "Copy these pictures into the
+        # trip" with the user's OWN folder as the source. That folder is only
+        # READ: no ingest cache, no 1 MB reserve — those belong on a card, where
+        # emptying it later needs them; in someone's Lightroom folder they are
+        # litter. Always sorted into days: that is the reason for the copy.
+        self.own_folder = "" if (days_mode or unfiled_mode or trip_mode) else (own_folder or "")
         # Trip mode: opened from Import Trip's pictures step. Everything that
         # decides what a picture is called and where it lands comes from the
         # trip and its SV INDEX backup, and is locked; the days are scanned as
@@ -232,6 +243,7 @@ class ReadSDCardDialog(QDialog):
         self.unfiled_mode = unfiled_mode
         self.logger = parent.logger
         self.setWindowTitle("Read Card into Unfiled" if unfiled_mode else
+                            "Copy Your Pictures into the Trip" if self.own_folder else
                             "Copy Day from Card" if days_mode else "Read Card or Folder")
         # A plain QDialog gets only a close button on Windows; min/max lets you
         # deliberately go full-screen for a big card instead of the dialog
@@ -275,6 +287,14 @@ class ReadSDCardDialog(QDialog):
             "so you can re-run this safely. (To remember what was copied, SpeciesViewer "
             "keeps two small files of its own on the card.)</p>"
             if unfiled_mode else
+            "<p><b>Copy your pictures into the trip</b><br>"
+            "Copy the pictures from your own folder into the trip's pictures folder, "
+            "sorted into one folder per day by the date each picture was taken. Your "
+            "folder is only read: nothing in it is changed, deleted or added. Each copy "
+            "is verified, and pictures already copied are skipped, so you can re-run "
+            "this safely. The copies keep their names; type a filename prefix only if "
+            "you want one added (e.g. <i>2026 Zeeland - IMG_1234.CR3</i>).</p>"
+            if self.own_folder else
             "<p><b>Read Card or Folder</b><br>"
             "Copy pictures from a folder — typically a mounted SD-card — into the "
             "project pictures directory. The filename prefix is added to each picture "
@@ -295,7 +315,7 @@ class ReadSDCardDialog(QDialog):
 
         # Card source + prefix are remembered between runs (usually the same card
         # and the same trip), so the dialog reopens pre-filled.
-        saved_source = get_cache_gui_section("sdcard_ingest", "source")
+        saved_source = self.own_folder or get_cache_gui_section("sdcard_ingest", "source")
         saved_prefix = get_cache_gui_section("sdcard_ingest", "prefix")
 
         self.source_field = DirectoryFieldQt("Card / source folder", saved_source)
@@ -383,9 +403,12 @@ class ReadSDCardDialog(QDialog):
                 self._trip_recorded_prefix = trip_prefix
                 self._trip_recorded_tz = ((read_trip_ini(trip_root_for_ini) or {})
                                           .get("tz_offset", "") or "").strip()
+        # Own folder: the names stay as they are. These are the user's own
+        # files, often already named their way ("2026 najaar - N9262030.jpg").
         self.prefix_field = LabeledTextFieldQt(
             "Filename prefix",
-            trip_prefix or saved_prefix or _default_year(dest_default), inline=True
+            "" if self.own_folder else
+            (trip_prefix or saved_prefix or _default_year(dest_default)), inline=True
         )
         input_layout.addWidget(self.prefix_field)
         # Says what the files will be called, and flags only the two things
@@ -410,9 +433,10 @@ class ReadSDCardDialog(QDialog):
         self.bucket_checkbox = QCheckBox("Sort into date subfolders (YYYY-MM-DD)")
         # Remembered between runs; defaults ON (date-per-day is the normal layout).
         self.bucket_checkbox.setChecked(get_cache_gui_section("sdcard_ingest", "by_date") != "0")
-        if days_mode or unfiled_mode:
+        if days_mode or unfiled_mode or self.own_folder:
             # A Day — and an unfiled day — IS a YYYY-MM-DD folder, so date-bucketing
-            # is what makes the folder, not an option.
+            # is what makes the folder, not an option. Own-folder mode exists to
+            # make day folders, so the same holds there.
             self.bucket_checkbox.setChecked(True)
             self.bucket_checkbox.setEnabled(False)
         date_row.addWidget(self.bucket_checkbox)
@@ -951,7 +975,7 @@ class ReadSDCardDialog(QDialog):
         QTimer.singleShot(0, taskbar_then_place)
         # Trip mode scans at once: which days a card or dump holds is the first
         # thing you need to see, and the choice is yours to make from there.
-        if self.trip_mode and not self._auto_scanned:
+        if (self.trip_mode or self.own_folder) and not self._auto_scanned:
             self._auto_scanned = True
             src = self.source_field.get_path()
             note = self._whole_drive_note(src)
@@ -1374,7 +1398,8 @@ class ReadSDCardDialog(QDialog):
                        "include_names": (self._survivors or None)
                        if getattr(self, "recull_checkbox", None) is None
                        or self.recull_checkbox.isChecked() else None}
-        self._scan_worker = _SDCardScanWorker(source, self._tz_offset(), preview)
+        self._scan_worker = _SDCardScanWorker(source, self._tz_offset(), preview,
+                                              use_card_cache=not self.own_folder)
         self._scan_worker.moveToThread(self._scan_thread)
         self._scan_thread.started.connect(self._scan_worker.run)
         self._scan_worker.finished.connect(self.on_scan_finished)
@@ -1933,9 +1958,12 @@ class ReadSDCardDialog(QDialog):
             tz_offset = 0.0
 
         # Remember the inputs for next time (usually the same card / trip / layout).
-        update_cache_gui_section("sdcard_ingest", "source", source)
-        update_cache_gui_section("sdcard_ingest", "prefix", prefix)
-        update_cache_gui_section("sdcard_ingest", "by_date", "1" if bucket_by_date else "0")
+        # Not in own-folder mode: the next card read should not start from it,
+        # and the sort-into-days there was forced, not chosen.
+        if not self.own_folder:
+            update_cache_gui_section("sdcard_ingest", "source", source)
+            update_cache_gui_section("sdcard_ingest", "by_date", "1" if bucket_by_date else "0")
+            update_cache_gui_section("sdcard_ingest", "prefix", prefix)
         update_cache_gui_section("sdcard_ingest", "tz_offset", str(tz_offset))
         update_cache_gui_section("sdcard_ingest", "write_sidecars", "1" if write_sidecars else "0")
         update_cache_gui_section("sdcard_ingest", "add_location",
@@ -2014,7 +2042,8 @@ class ReadSDCardDialog(QDialog):
                                          trip_stamp=self._trip_stamp(),
                                          include_names=use_filter,
                                          newer_wins=self.trip_mode,
-                                         on_day_copied=self._ai.add if self._ai else None)
+                                         on_day_copied=self._ai.add if self._ai else None,
+                                         use_card_cache=not self.own_folder)
         self._worker.moveToThread(self._thread)
         self._thread.started.connect(self._worker.run)
         self._worker.progress.connect(self.on_progress)
@@ -2546,3 +2575,18 @@ class ReadSDCardDialog(QDialog):
         dlg.show()
 
 
+
+
+def open_copy_own_folder(main_window, folder: str):
+    """Create Trip's "Copy these pictures into the trip": Read Card or Folder,
+    opened on the user's OWN folder, which it only reads (own-folder mode).
+    The trip it copies into is the active one — the trip just created.
+    Same guard and lifetime as Trips ▸ Read Card or Folder (menuspec)."""
+    if not main_window._try_start_background_op("Read Card or Folder"):
+        return None
+    dlg = ReadSDCardDialog(main_window, None, own_folder=str(folder))
+    main_window._read_sdcard_dlg = dlg  # keep alive while non-modal
+    dlg.finished.connect(lambda *_: (main_window._end_background_op(),
+                                     setattr(main_window, "_read_sdcard_dlg", None)))
+    dlg.show()
+    return dlg

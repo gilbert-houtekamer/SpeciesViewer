@@ -69,6 +69,14 @@ def day_folder_count(folder: Path) -> int:
         return 0
 
 
+def has_entries(folder: Path) -> bool:
+    """True when the folder holds anything at all (stops at the first entry)."""
+    try:
+        return any(True for _ in Path(folder).iterdir())
+    except OSError:
+        return False
+
+
 def _ini_web_names(ini: Path) -> set[str]:
     cp = ConfigParser(interpolation=None)
     try:

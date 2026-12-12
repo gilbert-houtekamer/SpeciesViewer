@@ -586,6 +586,16 @@ class TripCreationDialog(QDialog):
                 self.create_button.setEnabled(False)
                 self.create_button.setText("Created ✓")
                 self.name_panel.setEnabled(False)
+                source = self.name_panel.copy_source()
+                if source is not None:
+                    # "Copy these pictures into the trip": the new trip is now the
+                    # active one. This window runs exec(), so it closes first —
+                    # a window opened behind a modal one can't be clicked.
+                    from PyQt6.QtCore import QTimer
+                    from gui.sdcard_read import open_copy_own_folder
+                    main = self.passed_parent
+                    self.accept()
+                    QTimer.singleShot(0, lambda: open_copy_own_folder(main, source))
         runner = BatchModuleRunner(self, self.passed_parent)
         runner.run(self.menu_spec, on_success=_on_created)
 
