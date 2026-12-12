@@ -34,6 +34,37 @@ one folder per day.
 
 ![Lightroom Classic: the trip "2026 Extramadura" in D:\CurrentPictures\2026, with a folder for each day.](images/qs-164911.jpg)
 
+### How SpeciesViewer expects your folders
+
+SpeciesViewer keeps the pictures of a trip in **one folder per day**, and each day folder is
+named after its date, written as year-month-day: `2026-04-06`. The trip folder is the one
+that holds the day folders:
+
+```
+D:\CurrentPictures\2026\2026 Extramadura\2026-04-06\
+D:\CurrentPictures\2026\2026 Extramadura\2026-04-07\
+```
+
+A day folder may hold RAW files, JPGs or both.
+
+If your folders look different — all pictures of a trip in one folder, or day folders named
+another way, like `06-04-2026` or `2026-04-06 Monfragüe` — SpeciesViewer does not see the
+pictures, and the trip looks empty. You do not need to rearrange anything yourself. In
+*Create Trip*, choose your own folder under *Your pictures*: SpeciesViewer sees that it has
+no day folders and offers **Copy these pictures into the trip…**. Click it, and the trip
+gets a new folder of its own. After *Create Trip*, a window opens that copies your pictures
+into that new folder, sorted into days by the date they were taken. Your own folders stay as
+they are; you make a copy in a new folder that you can safely experiment with.
+
+![Create Trip with a pictures folder that has no day folders: the orange warning says the trip will look empty, with the button to copy the pictures into the trip.](images/qs-create-trip-no-days.png)
+
+**On the Mac:** pictures in the Apple **Photos** app are not in folders that SpeciesViewer
+can read. Export them to a folder first (in Photos: *File ▸ Export ▸ Export Unmodified
+Original…*), then read that folder as above. Also, the first time SpeciesViewer opens your
+Pictures or Documents folder, or an external disk, the Mac asks whether it may: click
+**Allow**. If you clicked *Don't Allow*, the folder looks empty to SpeciesViewer; you can
+change that in *System Settings ▸ Privacy & Security ▸ Files and Folders*.
+
 Now create a **trip** (*Trips ▸ Create Trip…*): the days of a holiday or a guided tour, like
 the "2026 Extramadura" trip in Lightroom. In the example below the trip is called "Spain",
 and its pictures come from `D:\CurrentPictures\2026\2026 Extramadura`. A web address is filled
@@ -101,10 +132,14 @@ You delete with the blue and purple buttons at the top right of the Image Viewer
 never final: the pictures are kept in a trash folder until you empty it, from within
 SpeciesViewer.
 
-## Reading from a card
+## Reading from a card or a folder
 
 You can also read pictures straight from your memory cards, so that you have a clean new copy
-to try things on. Use *Trips ▸ Read Card or Folder…*, as shown below.
+to try things on. Use *Trips ▸ Read Card or Folder…*, as shown below. For a folder of your
+own that is not organised in day folders, use *Copy these pictures into the trip…* in
+*Create Trip* instead (see [How SpeciesViewer expects your folders](#how-speciesviewer-expects-your-folders)):
+it leaves your folder exactly as it is, while a read from a card keeps two small files of
+its own on the card.
 
 ![Read Card or Folder: from the card J:\DCIM into the trip's pictures folder, with the AI looking at the pictures while they are copied.](images/qs-173439.jpg)
 

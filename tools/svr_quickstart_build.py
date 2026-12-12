@@ -9,7 +9,7 @@ linked (relative), never changed. With --site it also puts a copy on the website
 
 The markdown is the small subset the Quick Start uses: # / ## / ### headings,
 paragraphs, "- " lists, "> " notes, ![caption](src) pictures, **bold**, *italic*,
-`code` and [links](url). The reference manual has its own builder
+`code`, ``` blocks (one line each, as written) and [links](url). The reference manual has its own builder
 (svr_manual_build.py); this one stays separate so the two never pull each
 other's files in.
 
@@ -74,8 +74,21 @@ def convert(md: str) -> tuple[str, str, list[tuple[str, str]], str]:
             out.append(f'<aside class="note">{inline(" ".join(note))}</aside>')
             note.clear()
 
+    code: list[str] | None = None       # lines of an open ``` block, kept as they are
+
     for line in md.splitlines():
         s = line.strip()
+        if code is not None:
+            if s.startswith("```"):
+                out.append(f"<pre>{html.escape(chr(10).join(code))}</pre>")
+                code = None
+            else:
+                code.append(line)
+            continue
+        if s.startswith("```"):
+            flush()
+            code = []
+            continue
         if not s:
             flush()
             continue
@@ -140,6 +153,8 @@ figcaption { color:var(--muted); font-size:.92rem; margin-top:8px; }
 .note { background:#FFF3C4; border-left:4px solid #E0B000; padding:8px 14px;
         margin:16px 0; font-size:.95rem; border-radius:4px; }
 code { font-size:.9em; background:var(--card); padding:1px 4px; border-radius:3px; }
+pre { font-size:.9em; background:var(--card); border:1px solid var(--line); border-radius:6px;
+      padding:10px 14px; overflow-x:auto; line-height:1.5; }
 a { color:var(--accent); }
 @media print {
   body { background:#fff; font-size:11pt; }
