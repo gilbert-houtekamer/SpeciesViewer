@@ -55,7 +55,8 @@ def test_every_module_imports():
 def test_version_is_sane():
     from utils.version import APP_NAME, __version__
     assert APP_NAME == "SpeciesViewer"
-    assert re.fullmatch(r"\d+\.\d+\.\d+(\.dev)?", __version__), __version__
+    # 0.6.4 · 0.6.4.dev · 0.6.4b1 (a beta for first users)
+    assert re.fullmatch(r"\d+\.\d+\.\d+(\.dev|b\d+)?", __version__), __version__
 
 
 @pytest.mark.parametrize("name", ["LICENSE", "NOTICE.md", "README.md"])
