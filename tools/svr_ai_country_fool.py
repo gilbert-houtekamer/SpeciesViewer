@@ -131,7 +131,7 @@ def main(argv=None):
     for title, species, regions in TESTS:
         regions = regions + [""]
         head = "".join(f"<th>{COUNTRY[r]}</th>" for r in regions)
-        body.append(f"<h2>{title}</h2><table><tr><th>Picture</th>{head}</tr>")
+        body.append(f"<h2>{title}</h2><div class='wrap'><table><tr><th>Picture</th>{head}</tr>")
         for sci, country, label in species:
             right = sci
             hits = {r: 0 for r in regions}
@@ -153,15 +153,19 @@ def main(argv=None):
                     f"{'' if box else ' — no animal found: whole picture'}</small></div></td>"
                     + "".join(cells) + "</tr>")
             summary.append((title, label, len(pics), hits))
-        body.append("</table>")
+        body.append("</table></div>")
     cache.close()
     rows_s = "".join(
         f"<tr><td>{html.escape(lb)}</td><td>{n}</td>"
         + "".join(f"<td>{COUNTRY[r]}: {h} of {n}</td>" for r, h in hits.items()) + "</tr>"
         for _t, lb, n, hits in summary)
     page = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
-<title>Can you fool the AI with the wrong country?</title><style>
-body{{font-family:system-ui,sans-serif;margin:24px;max-width:1500px}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can you fool the AI with the wrong country?</title>
+<meta name="claude:search" content="An experiment report: photos of giraffes and wrens named by a species-recognition AI as if taken in different countries. A table per animal shows the cropped picture and the AI's top three names per country, right names in green and wrong ones in red, with a short summary of findings.">
+<style>
+body{{font-family:system-ui,sans-serif;margin:24px;max-width:1500px;background:#fff;color:#111}}
+.wrap{{overflow-x:auto}}
 table{{border-collapse:collapse;margin-bottom:28px}}
 td,th{{border:1px solid #ccc;padding:6px 8px;vertical-align:top;font-size:13px}}
 th{{background:#f0f0f0}} td.pic img{{display:block;max-width:240px}}
