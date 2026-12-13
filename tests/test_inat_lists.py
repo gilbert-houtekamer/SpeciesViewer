@@ -99,3 +99,50 @@ def test_country_pack_round_trip_keeps_newer_lists(tmp_path, monkeypatch):
     assert res["kept"] == ["species_lists/inat_MG_reptiles.json"]
     assert json.loads((lists2 / "inat_MG_reptiles.json").read_text())["fetched"] == 2000
     assert json.loads((lists2 / "inat_places.json").read_text()) == {"MG": 7783}
+
+
+def _places(lists, data):
+    (lists / "inat_places.json").write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_a_place_saved_before_the_exact_name_rule_is_looked_up_again(tmp_path, monkeypatch):
+    """GH 2026-12-13: the US place saved before 2026-12-10 was the US Virgin
+    Islands; the saved place is checked once, and its lists fetched again."""
+    lists, _ = _sandbox(tmp_path, monkeypatch)
+    monkeypatch.setattr(inat_lists, "_looked", set())
+    _places(lists, {"US": 10319})
+    (lists / "inat_US_mammals.json").write_text(json.dumps(
+        {"fetched": time.time(), "place": 10319, "species": {"Ovis aries": [20, "Sheep"]}}))
+    calls = []
+
+    def fake(url, timeout=60):
+        calls.append(url)
+        if "autocomplete" in url:
+            return {"results": [{"id": 10319, "name": "United States Virgin Islands",
+                                 "admin_level": 0},
+                                {"id": 1, "name": "United States", "admin_level": 0}]}
+        return {"total_results": 1, "results": [
+            {"count": 900, "taxon": {"name": "Odocoileus virginianus",
+                                     "preferred_common_name": "White-tailed Deer"}}]}
+    monkeypatch.setattr(inat_lists, "_fetch", fake)
+    assert inat_lists.species("US", "mammals") == {"odocoileus virginianus"}
+    saved = json.loads((lists / "inat_places.json").read_text())
+    assert saved["US"] == 1 and saved["_checked"] == ["US"]
+    n = len(calls)
+    monkeypatch.setattr(inat_lists, "_memo", {})
+    inat_lists.species("US", "mammals")            # checked now: no more calls
+    assert len(calls) == n
+
+
+def test_offline_a_saved_place_and_list_stay(tmp_path, monkeypatch):
+    lists, _ = _sandbox(tmp_path, monkeypatch)
+    monkeypatch.setattr(inat_lists, "_looked", set())
+    _places(lists, {"US": 10319})
+    (lists / "inat_US_mammals.json").write_text(json.dumps(
+        {"fetched": time.time(), "place": 10319, "species": {"Ovis aries": [20, "Sheep"]}}))
+
+    def offline(*a, **k):
+        raise OSError("offline")
+    monkeypatch.setattr(inat_lists, "_fetch", offline)
+    assert inat_lists.species("US", "mammals") == {"ovis aries"}
+    assert json.loads((lists / "inat_places.json").read_text()) == {"US": 10319}

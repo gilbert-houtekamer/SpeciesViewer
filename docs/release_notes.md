@@ -12,6 +12,10 @@
   country's list fits, the AI names the animal from everything it knows. It now
   also does so when the list's best name is a different kind of animal that it
   is in fact far less sure of: a bird for a mammal.
+- **The AI's US lists are really from the United States.** A US list fetched
+  before 0.6.3 could still come from the US Virgin Islands, even after fetching
+  it again. SpeciesViewer now checks the place once and fetches those lists
+  again by itself.
 - **Folders that are not sorted by day.** When the folder you choose in
   **Trips ▸ Create Trip…** has no day folders, SpeciesViewer offers **Copy these
   pictures into the trip…**: they are copied into one folder per day. Your own

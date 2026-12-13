@@ -7,7 +7,8 @@ mammals or dragonflies, fetched once and kept in app-data `species_lists/` so a
 trip without internet still has them:
   species_lists/inat_<CC>_<group>.json  {"fetched": time, "place": id,
                                          "species": {name: [observations, English name]}}
-  species_lists/inat_places.json        {CC: iNaturalist place id}
+  species_lists/inat_places.json        {CC: iNaturalist place id,
+                                         "_checked": [CC looked up by the exact name]}
 The groups follow the ones of waarneming.nl / observation.org (GROUPS). Only
 api.inaturalist.org is asked (no key; at most one call a second, as they ask).
 
@@ -62,6 +63,7 @@ _lock = threading.Lock()
 _net_lock = threading.Lock()
 _memo: dict = {}
 _last_call = 0.0
+_looked: set = set()            # places looked up again this run (Fetch lists now)
 
 
 def folder() -> Path:
@@ -98,13 +100,36 @@ def _write(path: Path, data) -> None:
     tmp.replace(path)
 
 
-def place_id(region: str) -> int | None:
+def place_id(region: str, fresh: bool = False) -> int | None:
     """iNaturalist's place for a country (ISO code): saved, else looked up by
-    the country's English name (the place of admin level 0 with that name)."""
+    the country's English name (the place of admin level 0 with that name).
+    A place saved before the exact-name rule ("_checked" lists the ones after
+    it) is looked up once more, and so is any with `fresh` (Fetch lists now):
+    a US place saved before 2026-12-10 was the US Virgin Islands (GH
+    2026-12-13). Offline, the saved place stays."""
     path = folder() / "inat_places.json"
     places = _read(path) or {}
-    if region in places:
-        return places[region]
+    checked = set(places.get("_checked") or [])
+    if region in places and region in checked and (not fresh or region in _looked):
+        return places[region]               # fresh: once per run, not once per group
+    try:
+        found = _look_up(region)
+        _looked.add(region)
+    except Exception as e:                      # offline: what was saved
+        logger.info(f"iNaturalist: place of {region} not looked up ({e})")
+        return places.get(region)
+    if found is None:
+        return places.get(region)
+    if region in places and places[region] != found:
+        logger.info(f"iNaturalist: the place of {region} was {places[region]}, "
+                    f"now {found} — its lists are fetched again")
+    places[region] = found
+    places["_checked"] = sorted(checked | {region})
+    _write(path, places)
+    return found
+
+
+def _look_up(region: str) -> int | None:
     from engine.countries import country_name
     name = country_name(region, "en")
     if not name or name.upper() == region:
@@ -113,14 +138,21 @@ def place_id(region: str) -> int | None:
     found = [p for p in _fetch(f"{API}/places/autocomplete?{q}").get("results") or []
              if p.get("admin_level") == 0]
     # The exact name first: "United States" also finds "United States Minor
-    # Outlying Islands", and iNaturalist may list that one first.
+    # Outlying Islands" and the Virgin Islands, and iNaturalist may list those first.
     exact = [p for p in found if (p.get("name") or "").strip().lower() == name.lower()]
     found = exact or found
-    if not found:
-        return None
-    places[region] = int(found[0]["id"])
-    _write(path, places)
-    return places[region]
+    return int(found[0]["id"]) if found else None
+
+
+def _place_ok(region: str, saved_place) -> bool:
+    """Is a saved list's place still the country's place? A place not checked
+    yet is looked up (once per country)."""
+    places = _read(folder() / "inat_places.json") or {}
+    if region not in places:
+        return True                             # nothing to compare with
+    if region not in set(places.get("_checked") or []):
+        return place_id(region) == saved_place
+    return places[region] == saved_place
 
 
 def _species_counts(place: int, group: str, progress=None) -> dict:
@@ -156,10 +188,11 @@ def fetch(region: str, group: str, progress=None, force: bool = False) -> dict |
     region = (region or "").strip().upper()
     path = folder() / f"inat_{region}_{group}.json"
     saved = _read(path)
-    if saved and not force and time.time() - float(saved.get("fetched", 0)) < REFRESH_S:
+    if (saved and not force and time.time() - float(saved.get("fetched", 0)) < REFRESH_S
+            and _place_ok(region, saved.get("place"))):
         return saved["species"]
     try:
-        place = place_id(region)
+        place = place_id(region, fresh=force)
         if place is None:
             return saved["species"] if saved else None
         species = _species_counts(place, group, progress)
