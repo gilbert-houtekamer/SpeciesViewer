@@ -777,7 +777,8 @@ def _partner_dates(undated, buckets: dict[str, str], dated_keys) -> dict[str, st
 
 
 def _build_buckets(files, tz_offset_hours, cache: "_CardCache | None", log,
-                    include_dates=None, should_cancel=None) -> dict[str, str]:
+                    include_dates=None, should_cancel=None,
+                    trust_file_dates=True) -> dict[str, str]:
     """{normalised path: 'YYYY-MM-DD'} for all files.
 
     Dates come from the card cache where available; only cache-miss files go
@@ -792,7 +793,10 @@ def _build_buckets(files, tz_offset_hours, cache: "_CardCache | None", log,
     from mtime alone and skipped from the exiftool batch entirely: it was going
     to be filtered out downstream regardless, so reading its real date would
     only have confirmed the exclusion. A file within that margin still goes
-    through exiftool, so a real boundary case is never resolved by mtime."""
+    through exiftool, so a real boundary case is never resolved by mtime.
+
+    trust_file_dates=False switches that shortcut off: every cache-miss file
+    gets its real EXIF date. For a folder on a disk (see scan_days)."""
     offset = timedelta(hours=tz_offset_hours or 0)
     buckets:   dict[str, str]      = {}
     need_exif: list[Path]          = []
@@ -816,7 +820,7 @@ def _build_buckets(files, tz_offset_hours, cache: "_CardCache | None", log,
         if entry and (date_str := entry.get("capture_date")):
             buckets[_norm(f)] = date_str
             continue
-        if near_dates is not None and _file_date_is_capture_date(f):
+        if near_dates is not None and trust_file_dates and _file_date_is_capture_date(f):
             try:
                 mtime_day = (datetime.fromtimestamp(f.stat().st_mtime) + offset) \
                     .strftime("%Y-%m-%d")
@@ -908,7 +912,7 @@ def pictures_on_disk_by_day(dest):
 
 
 def scan_days(source, tz_offset_hours=0.0, use_card_cache=True, logger=None,
-              files_by_day=None, should_cancel=None):
+              files_by_day=None, should_cancel=None, trust_file_dates=True):
     """Group the card's pictures by capture day WITHOUT copying anything — a
     preview for the day-picker. For a camera original (RAW, video) the file
     system mtime stands in for the capture date: cheap, already known from the
@@ -928,7 +932,14 @@ def scan_days(source, tz_offset_hours=0.0, use_card_cache=True, logger=None,
 
     `files_by_day`, when a dict is passed, is filled with {date_str: [Path, …]}
     — the same grouping, for a caller that wants to look at the files
-    themselves (preview_read). `should_cancel()` True stops it: ScanStopped."""
+    themselves (preview_read). `should_cancel()` True stops it: ScanStopped.
+
+    trust_file_dates=False: date EVERY picture by its capture time, RAWs too.
+    For a folder on a disk rather than a card. There the file date is when the
+    file was last changed or copied, not when it was shot: Canon DPP writes
+    its edits INTO the CR2, and a copy tool may not keep dates. A user's
+    2016 trip folder (2026-12-13) showed its CR2s on the days they were
+    edited, "outside the trip", and the trip's own days nearly empty."""
     from collections import Counter
     log = logger or logging.getLogger("speciesviewer")
     source = Path(source)
@@ -949,8 +960,8 @@ def scan_days(source, tz_offset_hours=0.0, use_card_cache=True, logger=None,
     for f in files:
         entry = cache.get(f) if cache else None
         date_str = entry.get("capture_date") if entry else None
-        if not date_str and not _file_date_is_capture_date(f):
-            need_exif.append(f)        # maybe exported later: file date lies
+        if not date_str and not (trust_file_dates and _file_date_is_capture_date(f)):
+            need_exif.append(f)        # maybe exported/edited later: file date lies
             continue
         if not date_str:
             try:
@@ -961,8 +972,8 @@ def scan_days(source, tz_offset_hours=0.0, use_card_cache=True, logger=None,
                 date_str = (dt + offset).strftime("%Y-%m-%d")
         buckets[_norm(f)] = date_str
     if need_exif:
-        log.info(f"Reading the capture date of {len(need_exif)} JPG/HEIC/other "
-                 f"picture(s) — their file date may be the day they were exported.")
+        log.info(f"Reading the capture date of {len(need_exif)} picture(s) — "
+                 f"their file date may be the day they were exported or edited.")
         dt_map = _read_capture_datetimes(need_exif, log, should_cancel=should_cancel)
         if should_cancel and should_cancel():
             raise ScanStopped()
@@ -991,8 +1002,9 @@ def scan_days(source, tz_offset_hours=0.0, use_card_cache=True, logger=None,
     if files_by_day is not None:
         for f in files:
             files_by_day.setdefault(buckets.get(_norm(f), UNKNOWN_DATE_DIR), []).append(f)
-    log.info(f"Scanned {total} picture(s) across {len(days)} day(s) on the card "
-             f"(RAW and video by file date, other pictures by capture date).")
+    log.info(f"Scanned {total} picture(s) across {len(days)} day(s) "
+             + ("on the card (RAW and video by file date, other pictures by "
+                "capture date)." if trust_file_dates else "(all by capture date)."))
     return days, total, ignored
 
 
@@ -1422,7 +1434,7 @@ def card_history(source) -> list[dict]:
 def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0,
               skip_if_on_disk=True, write_sidecars=True, use_card_cache=True,
               include_dates=None, include_names=None, trip_stamp=None,
-              newer_wins=False,
+              newer_wins=False, trust_file_dates=True,
               logger=None, progress=None, should_cancel=None, on_day_copied=None):
     """Copy picture files from `source` (recursively) into `dest`.
 
@@ -1460,6 +1472,9 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
                         A camera's own JPG is never replaced: it does not change
                         once shot, so a different one with the same name is a
                         different picture (a counter that wrapped).
+    trust_file_dates  - True (a card): a RAW's file date may stand in for its
+                        capture date. False (a folder on a disk): every picture
+                        is dated from its EXIF. See scan_days.
     trip_stamp        - optional {"trip_id":…, "trip":…} recorded ON THE CARD
                         with this read, so the card can later say which trip it
                         was read into and when. See _CardCache.record_read.
@@ -1505,7 +1520,7 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
     if bucket_by_date or include_dates is not None or include_names:
         buckets, cached_dates_for_new = _build_buckets(
             files, tz_offset_hours, cache, log, include_dates=include_dates,
-            should_cancel=should_cancel)
+            should_cancel=should_cancel, trust_file_dates=trust_file_dates)
     else:
         buckets = {}
         cached_dates_for_new = {}

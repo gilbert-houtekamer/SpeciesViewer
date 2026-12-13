@@ -91,6 +91,8 @@ class _SDCardCopyWorker(QObject):
                  use_card_cache=True):
         super().__init__()
         self._use_card_cache = use_card_cache   # False: write nothing into the source
+        # The same switch says "a folder on a disk, not a card": there a RAW's
+        # file date is not its capture date (see scan_days).
         self._on_day_copied = on_day_copied     # the AI (gui.card_ai), or None
         self._newer_wins = newer_wins
         self._source = source
@@ -118,6 +120,7 @@ class _SDCardCopyWorker(QObject):
                 include_names=self._include_names,
                 newer_wins=self._newer_wins,
                 use_card_cache=self._use_card_cache,
+                trust_file_dates=self._use_card_cache,
                 on_day_copied=self._on_day_copied,
                 progress=lambda done, total, name: self.progress.emit(done, total, name),
                 should_cancel=lambda: self._cancel,
@@ -157,6 +160,7 @@ class _SDCardScanWorker(QObject):
             days, total, ignored = scan_days(self._source,
                                              tz_offset_hours=self._tz_offset_hours,
                                              use_card_cache=self._use_card_cache,
+                                             trust_file_dates=self._use_card_cache,
                                              files_by_day=by_day,
                                              should_cancel=lambda: self.stopped)
             if self._preview:

@@ -90,3 +90,56 @@ def test_own_folder_scan_leaves_nothing_behind(tmp_path):
     before = sorted(x.name for x in src.iterdir())
     scan_days(str(src), use_card_cache=False)
     assert sorted(x.name for x in src.iterdir()) == before
+
+
+# ── Dates in your own folder: the capture date, never the file date ───────────
+# A RAW on a disk carries the date it was last changed (Canon DPP writes its
+# edits into the CR2) or copied, not the day it was shot. A 2016 trip folder
+# showed its CR2s on the days they were edited, and ticking the trip's days
+# copied none of them (2026-12-13).
+
+def _edited_raws(tmp_path, monkeypatch, n=3):
+    import os
+    from datetime import datetime
+    import batch.sv0ReadSDCard as card
+    src = tmp_path / "2016_03_20"
+    src.mkdir()
+    edited = datetime(2026, 4, 1, 12, 0).timestamp()
+    files = []
+    for i in range(n):
+        f = src / f"IMG_{i:04d}.CR2"
+        f.write_bytes(b"raw" + bytes([i]))
+        os.utime(f, (edited, edited))
+        files.append(f)
+    shot = datetime(2016, 3, 20, 12, 35)
+    monkeypatch.setattr(card, "_read_capture_datetimes",
+                        lambda fs, *a, **k: {card._norm(f): shot for f in fs})
+    return src
+
+
+def test_own_folder_dates_raws_by_capture_time(tmp_path, monkeypatch):
+    from batch.sv0ReadSDCard import scan_days
+    src = _edited_raws(tmp_path, monkeypatch)
+    days, total, _ = scan_days(str(src), use_card_cache=False, trust_file_dates=False)
+    assert days == [("2016-03-20", 3)] and total == 3
+
+
+def test_card_keeps_the_file_date_shortcut(tmp_path, monkeypatch):
+    """On a card the camera set the file date: no EXIF read needed."""
+    from batch.sv0ReadSDCard import scan_days
+    src = _edited_raws(tmp_path, monkeypatch)
+    days, _, _ = scan_days(str(src), use_card_cache=False)
+    assert days == [("2026-04-01", 3)]
+
+
+def test_own_folder_copy_takes_the_ticked_day(tmp_path, monkeypatch):
+    from batch.sv0ReadSDCard import copy_card
+    src = _edited_raws(tmp_path, monkeypatch)
+    dest = tmp_path / "trip"
+    summary = copy_card(str(src), str(dest), bucket_by_date=True, write_sidecars=False,
+                        use_card_cache=False, trust_file_dates=False,
+                        include_dates={"2016-03-20"})
+    assert summary["copied"] == 3
+    assert len(list((dest / "2016-03-20").glob("*.CR2"))) == 3
+    assert sorted(x.name for x in src.iterdir()) == ["IMG_0000.CR2", "IMG_0001.CR2",
+                                                    "IMG_0002.CR2"]
