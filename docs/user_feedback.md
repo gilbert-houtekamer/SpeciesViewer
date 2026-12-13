@@ -1,0 +1,143 @@
+# User feedback, bugs and suggestions
+
+A log of what outside users report: what they said, what we answered, what we
+found, and what is still open. One section per conversation, newest first.
+Features that come out of this move to the backlog (`SpeciesViewer_Backlog.html`);
+fixed bugs are recorded with their commit.
+
+Status tags: **OPEN** · **ASKED** (waiting for the user) · **ANALYSING** ·
+**FIXED** (commit) · **DECIDED** (no change, with reason)
+
+---
+
+## Paul de Heij — 0.6.4 beta 1 (email, December 2026)
+
+Windows, Canon shooter (5D Mark IV, 6D, 7D Mark II → R7, R5 Mark II).
+Does **not** use DxO PhotoLab. Keeps RAWs on fast internal SSDs, in year
+folders with day folders named `2016_03_17` (underscores).
+
+He managed to create a trip from recent pictures. Our reply went out; his
+answer to our questions has not come back yet.
+
+### Samples received
+
+Five files in `D:\code\camerafiles\Canon`, one per body:
+`EOS 5D Mark IV_000056.CR2`, `EOS 6D8652.CR2`, `EOS 7D Mark II_3590.CR2`,
+`EOS R5m2_093357.CR3`, `EOS R7_090488.CR3`.
+
+**Autofocus data: yes, all five, and better than Nikon.** Canon writes the
+exact AF areas (`AFImageWidth/Height`, `AFAreaX/YPositions` from the frame
+centre, `AFAreaWidths/Heights`) and a bitmask `AFPointsInFocus`. Measured on
+the embedded previews (scratch experiment, not in the app yet):
+
+| Body | AF mode | Areas | In focus | Sharpness in box ÷ whole frame |
+|---|--:|--:|---|--:|
+| 5D Mark IV | 2 | 61 | 1 point, centre (landscape) | 3.8× |
+| 6D | 2 | 11 | centre point | 3.1× |
+| 7D Mark II | 4 (zone) | 65 | 2 points, right, on the geese | 1.2× |
+| R5 Mark II | 9 | 1 (tracking) | the tracked area | 17× |
+| R7 | 22 | 1 (tracking) | on the macaw | 5.4× |
+
+Position is exact (like OM System), not a grid estimate (like Nikon).
+**Built 2026-12-13** (not committed): `engine/af_point.py` reads Canon CR2/CR3;
+the Sharpness tab draws the box (other in-focus points dashed).
+**Vertical axis: Y positive is UP** (box centre = `W/2 + X`, `H/2 − Y`, then
+turned upright like the other makes). Paul's in-focus points all sit near the
+centre row, so it was settled on four off-centre corpus files
+(`camerafiles/Canon/EOS_R5`, `EOS_R5_Mark_II`, `EOS_R7`). With Y up, the box
+lands on the in-focus tomato, the flower's centre and the lemon; with Y down,
+on blur. The vertical R5 II portrait (eye AF, mode 13) lands on the eye.
+Not yet seen: whether a Canon mirrorless records "subject found"
+(OM System's `AISubjectTrackingMode`); AF modes 9/13/22 are the tracking
+and eye modes.
+
+### Bugs
+
+1. **CR2 not recognised?** — **FIXED, awaiting your test** (not committed)
+   He reports SV recognises CR3 but not his older CR2.
+   Tested 2026-12-13 on his five samples with `tools/svr_camera_checklist.py`:
+   all five (3 × CR2, 2 × CR3) pass every column: date, sidecar, focus
+   distance, preview, full decode. `.cr2` is in the RAW table. **The format is
+   fine.**
+   **The real cause is the date, not the format.** When the copy groups
+   pictures into days (`sv0ReadSDCard.scan_days` / `_build_buckets`), a RAW is
+   dated by its **file date** (last modified), on the assumption that the
+   camera set it. True on a card, not on a disk: the five samples all landed
+   on 2026-12-13, the day they were copied, instead of 2016–2026. On Paul's
+   disk a CR2 that was edited later (Canon DPP writes its recipe *into* the
+   CR2) or copied by a tool that does not keep dates gets the date of that
+   change. Hence: the March CR2s appear on other days, "outside the trip",
+   and only the JPGs (dated from their EXIF) stay on their real day.
+   And when he ticks a March day, `_build_buckets` skips a RAW whose file date
+   is far from that day without reading its EXIF, so it is never copied.
+   Fix (2026-12-13): "Copy these pictures into the trip" (own-folder mode)
+   now reads the real capture date of every picture, RAWs too
+   (`trust_file_dates=False` in `scan_days` / `copy_card`); a memory card
+   keeps the fast file-date shortcut. On the five samples: before, all on
+   2026-12-13; after, 2016-03-20, 2016-10-08, 2017-10-13, 2026-08-31 (2×), and
+   ticking two days copied exactly those two pictures.
+   To ask Paul: the "Date modified" of a CR2 in `2016_03_20`, and whether he
+   edits in DPP. (The 6D sample is from 2016-03-20, his Costa Rica trip.)
+   His wider concern is real: new bodies bring new RAW variants (his R7 was
+   only readable in Canon DPP for weeks). SV depends on ExifTool and the
+   embedded preview here; when a format is unknown the app must *say so*,
+   never silently skip it.
+
+2. **66 pictures in the folder, SV finds 64** — **ASKED**
+   Oostvaardersplassen day, early 2026. He checked: no corrupt files.
+   Suspect: two files of a type SV leaves out (another extension, a video,
+   a `.hif`). Asked him to share the folder (or a listing of it).
+   Whatever the cause, the count of files left behind, and why, must be
+   visible to the user.
+
+3. **Costa Rica 2016: wrong days, and days outside the trip** — **PARTLY FIXED** (dates: see 1)
+   Create Trip with 2016-03-17 … 2016-03-30, pictures folder
+   `D:\Photos RAW\2016` (the whole year). Then "Copy these pictures into the
+   trip". The copy dialog offered only two days inside the range, plus dozens
+   of days outside it (e.g. 2016-04-01, 85 files) that "do not exist".
+   What the screenshots show:
+   - His day folders are named `2016_03_17` (underscores), and the chosen
+     folder is the **year** folder, so SV saw no `YYYY-MM-DD` day folders and
+     showed "This folder has no day folders".
+   - The copy then groups every picture in the **whole year** by capture
+     date. "2016-04-01" is a date SV computed, not a folder name; his folder
+     is called `2016_04_01`. So those days probably *do* exist, but only under
+     his own naming, and they lie outside the trip's dates.
+   - Only two days inside the range: those were the only March folders with
+     JPGs; the others hold only CR2s. This ties to bug 1.
+   With the date fix the days are now the real shooting days. Still to decide:
+   - The copy should honour the trip's start and end date, or at least
+     preselect only the days inside the range.
+   - Recognise `YYYY_MM_DD` (and maybe `YYYYMMDD`) day folders? Earlier
+     decision (2026-12-12) was "not now — the folder name is the day's
+     identity; copy is the route". Paul is the second user with his own
+     folder scheme; worth revisiting.
+   - The red "web address is already used" warning was solved by the
+     "Use 'Costa Rica 2016'" button, which works as intended.
+
+### Suggestions
+
+4. **Do not require a copy of every RAW** — **ASKED**
+   His working disks are expensive internal SSDs; copying every RAW would
+   force him to cull much harder up front. We asked about his process: what
+   he does from the card, what on the computer, and where he keeps
+   the sidecars.
+   Option to think about: a trip that reads the pictures *in place* (his own
+   folder, read-only), instead of copying them.
+
+5. **Works without DxO PhotoLab** — **ASKED**
+   He does not use PhotoLab. We asked what he uses to make his JPGs today.
+   SV's own Create JPG is basic (no sharpening or noise reduction). Every
+   path that assumes PhotoLab should have a clear non-PhotoLab route.
+
+6. **Crop in other aspect ratios** — **OPEN** (easy)
+   Today the crop keeps the camera's ratio (3:2 Canon/Nikon, 4:3 Olympus).
+   He wants free choices: 16:9, 3:2, 1:1, 2:3 …
+
+7. **Resize on the short side, to any size** — **ASKED**
+   Create JPG only resizes on the long side. He almost always wants the short
+   side (2160 px for 4K TV slideshows and desktop backgrounds: 3840×2160,
+   3240×2160, 2160×2160, 1440×2160); long side only for panoramas.
+   "Not only in multiples of 100" — we asked whether that is an existing
+   limit in SV or a wish. We also asked what he means by long/short axis
+   (answer above: long/short *side* of the picture).
