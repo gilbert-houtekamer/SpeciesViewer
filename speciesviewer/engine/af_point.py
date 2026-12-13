@@ -1,4 +1,4 @@
-"""AF point — where the camera says it focused (OM System ORF, Nikon NEF).
+"""AF point — where the camera says it focused (OM System ORF, Nikon NEF, Canon CR2/CR3).
 
 ONE JOB: read the camera's selected AF point and its subject-detection state for
 a batch of pictures, as a box in fractions of the UPRIGHT frame. Read-only.
@@ -15,6 +15,13 @@ INVARIANT: a picture without a usable AF record gets None — never a guess.
     pictures per named point, 2026-11-22) — so the position is an ESTIMATE
     (`estimated`), and the true spacing is probably a little wider. The D90's
     11 named points were too noisy to place; it is left out.
+  - Canon CR2 / CR3: the EXACT areas — `AFAreaX/YPositions` in pixels from
+    the frame centre, `AFAreaWidths/Heights`, on an `AFImageWidth/Height`
+    frame — and `AFPointsInFocus`, which exiftool turns into the point
+    numbers ("33,34") from Canon's bitmask. Y points UP:
+    measured 2026-12-13 on off-centre R5 / R5 II / R7 files, where Y-up lands
+    on the sharp subject and Y-down on blur. DSLRs list every point of their
+    grid; the mirrorless bodies list one area that follows the subject.
 
 Shown, not counted: in the OM-1 pictures the AF point often sits on a twig or
 in the sky beside the bird, so it is drawn for you to judge, while the score
@@ -65,6 +72,43 @@ def nikon_box(model: str, name: str):
     return (x - dx * 0.45, y - dy * 0.45, x + dx * 0.45, y + dy * 0.45)
 
 
+def _ints(v) -> list[int]:
+    try:
+        return [int(float(x)) for x in str(v if v is not None else "").split()]
+    except ValueError:
+        return []
+
+
+def canon_boxes(row: dict) -> list:
+    """The in-focus AF areas of a Canon row as boxes (sensor frame, fractions),
+    in the camera's order; [] when the file has no usable AF record. Falls back
+    to the SELECTED points when none is marked in focus, but not when that is
+    the whole grid (the 7D Mark II in zone mode lists all 65): no answer."""
+    try:
+        W, H = int(row.get("AFImageWidth") or 0), int(row.get("AFImageHeight") or 0)
+    except (TypeError, ValueError):
+        return []
+    xs, ys = _ints(row.get("AFAreaXPositions")), _ints(row.get("AFAreaYPositions"))
+    ws, hs = _ints(row.get("AFAreaWidths")), _ints(row.get("AFAreaHeights"))
+    if not (W and H and xs and len(xs) == len(ys) == len(ws) == len(hs)):
+        return []
+    usable = [i for i in range(len(xs)) if ws[i] > 0 and hs[i] > 0]
+    points = []
+    for tag in ("AFPointsInFocus", "AFPointsSelected"):
+        v = row.get(tag)                       # point 0 comes as the number 0
+        listed = [int(n) for n in re.findall(r"\d+", "" if v is None else str(v))]
+        points = [i for i in listed if i in usable]
+        if points and not (tag == "AFPointsSelected" and len(points) == len(usable) > 1):
+            break
+        points = []
+    out = []
+    for i in points:
+        cx, cy = W / 2 + xs[i], H / 2 - ys[i]          # Y points up
+        out.append((max(0.0, (cx - ws[i] / 2) / W), max(0.0, (cy - hs[i] / 2) / H),
+                    min(1.0, (cx + ws[i] / 2) / W), min(1.0, (cy + hs[i] / 2) / H)))
+    return out
+
+
 def _key(p) -> str:
     return os.path.normcase(os.path.normpath(str(p)))
 
@@ -90,6 +134,10 @@ def parse_info(row: dict) -> dict:
         return {"box": _upright(box, orient) if box else None, "found": None,
                 "in_focus": focus, "name": name if box else "", "estimated": True,
                 "model": model}
+    if model.startswith("Canon"):
+        boxes = [_upright(b, orient) for b in canon_boxes(row)]
+        return {"box": boxes[0] if boxes else None, "found": None,
+                "in_focus": boxes[1:], "name": "", "estimated": False, "model": model}
     box, found = parse(row)
     return {"box": box, "found": found, "in_focus": [], "name": "", "estimated": False,
             "model": model}
@@ -117,18 +165,25 @@ def parse(row: dict):
     return box, (("Object Found" in track) if track else None)
 
 
+_AF_RAWS = (".orf", ".nef", ".cr2", ".cr3")
+
+
 def read(paths) -> dict[str, dict]:
-    """{normalised path: parse_info(...)} for the ORFs and NEFs among `paths`,
+    """{normalised path: parse_info(...)} for the ORFs, NEFs and CR2/CR3s among `paths`,
     in ONE batched exiftool run. Other files are left out."""
     from engine.exif_writer import run_exiftool_files_parallel
-    raws = [Path(p) for p in paths if str(p).lower().endswith((".orf", ".nef"))]
+    raws = [Path(p) for p in paths if str(p).lower().endswith(_AF_RAWS)]
     if not raws:
         return {}
     out = {}
     res = run_exiftool_files_parallel(
         ["-j", "-Model", "-AFAreas", "-AFPointSelected", "-AISubjectTrackingMode",
          "-PrimaryAFPoint", "-AFPointsInFocus", "-Orientation#", "-ImageWidth#",
-         "-ImageHeight#"], raws)
+         "-ImageHeight#",
+         # Canon: the numbers, not exiftool's words (# = as stored)
+         "-AFImageWidth#", "-AFImageHeight#", "-AFAreaXPositions#",
+         "-AFAreaYPositions#", "-AFAreaWidths#", "-AFAreaHeights#",
+         "-AFPointsSelected"], raws)
     for cp in res:
         try:
             rows = json.loads(cp.stdout or "[]")

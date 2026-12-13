@@ -29,3 +29,50 @@ def test_parse_info_nikon_and_om():
                         "AISubjectTrackingMode": "Birds; Object Found", "Orientation": 1})
     assert not om["estimated"] and om["found"] is True
     assert om["box"][0] == pytest.approx(0.43)
+
+
+# ── Canon: exact areas from the frame centre, Y pointing UP ─────────────────
+
+def _canon(**kw):
+    row = {"Model": "Canon EOS 6D", "Orientation": 1,
+           "AFImageWidth": 1000, "AFImageHeight": 800,
+           # point 0 centre, point 1 up and right, point 2 down and left
+           "AFAreaXPositions": "0 200 -200", "AFAreaYPositions": "0 100 -100",
+           "AFAreaWidths": "100 100 100", "AFAreaHeights": "80 80 80",
+           "AFPointsInFocus": "1", "AFPointsSelected": "0,1,2"}
+    row.update(kw)
+    return row
+
+
+def test_canon_point_above_centre_is_drawn_above_centre():
+    info = ap.parse_info(_canon())
+    assert info["box"] == pytest.approx((0.65, 0.325, 0.75, 0.425))
+    assert info["in_focus"] == [] and not info["estimated"]
+
+
+def test_canon_point_zero_counts():
+    """exiftool hands point 0 over as the NUMBER 0, which is falsy."""
+    info = ap.parse_info(_canon(AFPointsInFocus=0))
+    assert info["box"] == pytest.approx((0.45, 0.45, 0.55, 0.55))
+
+
+def test_canon_several_in_focus_first_is_the_box_rest_dashed():
+    info = ap.parse_info(_canon(AFPointsInFocus="1,2"))
+    assert info["box"] == pytest.approx((0.65, 0.325, 0.75, 0.425))
+    assert info["in_focus"] == [pytest.approx((0.25, 0.575, 0.35, 0.675))]
+
+
+def test_canon_whole_grid_selected_is_no_answer():
+    """Zone AF lists every point as selected: that says nothing."""
+    assert ap.parse_info(_canon(AFPointsInFocus="(none)"))["box"] is None
+    info = ap.parse_info(_canon(AFPointsInFocus="(none)", AFPointsSelected="2"))
+    assert info["box"] == pytest.approx((0.25, 0.575, 0.35, 0.675))
+
+
+def test_canon_vertical_frame_is_turned_upright():
+    info = ap.parse_info(_canon(Orientation=8))
+    assert info["box"] == pytest.approx((0.325, 0.25, 0.425, 0.35))
+
+
+def test_canon_without_af_record_is_none():
+    assert ap.parse_info({"Model": "Canon EOS R7"})["box"] is None

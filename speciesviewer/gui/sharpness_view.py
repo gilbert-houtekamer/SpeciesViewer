@@ -133,7 +133,7 @@ class _Frame(QWidget):
         self.image: QImage | None = None
         self.tiles: list = []        # [(x, y, w, h)] fractions
         self.af = None               # (x0, y0, x1, y1)
-        self.af_focus: list = []     # Nikon D500: the other points that were in focus
+        self.af_focus: list = []     # Nikon D500, Canon: the other points that were in focus
         self.spot = None             # (x0, y0, x1, y1)
         self.show_tiles = True
         self.show_af = True
@@ -527,10 +527,12 @@ class SharpnessView(QWidget):
         src = Path(str(getattr(self, "_src", None) or "x"))   # no picture yet: as a JPG
         suffix = src.suffix.lower()
         from utils.raw_extensions import is_raw
+        from engine.af_point import _AF_RAWS
         if af_box is None and not is_raw(src):
             af = "not read from a JPG: only the camera's RAW file says where it focused"
-        elif af_box is None and suffix not in (".orf", ".nef"):
-            af = "not read for this camera's RAW files (only OM System and Nikon so far)"
+        elif af_box is None and suffix not in _AF_RAWS:
+            af = ("not read for this camera's RAW files "
+                  "(only OM System, Nikon and Canon so far)")
         elif af_box is None:
             af = "no AF point recorded in this picture"
         elif afi.get("estimated"):
@@ -540,7 +542,8 @@ class SharpnessView(QWidget):
         else:
             af = ("the camera focused here" + (
                 "; its bird detection found the bird" if found else
-                "; its bird detection did not lock on" if found is False else ""))
+                "; its bird detection did not lock on" if found is False else "")
+                + ("; dashed: the other points in focus" if afi.get("in_focus") else ""))
         rows.append(line("#ffeb3b", "AF point", af))
         ai = self._ai_res or {}
         if ai.get("box"):
