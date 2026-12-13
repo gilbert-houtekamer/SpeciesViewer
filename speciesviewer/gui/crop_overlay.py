@@ -3,7 +3,8 @@
 Drawn on top of the UNCROPPED frame, it lets the user rough out a crop the way
 PhotoLab/Lightroom do — left-drag a rectangle, then drag it around or grab a
 corner to resize — with the aspect ratio locked to the frame's own proportion
-(so 4:3 bodies stay 4:3, 3:2 stay 3:2). Enter applies (the host writes it to the
+(so 4:3 bodies stay 4:3, 3:2 stay 3:2), or to a shape chosen in the CROP
+section (gui.crop_panel), or free (aspect None). Enter applies (the host writes it to the
 sidecars as a suggestion for PL/LR); Esc cancels.
 
 The overlay is a transparent child sized to exactly cover the displayed pixmap,
@@ -62,6 +63,8 @@ def nominal_aspect(w: int, h: int):
 class CropOverlay(QWidget):
     committed = pyqtSignal(dict)   # normalised {left,top,width,height}
     cancelled = pyqtSignal()
+    changed = pyqtSignal()         # the rectangle moved, resized or was redrawn
+    released = pyqtSignal()        # a drag on the picture ended
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -69,7 +72,7 @@ class CropOverlay(QWidget):
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setCursor(Qt.CursorShape.CrossCursor)
-        self._aspect = 3.0 / 2.0        # w/h; set per image via set_aspect
+        self._aspect = 3.0 / 2.0        # w/h; None = free; set via set_aspect
         self._full_w = 0                # full-frame pixel size, for the size readout
         self._full_h = 0
         self._rect: QRectF | None = None  # crop in widget (pixel) coords
@@ -82,8 +85,57 @@ class CropOverlay(QWidget):
         self.hints = CROP_HINTS
 
     # ── configuration ────────────────────────────────────────────────────────
-    def set_aspect(self, aspect: float):
-        self._aspect = aspect if aspect and aspect > 0 else 1.0
+    def set_aspect(self, aspect, reshape: bool = False):
+        """Lock the crop to `aspect` (w/h), or free it with None. With reshape,
+        a rectangle already drawn takes the new shape around its centre,
+        keeping about its area, shrunk to fit the frame."""
+        self._aspect = aspect if aspect and aspect > 0 else None
+        if reshape and self._rect and self._aspect:
+            r = self._rect.normalized()
+            area = r.width() * r.height()
+            w = (area * self._aspect) ** 0.5
+            self._place(r.center(), w, w / self._aspect)
+        self.changed.emit()
+        self.update()
+
+    def fill_largest(self):
+        """The largest crop of the locked shape, centred — what you see the
+        moment you start cropping or pick a shape (PhotoLab does the same).
+        Free: the whole frame."""
+        w, h = float(self.width()), float(self.height())
+        if w <= 1 or h <= 1:
+            return
+        if self._aspect:
+            cw = min(w, h * self._aspect)
+            self._place(QPointF(w / 2, h / 2), cw, cw / self._aspect)
+        else:
+            self._rect = QRectF(0, 0, w, h)
+        self.changed.emit()
+        self.update()
+
+    def is_whole_frame(self) -> bool:
+        """The crop is (all but) the whole picture: nothing to crop."""
+        c = self.normalized()
+        return bool(c) and c["width"] > 0.995 and c["height"] > 0.995
+
+    def aspect(self):
+        return self._aspect
+
+    def is_portrait(self) -> bool:
+        """The drawn rectangle is higher than wide (else the locked shape is)."""
+        if self._rect:
+            r = self._rect.normalized()
+            return r.height() > r.width()
+        return bool(self._aspect) and self._aspect < 1
+
+    def _place(self, c: QPointF, w: float, h: float) -> None:
+        """A w×h rectangle around centre `c`, shrunk to fit and kept inside."""
+        fit = min(1.0, self.width() / w if w else 1.0,
+                  self.height() / h if h else 1.0)
+        w, h = w * fit, h * fit
+        left = min(max(0.0, c.x() - w / 2), max(0.0, self.width() - w))
+        top = min(max(0.0, c.y() - h / 2), max(0.0, self.height() - h))
+        self._rect = QRectF(left, top, w, h)
 
     def set_full_size(self, w: int, h: int):
         """The full-frame pixel dimensions, so the readout can show the crop's
@@ -108,6 +160,7 @@ class CropOverlay(QWidget):
                                 crop["width"] * w, crop["height"] * h)
         else:
             self._rect = None
+        self.changed.emit()
         self.update()
 
     def normalized(self) -> dict | None:
@@ -128,11 +181,13 @@ class CropOverlay(QWidget):
         return self._rect is not None
 
     # ── snap to a standard size ────────────────────────────────────────────────
-    def snap_to_standard(self):
+    def snap_to_standard(self, shrink: bool = False):
         """Resize the crop so its long side matches the nearest standard size
         (keeping the aspect and the current centre). No-op with a flashed note if
-        there's no crop yet or it's larger than the biggest preset. Returns the
-        target size, or None."""
+        there's no crop yet or it's larger than the biggest preset — unless
+        `shrink`, which then brings it down to the biggest preset (the 100 %
+        size choice: never more pixels than that). Returns the target size, or
+        None."""
         if not self._rect:
             self.flash("Draw a crop first")
             return None
@@ -140,7 +195,7 @@ class CropOverlay(QWidget):
         if not px or not self._full_w or not self._full_h:
             return None
         long_px = max(px)
-        target = _snap_target(long_px)
+        target = _snap_target(long_px) or (_SIZE_PRESETS[-1] if shrink else None)
         if target is None:
             self.flash(f"Long side {long_px}px is above {_SIZE_PRESETS[-1]} — kept free")
             return None
@@ -148,7 +203,8 @@ class CropOverlay(QWidget):
         # locked aspect. Uniform scale (KeepAspectRatio) means frame px × s = screen
         # px, so the readout reads back the round target and target/aspect.
         s = self.width() / self._full_w
-        A = self._aspect
+        r0 = self._rect.normalized()
+        A = self._aspect or (r0.width() / r0.height() if r0.height() else 1.0)
         if A >= 1:                       # landscape: long side is the width
             w_frame, h_frame = target, target / A
         else:                            # portrait: long side is the height
@@ -159,33 +215,29 @@ class CropOverlay(QWidget):
         top = min(max(0.0, c.y() - h / 2), max(0.0, self.height() - h))
         self._rect = QRectF(left, top, w, h)
         self.flash(f"Snapped to {target}px")
+        self.changed.emit()
         self.update()
         return target
 
     def toggle_orientation(self):
-        """Swap the locked aspect between portrait and landscape (w/h ↔ h/w), so
-        an upright frame can still yield a horizontal crop (and vice-versa). Any
-        current rectangle is rotated 90° around its centre, then shrunk to fit
+        """Swap the crop between portrait and landscape (w/h ↔ h/w), so an
+        upright frame can still yield a horizontal crop (and vice-versa). Any
+        current rectangle is turned 90° around its centre, then shrunk to fit
         inside the frame."""
-        if not self._aspect:
-            return
-        self._aspect = 1.0 / self._aspect
+        if self._aspect:
+            self._aspect = 1.0 / self._aspect
         if self._rect:
             r = self._rect.normalized()
-            c = r.center()
-            long_side = max(r.width(), r.height())
-            if self._aspect >= 1:            # landscape now: width is the long side
-                w = long_side
-                h = w / self._aspect
-            else:                            # portrait now: height is the long side
-                h = long_side
-                w = h * self._aspect
-            fit = min(1.0, self.width() / w if w else 1.0,
-                      self.height() / h if h else 1.0)
-            w, h = w * fit, h * fit
-            left = min(max(0.0, c.x() - w / 2), max(0.0, self.width() - w))
-            top = min(max(0.0, c.y() - h / 2), max(0.0, self.height() - h))
-            self._rect = QRectF(left, top, w, h)
+            if self._aspect:
+                long_side = max(r.width(), r.height())
+                if self._aspect >= 1:        # landscape now: width is the long side
+                    w, h = long_side, long_side / self._aspect
+                else:                        # portrait now: height is the long side
+                    w, h = long_side * self._aspect, long_side
+            else:                            # free: the rectangle itself turns
+                w, h = r.height(), r.width()
+            self._place(r.center(), w, h)
+        self.changed.emit()
         self.update()
 
     def flash(self, msg: str, ms: int = 1800):
@@ -218,6 +270,10 @@ class CropOverlay(QWidget):
     def _rect_from_anchor(self, anchor: QPointF, cur: QPointF) -> QRectF:
         """An aspect-locked rectangle spanning from a fixed anchor corner to the
         cursor, clamped to the frame."""
+        if not self._aspect:                 # free: straight to the cursor
+            x = min(max(0.0, cur.x()), float(self.width()))
+            y = min(max(0.0, cur.y()), float(self.height()))
+            return QRectF(QPointF(anchor.x(), anchor.y()), QPointF(x, y)).normalized()
         dx, dy = cur.x() - anchor.x(), cur.y() - anchor.y()
         # Pick the dominant axis so the drag feels natural, then derive the other.
         if abs(dx) >= abs(dy) * self._aspect:
@@ -284,6 +340,7 @@ class CropOverlay(QWidget):
                                                  self._rect.size()))
         else:  # 'new' or a corner resize — both span from a fixed anchor
             self._rect = self._rect_from_anchor(self._anchor, pos)
+        self.changed.emit()
         self.update()
 
     def mouseReleaseEvent(self, e):
@@ -294,8 +351,12 @@ class CropOverlay(QWidget):
         if (self._rect and (self._rect.width() < self._MIN_PX()
                             or self._rect.height() < self._MIN_PX())):
             self._rect = None
+        was = self._mode
         self._mode = None
+        self.changed.emit()
         self.update()
+        if was is not None:
+            self.released.emit()
 
     def mouseDoubleClickEvent(self, e):
         if self._rect:

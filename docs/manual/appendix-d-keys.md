@@ -86,17 +86,36 @@ and the grids keep normal navigation, so a reject is still reachable to re-judge
 The **✂ Crop** button (top-right) rough-cuts a crop to hand to DxO PhotoLab /
 Lightroom as a starting point — SpeciesViewer isn't a precise editor, it just
 seeds the recipe. Click it and the viewer swaps to the **uncropped** frame with
-an overlay:
+an overlay, and a **CROP** section appears at the top of the panel on the right:
 
 - **Left-drag** to draw; drag a **corner** to resize; drag **inside** to move.
-- The aspect is **locked to the camera's nominal ratio** (4:3, 3:2, …) so a 4:3
-  body gives true 4:3 crops (not the sensor's 1.3344 → e.g. 1200×900, not
-  1200×899). The crop's approximate size in RAW pixels shows under the rectangle.
-- **⤢ Snap size** resizes the crop so its long side is the nearest standard —
-  **1000 · 1200 · 1500 · 2000** px — keeping the aspect and centre. A long side
-  within 5 % above a preset rounds **down** to it, otherwise it ceilings up; a
-  long side past 2000 (+5 %) is left free with a note.
-- **Enter** applies · **Esc** cancels · double-click also applies.
+- The crop appears at once: the largest crop of the chosen shape, centred.
+  Applying it untouched when it is the whole picture changes nothing.
+- **Shape** sets the crop's proportions. **Original** is the camera's own
+  (4:3, 3:2, … — the nominal ratio, so a 4:3 body gives 1200×900, not the
+  sensor's 1200×899); **Free** lets you draw any rectangle; then 1:1, 5:4, 4:3,
+  7:5, 3:2, 16:10, 16:9 and 2:1. **Your own shape…** takes any ratio (5:4,
+  65:24, 2.39:1) and keeps it in the list. Changing the shape reshapes the crop
+  around its centre. The shape you chose last is the one you start with.
+- **Landscape / Portrait** turns the crop — a horizontal crop from an upright
+  picture, or the other way round.
+- **Size** — one of three, which exclude each other:
+  - **As drawn**: the crop as you draw it.
+  - **100 % — snap to 1000–2000 px**: after every drag the long side snaps to
+    the nearest of **1000 · 1200 · 1500 · 2000** of the picture's own pixels,
+    never more than 2000 — a crop shown at 100 %, never scaled.
+  - **A print size** such as **3240×2160** (also 3840×2160, 2160×2160,
+    1440×2160, or **Your own size…**): the shape follows the size, and
+    **Make JPG** scales the crop to exactly that size — as much of the picture
+    as fits. It stays the Make JPG size, for every picture, until you choose
+    As drawn or 100 % again. When the crop has fewer pixels the CROP section
+    says it will be enlarged.
+- The crop's size in the picture's own pixels shows under the rectangle and in
+  the CROP section.
+- **Enter** or **Apply** applies · **Esc** or **Cancel** cancels · double-click also applies.
+
+When the picture's JPG was made by **Make JPG**, applying a new crop offers to
+make that JPG again with it.
 
 Applying writes the crop to **both** the DxO `.dop` and the Lightroom `.xmp`
 (creating the sidecar if none exists), then the grid, filmstrip, and large image

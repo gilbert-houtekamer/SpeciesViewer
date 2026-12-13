@@ -135,11 +135,22 @@ and eye modes.
    SV's own Create JPG is basic (no sharpening or noise reduction). Every
    path that assumes PhotoLab should have a clear non-PhotoLab route.
 
-6. **Crop in other aspect ratios** — **OPEN** (easy)
+6. **Crop in other aspect ratios** — **BUILT 2026-12-13, awaiting your test**
    Today the crop keeps the camera's ratio (3:2 Canon/Nikon, 4:3 Olympus).
    He wants free choices: 16:9, 3:2, 1:1, 2:3 …
+   Built: a CROP section at the top of the Editor's right panel (the toolbar's
+   Snap size / Rotate crop moved there): Original, Free, 1:1 … 2:1, your own
+   shapes (remembered), Landscape / Portrait, Apply / Cancel.
+   Decided with the user: a SHAPE belongs to the crop; a fixed SIZE such as
+   3240×2160 means "scale so as much of the picture as possible fits", and
+   belongs to Make JPG (item 7). 2000×1500 from Snap size is a different thing:
+   that many pixels of the picture, at 100 %.
 
-7. **Resize on the short side, to any size** — **ASKED**
+7. **Resize on the short side, to any size** — **BUILT 2026-12-13, awaiting your test**
+   Built as a print size in the CROP section's Size list (3840×2160,
+   3240×2160, 2160×2160, 1440×2160, your own): the crop takes its shape and
+   Make JPG makes exactly that size. Make JPG now also recognises a JPG it
+   made earlier and, after a new crop, offers to make it again.
    Create JPG only resizes on the long side. He almost always wants the short
    side (2160 px for 4K TV slideshows and desktop backgrounds: 3840×2160,
    3240×2160, 2160×2160, 1440×2160); long side only for panoramas.

@@ -1211,33 +1211,8 @@ class LargeImageView(QDialog):
         except Exception:
             self._ai_part_btn.setVisible(False)
         top_bar_row.addWidget(self._ai_part_btn)
-        # Snap the drawn crop to the nearest standard long-side size — only useful
-        # (and only visible) while cropping.
-        self._snap_btn = QToolButton()
-        self._snap_btn.setAutoRaise(True)
-        self._snap_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._snap_btn.setStyleSheet("font-size: 10px; padding: 1px 5px;")
-        self._snap_btn.setText("⤢ Snap size")
-        from gui.crop_overlay import _SIZE_PRESETS
-        self._snap_btn.setToolTip(
-            "Resize the crop so its long side is the nearest standard size "
-            f"({', '.join(str(s) for s in _SIZE_PRESETS)} px).")
-        self._snap_btn.clicked.connect(self._on_snap_crop)
-        self._snap_btn.setVisible(False)
-        top_bar_row.addWidget(self._snap_btn)
-        # Swap the crop between portrait and landscape — lets an upright photo be
-        # cropped horizontally. Only useful (and visible) while cropping.
-        self._rotate_btn = QToolButton()
-        self._rotate_btn.setAutoRaise(True)
-        self._rotate_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._rotate_btn.setStyleSheet("font-size: 10px; padding: 1px 5px;")
-        self._rotate_btn.setText("⟳ Rotate crop")
-        self._rotate_btn.setToolTip(
-            "Swap the crop between portrait and landscape — e.g. a horizontal "
-            "crop from an upright photo.")
-        self._rotate_btn.clicked.connect(self._on_rotate_crop)
-        self._rotate_btn.setVisible(False)
-        top_bar_row.addWidget(self._rotate_btn)
+        # Shape, orientation, Snap size, Apply/Cancel: the CROP section at the
+        # top of the right-hand panel (gui.crop_panel), shown while cropping.
         self._update_crop_btn()
         # Create JPG — bake a website-ready JPG (embedded preview + crop) beside
         # the RAW for a quick blog. Only where the collection can (culling views).
@@ -1249,7 +1224,7 @@ class LargeImageView(QDialog):
         self._makejpg_btn.setToolTip(
             "Write a <name>.jpg next to the RAW from the camera's embedded "
             "preview + the crop — a quick blog picture without the full render.")
-        self._makejpg_btn.clicked.connect(self._on_create_jpg)
+        self._makejpg_btn.clicked.connect(lambda: self._on_create_jpg())
         self._makejpg_btn.setVisible(hasattr(self._collection, "create_blog_jpg"))
         top_bar_row.addWidget(self._makejpg_btn)
         # Rescan — a master picture only: pick up the JPG (+ .dop) PhotoLab just
@@ -1448,6 +1423,20 @@ class LargeImageView(QDialog):
         self._panel_sci.setStyleSheet(
             f"font-size:12.5px; font-style:italic; color:{theme.INK_SOFT}; padding-bottom:2px;")
         pl.addWidget(self._panel_sci)
+
+        # CROP section — only while cropping, above FILE, pushing the rest down
+        # (as PhotoLab does). Never collapsed: it is the tool you are using.
+        from gui.crop_panel import CropPanel
+        self._crop_section = _CollapsibleSection("CROP")
+        self._crop_panel = CropPanel()
+        self._crop_section.add_widget(self._crop_panel)
+        self._crop_section.setVisible(False)
+        self._crop_panel.shape_changed.connect(self._on_crop_shape)
+        self._crop_panel.orientation_clicked.connect(self._on_crop_orientation)
+        self._crop_panel.size_changed.connect(self._on_crop_size)
+        self._crop_panel.apply_clicked.connect(self._toggle_crop_mode)
+        self._crop_panel.cancel_clicked.connect(lambda: self._exit_crop_mode(reload=True))
+        pl.addWidget(self._crop_section)
 
         # Every section below is a _CollapsibleSection: the picture drives the
         # window height, and on a short window the user collapses the sections
@@ -2163,7 +2152,8 @@ class LargeImageView(QDialog):
             self._crop_btn.setText("✂ Crop")
             self._crop_btn.setToolTip(
                 "Suggest a crop for PhotoLab / Lightroom — draw a rectangle on the "
-                "full frame (aspect locked to the camera's), then press Enter.")
+                "full frame, then press Enter. Choose its shape in the CROP "
+                "section on the right.")
 
     def _toggle_crop_mode(self):
         if self._crop_mode and self._crop_purpose == "ai":
@@ -2238,15 +2228,58 @@ class LargeImageView(QDialog):
         dlg = getattr(self.parent(), "_ai_dlg", None)
         return getattr(dlg, "_region", "") or ""
 
-    def _on_rotate_crop(self):
-        if self._crop_mode and self._crop_overlay is not None:
-            self._crop_overlay.toggle_orientation()
-            self._crop_overlay.setFocus()
+    def _on_crop_shape(self):
+        """A shape picked in the CROP section: the drawn crop takes it at once
+        (the largest of that shape when none is drawn yet)."""
+        if not (self._crop_mode and self._crop_overlay is not None):
+            return
+        r = self._crop_panel.ratio()
+        aspect = None if r is None else (1.0 / r if self._crop_panel.portrait() else r)
+        ov = self._crop_overlay
+        ov.set_aspect(aspect, reshape=True)
+        if not ov.has_crop():
+            ov.fill_largest()
+        self._snap_if_100()
+        ov.setFocus()
 
-    def _on_snap_crop(self):
-        if self._crop_mode and self._crop_overlay is not None:
-            self._crop_overlay.snap_to_standard()
+    def _on_crop_size(self):
+        """A size picked: a print size brings its own shape; 100 % snaps."""
+        if not (self._crop_mode and self._crop_overlay is not None):
+            return
+        if isinstance(self._crop_panel.size_mode(), tuple):
+            # As much of the picture as the new shape allows.
+            r = self._crop_panel.ratio()
+            self._crop_overlay.set_aspect(
+                1.0 / r if self._crop_panel.portrait() else r)
+            self._crop_overlay.fill_largest()
             self._crop_overlay.setFocus()
+        else:
+            self._on_crop_shape()
+
+    def _snap_if_100(self):
+        from gui.crop_panel import SNAP
+        if (self._crop_panel.size_mode() == SNAP and self._crop_overlay is not None
+                and self._crop_overlay.has_crop()):
+            self._crop_overlay.snap_to_standard(shrink=True)
+
+    def _on_crop_orientation(self, portrait: bool):
+        if not (self._crop_mode and self._crop_overlay is not None):
+            return
+        ov = self._crop_overlay
+        turned = ov.is_portrait() if ov.has_crop() else (
+            bool(ov.aspect()) and ov.aspect() < 1)
+        if turned != portrait:
+            ov.toggle_orientation()
+        self._crop_panel.set_portrait(portrait)
+        ov.setFocus()
+
+    def _on_crop_overlay_changed(self):
+        if self._crop_purpose != "crop" or self._crop_overlay is None:
+            return
+        ov = self._crop_overlay
+        self._crop_panel.show_size(ov.crop_pixels())
+        if ov.has_crop():
+            self._crop_panel.set_portrait(ov.is_portrait())
 
     def _enter_crop_mode(self):
         if self._item is None or not getattr(self._item, "can_set_crop", False):
@@ -2257,8 +2290,6 @@ class LargeImageView(QDialog):
         self._view_tabs.setCurrentIndex(self._TAB_FIT)
         self._crop_mode = True
         self._crop_btn.setChecked(True)
-        self._snap_btn.setVisible(True)
-        self._rotate_btn.setVisible(True)
         self._update_crop_btn()
         # Show the UNCROPPED frame so a fresh rectangle can be drawn over it.
         self._load_token += 1
@@ -2285,7 +2316,10 @@ class LargeImageView(QDialog):
             self._crop_overlay.committed.connect(self._on_crop_committed)
             self._crop_overlay.cancelled.connect(
                 lambda: self._exit_crop_mode(reload=True))
+            self._crop_overlay.changed.connect(self._on_crop_overlay_changed)
+            self._crop_overlay.released.connect(self._snap_if_100)
         self._sync_crop_overlay_geom()
+        self._crop_section.setVisible(self._crop_purpose == "crop")
         if self._crop_purpose == "ai":
             # A square: the AI looks at a square, so what you frame is what it sees.
             self._crop_overlay.hints = (
@@ -2310,16 +2344,39 @@ class LargeImageView(QDialog):
             pm = self._image_label.pixmap()
             if pm is not None and not pm.isNull() and pm.height() > 0:
                 aspect = pm.width() / pm.height()
-        if aspect:
-            self._crop_overlay.set_aspect(aspect)
+        # The CROP section picks the shape: the existing crop's when it has one
+        # that matches a listed shape (else Free), otherwise the one used last.
+        existing = self._existing_crop()
+        ex_ratio, portrait = None, bool(aspect) and aspect < 1
+        if existing and existing.get("height"):
+            ew = existing["width"] * (fw or 1)
+            eh = existing["height"] * (fh or 1)
+            if ew > 0 and eh > 0:
+                ex_ratio, portrait = ew / eh, eh > ew
+        original = max(aspect, 1.0 / aspect) if aspect else None
+        self._crop_panel.start(original, ex_ratio, portrait)
+        r = self._crop_panel.ratio()
+        self._crop_overlay.set_aspect(None if r is None else (1.0 / r if portrait else r))
         self._crop_overlay.set_full_size(fw, fh)
-        self._crop_overlay.set_normalized(self._existing_crop())
+        self._crop_overlay.set_normalized(existing)
+        if not existing:            # the crop shows at once, as in PhotoLab
+            self._crop_overlay.fill_largest()
+            self._snap_if_100()
+        self._panel_scroll.verticalScrollBar().setValue(0)   # CROP is at the top
         self._crop_overlay.show()
         self._crop_overlay.raise_()
         self._crop_overlay.setFocus()
         # The label may still be re-laying out after the frame swap; re-glue once
         # it settles so the overlay lands exactly on the pixmap.
-        QTimer.singleShot(0, self._sync_crop_overlay_geom)
+        QTimer.singleShot(0, self._settle_crop_overlay)
+
+    def _settle_crop_overlay(self):
+        self._sync_crop_overlay_geom()
+        ov = self._crop_overlay
+        if (self._crop_mode and self._crop_purpose == "crop" and ov is not None
+                and not ov.has_crop()):
+            ov.fill_largest()       # the overlay had no size yet the first time
+            self._snap_if_100()
 
     def _sync_crop_overlay_geom(self):
         """Keep the overlay exactly over the displayed pixmap (centred in the
@@ -2389,6 +2446,11 @@ class LargeImageView(QDialog):
             self._exit_crop_mode(reload=False)
             self._name_part(crop)
             return
+        if (self._crop_overlay is not None and self._crop_overlay.is_whole_frame()
+                and not self._existing_crop()):
+            # The default box, applied untouched: there is nothing to crop.
+            self._exit_crop_mode(reload=True)
+            return
         key = self._item.key
         had_jpg = self._shows_a_jpg(self._item)   # before the rebind below
         try:
@@ -2408,7 +2470,7 @@ class LargeImageView(QDialog):
             extra = f"  (created {', '.join(created)})" if created else ""
             logger.info("Crop suggestion written to PhotoLab + Lightroom "
                         f"sidecars.{extra}")
-            if had_jpg:
+            if had_jpg and not self._offer_new_jpg(key):
                 self._tell_jpg_keeps_old_crop()
 
     def _shows_a_jpg(self, item) -> bool:
@@ -2437,6 +2499,41 @@ class LargeImageView(QDialog):
                 return True
         return False
 
+    def _offer_new_jpg(self, key) -> bool:
+        """The JPG this picture shows was made by Make JPG: offer to make it
+        again with the new crop (his report, 2026-12-13: "our own JPG does not
+        follow the crop"). False when it is not ours — a PhotoLab export, a
+        camera JPEG — and the usual note applies."""
+        if not hasattr(self._collection, "create_blog_jpg"):
+            return False
+        try:
+            raw = self._collection.raw_path(key)
+        except Exception:
+            raw = None
+        if not raw:
+            return False
+        jpg = Path(raw).with_suffix(".jpg")
+        from gui.preview_extract import is_our_bake
+        if not (jpg.exists() and is_our_bake(jpg)):
+            return False
+        from PyQt6.QtWidgets import QMessageBox
+        box = QMessageBox(QMessageBox.Icon.Question, "Crop saved",
+                          "The new crop is saved for PhotoLab and Lightroom.",
+                          parent=self)
+        box.setInformativeText(
+            f"{jpg.name} was made by Make JPG with the old crop, and that is what "
+            "you see here and on the website. Make it again with the new crop — "
+            "replacing it, or as a new file beside it?")
+        replace = box.addButton("Replace", QMessageBox.ButtonRole.AcceptRole)
+        new = box.addButton("New file name", QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(QMessageBox.StandardButton.Cancel)
+        box.exec()
+        if box.clickedButton() is replace:
+            self._on_create_jpg(choice="overwrite")
+        elif box.clickedButton() is new:
+            self._on_create_jpg(choice="new_name")
+        return True
+
     def _tell_jpg_keeps_old_crop(self):
         """As designed, but surprising (his report, 2026-10-21): a picture with a
         JPG is SHOWN as that JPG, so a new crop changes nothing on screen until
@@ -2464,9 +2561,11 @@ class LargeImageView(QDialog):
         if never.isChecked():
             update_cache_gui_section("crop", "jpg_notice_off", "1")
 
-    def _on_create_jpg(self):
+    def _on_create_jpg(self, choice: str | None = None):
         """Bake a website-ready JPG (embedded preview + crop) for the current
-        picture — mirrors the culling grid's right-click action."""
+        picture — mirrors the culling grid's right-click action. `choice`:
+        already answered for our own earlier JPG (_offer_new_jpg) —
+        "overwrite" or "new_name"."""
         if self._item is None or not hasattr(self._collection, "create_blog_jpg"):
             return
         # Same reason as the PhotoLab hand-over: the bake reads the crop from the
@@ -2477,7 +2576,8 @@ class LargeImageView(QDialog):
         from PyQt6.QtWidgets import QApplication
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            res = self._collection.create_blog_jpg(key)
+            res = (self._collection.create_blog_jpg(key, **{choice: True}) if choice
+                   else self._collection.create_blog_jpg(key))
         finally:
             QApplication.restoreOverrideCursor()
         st = res.get("status")
@@ -2583,8 +2683,7 @@ class LargeImageView(QDialog):
         self._crop_purpose = "crop"
         self._crop_btn.setChecked(False)
         self._ai_part_btn.setChecked(False)
-        self._snap_btn.setVisible(False)
-        self._rotate_btn.setVisible(False)
+        self._crop_section.setVisible(False)
         self._update_crop_btn()
         if self._crop_overlay is not None:
             self._crop_overlay.hide()

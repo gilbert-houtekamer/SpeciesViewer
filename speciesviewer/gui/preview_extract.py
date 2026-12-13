@@ -437,6 +437,46 @@ def create_jpg_resize_rule() -> tuple[int, int]:
         return 3200, 2000
 
 
+def fit_to_size(im, size):
+    """`im` scaled to fit inside size (w, h) — exactly that size when it has the
+    same shape (a 3:2 crop for 3240×2160), so as much of the picture as fits.
+    Enlarged when the crop is smaller: a print size is a promise of pixels."""
+    from PIL import Image
+    W, H = size
+    w, h = im.size
+    if not w or not h:
+        return im
+    s = min(W / w, H / h)
+    new = (max(1, round(w * s)), max(1, round(h * s)))
+    if abs((w / h) - (W / H)) / (W / H) < 0.01:
+        new = (W, H)                    # the same shape: the size itself
+    return im if new == (w, h) else im.resize(new, Image.Resampling.LANCZOS)
+
+
+MAKE_JPG_SOFTWARE = "SpeciesViewer Make JPG"
+
+
+def is_our_bake(jpg) -> bool:
+    """Was this JPG made by Make JPG? Then a new crop may replace it (after
+    asking). Ours carry MAKE_JPG_SOFTWARE; one made before that mark has no
+    Software and no MakerNotes — a camera JPEG always has MakerNotes, a
+    PhotoLab or Lightroom export names itself in Software."""
+    with _lock:
+        try:
+            out = _get_helper().execute("-s", "-s", "-Software", "-MakerNotes:all",
+                                        "-n", str(jpg)) or ""
+        except Exception as e:
+            logger.warning(f"Could not read {Path(str(jpg)).name}: {e}")
+            _drop_helper()
+            return False
+    lines = [ln for ln in out.splitlines() if ln.strip()]
+    sw = next((ln.split(":", 1)[1].strip() for ln in lines
+               if ln.startswith("Software")), "")
+    if sw:
+        return sw == MAKE_JPG_SOFTWARE
+    return not lines              # no Software, no MakerNotes: an older bake
+
+
 def _crop(im, crop: dict | None):
     """`im` cut to the sidecar crop (fractions of the upright frame); as is if none."""
     if not crop:
@@ -529,9 +569,14 @@ def bake_blog_jpg(src: Path, out: Path, crop: dict | None, *,
     else:
         im = _raw_lane_image(src, crop, above or 3200)
 
-    # Resample only what is genuinely oversized — see create_jpg_resize_rule.
-    # After the crop, so the rule judges what is actually being written.
-    if above > 0 and target > 0 and max(im.size) > above:
+    # A print size chosen in the CROP section (3240×2160) wins: exactly that
+    # size. Otherwise resample only what is genuinely oversized — see
+    # create_jpg_resize_rule. After the crop, so it judges what is written.
+    from gui.crop_panel import output_size
+    size = output_size()
+    if size:
+        im = fit_to_size(im, size)
+    elif above > 0 and target > 0 and max(im.size) > above:
         im.thumbnail((target, target), Image.Resampling.LANCZOS)
 
     # Temp + replace: this file becomes the picture's usable image and something
@@ -583,7 +628,8 @@ def copy_metadata_to_baked_jpg(src: Path, out: Path) -> None:
     if sidecar is not None:
         args += ["-TagsFromFile", str(sidecar)] + [f"-{t}" for t in _FROM_SIDECAR]
         args += ["-IPTC:Keywords<XMP-dc:Subject"]       # where Windows looks
-    args += ["-GPS:all=", "-XMP-exif:GPS*=", "-Orientation="]
+    args += ["-GPS:all=", "-XMP-exif:GPS*=", "-Orientation=",
+             f"-Software={MAKE_JPG_SOFTWARE}"]       # is_our_bake
     try:
         exiftool_write(out, args)
     except Exception as e:

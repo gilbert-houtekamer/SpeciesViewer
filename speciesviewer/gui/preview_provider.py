@@ -1712,7 +1712,11 @@ class PreviewCollection(PictureCollection):
                 return {"status": "already_jpg", "jpg": str(j)}
             return {"status": "no_raw"}
         out = raw.with_suffix(".jpg")   # <stem>.jpg folds onto the same UPN
-        own = raw.suffix.lower() in SELF_DESCRIBING and out.exists()
+        # Ours to replace (after asking): the HEIC/PNG's crop JPG, or a JPG an
+        # earlier Make JPG baked from this RAW (gui.preview_extract.is_our_bake).
+        from gui.preview_extract import is_our_bake
+        own = out.exists() and (raw.suffix.lower() in SELF_DESCRIBING
+                                or is_our_bake(out))
         tracked = self.jpg_path(upn_key)
         if tracked is not None and not (own and _same_path(tracked, out)):
             # Another JPG (camera JPEG, DxO render): never clobbered.
