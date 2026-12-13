@@ -29,6 +29,7 @@ from engine import work_backup as wb
 from engine import work_restore as wr
 from gui import theme as _th
 from utils.config import _config
+from utils.day_folders import day_folder
 from gui.widgets import wrapped
 
 TITLE = "Read metadata from SV INDEX card"
@@ -283,7 +284,7 @@ class MetadataStep(QWidget):
                     self._table.item(i, c).setForeground(faint)
                 continue
             day = d["day"]
-            target = (self._picture_root / day) if self._picture_root else None
+            target = day_folder(self._picture_root, day) if self._picture_root else None
             plan = wr.plan_day(d["zip"], target) if target else {"counts": {}, "files": []}
             self._plans[day] = plan
             c = plan.get("counts", {})
@@ -332,7 +333,7 @@ class MetadataStep(QWidget):
         survived the culling. Read from the day folder, never from the card."""
         want = len((manifest or {}).get("raws") or [])
         here = 0
-        folder = (self._picture_root / day) if self._picture_root else None
+        folder = day_folder(self._picture_root, day) if self._picture_root else None
         if folder and folder.is_dir():
             try:
                 here = sum(1 for p in folder.iterdir()
@@ -407,7 +408,7 @@ class MetadataStep(QWidget):
         try:
             for day in days:
                 res = wr.restore_day(_plan_zip(self._trip, day),
-                                     self._picture_root / day, take_newer=True)
+                                     day_folder(self._picture_root, day), take_newer=True)
                 for k in ("written", "replaced", "identical", "kept", "deleted_here"):
                     tot[k] += res[k]
                 tot["days"] += 1

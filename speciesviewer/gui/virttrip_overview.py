@@ -485,7 +485,7 @@ def populate_virttrip_overview(self):
     # Primary source: the live master date-range query (an album is a window ON the
     # master, not a copy). Fallback: the legacy per-day review CSV snapshot, for a
     # machine with no master configured.
-    _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+    from utils.day_folders import is_day
     query_counts = None
     if master_db is not None and fromdate and todate:
         try:
@@ -511,7 +511,7 @@ def populate_virttrip_overview(self):
         if not review_root.is_dir():
             return
         day_dirs = sorted(
-            [d for d in review_root.iterdir() if d.is_dir() and _DATE_RE.match(d.name)],
+            [d for d in review_root.iterdir() if d.is_dir() and is_day(d.name)],
             key=lambda p: p.name,
         )
         def _day_counts(day_dir):

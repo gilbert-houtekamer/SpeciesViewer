@@ -41,7 +41,7 @@ from datetime import datetime
 from pathlib import Path
 from utils.raw_extensions import PICTURE
 
-DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+from utils.day_folders import day_of, is_day
 YEAR_RE = re.compile(r"^\d{4}$")
 
 # Pictures we count when reporting what is in a day (video is deliberately out —
@@ -99,7 +99,7 @@ def unfiled_root(year=None, *, base: str = "") -> str:
 
 def year_of_day(day_name: str):
     """2026 from '2026-05-24', else None."""
-    return int(day_name[:4]) if DAY_RE.match(day_name or "") else None
+    return int(day_name[:4]) if is_day(day_name) else None
 
 
 def count_pictures(folder) -> int:
@@ -153,7 +153,7 @@ def scan_unfiled(base: str = "") -> list[dict]:
         if not inbox:
             continue
         try:
-            days = [e for e in os.scandir(inbox) if e.is_dir() and DAY_RE.match(e.name)]
+            days = [e for e in os.scandir(inbox) if e.is_dir() and day_of(e.path)]
         except OSError:
             continue
         for d in days:
@@ -217,7 +217,7 @@ def move_day_to(day_folder: str, target_picture_root: str) -> tuple[bool, str]:
     src = Path(day_folder)
     if not src.is_dir():
         return False, f"{src.name} is no longer there."
-    if not DAY_RE.match(src.name):
+    if not day_of(src):
         return False, f"{src.name} is not a YYYY-MM-DD day folder."
     dest_root = Path(target_picture_root)
     if not dest_root.is_dir():

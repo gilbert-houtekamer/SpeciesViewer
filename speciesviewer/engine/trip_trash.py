@@ -12,7 +12,6 @@ read (legacy_day_trash_dir) by whatever looks for deleted pictures.
 """
 import logging
 import os
-import re
 import shutil
 from pathlib import Path
 
@@ -37,7 +36,7 @@ def legacy_day_trash_dir(trip_root, day_name: str) -> Path:
 # files (RAW, .xmp, .dop, ...). Restoring moves those files back into the day
 # folder; it NEVER overwrites a file already there. Discarding deletes for good.
 
-_DAY = re.compile(r"\d{4}-\d{2}-\d{2}$")
+from utils.day_folders import day_or_name, is_day   # the trash is ours: always YYYY-MM-DD
 
 
 def trash_root(pictures_root) -> Path:
@@ -52,7 +51,7 @@ def trash_days(pictures_root) -> list:
         return []
     days = []
     for d in sorted(root.iterdir()):
-        if d.is_dir() and _DAY.match(d.name) and any(p.is_dir() for p in d.iterdir()):
+        if d.is_dir() and is_day(d.name) and any(p.is_dir() for p in d.iterdir()):
             days.append(d.name)
     return days
 
@@ -101,7 +100,7 @@ def trash_size(pictures_root) -> tuple:
     if not root.is_dir():
         return 0, 0
     for day in os.scandir(root):
-        if not (day.is_dir() and _DAY.match(day.name)):
+        if not (day.is_dir() and is_day(day.name)):
             continue
         for pic in os.scandir(day.path):
             if not pic.is_dir():
@@ -178,7 +177,7 @@ def own_trash_pictures(day_folder) -> list:
         files = sorted(f for f in p.iterdir() if f.is_file())
         if files:
             out.append((p, files))
-        elif p.name == Path(day_folder).name:
+        elif p.name == day_or_name(day_folder):
             for q in sorted(p.iterdir(), key=lambda x: x.name.casefold()):
                 if q.is_dir():
                     qf = sorted(f for f in q.iterdir() if f.is_file())
@@ -204,7 +203,7 @@ def discard_own_trash(day_folder, progress_cb=None) -> int:
         if progress_cb and progress_cb(i + 1, len(pics)) is False:
             break
     root = own_trash_dir(day_folder)
-    for sub in (root / Path(day_folder).name, root):
+    for sub in (root / day_or_name(day_folder), root):
         try:
             if sub.is_dir() and not any(sub.iterdir()):
                 sub.rmdir()

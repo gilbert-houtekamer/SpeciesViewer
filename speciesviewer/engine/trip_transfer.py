@@ -109,16 +109,12 @@ def published_state(master_root, web_slug):
 # ── export ───────────────────────────────────────────────────────────────────
 
 def _day_dirs(parent):
-    """The YYYY-MM-DD subfolders of `parent`, sorted; [] when it doesn't exist."""
+    """The days (YYYY-MM-DD) of the day folders of `parent`, in order; [] when
+    it doesn't exist. Days, not folder names: they go into export.ini."""
     if not parent or not os.path.isdir(parent):
         return []
-    import re
-    day_re = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-    try:
-        return sorted(d for d in os.listdir(parent)
-                      if day_re.match(d) and os.path.isdir(os.path.join(parent, d)))
-    except OSError:
-        return []
+    from utils.day_folders import day_folders, day_of
+    return [day_of(d) for d in day_folders(parent)]
 
 
 def _review_days(trip_root):

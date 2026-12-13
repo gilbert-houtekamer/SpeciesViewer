@@ -14,9 +14,8 @@ trip.ini and nothing else.
 """
 
 import os
-import re
 
-_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+from utils.day_folders import is_day   # the trip repo's own day names
 
 
 def trip_days(trip_db) -> list:
@@ -26,7 +25,7 @@ def trip_days(trip_db) -> list:
         names = os.listdir(review)
     except OSError:
         return []
-    return sorted(d for d in names if _DAY.match(d)
+    return sorted(d for d in names if is_day(d)
                   and os.path.isfile(os.path.join(review, d, "data_files.csv")))
 
 
@@ -35,7 +34,7 @@ def check_range(fromdate: str, todate: str, days: list) -> dict | None:
     Otherwise {"outside": [days outside], "widened": (from, to) holding the
     stored range AND the days, "days_only": (first, last) when NONE of the days
     is inside the stored range, else None}."""
-    days = sorted(d for d in days if _DAY.match(d))
+    days = sorted(d for d in days if is_day(d))
     if not days:
         return None
     f, t = (fromdate or "").strip(), (todate or "").strip()

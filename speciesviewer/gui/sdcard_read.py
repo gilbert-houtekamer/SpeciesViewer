@@ -29,8 +29,7 @@ from widgets.trip_widgets import LabeledTextFieldQt, DirectoryFieldQt
 from utils.gui_config import update_cache_gui_section, get_cache_gui_section
 from gui.trip_overview import populate_trip_overview
 from utils.raw_extensions import RAW, DXO_RAW, PICTURE, SELF_DESCRIBING
-from utils.day_folders import strip_to_project_root
-from utils.day_folders import strip_to_project_root
+from utils.day_folders import day_of, strip_to_project_root
 
 # Day scans still running, held here and not only by the window: a scan cannot
 # be stopped half-way (it walks the whole source and reads EXIF dates), and a
@@ -818,7 +817,6 @@ class ReadSDCardDialog(QDialog):
         (date-subfolder bucketing off). The manual button ignores it.
 
         Returns (entries, files_by_key)."""
-        from utils import days_registry
         targets = [t for t in (self._last_targets or []) if Path(t).is_file()]
         xmps = []
         for t in targets:
@@ -833,7 +831,7 @@ class ReadSDCardDialog(QDialog):
                 target = str(p)
             else:
                 continue
-            day = p.parent.name if days_registry.is_day_folder_name(p.parent.name) else None
+            day = day_of(p.parent) or None
             xmps.append((p.stem, target, day))
         if not xmps:
             return [], {}
@@ -1846,10 +1844,8 @@ class ReadSDCardDialog(QDialog):
         targets — reflects what really happened (copied + already-there), which
         is what a "Copied N over D days" summary should report; the day-picker
         selection alone is None when Scan was skipped ('copy every day')."""
-        from utils import days_registry
-        days = {Path(t).parent.name for t in self._last_targets
-                if days_registry.is_day_folder_name(Path(t).parent.name)}
-        return len(days)
+        days = {day_of(Path(t).parent) for t in self._last_targets}
+        return len(days - {""})
 
     def _elapsed_summary(self):
         """' over N day(s) in T' suffix for the final Read status — the
@@ -2413,7 +2409,7 @@ class ReadSDCardDialog(QDialog):
         folders = []
         for t in self._last_targets:
             parent = Path(t).parent
-            if days_registry.is_day_folder_name(parent.name):
+            if day_of(parent):
                 key = str(parent)
                 if key not in folders:
                     folders.append(key)
@@ -2421,7 +2417,7 @@ class ReadSDCardDialog(QDialog):
             days_registry.add_day(folder)
         panel = getattr(self.passed_parent, "days_panel", None)
         if folders:
-            self.passed_parent.active_day_folder = sorted(folders)[-1]
+            self.passed_parent.active_day_folder = max(folders, key=day_of)
         if panel is not None:
             panel.rebuild()
         if folders:

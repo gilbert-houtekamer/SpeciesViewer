@@ -125,7 +125,8 @@ def main(args, config):
     # of the blog on purpose (e.g. the 'iphone' folder). The day folder name is
     # what the overview persists, so match on the PictureDirectory basename.
     import utils.virttrip_config as vtc
-    day_name = os.path.basename(os.path.normpath(config.get("project", "PictureDirectory")))
+    from utils.day_folders import day_or_name
+    day_name = day_or_name(os.path.normpath(config.get("project", "PictureDirectory")))
     excluded_day = day_name in vtc.read_excluded_days(config.get("repository", "BiotaDatabase"))
 
     # A day can hold JPGs but no recognized species (and no landscape photos) —

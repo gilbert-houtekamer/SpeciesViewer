@@ -45,6 +45,7 @@ logger = logging.getLogger("speciesviewer")
 from gui.label_colors import COLORS, COLOR_HEX, COLOR_SCHEMES  # noqa: F401
 from utils.raw_extensions import RAW
 from utils.keynames import key_text
+from utils.day_folders import is_day
 
 # Framed-card palette (the Biota-browser look) — sourced from the shared theme
 # so light/dark and the app-wide olive stay in one place.
@@ -2698,7 +2699,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
             if review_root.exists():
                 days = sorted(
                     d.name for d in review_root.iterdir()
-                    if d.is_dir() and re.match(r"\d{4}-\d{2}-\d{2}", d.name)
+                    if d.is_dir() and is_day(d.name)
                 )
         self._day_combo.blockSignals(True)
         self._day_combo.clear()
@@ -2930,7 +2931,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         if review_root.exists():
             days = sorted(
                 d.name for d in review_root.iterdir()
-                if d.is_dir() and re.match(r"\d{4}-\d{2}-\d{2}", d.name)
+                if d.is_dir() and is_day(d.name)
             )
 
         for day in days:

@@ -26,7 +26,6 @@
 
 import logging
 import os
-import re
 
 from PyQt6.QtWidgets import (
     QDialog, QWidget, QLabel, QVBoxLayout, QHBoxLayout, QFrame, QScrollArea,
@@ -39,7 +38,6 @@ from gui import theme
 
 logger = logging.getLogger("speciesviewer")
 
-_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # palette — mirrors docs/design-docs/trip_lifecycle_board.html (light).
 # Sourced from gui/theme.py (ch.15 global QSS, Phase 2), except _RDY_BG:
@@ -72,10 +70,9 @@ def trip_day_progress():
             return None
         review_root = os.path.join(trip_db, "metadata", "review")
         total = total_jpg = rs = blog = pub = 0
-        for name in sorted(os.listdir(image_root)):
-            day_dir = os.path.join(image_root, name)
-            if not _DATE_RE.match(name) or not os.path.isdir(day_dir):
-                continue
+        from utils.day_folders import day_folders, day_of
+        for day_path in day_folders(image_root):
+            day_dir, day = str(day_path), day_of(day_path)
             total += 1
             try:
                 has_jpg = any(f.lower().endswith(".jpg") for f in os.listdir(day_dir))
@@ -84,7 +81,7 @@ def trip_day_progress():
             if has_jpg:
                 total_jpg += 1
             try:
-                ts = StateMachine(trip_db, os.path.join(review_root, name), readState=True).Taskstate
+                ts = StateMachine(trip_db, os.path.join(review_root, day), readState=True).Taskstate
             except Exception:
                 ts = {}
             if ts.get("WritePictures", [False])[0]:

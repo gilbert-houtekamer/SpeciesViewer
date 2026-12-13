@@ -18,6 +18,7 @@ from gui.master_ops import MasterCardMenuMixin
 from gui.rating_editor import PictureCard
 from utils.raw_extensions import RAW_OR_HEIC, VIDEO
 from utils.keynames import key_text
+from utils.day_folders import day_folder, day_of, day_or_name
 from utils.config import get_setting, set_setting, get_int_setting
 
 logger = logging.getLogger("speciesviewer")
@@ -214,7 +215,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         restore_window(self, self._geo_key, default_size=_default_size)
 
         # ── Load project metadata (fpr) if present ─────────────────────────
-        projectname = Path(self.image_dir).name
+        projectname = day_or_name(self.image_dir)   # the trip repo knows the day
         # Use the pipeline (fpr) viewer only when the day's CSVs actually exist —
         # the per-day data_files.csv, not just the review/<day> folder. If they're
         # absent (never read, or deleted), fall back to the metadata-less path
@@ -3312,7 +3313,6 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
     def _other_day_folders(self) -> list:
         """The trip's other day folders (siblings of this day named YYYY-MM-DD),
         or [] outside a trip day (culling, album, master)."""
-        import re
         if (not self.image_dir or not self.trip_root_dir or self.fpr is None
                 or not hasattr(self._collection, "move_keys_to_day")):
             return []
@@ -3320,7 +3320,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         try:
             return sorted(p for p in here.parent.iterdir()
                           if p.is_dir() and p != here
-                          and re.fullmatch(r"\d{4}-\d{2}-\d{2}", p.name))
+                          and day_of(p))
         except OSError:
             return []
 
@@ -3331,8 +3331,8 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         if not dated:
             return
         from PyQt6.QtWidgets import QMessageBox
-        here = Path(self.image_dir).name if self.image_dir else ""
-        days = {p.name: p for p in self._other_day_folders()}
+        here = day_or_name(self.image_dir) if self.image_dir else ""
+        days = {day_of(p): p for p in self._other_day_folders()}
         by_day: dict = {}
         for k, when in dated.items():
             day = when.strftime("%Y-%m-%d")
@@ -3363,9 +3363,9 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         name, ok = QInputDialog.getItem(
             self, "Move to day",
             f"Move {n} picture{'s' if n != 1 else ''} to this day of the trip:",
-            [p.name for p in days], 0, False)
+            [day_of(p) for p in days], 0, False)
         if ok and name:
-            self._move_keys_to_day(list(keys), Path(self.image_dir).parent / name)
+            self._move_keys_to_day(list(keys), day_folder(Path(self.image_dir).parent, name))
 
     def _move_keys_to_day(self, keys, target: Path):
         """Move the pictures' files to `target` (another day folder of this trip).
@@ -3756,7 +3756,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                 from engine.trip_trash import day_trash_dir
                 return day_trash_dir(self.image_dir)          # a real trip day
             # Days / Unfiled lanes pass the day folder as its own root: unchanged.
-            return Path(self.trip_root_dir) / ".trash" / Path(self.image_dir).name
+            return Path(self.trip_root_dir) / ".trash" / day_or_name(self.image_dir)
         base = self.image_dir or self._pictures_folder()
         return Path(base) / ".trash"
 
@@ -4052,7 +4052,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         try:
             from gui.trip_overview import refresh_day_health
             if self.image_dir:
-                refresh_day_health(self.main_window, Path(self.image_dir).name)
+                refresh_day_health(self.main_window, day_or_name(self.image_dir))
         except Exception as e:
             logger.warning(f"refresh_day_health failed: {e}")
         # An edit on a NOT-yet-frozen day (species name, rating/colour, crop, or
@@ -4068,7 +4068,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                 and self.fpr is not None
                 and not getattr(self, "_day_frozen", False)
                 and not getattr(self, "_suppress_rerun", False)):
-            day_name = Path(self.image_dir).name
+            day_name = day_or_name(self.image_dir)
             reason = ("A species name was changed for one or more pictures."
                       if species_changed else
                       "One or more pictures were edited or deleted for this day.")

@@ -20,7 +20,8 @@ from widgets.trip_widgets import (LabeledTextFieldQt, DateRangeFieldQt, Director
 from utils.gui_config import update_cache_gui_section, get_cache_gui_section
 from gui.trip_overview import populate_trip_overview
 from gui.link_insert import add_link_editing
-from utils.day_folders import DAY_RE, strip_to_project_root, first_day_under
+from utils.day_folders import (day_of, day_or_name, is_day, strip_to_project_root,
+                               first_day_under)
 
 def generate_trip_ini(
     trip_root: str,
@@ -488,7 +489,7 @@ class TripCreationDialog(QDialog):
             if pictdir and os.path.isdir(pictdir):
                 # [project] picturedirectory must stay a DAY (WP8)
                 _config["project"]["picturedirectory"] = (
-                    pictdir if DAY_RE.match(Path(pictdir).name)
+                    pictdir if day_of(pictdir)
                     else first_day_under(pictdir) or pictdir)
                 self.project_path.field.setText(pictdir)
         else:
@@ -552,7 +553,7 @@ class TripCreationDialog(QDialog):
         only if it is already a day, otherwise map it to the first day under it
         (falling back to the field value if no day exists yet). WP8."""
         field = self.project_path.get_path()
-        if field and DAY_RE.match(Path(field).name):
+        if field and day_of(field):
             return field
         return first_day_under(field) or field
 
@@ -1943,7 +1944,7 @@ class CreateBlogDialog(QDialog):
         from gui.blog_cover_picker import BlogCoverPicker
         self.cover_picker = BlogCoverPicker(
             _config.get("trip", "tripbiotadatabase", fallback="").strip(),
-            Path(_config["project"]["picturedirectory"]).name,
+            day_or_name(_config["project"]["picturedirectory"]),
             self.parser.get("blog_selection", "species", fallback="biota"),
             self.parser.get("blog_text", "blogjpg", fallback=""))
         form.addRow(QLabel("Picture on the blog index:"))
@@ -2453,13 +2454,12 @@ class CountSpeciesDialog(BaseTripModuleDialog):
                           "Best": 6, "JPG": 6}
                 from openpyxl.styles import Alignment
                 from openpyxl.utils import get_column_letter
-                import re as _re
                 for i, name in enumerate(rows[0], start=1):
-                    is_day = bool(_re.fullmatch(r"\d{4}-\d{2}-\d{2}", name))
+                    is_day_col = is_day(name)          # a day column header
                     # Day headers stand upright in narrow columns (one mark each),
                     # so a whole trip fits on the screen next to the colour counts.
                     ws.column_dimensions[get_column_letter(i)].width = (
-                        3.5 if is_day else widths.get(name, 9))
+                        3.5 if is_day_col else widths.get(name, 9))
                     if is_day:
                         ws.cell(row=1, column=i).alignment = Alignment(
                             text_rotation=90, horizontal="center")
@@ -2969,7 +2969,7 @@ class MasterPipelineDialog(QDialog):
         pic_dir = self._picture_dir()
         if not (master and pic_dir):
             return None
-        return os.path.join(master, "metadata", "review", Path(pic_dir).name)
+        return os.path.join(master, "metadata", "review", day_or_name(pic_dir))
 
     def _verdict_archive_path(self):
         """<master>/admin/trip_reports/<trip_id> species overview.txt — the

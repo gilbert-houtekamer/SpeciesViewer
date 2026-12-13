@@ -168,7 +168,6 @@ def build_menu_spec(main_window):
         if not trip_db:
             return False, False
         try:
-            import re as _re
             from utils.trip_identity import resolve_trip_picture_root
             image_root = resolve_trip_picture_root(trip_db, kind="trip")
             if not image_root:
@@ -182,18 +181,19 @@ def build_menu_spec(main_window):
         # the retire flow and date-range derivation use. Auxiliary folders like
         # "iphone" carry JPGs but are never part of the day pipeline, so counting
         # them as unpublished JPG-days would keep Merge greyed forever.
-        _date_re = _re.compile(r"^\d{4}-\d{2}-\d{2}$")
+        from utils.day_folders import day_of
         any_pub, all_jpg_pub = False, True
         for name in names:
             day_dir = os.path.join(image_root, name)
-            if not _date_re.match(name) or not os.path.isdir(day_dir):
+            day = day_of(day_dir)          # the folder's day, as the trip repo knows it
+            if not day or not os.path.isdir(day_dir):
                 continue
             try:
                 has_jpg = any(f.lower().endswith(".jpg") for f in os.listdir(day_dir))
             except OSError:
                 has_jpg = False
             try:
-                sm_day = StateMachine(trip_db, os.path.join(review_root, name), readState=True)
+                sm_day = StateMachine(trip_db, os.path.join(review_root, day), readState=True)
                 published = bool(sm_day.Taskstate.get("WriteCommit", [False])[0])
             except Exception:
                 published = False

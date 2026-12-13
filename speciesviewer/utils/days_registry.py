@@ -9,14 +9,13 @@ per-machine (like Recent Trips), never shared through the master.
 import json
 import logging
 import os
-import re
 from pathlib import Path
 
 from utils.config import STATE_DIR, MACHINE_NAME
 
 logger = logging.getLogger("speciesviewer")
 
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+from utils.day_folders import day_of, is_day
 
 STATUS_ACTIVE = "active"
 STATUS_DONE = "done"
@@ -29,13 +28,12 @@ def registry_path():
 def is_day_folder_name(name):
     """True when a folder name is a valid YYYY-MM-DD date (the only shape a Day
     may take — KISS)."""
-    return bool(DATE_RE.match(name or ""))
+    return is_day(name)
 
 
 def date_of(folder):
     """The YYYY-MM-DD date a folder represents, or '' if its name isn't a date."""
-    name = Path(folder).name
-    return name if is_day_folder_name(name) else ""
+    return day_of(folder)
 
 
 def _load_raw():

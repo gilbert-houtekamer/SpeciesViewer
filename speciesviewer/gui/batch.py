@@ -22,6 +22,7 @@ from engine.statemachine import StateMachine, NOTHING_TO_DO_PREFIX, is_nothing_t
 # column — it's the hardcoded SYNC_COL header — so it's added explicitly.
 from gui.trip_overview import STATE_COLUMNS
 from utils.ini_io import read_ini
+from utils.day_folders import day_folder
 
 _EXPECTED_CELLS = {"SyncSidecars": "Sync\nSidecars"}
 for _col in STATE_COLUMNS:
@@ -515,7 +516,7 @@ class ColumnBatchRunner:
 
         # Point config at this day and regenerate svconfig.ini
         from utils.config import _config
-        new_dir = project_root / day_str
+        new_dir = day_folder(project_root, day_str)
         _config.set("project", "picturedirectory", str(new_dir))
         generate_svconfig_ini()
 

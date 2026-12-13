@@ -13,6 +13,7 @@ from engine.statemachine import StateMachine, NOTHING_TO_DO_PREFIX, is_nothing_t
 from gui import theme
 from gui.overview_table import make_overview_table
 from utils.config import _config
+from utils.day_folders import day_folder, day_or_name
 from utils.virttrip_config import read_excluded_days, write_excluded_days
 from utils.raw_extensions import CAMERA_PHOTO, PICTURE, VIDEO, bare
 
@@ -452,8 +453,8 @@ def _format_raw_backup_item(day_dir, trip_name: str, total_pictures: int, state:
         item = action_cell("💿", "Nothing to copy — this day has no files.")
         item.setForeground(QColor(theme.INK_FAINT))
         return item
-    status = backup_status_verified(day_dir.name, total_pictures, state, dest, trip_name)
-    rec = state.get(day_dir.name)
+    status = backup_status_verified(day_or_name(day_dir), total_pictures, state, dest, trip_name)
+    rec = state.get(day_or_name(day_dir))
     if status == "not_copied" and count_copied(day_dir, dest, trip_name) > 0:
         status = "legacy"
     label, tooltip, color_key = format_raw_backup_status(status, rec, total_pictures)
@@ -522,7 +523,7 @@ def refresh_day_health(main_window, day_name):
         logger.debug(f"refresh_day_health: config lookup failed: {e}")
         return
     review_root = trip_root / "metadata" / "review"
-    day_path = image_root / day_name
+    day_path = day_folder(image_root, day_name)
     if not day_path.exists():
         logger.debug(f"refresh_day_health: day folder doesn't exist: {day_path}")
         return
@@ -763,8 +764,10 @@ def populate_trip_overview(self):
 
     # Get all image day folders. Skip dot-folders (e.g. .preview_cache) — they are
     # tool caches, not trip days, and the EXIF scan already prunes them too.
+    # In day order; a row's key is its DAY (day_or_name), which every click
+    # hands on to the pipeline — never the folder's own name.
     image_days = sorted([d for d in image_root.iterdir()
-                         if d.is_dir() and not d.name.startswith(".")], key=lambda p: p.name)
+                         if d.is_dir() and not d.name.startswith(".")], key=day_or_name)
     self._trip_overview_day_snapshot = tuple(d.name for d in image_days)
 
     # Pipeline state columns come from the shared STATE_COLUMNS registry.
@@ -853,6 +856,7 @@ def populate_trip_overview(self):
         _paint_blog_state_excluded(row, day_name)
 
     for i, day in enumerate(image_days):
+        day_key = day_or_name(day)
         # ONE folder listing and ONE data_files.csv/data_pictures.csv read per
         # day, shared by the Pictures, JPEG Files and GPS cells below — these
         # used to glob the same folder 3x and parse the same two CSVs up to
@@ -875,9 +879,9 @@ def populate_trip_overview(self):
         # scandir() attributes (no extra stat), so this stays free — unlike
         # Path.is_file() on an already-converted day_files entry.
         raw_backup_total = sum(1 for e in day_entries if e.is_file())
-        health = _day_health(review_root / day.name)
+        health = _day_health(review_root / day_key)
 
-        self.trip_table.setItem(i, 0, QTableWidgetItem(day.name))
+        self.trip_table.setItem(i, 0, QTableWidgetItem(day_key))
         self.trip_table.setItem(i, 1, _format_total_files_item(pictures, health))
 
         jpgs_item = QTableWidgetItem(str(jpgs))
@@ -885,7 +889,7 @@ def populate_trip_overview(self):
         self.trip_table.setItem(i, 2, jpgs_item)
 
         self.trip_table.setItem(i, GPS_COL, _format_gps_item(pictures, health))
-        self.trip_table.setItem(i, GEOTAG_COL, _format_geotag_item(day.name, gpslogs_root))
+        self.trip_table.setItem(i, GEOTAG_COL, _format_geotag_item(day_key, gpslogs_root))
 
         # Sync Sidecars column — not persisted, starts as ⚪
         sync_item = QTableWidgetItem("⚪")
@@ -898,7 +902,7 @@ def populate_trip_overview(self):
                                                         raw_backup_state))
 
         # Match statemachine folder
-        review_day = review_root / day.name
+        review_day = review_root / day_key
         # Create a StateMachine instance for this day
         sm = StateMachine(str(trip_root), str(review_day), readState=True)
 
@@ -913,19 +917,19 @@ def populate_trip_overview(self):
 
         # Translations column: texts on this day still needing validation
         self.trip_table.setItem(i, translations_col,
-                                _format_translations_item(review_root / day.name, verified_crcs))
+                                _format_translations_item(review_root / day_key, verified_crcs))
 
         # In-Blog column (last): a checkbox to keep a day out of the blog. A cell
         # WIDGET (not a checkable item) so the tick sits centered and no stray
         # cell-editor box appears on select. Mirrors the album overview.
         inblog_cb = QCheckBox()
-        inblog_cb.setChecked(day.name not in excluded)
+        inblog_cb.setChecked(day_key not in excluded)
         inblog_cb.setToolTip(
             "Include this day in the blog.\nUntick to keep a day out (e.g. the "
             "'iphone' folder) — the blog step then skips it and it drops from the "
             "index.")
         inblog_cb.toggled.connect(
-            lambda checked, r=i, dn=day.name: _on_trip_inblog_toggled(r, checked, dn))
+            lambda checked, r=i, dn=day_key: _on_trip_inblog_toggled(r, checked, dn))
         inblog_holder = QWidget()
         _inblog_lay = QHBoxLayout(inblog_holder)
         _inblog_lay.setContentsMargins(0, 0, 0, 0)
@@ -934,7 +938,7 @@ def populate_trip_overview(self):
         self.trip_table.setCellWidget(i, inblog_col, inblog_holder)
 
         # If already excluded, reflect it in the Write-Blog cell now.
-        _paint_blog_state_excluded(i, day.name)
+        _paint_blog_state_excluded(i, day_key)
 
     # Layout
     overview_widget = QWidget()

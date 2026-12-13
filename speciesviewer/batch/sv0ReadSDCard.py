@@ -52,6 +52,7 @@ from pathlib import Path
 from utils.disk_space import check_free_space
 from utils.raw_extensions import RAW, SELF_DESCRIBING, KNOWN_UNREADABLE, is_raw, is_video
 from utils.exiftool_path import exe as exiftool_exe
+from utils.day_folders import day_folder
 from engine.handling import deriveUniquePictureName
 
 UNKNOWN_DATE_DIR = "unknown-date"
@@ -1213,7 +1214,7 @@ def preview_read(files_by_day, dest, prefix="", include_names=None) -> dict:
     for day, files in files_by_day.items():
         row = {"here": 0, "to_copy": 0, "culled": 0, "deleted_here": 0,
                "meta_newer": 0, "meta_older": 0}
-        day_dir = dest / day
+        day_dir = day_folder(dest, day)
         allowed = (include_names or {}).get(day)
         trashed = _deleted_here(day_dir)
         for src in files:
@@ -1618,7 +1619,7 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
         if newer_wins and bucket_by_date:
             trashed = trashed_by_day.get(src_day)
             if trashed is None:
-                trashed = trashed_by_day[src_day] = _deleted_here(dest / src_day)
+                trashed = trashed_by_day[src_day] = _deleted_here(day_folder(dest, src_day))
             if trashed and deriveUniquePictureName(target_name(src.name, prefix)) in trashed:
                 summary["deleted_here"] = summary.get("deleted_here", 0) + 1
                 continue
@@ -1636,7 +1637,7 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
                     _plan_sidecars(src, match)
                     continue
 
-            target_dir = (dest / buckets.get(_norm(src), UNKNOWN_DATE_DIR)
+            target_dir = (day_folder(dest, buckets.get(_norm(src), UNKNOWN_DATE_DIR))
                           if bucket_by_date else dest)
             target = target_dir / target_name(src.name, prefix)
 

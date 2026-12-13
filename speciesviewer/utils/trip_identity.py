@@ -23,9 +23,7 @@ from utils.trip_config import read_trip_ini
 from utils.virttrip_config import read_virttrip_ini
 
 
-import re as _re
 
-_DAY_RE = _re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def _slug_of(trip_name: str) -> str:
@@ -39,9 +37,8 @@ def _has_day_subdirs(base: str) -> bool:
     """True if `base` directly contains YYYY-MM-DD folders — i.e. it is a trip's
     picture root, where each day's blog.ini lives."""
     try:
-        return os.path.isdir(base) and any(
-            _DAY_RE.match(d) and os.path.isdir(os.path.join(base, d))
-            for d in os.listdir(base))
+        from utils.day_folders import day_folders
+        return os.path.isdir(base) and bool(day_folders(base))
     except OSError:
         return False
 

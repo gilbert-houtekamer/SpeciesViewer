@@ -28,6 +28,7 @@ from engine import work_backup as wb
 from engine import work_restore as wr
 from gui import theme as _th
 from utils.config import _config, get_trips_root
+from utils.day_folders import day_folder
 
 STEP_TRIP, STEP_METADATA, STEP_PICTURES = range(3)
 
@@ -474,7 +475,7 @@ class PicturesStep(QWidget):
         lines, refused = [], []
         for day in sorted(survivors):
             man = {"raws": sorted(survivors[day]), "prefix": prefix}
-            target = self._picture_root / day
+            target = day_folder(self._picture_root, day)
             ok, why = wr.prefix_matches(target, man)
             if not ok:
                 refused.append(f"{day}: {why}")

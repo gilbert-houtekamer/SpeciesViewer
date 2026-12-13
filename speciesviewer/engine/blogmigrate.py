@@ -10,13 +10,12 @@
 # trip's blog comes out indistinguishable from the original.
 
 import os
-import re
 import shutil
 import logging
 
 logger = logging.getLogger("speciesviewer")
 
-_DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+from utils.day_folders import day_folders, day_of
 
 
 def migrate_trip_blogs(trip_picture_root, virttrip_root, overwrite=False):
@@ -30,10 +29,9 @@ def migrate_trip_blogs(trip_picture_root, virttrip_root, overwrite=False):
         logger.warning(f"blogmigrate: trip picture root not found: {trip_picture_root}")
         return copied, kept, no_blog
     os.makedirs(blog_dir, exist_ok=True)
-    for day in sorted(os.listdir(trip_picture_root)):
-        if not _DAY_RE.match(day):
-            continue
-        src = os.path.join(trip_picture_root, day, "blog.ini")
+    for folder in day_folders(trip_picture_root):
+        day = day_of(folder)                   # the blog file is named by the DAY
+        src = os.path.join(folder, "blog.ini")
         if not os.path.isfile(src):
             no_blog += 1
             continue

@@ -27,6 +27,7 @@ from PyQt6.QtWidgets import (
 from gui.blog_day_tab import (_DayTab, _GENERATED_DEFAULT_SCORE,
                               DRAFT_DOT, REVIEWED_DOT, DISABLED_DOT)
 from utils.config import _config
+from utils.day_folders import day_or_name
 from utils.trip_config import trip_blog_review_state
 from gui.widgets import wrapped
 
@@ -70,11 +71,12 @@ class TripBlogEditorDialog(QDialog):
             # Trip has no trip-wide "minimum_score" override the way Album's
             # Write All Blogs does (sv4WriteBlog always reads the day's own
             # ini) — pass the generated default straight through, a no-op swap.
+            day = day_or_name(day_dir)
             tab = _DayTab(ini_path, day_num, translator, _GENERATED_DEFAULT_SCORE,
-                          excluded=day_dir.name in self._excluded,
+                          excluded=day in self._excluded,
                           review_state_fn=trip_blog_review_state,
-                          cover_root=trip_root, day_name=day_dir.name)
-            tab.day_name = day_dir.name          # YYYY-MM-DD
+                          cover_root=trip_root, day_name=day)
+            tab.day_name = day                   # YYYY-MM-DD
             tab.day_dir  = day_dir                # what sv4WriteBlog scopes to
             tab._on_review_change = self._refresh_tab_labels   # live tab-dot update
             tab._on_saved = self._note_saved                   # silent save happened
@@ -88,7 +90,7 @@ class TripBlogEditorDialog(QDialog):
                     "publish. Re-tick 'In Blog' in the trip overview to include it.")
             idx = self.tab_widget.addTab(tab, self._tab_label(tab))
             self.tab_widget.setTabToolTip(idx,
-                f"{day_dir.name}\n{tab._data['titel_nl']}")
+                f"{day}\n{tab._data['titel_nl']}")
             self._tabs.append(tab)
 
         if not self._tabs:

@@ -34,6 +34,7 @@ from engine.statemachine import StateMachine
 from gui.image_viewer import ImagePreviewDialog
 from utils.gui_config import load_gui_cache  # or wherever your cache functions live
 from utils.ini_io import read_ini
+from utils.day_folders import day_folder
 from utils.version import APP_NAME, __version__
 
 logger = logging.getLogger("speciesviewer")
@@ -918,7 +919,7 @@ class MainWindow(QMainWindow):
         # read the first time, since it was never re-painted here before.
         if row is not None:
             image_root = self._trip_picture_root()
-            day_path = image_root / day_name
+            day_path = day_folder(image_root, day_name)
             day_files = list(day_path.glob("*"))
             pictures = _count_pictures(day_path, files=day_files)
             health = _day_health(review_day)
@@ -1028,7 +1029,7 @@ class MainWindow(QMainWindow):
         day_str = day_item.text()
         current_pd = _config.get("project", "picturedirectory", fallback="")
         project_root = Path(current_pd).parent if current_pd else Path()
-        new_dir = project_root / day_str
+        new_dir = day_folder(project_root, day_str)
         if str(new_dir) != current_pd:
             _config.set("project", "picturedirectory", str(new_dir))
             self.rebuild_menu()
@@ -1125,7 +1126,7 @@ class MainWindow(QMainWindow):
 
         # Update PictureDirectory
         project_root = self._trip_picture_root()
-        new_dir = project_root / day_str
+        new_dir = day_folder(project_root, day_str)
         _config.set("project", "picturedirectory", str(new_dir))
 
         trip_root = Path(_config.get("trip", "tripbiotadatabase"))
@@ -1410,7 +1411,7 @@ class MainWindow(QMainWindow):
         """Open the tracklog geotag review for one trip day (🛰️ column and the
         context-menu entry share this)."""
         from gui.tracklog_geotag_dialog import open_tracklog_geotag_for_folder
-        day_dir = self._trip_picture_root() / day_str
+        day_dir = day_folder(self._trip_picture_root(), day_str)
         if not day_dir.is_dir():
             self.logger.warning(
                 f"Geotag from tracklog: {day_dir} is not on this machine.")
@@ -1610,7 +1611,7 @@ class MainWindow(QMainWindow):
                 return
 
         project_root = self._trip_picture_root()
-        _config.set("project", "picturedirectory", str(project_root / day_name))
+        _config.set("project", "picturedirectory", str(day_folder(project_root, day_name)))
         generate_svconfig_ini()
         module_config = configparser.ConfigParser()
         read_ini(module_config, svconfig_path())
@@ -1962,12 +1963,11 @@ class MainWindow(QMainWindow):
         read data. Both layouts are identical, so both maps read them the same.
         A day folder is a DATE — the 'frozen/' sibling that the website build drops
         in review/ is not a day."""
-        import re
         from pathlib import Path
         review_root = Path(root) / "metadata" / "review"
         if not review_root.exists():
             return []
-        is_day = re.compile(r"^\d{4}-\d{2}-\d{2}$").match
+        from utils.day_folders import is_day   # the trip repo's own day names
         return sorted(
             [d for d in review_root.iterdir()
              if d.is_dir() and is_day(d.name) and (d / "data_files.csv").exists()],

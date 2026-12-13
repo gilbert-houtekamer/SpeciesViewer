@@ -12,11 +12,10 @@ from utils.sort_modes import sort_items, DEFAULT_MODE
 from utils.open_path import open_path
 from gui import theme
 
-import re as _re
 from gui.theme import mono_font as _mono_font
 _PATH_ROLE      = Qt.ItemDataRole.UserRole + 1  # trip_dir for all items (highlight)
 _BASE_TEXT_ROLE = Qt.ItemDataRole.UserRole + 2  # base label text without ▶
-_DAY_RE         = _re.compile(r"^\d{4}-\d{2}-\d{2}$")
+from utils.day_folders import day_of, first_day_under
 
 
 class TripInfoPanel(QWidget):
@@ -198,15 +197,13 @@ class TripInfoPanel(QWidget):
         # Only trust the cache if it is an existing DAY folder — a pre-WP8 cache
         # entry could hold the trip root, which must never become picturedirectory.
         if (cached and os.path.isdir(cached)
-                and _DAY_RE.match(os.path.basename(os.path.normpath(cached)))):
+                and day_of(os.path.normpath(cached))):
             return cached
         from utils.trip_identity import resolve_trip_picture_root
         root = resolve_trip_picture_root(str(trip_dir), kind="trip",
                                          active_picturedirectory="")
         if root and os.path.isdir(root):
-            days = sorted(d for d in os.listdir(root)
-                          if _DAY_RE.match(d) and os.path.isdir(os.path.join(root, d)))
-            return os.path.join(root, days[0]) if days else root
+            return first_day_under(root) or root
         return ""
 
     def show_context_menu(self, position):

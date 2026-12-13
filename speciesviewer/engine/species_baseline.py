@@ -218,7 +218,8 @@ def source_for_date(master_repo, created):
     good to the nearest commit, not to the minute.
     """
     day = (created or "")[:10]
-    if not re.match(r"^\d{4}-\d{2}-\d{2}$", day):
+    from utils.day_folders import is_day
+    if not is_day(day):
         return None, None, None
     all_snaps = snapshots(master_repo)
     same = [(d, p) for d, p in all_snaps if d == day]

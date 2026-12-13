@@ -283,7 +283,8 @@ class TripTrashDialog(QDialog):
         return trip_trash.trash_pictures(self._pictures_root, day)
 
     def _target(self, day: str) -> Path:
-        return self._day_folder or (self._pictures_root / day)
+        from utils.day_folders import day_folder
+        return self._day_folder or day_folder(self._pictures_root, day)
 
     def _day_size(self, day: str) -> int:
         if self._day_folder:

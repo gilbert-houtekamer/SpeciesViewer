@@ -26,7 +26,6 @@ from pathlib import Path
 
 # Characters no folder name may hold on Windows (the strictest platform).
 _BAD_FOLDER_CHARS = set('\\/:*?"<>|')
-_DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def web_name(name: str) -> str:
@@ -63,8 +62,8 @@ def suggest_pictures_folder(pictures_root: str, name: str, start_date: str) -> P
 
 def day_folder_count(folder: Path) -> int:
     try:
-        return sum(1 for d in Path(folder).iterdir()
-                   if d.is_dir() and _DAY_RE.match(d.name))
+        from utils.day_folders import day_folders
+        return len(day_folders(folder))
     except OSError:
         return 0
 

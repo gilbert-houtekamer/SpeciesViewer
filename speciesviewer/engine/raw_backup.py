@@ -153,7 +153,8 @@ def count_copied(day_dir, dest_root, trip_name: str) -> int:
     Shared by the overview column and the backup dialog's day picker, so the
     two never show different numbers for the same day.
     """
-    dest_day = raw_backup_dest(dest_root, trip_name, Path(day_dir).name)
+    from utils.day_folders import day_or_name
+    dest_day = raw_backup_dest(dest_root, trip_name, day_or_name(day_dir))
     try:
         return sum(1 for p in dest_day.iterdir() if p.is_file()) if dest_day.is_dir() else 0
     except OSError:

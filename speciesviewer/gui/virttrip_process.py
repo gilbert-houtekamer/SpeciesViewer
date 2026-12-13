@@ -139,16 +139,14 @@ def _common_blog_min_score(virttrip_root):
     return scores.pop() if len(scores) == 1 else None
 
 
-_DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def _has_day_subdirs(base):
     """True if `base` is a directory that directly contains YYYY-MM-DD folders
     (i.e. it is a trip's CurrentPictures root, where each day's blog.ini lives)."""
     try:
-        return os.path.isdir(base) and any(
-            _DAY_RE.match(d) and os.path.isdir(os.path.join(base, d))
-            for d in os.listdir(base))
+        from utils.day_folders import day_folders
+        return os.path.isdir(base) and bool(day_folders(base))
     except OSError:
         return False
 
@@ -406,7 +404,7 @@ def retire_trip_to_virttrip(parent):
     Runs the steps back-to-back in a worker thread with one spinner, stopping on
     the first error (completed steps are safe to repeat on a re-run). The svr7
     local-file delete stays a separate, later action."""
-    import re as _re
+    from utils.day_folders import is_day
     import argparse as _argparse
     import configparser as _cp
     from PyQt6.QtWidgets import QApplication, QMessageBox
@@ -459,7 +457,7 @@ def retire_trip_to_virttrip(parent):
     # range that covers every day stays — it may be wider on purpose.
     review = os.path.join(trip_db, "metadata", "review")
     days = sorted(d for d in (os.listdir(review) if os.path.isdir(review) else [])
-                  if _re.match(r"^\d{4}-\d{2}-\d{2}$", d))
+                  if is_day(d))
     if days and not (fromdate and todate and fromdate <= days[0] and days[-1] <= todate):
         if fromdate and todate:
             logger.warning(f"Retire Trip: the trip's stored dates {fromdate} → {todate} do not "

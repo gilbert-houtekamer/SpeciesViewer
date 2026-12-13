@@ -103,7 +103,11 @@ class Project:
         self.Repository = repository.replace('"', "").replace("'", "")
         self.NewPictDir = newpictdir.replace('"', "").replace("'", "")
         self.BiotaWebRoot = biotawebroot.replace('"', "").replace("'", "").rstrip('/') + '/'
-        self.projectName = Path(self.NewPictDir.replace('*','')).stem
+        # The day this picture folder stands for: every pipeline step names its
+        # files and folders after it (review/<day>, the blog, the website).
+        from utils.day_folders import day_of
+        _pd = self.NewPictDir.replace('*', '')
+        self.projectName = day_of(_pd) or Path(_pd).stem
         # Per instance, not the class-level {}: addAllSpeciesFiles mutates it in
         # place, so the class dict was shared by every Project the GUI made in
         # one session. Publishing day after day, each day's allspecies.csv then
