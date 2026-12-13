@@ -44,7 +44,7 @@ TESTS = [
                ("troglodytes aedon", "Brazil", "filed as northern house wren, Brazil")],
      ["NL", "US", "BR"]),
 ]
-# What the run of 2026-12-13 showed (shown on the page; check it after a new run).
+# What the runs of 2026-12-13 showed (after the fair comparison) (shown on the page; check it after a new run).
 FINDINGS = """
 <ul>
 <li><b>Giraffes: the AI tells them apart on its own.</b> Without a country it named
@@ -52,10 +52,11 @@ all 8 right. Faked as Tanzania, 2 of the 4 southern giraffes became a Maasai gir
 faked as South Africa, 2 of the 4 Maasai giraffes became a southern giraffe. So the
 country decides when the picture alone leaves room.</li>
 <li><b>No giraffe on the list (the Netherlands, the US):</b> the AI sees that nothing
-on the list fits and names it from everything it knows: still right. Except twice in
-the US: a Maasai giraffe became a <i>marabou stork</i> (79 % and 84 %). The AI was
-only 52 % and 41 % sure of the giraffe there, and a share within the list looks
-surer than that. A weak spot of the check, worth a closer look.</li>
+on the list fits and names it from everything it knows: right, 16 of 16. Before
+2026-12-13 two Maasai giraffes in the US became a <i>marabou stork</i> (79 % and 84 %
+within the US list, about 1 % among everything the AI knows; on eBird's US list only
+as an escaped bird). Since then a name of another class of animal (a mammal, not a
+bird) is compared fairly: by its certainty among everything.</li>
 <li><b>Wrens: the country wins every time.</b> Each wren faked into another country
 became that country's look-alike: the Eurasian wren a winter or Pacific wren in the
 US and a southern house wren in Brazil, the US house wren a southern house wren in

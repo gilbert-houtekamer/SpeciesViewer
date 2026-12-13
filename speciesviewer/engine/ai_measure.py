@@ -272,19 +272,39 @@ def names_many(vecs, region: str = "", master_root=None, k: int = 3,
     # The open check runs for EVERY picture, not only the unsure ones: a share
     # within the list says how a name ranks there, not that it is right (a
     # filigree skimmer got a petrel at 46 % among US birds; GH 2026-12-10).
-    # Batched it costs ~1.6 ms a picture.
-    wides = clip.top_many(vecs, k)
+    # The open name wins when it beats the list name's share within the list,
+    # or — when it is another CLASS of animal — the list name's certainty
+    # among ALL names (share × the list's share of all): a giraffe at 52 % lost
+    # to a marabou stork at 84 % within the US list, about 1 % among all (GH
+    # 2026-12-13). Only for another class: among close relatives the AI
+    # spreads its certainty worldwide, and the fair test alone cost 28 of 166
+    # right names on 200 Dutch non-birds (Bembix rostrata 99 % in the list →
+    # Bembix lunata); with the class rule 166 stay right
+    # (tools/svr_ai_fair_check.py). Batched it costs ~1.6 ms a picture.
+    wides = clip.wide_and_mass(vecs, k, allowed)
     out = []
     for i, top in enumerate(tops):
-        wide = wides[i]
+        wide, mass = wides[i]
         if (wide and clip.group.get(wide[0][0], ("",))[0] != "aves"
                 and wide[0][0].lower() not in allowed
-                and wide[0][2] > (top[0][2] if top else 0)):
+                and _open_wins(clip, wide[0], top[0] if top else None, mass)):
             out.append((_shown(clip, wide, master_root, True),
                         "everything the AI knows (nothing on the list fits)"))
         else:
             out.append((_shown(clip, top, master_root), among))
     return out
+
+
+def _open_wins(clip, wide, top, mass: float) -> bool:
+    """Does the open first name `wide` (sci, common, p among all names) beat the
+    list's first name `top` (sci, common, share within the list; None = none)?
+    `mass` = the list's share of all certainty. See names_many."""
+    if top is None:
+        return True
+    if wide[2] > top[2]:
+        return True
+    other = clip.group.get(wide[0], ("", ""))[0] != clip.group.get(top[0], ("", ""))[0]
+    return other and wide[2] > top[2] * mass
 
 
 def _shown(clip, top, master_root, outside: bool = False) -> list[dict]:

@@ -8,6 +8,10 @@
   name on the grid says *yours*, and Set species shows what the AI said. Picking
   a name with **AI: name a part** works the same way, even before you press Set
   species.
+- **A giraffe in the US is no longer a marabou stork.** When nothing on a
+  country's list fits, the AI names the animal from everything it knows. It now
+  also does so when the list's best name is a different kind of animal that it
+  is in fact far less sure of: a bird for a mammal.
 - **Folders that are not sorted by day.** When the folder you choose in
   **Trips ▸ Create Trip…** has no day folders, SpeciesViewer offers **Copy these
   pictures into the trip…**: they are copied into one folder per day. Your own

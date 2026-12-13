@@ -336,6 +336,34 @@ class BioClip:
         return out
 
 
+    def wide_and_mass(self, vecs, k: int = 3, allowed=None,
+                      chunk: int = 32) -> list[tuple[list, float]]:
+        """Per picture vector: (top() among ALL names, the share of all its
+        certainty that falls on `allowed`). A name's certainty among all names
+        is its share within `allowed` times that mass: what makes a name from a
+        country's list comparable with an open first name (GH 2026-12-13: a
+        giraffe at 52 % among all lost to a marabou stork at 84 % within the US
+        list — among all names the stork had about 1 %)."""
+        cols = None if allowed is None else self.subset(frozenset(allowed))
+        out: list = []
+        if not len(vecs):
+            return out
+        V = np.asarray(np.stack([np.asarray(v, np.float32) for v in vecs]), np.float32)
+        kk = min(k, self.vectors.shape[1])
+        for i in range(0, len(V), chunk):
+            logits = self.scale * (V[i:i + chunk] @ self.vectors)
+            logits -= logits.max(axis=1, keepdims=True)
+            p = np.exp(logits)
+            p /= p.sum(axis=1, keepdims=True)
+            best = np.argpartition(-p, kk - 1, axis=1)[:, :kk]
+            for row, b in zip(p, best):
+                b = b[np.argsort(-row[b])]
+                top = [(self.sci[int(c)], self.common[int(c)], float(row[c])) for c in b]
+                mass = 1.0 if cols is None else float(row[cols].sum())
+                out.append((top, mass))
+        return out
+
+
 class MegaDetector:
     SIZE = 1280
     CATS = {0: "animal", 1: "person", 2: "vehicle"}

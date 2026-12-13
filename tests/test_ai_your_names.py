@@ -63,3 +63,23 @@ def test_from_subject_finds_your_species_in_any_of_its_names(tmp_path):
     assert ai_names.from_subject("aalscholvers", tmp_path) is None     # not a species
     assert ai_names.from_subject("", tmp_path) is None
     assert ai_names.from_subject("landschap", tmp_path) is None
+
+
+def test_an_open_name_of_another_class_is_compared_fairly():
+    """GH 2026-12-13: a giraffe (52 % among all) beats a marabou stork that
+    has 84 % within the US list but ~1 % among all; a close relative from
+    elsewhere does not beat the list's own species that way."""
+    from engine.ai_measure import _open_wins
+
+    class Clip:
+        group = {"Giraffa tippelskirchi": ("mammalia", "giraffidae"),
+                 "Leptoptilos crumenifer": ("aves", "ciconiidae"),
+                 "Bembix lunata": ("insecta", "crabronidae"),
+                 "Bembix rostrata": ("insecta", "crabronidae")}
+    giraffe = ("Giraffa tippelskirchi", "", 0.52)
+    stork = ("Leptoptilos crumenifer", "", 0.84)
+    assert _open_wins(Clip, giraffe, stork, mass=0.012)
+    assert not _open_wins(Clip, ("Bembix lunata", "", 0.21),
+                          ("Bembix rostrata", "", 0.99), mass=0.08)
+    assert _open_wins(Clip, ("Bembix lunata", "", 0.6), ("Bembix rostrata", "", 0.5), 0.5)
+    assert _open_wins(Clip, giraffe, None, 0.0)
