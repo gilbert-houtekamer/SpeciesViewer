@@ -420,6 +420,7 @@ class SharpnessView(QWidget):
             self._crop.setText("")
             self._info.setText("No picture file to measure.")
             return
+        self._src = Path(src)        # the legend asks: a RAW, or a JPG?
         self._crop.setText("Measuring…")
         self._info.setText("")
         self._ai.clear("The AI is looking…")
@@ -532,9 +533,12 @@ class SharpnessView(QWidget):
             af = "not read from a JPG: only the camera's RAW file says where it focused"
         elif af_box is None and suffix not in _AF_RAWS:
             af = ("not read for this camera's RAW files "
-                  "(only OM System, Nikon and Canon so far)")
+                  "(only OM System, Nikon, Canon and Sony so far)")
         elif af_box is None:
             af = "no AF point recorded in this picture"
+        elif afi.get("no_area"):
+            af = ("the camera kept no AF area for this picture (manual focus, or "
+                  "none chosen); shown where it says the focus was")
         elif afi.get("estimated"):
             af = (f"the camera focused on point {afi.get('name')}; its place on the frame is "
                   f"estimated for this camera"

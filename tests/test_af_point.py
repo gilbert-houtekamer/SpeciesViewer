@@ -76,3 +76,42 @@ def test_canon_vertical_frame_is_turned_upright():
 
 def test_canon_without_af_record_is_none():
     assert ap.parse_info({"Model": "Canon EOS R7"})["box"] is None
+
+
+# ── Sony ARW: FocusLocation "W H x y" (Y down) + FocusFrameSize "w h flag" ──
+
+def _sony(**kw):
+    row = {"Make": "SONY", "Model": "ILCE-1M2", "Orientation": 1,
+           "FocusLocation": "8640 5760 4320 1440", "FocusFrameSize": "432 432 257",
+           "AFAreaMode": "Animal Eye Tracking", "AFTracking": "Face tracking"}
+    row.update(kw)
+    return ap.parse_info(row)
+
+
+def test_sony_focus_area_y_down():
+    info = _sony()
+    x0, y0, x1, y1 = info["box"]
+    assert (x0 + x1) / 2 == pytest.approx(0.5) and (y0 + y1) / 2 == pytest.approx(0.25)
+    assert x1 - x0 == pytest.approx(0.05)
+    assert info["found"] is True and not info["estimated"]
+
+
+def test_sony_flag_zero_is_still_shown_and_said():
+    info = _sony(FocusFrameSize="2133 1536 0", FocusLocation="8640 5760 4320 2880")
+    x0, _, x1, _ = info["box"]
+    assert x1 - x0 == pytest.approx(2133 / 8640)
+    assert info["no_area"] and info["found"] is None
+    info = _sony(FocusFrameSize="0 0 0")              # no size either: a small box
+    assert info["box"] is not None and info["no_area"]
+    assert not _sony()["no_area"]
+
+
+def test_sony_without_frame_size_gets_a_small_box():
+    info = _sony(FocusFrameSize=None, AFAreaMode="Wide", AFTracking="Off")
+    x0, _, x1, _ = info["box"]
+    assert x1 - x0 == pytest.approx(0.03) and info["found"] is None
+
+
+def test_sony_upright():
+    x0, y0, x1, y1 = _sony(Orientation=6)["box"]      # turned 90° clockwise
+    assert (x0 + x1) / 2 == pytest.approx(0.75) and (y0 + y1) / 2 == pytest.approx(0.5)

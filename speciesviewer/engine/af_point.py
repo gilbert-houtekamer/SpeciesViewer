@@ -1,4 +1,5 @@
-"""AF point — where the camera says it focused (OM System ORF, Nikon NEF, Canon CR2/CR3).
+"""AF point — where the camera says it focused (OM System ORF, Nikon NEF,
+Canon CR2/CR3, Sony ARW).
 
 ONE JOB: read the camera's selected AF point and its subject-detection state for
 a batch of pictures, as a box in fractions of the UPRIGHT frame. Read-only.
@@ -22,6 +23,15 @@ INVARIANT: a picture without a usable AF record gets None — never a guess.
     measured 2026-12-13 on off-centre R5 / R5 II / R7 files, where Y-up lands
     on the sharp subject and Y-down on blur. DSLRs list every point of their
     grid; the mirrorless bodies list one area that follows the subject.
+  - Sony ARW: `FocusLocation` "W H x y" — the focus area's centre on a W×H
+    frame, Y DOWN (measured 2026-12-13 on Ralph's A1 II / A7C II / A7R V /
+    A7 V files: 4–10× sharper there than with Y up) — and `FocusFrameSize`
+    "w h flag", the area's size. Flag 0 means the camera kept no AF area
+    (manual focus, the landscapes: the centre default); shown all the same,
+    as `no_area` — his call (2026-12-13): a weird point is still worth seeing,
+    and the legend says what it is. `FocalPlaneAFPointLocation*`
+    (the phase-detect points used) is NOT drawn: on the A7C II its grid did
+    not land on the subject, and a wrong box is worse than none.
 
 Shown, not counted: in the OM-1 pictures the AF point often sits on a twig or
 in the sky beside the bird, so it is drawn for you to judge, while the score
@@ -109,6 +119,26 @@ def canon_boxes(row: dict) -> list:
     return out
 
 
+def sony_no_area(row: dict) -> bool:
+    """The camera kept no AF area (FocusFrameSize flag 0)."""
+    size = _ints(row.get("FocusFrameSize"))
+    return len(size) >= 3 and size[2] == 0
+
+
+def sony_box(row: dict):
+    """The focus area of a Sony row (sensor frame, fractions), or None. Also
+    with no AF area (sony_no_area): then where the camera says it was."""
+    loc = _ints(row.get("FocusLocation"))
+    if len(loc) != 4 or not loc[0] or not loc[1]:
+        return None
+    W, H, x, y = loc
+    size = _ints(row.get("FocusFrameSize"))
+    w, h = (size[0], size[1]) if len(size) >= 2 and size[0] and size[1] \
+        else (W * 0.03, W * 0.03)      # older bodies give only the centre
+    return (max(0.0, (x - w / 2) / W), max(0.0, (y - h / 2) / H),
+            min(1.0, (x + w / 2) / W), min(1.0, (y + h / 2) / H))
+
+
 def _key(p) -> str:
     return os.path.normcase(os.path.normpath(str(p)))
 
@@ -138,6 +168,16 @@ def parse_info(row: dict) -> dict:
         boxes = [_upright(b, orient) for b in canon_boxes(row)]
         return {"box": boxes[0] if boxes else None, "found": None,
                 "in_focus": boxes[1:], "name": "", "estimated": False, "model": model}
+    if str(row.get("Make", "")).upper().startswith("SONY"):
+        box = sony_box(row)
+        mode = f"{row.get('AFAreaMode', '')} {row.get('AFTracking', '')}"
+        found = True if box and re.search(r"Eye|Face|Animal|Bird", mode) else None
+        no_area = bool(box) and sony_no_area(row)
+        if no_area:
+            found = None
+        return {"box": _upright(box, orient) if box else None, "found": found,
+                "in_focus": [], "name": "", "estimated": False, "model": model,
+                "no_area": no_area}
     box, found = parse(row)
     return {"box": box, "found": found, "in_focus": [], "name": "", "estimated": False,
             "model": model}
@@ -165,11 +205,11 @@ def parse(row: dict):
     return box, (("Object Found" in track) if track else None)
 
 
-_AF_RAWS = (".orf", ".nef", ".cr2", ".cr3")
+_AF_RAWS = (".orf", ".nef", ".cr2", ".cr3", ".arw")
 
 
 def read(paths) -> dict[str, dict]:
-    """{normalised path: parse_info(...)} for the ORFs, NEFs and CR2/CR3s among `paths`,
+    """{normalised path: parse_info(...)} for the ORFs, NEFs, CR2/CR3s and ARWs among `paths`,
     in ONE batched exiftool run. Other files are left out."""
     from engine.exif_writer import run_exiftool_files_parallel
     raws = [Path(p) for p in paths if str(p).lower().endswith(_AF_RAWS)]
@@ -183,7 +223,10 @@ def read(paths) -> dict[str, dict]:
          # Canon: the numbers, not exiftool's words (# = as stored)
          "-AFImageWidth#", "-AFImageHeight#", "-AFAreaXPositions#",
          "-AFAreaYPositions#", "-AFAreaWidths#", "-AFAreaHeights#",
-         "-AFPointsSelected"], raws)
+         "-AFPointsSelected",
+         # Sony
+         "-Make", "-FocusLocation#", "-FocusFrameSize#", "-AFAreaMode",
+         "-AFTracking"], raws)
     for cp in res:
         try:
             rows = json.loads(cp.stdout or "[]")

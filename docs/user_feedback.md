@@ -157,3 +157,26 @@ and eye modes.
    "Not only in multiples of 100" — we asked whether that is an existing
    limit in SV or a wish. We also asked what he means by long/short axis
    (answer above: long/short *side* of the picture).
+
+## Ralph — Sony samples (December 2026)
+
+### Samples received
+
+15 ARW files in `D:\code\camerafiles\Sony` (10 × A1 II, A1, A7C II, A7 V,
+A7R V, A9 III). Camera checklist 2026-12-13: date, sidecar, focus distance and
+preview pass on all; the RAW decode fails on the **A7 V (ILCE-7M5)** —
+LibRaw 0.22.1 does not know it yet — so the 100 % view and Make JPG use the
+camera's embedded JPEG there.
+
+### Bugs
+
+1. **No AF point on Sony files** — **BUILT 2026-12-13, awaiting your test**
+   The Sharpness tab drew no AF point, and said "not read from a JPG" for an
+   ARW. Sony support added (`engine/af_point.py`): `FocusLocation` (Y down,
+   measured on these files) with `FocusFrameSize`; 12 of the 15 get their
+   AF area. The other 3 kept no AF area (landscapes, manual focus): their
+   point is shown all the same, and the legend says so (your call: a weird
+   point is still worth seeing). First impression: "the best autofocus I saw
+   so far, really on the eye in almost all cases".
+   Mac or Windows? The files cannot tell: untouched camera originals. The wrong "JPG" line was the view checking a path it never
+   stored — it said that for every picture without an AF box.
