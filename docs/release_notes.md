@@ -1,5 +1,24 @@
 # What's new in SpeciesViewer
 
+## 0.6.4 — not released yet
+
+- **The AI takes your word for it.** When you set a species on one picture while
+  AI… is open, the other pictures of that animal in the same pose get your name
+  too, and so do the table and Accept. Where the AI had said something else, the
+  name on the grid says *yours*, and Set species shows what the AI said. Picking
+  a name with **AI: name a part** works the same way, even before you press Set
+  species.
+- **Folders that are not sorted by day.** When the folder you choose in
+  **Trips ▸ Create Trip…** has no day folders, SpeciesViewer offers **Copy these
+  pictures into the trip…**: they are copied into one folder per day. Your own
+  folder is only read.
+- **Folders with only JPGs** open like any other day: name the species, give
+  colours and ratings, and let the AI look at them.
+- **On a Mac**, pictures named `.JPG` or `.jpeg` are found in every view.
+- The light theme stays light when Windows or macOS is set to dark mode.
+- The AI's English names are shown in lower case, like your own.
+- The Quick Start explains how SpeciesViewer expects your folders.
+
 ## 0.6.3 — December 2026
 
 A Quick Start to get going, and a first look at what the AI can do for your
