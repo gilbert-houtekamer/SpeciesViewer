@@ -747,6 +747,17 @@ class TripCreationDialog(QDialog):
             self.logger,
             picture_root_abs=picture_root_abs,
         )
+        # The trip keeps the user's own day-folder naming (2016_03_17): saved
+        # with the trip, and known at once — before the first day is picked.
+        panel = getattr(self, "name_panel", None)
+        fmt = panel.day_format_choice() if (panel is not None and self.mode == "create") else ""
+        if fmt:
+            from utils.day_folders import set_format
+            from utils.trip_config import set_trip_flag
+            if not set_trip_flag(trip_root, "day_format", fmt):
+                return self._refuse_save("the day-folder naming could not be saved in trip.ini")
+            set_format(picture_root_abs, fmt)
+            self.logger.info(f"Trip uses its own day-folder names ({fmt}) in {picture_root_abs}.")
         return True
 
 class ReadDirDialog(QDialog):
@@ -939,7 +950,7 @@ class ReadSummarizeDialog(QDialog):
         read_ini(module_config, svconfig_path())
 
         trip_root = Path(_config.get("trip", "tripbiotadatabase"))
-        review_day = trip_root / "metadata" / "review" / selected_subdir
+        review_day = trip_root / "metadata" / "review" / day_or_name(full_selected_path)
         sm = StateMachine(str(trip_root), str(review_day), readState=True)
 
         steps = [
@@ -951,12 +962,12 @@ class ReadSummarizeDialog(QDialog):
 
         def on_complete():
             sm2 = StateMachine(str(trip_root), str(review_day), readState=True)
-            self.passed_parent.refresh_trip_row(sm2, selected_subdir)
+            self.passed_parent.refresh_trip_row(sm2, day_or_name(full_selected_path))
 
         # Parent the runner/spinner to the main window (not this dialog) so we
         # can close the dialog immediately without affecting the spinner.
         runner = ChainedBatchRunner(self.passed_parent, self.passed_parent, steps,
-                                    module_config, sm, selected_subdir, on_complete)
+                                    module_config, sm, day_or_name(full_selected_path), on_complete)
         runner.start()
         self.close()
 
@@ -1068,7 +1079,7 @@ class PublishDayDialog(QDialog):
         read_ini(module_config, svconfig_path())
 
         trip_root = Path(_config.get("trip", "tripbiotadatabase"))
-        review_day = trip_root / "metadata" / "review" / selected_subdir
+        review_day = trip_root / "metadata" / "review" / day_or_name(full_selected_path)
         sm = StateMachine(str(trip_root), str(review_day), readState=True)
 
         steps = [
@@ -1080,10 +1091,10 @@ class PublishDayDialog(QDialog):
 
         def on_complete():
             sm2 = StateMachine(str(trip_root), str(review_day), readState=True)
-            self.passed_parent.refresh_trip_row(sm2, selected_subdir)
+            self.passed_parent.refresh_trip_row(sm2, day_or_name(full_selected_path))
 
         runner = ChainedBatchRunner(self.passed_parent, self.passed_parent, steps,
-                                    module_config, sm, selected_subdir, on_complete)
+                                    module_config, sm, day_or_name(full_selected_path), on_complete)
         runner.start()
         self.close()
 

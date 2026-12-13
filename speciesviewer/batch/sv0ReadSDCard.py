@@ -52,7 +52,7 @@ from pathlib import Path
 from utils.disk_space import check_free_space
 from utils.raw_extensions import RAW, SELF_DESCRIBING, KNOWN_UNREADABLE, is_raw, is_video
 from utils.exiftool_path import exe as exiftool_exe
-from utils.day_folders import day_folder
+from utils.day_folders import day_folder, day_of
 from engine.handling import deriveUniquePictureName
 
 UNKNOWN_DATE_DIR = "unknown-date"
@@ -747,6 +747,22 @@ def _read_capture_datetimes(files, log, progress_cb=None,
     return result
 
 
+def is_camera_card(source) -> bool:
+    """True when `source` is a camera's card or a folder on one: every camera
+    writes its pictures under a DCIM folder (the DCF standard). Only there is a
+    RAW's file date the day it was shot (see _file_date_is_capture_date); a
+    folder on a disk gets every date from the EXIF. A test folder of Canon
+    samples (2026-12-13), read as a card, showed one day by file date, the
+    copy then read the real dates, found other days and copied nothing."""
+    p = Path(source)
+    if any(part.upper() == "DCIM" for part in p.parts):
+        return True
+    try:
+        return (p / "DCIM").is_dir()
+    except OSError:
+        return False
+
+
 def _file_date_is_capture_date(f: Path) -> bool:
     """True for a camera original — a RAW or a video — whose file date the
     camera set when it wrote the file, so it is the day of the shot. Anything
@@ -908,7 +924,7 @@ def pictures_on_disk_by_day(dest):
         except OSError:
             continue
         if n:
-            out[day_dir.name] = n
+            out[day_of(day_dir) or day_dir.name] = n
     return out
 
 

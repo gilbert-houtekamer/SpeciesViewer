@@ -108,10 +108,15 @@ and eye modes.
    With the date fix the days are now the real shooting days. Still to decide:
    - The copy should honour the trip's start and end date, or at least
      preselect only the days inside the range.
-   - Recognise `YYYY_MM_DD` (and maybe `YYYYMMDD`) day folders? Earlier
-     decision (2026-12-12) was "not now — the folder name is the day's
-     identity; copy is the route". Paul is the second user with his own
-     folder scheme; worth revisiting.
+   - Recognise his own day-folder naming — **BUILT 2026-12-13, awaiting
+     your test** (not committed). Decided with the user: any format, made
+     explicit (DD-MM-YYYY is only ambiguous when guessed). Create Trip
+     suggests the format, checks it against the pictures' capture dates,
+     and saves it in trip.ini (`day_format`). The folder name is turned into
+     our YYYY-MM-DD the moment it is read, and back only at the last step
+     (finding his existing folder first; it may carry a label). Step 1
+     (`a29f0de`) put every read/build of a day folder behind
+     `utils/day_folders`; step 2 made those wrappers convert.
    - The red "web address is already used" warning was solved by the
      "Use 'Costa Rica 2016'" button, which works as intended.
 

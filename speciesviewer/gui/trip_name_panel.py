@@ -19,8 +19,8 @@ import re
 from pathlib import Path
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QFileDialog, QGridLayout, QHBoxLayout, QLabel,
-                             QLineEdit, QPushButton, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QComboBox, QFileDialog, QGridLayout, QHBoxLayout,
+                             QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget)
 
 from engine import trip_naming
 from gui import theme
@@ -107,10 +107,23 @@ class TripNamePanel(QWidget):
         self.copy_btn = QPushButton("Copy these pictures into the trip…")
         self.copy_btn.setVisible(False)
         self.copy_btn.clicked.connect(self._copy_toggled)
+        # Day folders named the user's own way (2016_03_17): use them as they
+        # are, read in the format chosen here (see _own_toggled).
+        self.day_format = ""                 # chosen; "" = not using own names
+        self._format_folder: Path | None = None
+        self._suggested: dict = {}           # folder -> suggest_formats(...)
+        self.format_combo = QComboBox()
+        self.format_combo.setVisible(False)
+        self.format_combo.currentIndexChanged.connect(self._format_changed)
+        self.own_btn = QPushButton("Use my day folders as they are")
+        self.own_btn.setVisible(False)
+        self.own_btn.clicked.connect(self._own_toggled)
         note_box = QVBoxLayout()
         note_box.setContentsMargins(0, 0, 0, 0)
         note_box.addWidget(self.pictures_note)
         copy_row = QHBoxLayout()
+        copy_row.addWidget(self.format_combo)
+        copy_row.addWidget(self.own_btn)
         copy_row.addWidget(self.copy_btn)
         copy_row.addStretch()
         note_box.addLayout(copy_row)
@@ -283,10 +296,87 @@ class TripNamePanel(QWidget):
         """The folder to copy into the new trip after Create, or None."""
         return self.copy_from
 
+    # ── use day folders named the user's own way ────────────────────────────
+    def _suggestions(self, folder: Path) -> list:
+        """suggest_formats for this folder, checked against a few pictures'
+        own dates; once per folder (it reads pictures)."""
+        key = str(folder)
+        if key not in self._suggested:
+            from utils.day_folders import suggest_formats
+            from engine.day_format_check import picture_days
+            self._suggested[key] = suggest_formats(folder, picture_days=picture_days)
+        return self._suggested[key]
+
+    def _fill_formats(self, folder: Path, cands: list):
+        from utils.day_folders import describe_format
+        if self._format_folder == folder and self.format_combo.count() == len(cands):
+            return
+        self._format_folder = folder
+        self.format_combo.blockSignals(True)
+        self.format_combo.clear()
+        for c in cands:
+            self.format_combo.addItem(describe_format(c["format"]), c["format"])
+        self.format_combo.setCurrentIndex(0)
+        self.format_combo.blockSignals(False)
+
+    def _own_toggled(self):
+        """First press: read this folder's day folders in the format shown.
+        Second press ("Don't use them"): back to the warning."""
+        self.day_format = "" if self.day_format else (self.format_combo.currentData() or "")
+        self._refresh()
+
+    def _format_changed(self, *_):
+        if self.day_format:
+            self.day_format = self.format_combo.currentData() or ""
+        self._refresh()
+
+    def day_format_choice(self) -> str:
+        """The day format to save with the trip, or "" (YYYY-MM-DD)."""
+        return self.day_format if self.copy_from is None else ""
+
+    def _own_note(self, folder: Path, cand: dict) -> tuple[str, str]:
+        """What using the folders as they are means, and its colour."""
+        from datetime import date
+        from utils.day_folders import duplicate_days, parse_day
+        fmt = cand["format"]
+        dups = duplicate_days(folder, fmt)
+        if dups:
+            day, names = next(iter(dups.items()))
+            return (f"✗ Two folders are the same day ({day}): {' and '.join(names)}. "
+                    "Rename or merge one of them first.", "bad")
+        names = sorted(p.name for p in folder.iterdir() if p.is_dir()
+                       and not p.name.startswith("."))
+        days = [parse_day(n, fmt) for n in names]
+        days = [d for d in days if d]
+        ex_name, ex_day = cand["example"]
+        when = f"{int(ex_day[8:])} {date.fromisoformat(ex_day):%B %Y}"   # 17 March 2016
+        text = (f"✓ Your folders are used as they are — nothing is renamed or moved. "
+                f"SpeciesViewer reads {ex_name} as {when}: {len(days)} of your "
+                f"{len(names)} folders are days")
+        other = len(names) - len(days)
+        text += f", the other {other} {'is' if other == 1 else 'are'} left out." if other else "."
+        start, end = self.date_field.get_dates()
+        inside = sum(1 for d in days if start <= d <= end)
+        if inside < len(days):
+            text += (f" {inside} of the days lie within the trip's dates; "
+                     f"{len(days) - inside} fall outside them.")
+        if cand["checked"]:
+            if cand["agree"] == cand["checked"]:
+                text += (f" Checked against the pictures in {cand['checked']} "
+                         f"folder{'s' if cand['checked'] != 1 else ''}: they agree.")
+            else:
+                text += (f" ⚠ In {cand['checked'] - cand['agree']} of "
+                         f"{cand['checked']} folders checked, the pictures were taken "
+                         "on another day than the folder's name says.")
+                return text, "warn"
+        return text, "ok"
+
     def _refresh_pictures(self):
         if self.kind == "album":
             return
         self.copy_btn.setVisible(False)
+        self.own_btn.setVisible(False)
+        self.format_combo.setVisible(False)
         if not self.pictures_root and self._follow_pictures and self.copy_from is None:
             return self._set_note(self.pictures_note, "Choose a Pictures folder first: "
                                   "Help ▸ Setup Checklist ▸ Pictures folder — or Browse.", "bad")
@@ -309,15 +399,39 @@ class TripNamePanel(QWidget):
                 f"This folder {state}. After Create Trip, the pictures from "
                 f"{self.copy_from} are copied into it, sorted into one folder per day. "
                 "Your own folder is only read: nothing in it changes.", "ok")
+        if folder != self._format_folder:
+            self.day_format = ""                 # another folder: choose again
         if folder.is_dir():
             days = trip_naming.day_folder_count(folder)
             if days == 0:
                 if not trip_naming.has_entries(folder):
                     return self._set_note(self.pictures_note, "Exists, empty — will be used.", "ok")
                 # Pictures straight in the folder, or day folders named
-                # otherwise: the trip would look empty. Say so, and the way out.
+                # otherwise: the trip would look empty. Say so, and the ways out.
                 self.copy_btn.setText("Copy these pictures into the trip…")
                 self.copy_btn.setVisible(True)
+                cands = self._suggestions(folder)
+                if cands:
+                    self._fill_formats(folder, cands)
+                    self.format_combo.setVisible(True)
+                    self.own_btn.setVisible(True)
+                    if self.day_format:
+                        self.own_btn.setText("Don't use them")
+                        self.copy_btn.setVisible(False)
+                        cand = next((c for c in cands if c["format"] == self.day_format),
+                                    cands[0])
+                        return self._set_note(self.pictures_note,
+                                              *self._own_note(folder, cand))
+                    self.own_btn.setText("Use my day folders as they are")
+                    ex_name, ex_day = cands[0]["example"]
+                    return self._set_note(
+                        self.pictures_note,
+                        f"Your day folders are named your own way, like {ex_name}. "
+                        "SpeciesViewer can use them as they are — choose how the "
+                        "names read — and never renames them. Or copy the pictures "
+                        "into the trip: they go into a new folder, sorted into days "
+                        "named like 2026-04-06.",
+                        "warn")
                 return self._set_note(
                     self.pictures_note,
                     "⚠ This folder has no day folders, so the trip will look empty. "
@@ -392,6 +506,10 @@ class TripNamePanel(QWidget):
             out.append("the pictures folder is not set")
         elif self.kind == "trip" and self._overlaps_copy(self.pictures_folder()):
             out.append("the trip's pictures folder can't be inside the folder you copy from")
+        elif self.kind == "trip" and self.day_format_choice():
+            from utils.day_folders import duplicate_days
+            if duplicate_days(self.pictures_folder(), self.day_format_choice()):
+                out.append("two of your day folders are the same day")
         if self.slug() in self.used:
             out.append(f"the web name “{self.slug()}” is already used")
         return out

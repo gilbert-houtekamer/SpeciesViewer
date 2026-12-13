@@ -110,7 +110,7 @@ class _SDCardCopyWorker(QObject):
 
     def run(self):
         try:
-            from batch.sv0ReadSDCard import copy_card
+            from batch.sv0ReadSDCard import copy_card, is_camera_card
             summary = copy_card(
                 self._source, self._dest, prefix=self._prefix,
                 bucket_by_date=self._bucket_by_date, tz_offset_hours=self._tz_offset_hours,
@@ -119,7 +119,8 @@ class _SDCardCopyWorker(QObject):
                 include_names=self._include_names,
                 newer_wins=self._newer_wins,
                 use_card_cache=self._use_card_cache,
-                trust_file_dates=self._use_card_cache,
+                trust_file_dates=(self._use_card_cache
+                                  and is_camera_card(self._source)),
                 on_day_copied=self._on_day_copied,
                 progress=lambda done, total, name: self.progress.emit(done, total, name),
                 should_cancel=lambda: self._cancel,
@@ -154,12 +155,14 @@ class _SDCardScanWorker(QObject):
     def run(self):
         from batch.sv0ReadSDCard import ScanStopped
         try:
-            from batch.sv0ReadSDCard import scan_days, preview_read
+            from batch.sv0ReadSDCard import scan_days, preview_read, is_camera_card
             by_day = {} if self._preview else None
             days, total, ignored = scan_days(self._source,
                                              tz_offset_hours=self._tz_offset_hours,
                                              use_card_cache=self._use_card_cache,
-                                             trust_file_dates=self._use_card_cache,
+                                             trust_file_dates=(
+                                                 self._use_card_cache
+                                                 and is_camera_card(self._source)),
                                              files_by_day=by_day,
                                              should_cancel=lambda: self.stopped)
             if self._preview:
@@ -1389,8 +1392,13 @@ class ReadSDCardDialog(QDialog):
         self.tabs.setCurrentIndex(1)   # the day table/progress live there
         self.scan_btn.setText("Stop scan")
         self.read_btn.setEnabled(False)
-        self._log_phase("Scanning the card for capture days — grouping by file "
-                        "date, exact dates are read when you Read…")
+        from batch.sv0ReadSDCard import is_camera_card
+        if not self.own_folder and is_camera_card(source):
+            self._log_phase("Scanning the card for capture days — grouping by file "
+                            "date, exact dates are read when you Read…")
+        else:
+            self._log_phase("Scanning the folder for capture days — reading the "
+                            "date each picture was taken…")
         self._scanned_source = os.path.normpath(source)
         self._scan_thread = QThread()
         preview = None
@@ -2114,6 +2122,10 @@ class ReadSDCardDialog(QDialog):
             self._ai.wait()
         self._ai = None
         if not total.get("days"):
+            # Nothing reached the disk (all skipped, or no day matched): say so,
+            # or the "0 of 2 pictures looked at…" line waits forever.
+            self.ai_status_label.setText("The AI had nothing new to look at: "
+                                         "no pictures were copied.")
             self._maybe_open_ai()
             return
         mins, secs = divmod(int(total.get("seconds", 0)), 60)

@@ -120,6 +120,23 @@ was made), or a red ✗ that blocks Create:
   website's trip list. The message says which. A web address can never change
   later, so this is checked before anything is made.
 
+**Pictures you already have.** SpeciesViewer names a day folder `2026-04-06`.
+When the pictures folder you pick has no such folders, there are two ways on:
+
+- **Your day folders are named your own way** — `2016_03_17`, `17-03-2016`,
+  `20160317`, or with a place after the date, like `2016_03_17 Monteverde`.
+  SpeciesViewer shows how it reads them (*2016_03_17 as 17 March 2016*) and
+  offers **Use my day folders as they are**. When a name can be read two ways
+  (`08-10-2016`: 8 October or 10 August?), it looks at when the pictures inside
+  were taken and suggests that reading; the list beside the button holds the
+  others. Your folders are never renamed: the choice is saved with the trip,
+  and new days (from a card read) get a folder named the same way. Folders that
+  are not a day, such as `iphone`, are left out. Two folders that are the same
+  day block Create until you rename or merge one.
+- **Pictures straight in the folder** (or you'd rather not use your folders):
+  **Copy these pictures into the trip…** copies them into a new folder, sorted
+  into days by when each picture was taken. Your own folder is only read.
+
 **Check Range…** sits beside the dates: what the master already holds for them,
 and which trips or albums overlap (never the trip itself).
 

@@ -143,3 +143,107 @@ def test_own_folder_copy_takes_the_ticked_day(tmp_path, monkeypatch):
     assert len(list((dest / "2016-03-20").glob("*.CR2"))) == 3
     assert sorted(x.name for x in src.iterdir()) == ["IMG_0000.CR2", "IMG_0001.CR2",
                                                     "IMG_0002.CR2"]
+
+
+
+def test_only_a_dcim_folder_is_a_camera_card(tmp_path):
+    from batch.sv0ReadSDCard import is_camera_card
+    card = tmp_path / "card"
+    (card / "DCIM" / "100CANON").mkdir(parents=True)
+    assert is_camera_card(card)
+    assert is_camera_card(card / "DCIM" / "100CANON")
+    assert not is_camera_card(tmp_path / "Canon" / "EOS_R7")
+
+
+def test_a_disk_folder_read_as_a_card_copies_the_ticked_day(tmp_path, monkeypatch):
+    """Read Card on a folder on the disk (no DCIM): the scan and the copy must
+    date the pictures the same way. Before, the scan used the file date (an
+    edit day), the copy the real date, and every picture was 'day-deselected'."""
+    from batch.sv0ReadSDCard import copy_card, scan_days, is_camera_card
+    src = _edited_raws(tmp_path, monkeypatch)
+    trust = is_camera_card(src)                  # what the dialog now passes
+    days, _, _ = scan_days(str(src), use_card_cache=False, trust_file_dates=trust)
+    ticked = {d for d, _ in days}
+    summary = copy_card(str(src), str(tmp_path / "trip"), bucket_by_date=True,
+                        write_sidecars=False, use_card_cache=False,
+                        trust_file_dates=trust, include_dates=ticked)
+    assert ticked == {"2016-03-20"}
+    assert summary["copied"] == 3 and summary["deselected"] == 0
+
+# ── Day folders named your own way: use them as they are (step 2) ────────────
+
+def _paul(tmp_path):
+    root = tmp_path / "Photos RAW" / "2016"
+    for n in ("2016_03_17", "2016_03_18", "2016_04_02", "iphone"):
+        (root / n).mkdir(parents=True)
+        (root / n / "IMG_0001.CR2").write_bytes(b"raw")
+    return root
+
+
+def test_own_day_folders_are_offered_and_chosen(app, tmp_path, monkeypatch):
+    import engine.day_format_check as dfc
+    from utils.day_folders import forget_formats
+    forget_formats()
+    monkeypatch.setattr(dfc, "picture_days",
+                        lambda folders: {f: Path(f).name.replace("_", "-") for f in folders
+                                         if Path(f).name[0].isdigit()})
+    root = _paul(tmp_path)
+    p = _panel(app)
+    p.date_field.get_dates = lambda: ("2016-03-17", "2016-03-30")
+    _point_at(p, root)
+    assert p.own_btn.isVisibleTo(p) and p.copy_btn.isVisibleTo(p)
+    assert p.format_combo.currentData() == "YYYY_MM_DD"
+    assert p.day_format_choice() == ""
+
+    p.own_btn.click()
+    assert p.day_format_choice() == "YYYY_MM_DD"
+    note = p.pictures_note.text()
+    assert "2016_03_17 as 17 March 2016" in note
+    assert "3 of your 4 folders are days" in note
+    assert "2 of the days lie within the trip's dates" in note
+    assert "they agree" in note
+    assert not any("day" in x for x in p.problems())
+
+    p.own_btn.click()                        # "Don't use them": back
+    assert p.day_format_choice() == ""
+
+
+def test_two_folders_for_one_day_block_create(app, tmp_path, monkeypatch):
+    import engine.day_format_check as dfc
+    monkeypatch.setattr(dfc, "picture_days", lambda folders: {})
+    root = _paul(tmp_path)
+    (root / "2016_03_17 b").mkdir()
+    p = _panel(app)
+    _point_at(p, root)
+    p.own_btn.click()
+    assert "same day" in p.pictures_note.text()
+    assert any("same day" in x for x in p.problems())
+
+
+def test_the_pipeline_names_a_formatted_day_by_its_date(tmp_path):
+    from engine.projectlib import Project
+    from utils.day_folders import forget_formats, set_format
+    root = _paul(tmp_path)
+    forget_formats()
+    set_format(root, "YYYY_MM_DD")
+    try:
+        assert Project(str(tmp_path / "trip"), str(root / "2016_03_18"), "/x").ProjectName() \
+            == "2016-03-18"
+    finally:
+        forget_formats()
+
+
+def test_a_card_read_into_a_formatted_trip_uses_its_names(tmp_path, monkeypatch):
+    from batch.sv0ReadSDCard import copy_card
+    from utils.day_folders import forget_formats, set_format
+    src = _edited_raws(tmp_path, monkeypatch)            # shot 2016-03-20
+    dest = tmp_path / "Photos RAW" / "2016"
+    (dest / "2016_03_17").mkdir(parents=True)
+    forget_formats()
+    set_format(dest, "YYYY_MM_DD")
+    try:
+        copy_card(str(src), str(dest), bucket_by_date=True, write_sidecars=False,
+                  use_card_cache=False, trust_file_dates=False)
+        assert sorted(p.name for p in dest.iterdir()) == ["2016_03_17", "2016_03_20"]
+    finally:
+        forget_formats()

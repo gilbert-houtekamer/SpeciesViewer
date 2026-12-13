@@ -61,7 +61,11 @@ class StateMachine:
         self.Project = None
         if biotadb != None and biotadb != '':
             # references to the Web
-            self.Project = Path(pictdir.replace('"', "").replace("'", "").replace('*','')).stem
+            # The DAY the folder stands for (a picture folder named the user's
+            # own way, or the trip repo's review/<day>): its state lives there.
+            from utils.day_folders import day_of
+            _pd = pictdir.replace('"', "").replace("'", "").replace('*', '')
+            self.Project = day_of(_pd) or Path(_pd).stem
             self.Directory = os.path.join(biotadb.replace('"', "").replace("'", ""), 'metadata/review/', self.Project)            
             if readState: 
                 self.readState()

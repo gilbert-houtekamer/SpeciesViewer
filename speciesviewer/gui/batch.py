@@ -161,7 +161,8 @@ class BatchModuleRunner:
             readState=True
         )
 
-        directory_name = Path(module_config.get("project", "PictureDirectory")).name
+        from utils.day_folders import day_or_name
+        directory_name = day_or_name(module_config.get("project", "PictureDirectory"))  # the row's day
         expected_messages = _EXPECTED_CELLS
 
         # Fingerprint this step's output CSV before the run so we can skip
