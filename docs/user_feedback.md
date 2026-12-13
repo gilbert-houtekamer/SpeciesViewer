@@ -39,7 +39,7 @@ the embedded previews (scratch experiment, not in the app yet):
 | R7 | 22 | 1 (tracking) | on the macaw | 5.4× |
 
 Position is exact (like OM System), not a grid estimate (like Nikon).
-**Built 2026-12-13** (not committed): `engine/af_point.py` reads Canon CR2/CR3;
+**Built 2026-12-13**, tested, committed 589f5c2: `engine/af_point.py` reads Canon CR2/CR3;
 the Sharpness tab draws the box (other in-focus points dashed).
 **Vertical axis: Y positive is UP** (box centre = `W/2 + X`, `H/2 − Y`, then
 turned upright like the other makes). Paul's in-focus points all sit near the
@@ -53,7 +53,7 @@ and eye modes.
 
 ### Bugs
 
-1. **CR2 not recognised?** — **FIXED, awaiting your test** (not committed)
+1. **CR2 not recognised?** — **FIXED**, tested, committed 7fa8042
    He reports SV recognises CR3 but not his older CR2.
    Tested 2026-12-13 on his five samples with `tools/svr_camera_checklist.py`:
    all five (3 × CR2, 2 × CR3) pass every column: date, sidecar, focus
@@ -108,8 +108,8 @@ and eye modes.
    With the date fix the days are now the real shooting days. Still to decide:
    - The copy should honour the trip's start and end date, or at least
      preselect only the days inside the range.
-   - Recognise his own day-folder naming — **BUILT 2026-12-13, awaiting
-     your test** (not committed). Decided with the user: any format, made
+   - Recognise his own day-folder naming — **DONE 2026-12-13, tested,
+     committed 34da23a**. Decided with the user: any format, made
      explicit (DD-MM-YYYY is only ambiguous when guessed). Create Trip
      suggests the format, checks it against the pictures' capture dates,
      and saves it in trip.ini (`day_format`). The folder name is turned into
