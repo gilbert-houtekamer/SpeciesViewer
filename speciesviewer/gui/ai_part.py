@@ -2,7 +2,8 @@
 
 ONE JOB: show the part you framed in the large view, let BioCLIP name it (on a
 worker thread: the first time loads the model) and let you pick one of its
-names; the pick is returned, the host offers it in Set species ("AI: …").
+names; the pick is returned, the host offers it in Set species ("AI: …")
+and hands it to AI… (the other frames of that animal get it too).
 
 INVARIANT: writes nothing — no crop, no sidecar, no cache. The name reaches a
 picture only when you press Set species yourself.
@@ -92,8 +93,9 @@ class PartNamesDialog(QDialog):
 
     def _on_done(self, sections):
         self._status.setText("Click a name: Set species then offers it as the AI's "
-                             "name for this picture. Nothing is written until you "
-                             "press Set species.")
+                             "name for this picture, and the AI window (when open) "
+                             "uses it for the other pictures of this animal. Nothing "
+                             "is written until you press Set species or Accept.")
         for among, names in sections:
             head = wrapped(f"Among {among}:")
             head.setStyleSheet("font-weight: bold; margin-top: 6px;")

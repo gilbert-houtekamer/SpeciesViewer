@@ -16,6 +16,9 @@ INVARIANTS
   colour. The Accept is recorded first (engine.day_ai_marks) and checked per
   picture after; "Undo the last accept" puts back only what is still the
   AI's. Closing the dialog takes the marks off the grid.
+- Your word beats the AI's: a species set on a picture (or a name picked with
+  "AI: name a part") names the other frames of that animal; the tag says
+  "yours" where the AI had said otherwise. Read from the pictures, not kept.
 - The worker reads only files and the app-data caches; the grid and the
   collection are touched on the GUI thread only.
 """
@@ -152,6 +155,17 @@ def master_days(master_root, pics) -> dict:
     finally:
         db.close()
     return out
+
+
+def said_instead(p: dict) -> str:
+    """The AI's own name for a picture whose name is yours and differs from it
+    ("" when the AI agrees, said nothing, or the name is its own)."""
+    n, ai = p.get("name"), p.get("ai_name")
+    if not n or not n.get("yours") or not ai:
+        return ""
+    if (ai.get("sci") or "").lower() == (n.get("sci") or "").lower():
+        return ""
+    return ai.get("name") or ai.get("sci") or ""
 
 
 class _SortItem(QTableWidgetItem):
@@ -332,6 +346,7 @@ class DayAiDialog(QDialog):
         self._group_on = None            # a group button shown on its own
         self._species_on = None          # "sp:<name>": a species row — both = the overlap
         self._ai_wrote: dict = {}        # key → the colour an Accept here wrote
+        self._picked: dict = {}          # key → the name you picked with "AI: name a part"
         for i, (g, tip) in enumerate((
                 ("keep", "The pictures the AI would keep (Green)"),
                 ("best", "The best picture of each species, to make Yellow — one per "
@@ -559,6 +574,46 @@ class DayAiDialog(QDialog):
             self._detail.show()
         self._accept_btn.setEnabled(True)
         self._country_btn.setEnabled(True)
+        self._read_yours()
+        self._recompute()
+
+    # ── your names ──────────────────────────────────────────────────────────
+
+    def _read_yours(self, keys=None) -> None:
+        """p["yours"]: the species you gave a picture — a name you picked with
+        "AI: name a part" (until a species is written on it), else the species
+        set on it, when that is a species of your list. engine.day_ai.decide
+        gives it to the other frames of that animal."""
+        from engine import ai_names
+        for p in self._pics:
+            k = p["key"]
+            if keys is not None and k not in keys:
+                continue
+            try:
+                p["yours"] = self._picked.get(k) or ai_names.from_subject(
+                    self._grid.ai_species_of(k), self._master_root or None)
+            except Exception as e:
+                logger.warning(f"AI…: your species of {k}: {e}")
+                p["yours"] = None
+
+    def species_changed(self, keys) -> None:
+        """A species was set on these pictures (Set species, 'a', Ctrl+V): the
+        AI takes your word for them, and for the other frames of that animal."""
+        if not self._pics or getattr(self, "_writing", False):
+            return
+        keys = set(keys)
+        for k in keys:
+            self._picked.pop(k, None)      # what is written now is your name
+        self._read_yours(keys)
+        self._recompute()
+
+    def part_picked(self, key, name: dict) -> None:
+        """You picked a name for a part of this picture ("AI: name a part"):
+        the AI's name for it, and for the other frames of that animal."""
+        if not self._pics or not name or not name.get("sci"):
+            return
+        self._picked[key] = dict(name, prob=1.0, yours=True)
+        self._read_yours({key})
         self._recompute()
 
     def _on_stop(self):
@@ -676,9 +731,12 @@ class DayAiDialog(QDialog):
         marks, names = {}, {}
         for p in self._pics:
             n = p.get("name")
+            said = said_instead(p)
             if n is not None:
-                names[p["key"]] = dict(n)
-                tag, sure = f"{n.get('name') or n.get('sci')} {n['prob'] * 100:.0f}%", True
+                names[p["key"]] = dict(n, ai_said=said)
+                tag = (f"{n.get('name') or n.get('sci')} · yours" if said else
+                       f"{n.get('name') or n.get('sci')} {n['prob'] * 100:.0f}%")
+                sure = True
             elif p.get("small_pose"):
                 tag, sure = "? too small", False
             elif p.get("has_animal_pose") or p.get("plant_pose"):
@@ -912,9 +970,13 @@ class DayAiDialog(QDialog):
         so "Undo the last accept" can put it back. → (what was written, failed)."""
         from engine import day_ai_marks
         eid = day_ai_marks.start(self._folder, colours, names)     # BEFORE writing
-        c_done, c_failed, s_done, s_failed = self._write_steps(
-            {k: v[1] for k, v in colours.items()},
-            {k: v[1] for k, v in names.items()}, bar, status)
+        self._writing = True               # the names written are read after, at once
+        try:
+            c_done, c_failed, s_done, s_failed = self._write_steps(
+                {k: v[1] for k, v in colours.items()},
+                {k: v[1] for k, v in names.items()}, bar, status)
+        finally:
+            self._writing = False
         day_ai_marks.confirm(eid, c_done, s_done)
         self._ai_wrote.update({k: colours[k][1] for k in c_done})
         text = f"Written: {len(s_done)} names, {len(c_done)} colours."
@@ -954,10 +1016,12 @@ class DayAiDialog(QDialog):
                 QMessageBox.StandardButton.Yes) != QMessageBox.StandardButton.Yes:
             return
         self.setEnabled(False)
+        self._writing = True
         try:
             c_done, c_failed, s_done, s_failed = self._write_steps(
                 colours, species, self._bar, self._bar_text)
         finally:
+            self._writing = False
             self.setEnabled(True)
             self._bar.hide()
         day_ai_marks.forget(last["id"])
@@ -1004,6 +1068,7 @@ class DayAiDialog(QDialog):
                 continue
             self._ai_wrote.pop(p["key"], None)
             p["label"] = now
+        self._read_yours()
         self._recompute()
         self._refresh_undo()
         if failed and warn:

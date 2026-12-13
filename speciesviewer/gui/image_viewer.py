@@ -1401,6 +1401,14 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
     def ai_species_of(self, key: str) -> str:
         return (self._species_subject_of(key) or "").strip()
 
+    def ai_part_picked(self, key, name: dict) -> None:
+        """The Editor's "AI: name a part": the name you picked, for AI…"""
+        if self._ai_dlg is not None:
+            try:
+                self._ai_dlg.part_picked(key, name)
+            except RuntimeError:
+                pass
+
     def ai_can_write_species(self) -> bool:
         """Names only on a culling day (sidecars); a pipeline day keeps its own
         species route."""
@@ -2000,6 +2008,12 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                 card.refresh()
         if updated_upns:
             self._species_changed = True
+        dlg = getattr(self, "_ai_dlg", None)       # AI… takes your word for them
+        if dlg is not None and updated_upns:
+            try:
+                dlg.species_changed(set(updated_upns))
+            except RuntimeError:
+                pass   # AI… was closed
         # The Quick view may be the window in front, and the Set-species dialog
         # is non-modal — so the commit lands while that window is still up, and
         # its title carries the species. Repaint it here rather than at each

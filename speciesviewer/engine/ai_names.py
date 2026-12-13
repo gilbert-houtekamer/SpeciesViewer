@@ -8,8 +8,11 @@ master): its Dutch / English name and scientific name, and how sure the match is
               that is in your list (Musophaga violacea → Tauraco violaceus): very
               likely the same bird;
   ""       — not in your list (shown with the AI's own English name).
+And the other way (from_subject): the species you set on a picture, as a name
+the AI can give the other frames of that animal (engine.day_ai.decide).
 
-INVARIANT: read-only; the list is read once per master and run of the program.
+INVARIANT: read-only; the list is read once per master, and again only when
+it changed on disk.
 """
 from __future__ import annotations
 
@@ -30,9 +33,21 @@ def _stem(epithet: str) -> str:
 _lists: dict[str, tuple[dict, dict, dict]] = {}
 
 
+def _list_key(master_root) -> str:
+    """The master and the moment its species list last changed."""
+    if not master_root:
+        return ""
+    p = Path(master_root) / "metadata" / "active" / "speciescollection.csv"
+    try:
+        return f"{master_root}|{p.stat().st_mtime_ns}"
+    except OSError:
+        return str(master_root)
+
+
 def _species_list(master_root) -> tuple[dict, dict, dict]:
-    """({sci: row}, {epithet: [sci]}, {sci: family}) of the species-level names."""
-    key = str(master_root or "")
+    """({sci: row}, {epithet: [sci]}, {sci: family}) of the species-level names.
+    Read again when the list changed on disk (a species added with Set species)."""
+    key = _list_key(master_root)
     with _lock:
         if key not in _lists:
             from db.master_mutate import _read_collection
@@ -99,3 +114,49 @@ def display(sci: str, common: str, master_root, profile: str | None = None,
                         "sci": sci_yours}, profile or effective_profile())
     name = next((t for t, is_sci in lines if not is_sci), "") or common or ""
     return {"name": name, "sci": sci_yours, "how": how}
+
+
+_by_word: dict[str, dict] = {}
+
+
+def _species_name(subject: str) -> str:
+    """The species in a stored subject, without its qualifiers: "blauwborst,
+    female" and the list form "['fuut', 'juv']" → the first part."""
+    s = (subject or "").strip()
+    if s.startswith("["):
+        import ast
+        try:
+            parts = ast.literal_eval(s)
+            if isinstance(parts, list) and parts:
+                s = str(parts[0])
+        except Exception:
+            pass
+    return s.split(",")[0].strip()
+
+
+def from_subject(subject: str, master_root) -> dict | None:
+    """The species YOU set on a picture as an AI name: {"name", "sci", "how",
+    "prob": 1.0, "yours": True}; None when there is none or it is not a
+    species of your list (a landscape, a group name). "name" is the species as
+    stored (without sex / age): what Accept writes on the other frames."""
+    name = _species_name(subject)
+    if not name:
+        return None
+    key = _list_key(master_root)
+    with _lock:
+        index = _by_word.get(key)
+    if index is None:
+        index = {}
+        for s, r in _species_list(master_root)[0].items():
+            for col in ("EnglishName", "DutchName", "ScientificName"):
+                w = (r.get(col) or "").strip().lower()
+                if w:
+                    index.setdefault(w, r)
+        with _lock:
+            _by_word[key] = index
+    row = index.get(name.lower())
+    if row is None:
+        return None
+    sci = (row.get("ScientificName") or "").strip()
+    return {"name": name, "sci": sci[:1].upper() + sci[1:], "how": "exact",
+            "prob": 1.0, "yours": True}

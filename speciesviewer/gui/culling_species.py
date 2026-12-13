@@ -966,17 +966,22 @@ def edit_master_qualifiers(parent, collection, key: str) -> bool:
 
 def ai_name_button(ai: dict, use, set_word: str) -> QPushButton:
     """"AI: <name> · <scientific name>  52 %  (4 of 6 pictures)" — the AI…
-    window's name for the selected pictures, offered in both Set species
+    window's name for the selected pictures ("— yours (the AI said …)" when
+    you named that animal otherwise on another frame), offered in both Set species
     panels. A click calls use(sci, known); known = already in your species
     list. Nothing is written until you press <set_word>."""
     known = ai.get("how") in ("exact", "renamed")
     name, sci = (ai.get("name") or "").strip(), ai["sci"].strip()
     text = f"AI: {name} · {sci}" if name and name.lower() != sci.lower() else f"AI: {sci}"
-    text += f"  {(ai.get('prob') or 0) * 100:.0f} %"
+    said = (ai.get("ai_said") or "").strip()
+    text += (f"  — yours (the AI said {said})" if said
+             else f"  {(ai.get('prob') or 0) * 100:.0f} %")
     if ai.get("of", 1) > 1:
         text += f"  ({ai.get('count', 1)} of {ai['of']} pictures)"
     b = QPushButton(text)
-    b.setToolTip("Put the AI's name in the field. "
+    b.setToolTip(("You named this animal on another picture of it; the AI said "
+                  f"{said}. " if said else "")
+                 + "Put the AI's name in the field. "
                  + ("It is in your species list." if known else
                     "It is not in your species list yet: it is looked up "
                     f"online (GBIF) and added. Press {set_word} to use it."))

@@ -2219,6 +2219,9 @@ class LargeImageView(QDialog):
         dlg = PartNamesDialog(part, self._part_region(key), master, self, self)
         if dlg.exec() and dlg.chosen:
             self._part_names[key] = dlg.chosen
+            tell = getattr(self.parent(), "ai_part_picked", None)
+            if tell is not None:            # AI… names the rest of that animal so
+                tell(key, dlg.chosen)
             if self._item is not None and self._item.key == key:
                 self._rebuild_species_section(self._item, key)
 

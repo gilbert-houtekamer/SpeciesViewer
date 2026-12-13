@@ -13,7 +13,9 @@ per picture a verdict and per pose a name:
            already (a keeper: stars above the day's usual, Red, Yellow, a JPG —
            or decided: Blue, Purple), exactly the candidate rule of the master
            suggestion (engine.redundancy.is_candidate);
-  name     the first name of the pose's best frame when it is at or above the
+  name     yours when you set a species on a frame of that animal (the
+           most-used one), else
+           the first name of the pose's best frame when it is at or above the
            threshold, else "not sure" — and none when that frame's animal is
            smaller than small_px (p["small_pose"]: too small to name, GH
            2026-12-08: a gull of 138 px named as a Caspian gull at 88 %); a pose
@@ -434,10 +436,22 @@ def name_series(pics: list[dict], s: DaySettings | None = None) -> list[list[dic
     return [sorted(x, key=_rank, reverse=True) for x in out]
 
 
+def yours_of(run: list[dict]) -> dict | None:
+    """The name you gave this animal: the species set on most of the run's
+    frames (p["yours"], engine.ai_names.from_subject); None when you named none."""
+    mine = [p["yours"] for p in run if p.get("yours")]
+    if not mine:
+        return None
+    top = Counter(n["sci"].lower() for n in mine).most_common(1)[0][0]
+    return next(n for n in mine if n["sci"].lower() == top)
+
+
 def decide(pics: list[dict], s: DaySettings,
            master_days: dict | None = None) -> list[list[dict]]:
     """Set p["verdict"], p["why"], p["pose"], p["name"] (dict | None) and
     p["sure"] on every picture (sorted by time); returns the poses.
+    p["yours"] (a name you gave, optional) beats the AI's for the whole run of
+    that animal; the AI's own first name is kept in p["ai_name"].
     `master_days` = {lower-case scientific name: days in the master}."""
     counts = Counter(p.get("stars", 0) for p in pics)
     floor = rd.star_floor(counts)
@@ -464,8 +478,17 @@ def decide(pics: list[dict], s: DaySettings,
                               and best.get("px") is not None and best["px"] < s.small_px)
             if small_pose:
                 name, sure = None, False
+            # Yours wins: a species you set on a frame of this animal is its
+            # name — the AI's own stays in p["ai_name"] (GH 2026-12-13: correct
+            # one cormorant, the other frames of the pose follow).
+            ai_name = named["names"][0] if named is not None and named.get("names") else None
+            mine = yours_of(r)
+            if mine is not None:
+                name, sure, small_pose = mine, True, False
             for p in r:
-                p["run"], p["name"], p["sure"] = ri, name, sure
+                own = p.get("yours")
+                p["run"], p["name"], p["sure"] = ri, (own or name), sure or bool(own)
+                p["ai_name"] = ai_name
                 p["has_animal_pose"] = best is not None
                 p["plant_pose"] = still is not None
                 p["small_pose"] = small_pose
@@ -590,7 +613,8 @@ def summary(pics: list[dict], groups: list[list[dict]]) -> dict:
         runs += by_run.values()
     for g in runs:
         p0 = g[0]
-        if not p0.get("has_animal_pose") and not p0.get("plant_pose"):
+        if (not p0.get("has_animal_pose") and not p0.get("plant_pose")
+                and p0.get("name") is None):      # named by you: counts as a species
             no_animal += 1
             continue
         if p0.get("name") is None:

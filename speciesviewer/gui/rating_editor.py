@@ -3886,6 +3886,14 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
     def ai_species_of(self, key: str) -> str:
         return (self._collection._upn_row(key).get("WetSoortNaam") or "").strip()
 
+    def ai_part_picked(self, key, name: dict) -> None:
+        """The Editor's "AI: name a part": the name you picked, for AI…"""
+        if self._ai_dlg is not None:
+            try:
+                self._ai_dlg.part_picked(key, name)
+            except RuntimeError:
+                pass
+
     def ai_can_write_species(self) -> bool:
         """A trip's pictures carry the names you gave them; AI… only suggests here."""
         return False
