@@ -33,9 +33,14 @@ logger = logging.getLogger("speciesviewer")
 CATALOGUE_REL = Path("admin") / "card_catalogue.json"
 VERSION = 1
 
-# [cardcatalogue] preview_size in the machine config: "full" (default) or "half".
-FULL_EDGE = 3200
-HALF_EDGE = 1600
+# [cardcatalogue] preview_size in the machine config: the longest side of a
+# preview in pixels, one of SIZE_STEPS, or "camera" (CAMERA_OWN): the camera's
+# own JPEG as it is. Steps of √2 on the side, so each step doubles the room.
+SIZE_STEPS = (2300, 3200, 4500, 6400)
+DEFAULT_EDGE = 3200
+CAMERA_OWN = 0
+FULL_EDGE = DEFAULT_EDGE          # older name, kept for callers and tests
+_LEGACY = {"full": DEFAULT_EDGE, "half": SIZE_STEPS[0]}
 QUALITY = 85
 
 CATALOGUED = "catalogued"
@@ -46,6 +51,25 @@ ON_CARD = (CATALOGUED, STAYED)   # the RAW is on the card, the XMP in the trip
 # The colours that mean "do not copy": blue, a person's own "not this one";
 # purple, the AI's (or the camera's) suggestion. Either can be changed back.
 STAY_LABELS = ("blue", "purple")
+
+
+def stayed_shown() -> bool:
+    """[cardcatalogue] stayed = shown (the default) | hidden. Shown: a picture
+    left on the card blue or purple keeps showing in the day, so the colour can
+    be changed and the next copy brings it in. Hidden: it is out of sight and
+    out of every copy — the decision is final, until the setting is switched
+    back (nothing is forgotten: the XMP and the record stay)."""
+    try:
+        from utils.config import _config
+        v = _config.get("cardcatalogue", "stayed", fallback="shown")
+    except Exception:
+        v = "shown"
+    return v.strip().lower() != "hidden"
+
+
+def _on_card_states() -> tuple:
+    """The states whose picture is still on its card AND in play."""
+    return ON_CARD if stayed_shown() else (CATALOGUED,)
 
 
 class Stopped(Exception):
@@ -159,13 +183,30 @@ def save(trip_root, data: dict) -> None:
 # ── the previews ─────────────────────────────────────────────────────────────
 
 def preview_edge() -> int:
-    """3200 (full, the default) or 1600 (half: a quarter of the pixels)."""
+    """The longest side a new preview gets: one of SIZE_STEPS (default 3200), or
+    CAMERA_OWN (0) for the camera's own JPEG, untouched. A camera whose JPEG is
+    smaller than the step keeps its own size (an OM System makes 3200)."""
     try:
         from utils.config import _config
-        size = _config.get("cardcatalogue", "preview_size", fallback="full")
+        v = _config.get("cardcatalogue", "preview_size", fallback="").strip().lower()
     except Exception:
-        size = "full"
-    return HALF_EDGE if size.strip().lower() == "half" else FULL_EDGE
+        v = ""
+    if v == "camera":
+        return CAMERA_OWN
+    if v in _LEGACY:
+        return _LEGACY[v]
+    try:
+        n = int(v)
+    except ValueError:
+        return DEFAULT_EDGE
+    return min(SIZE_STEPS, key=lambda step: abs(step - n))
+
+
+def preview_mb(edge: int) -> float:
+    """About how many MB a preview of this size takes (3:2, JPEG quality 85):
+    1 MB at 3200, growing with the pixel count. The camera's own: 5 MB, a middle
+    of 1 MB (OM System) to 12 MB (a 61 MP Sony)."""
+    return 5.0 if edge == CAMERA_OWN else (edge / DEFAULT_EDGE) ** 2
 
 
 def preview_root() -> Path:
@@ -181,7 +222,8 @@ def _shrink(im, max_edge: int) -> bytes:
     from io import BytesIO
     from PIL import Image
     im = im.convert("RGB")
-    im.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
+    if max_edge > 0:                     # CAMERA_OWN: as big as it is
+        im.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
     out = BytesIO()
     im.save(out, "JPEG", quality=QUALITY)
     return out.getvalue()
@@ -197,7 +239,9 @@ def _preview_bytes(src: Path, max_edge: int) -> bytes | None:
     from gui import preview_extract as pe
     ext = src.suffix.lower()
     if is_raw(src):
-        data = pe.extract_preview_bytes(src) or pe.decode_preview_jpeg(src, max_edge, QUALITY)
+        # A RAW without a JPEG of its own is decoded: never in full for a preview.
+        data = pe.extract_preview_bytes(src) or pe.decode_preview_jpeg(
+            src, max_edge or SIZE_STEPS[-1], QUALITY)
         if not data:
             return None
         return pe.normalise_jpeg_bytes(data, max_edge, QUALITY) or data
@@ -281,7 +325,8 @@ def catalogue_card(source, trip_root, trip_id, files_by_day: dict, days,
     entry["source"] = str(source)
 
     log.info(f"Cataloguing {len(files)} picture(s) of card {card['id']} "
-             f"(previews at {edge} px) into {catalogue_path(trip_root)}")
+             f"(previews {f'at {edge} px' if edge else 'as the camera made them'}) "
+             f"into {catalogue_path(trip_root)}")
     times = _capture_times(files, log, should_cancel, dates_progress) if files else {}
 
     todo, new = [], 0
@@ -553,6 +598,16 @@ def release_card(trip_root, trip_id, card_id, log=None) -> tuple[int, int]:
 
 # ── the open trip's pictures that wait on a card (step 4) ────────────────────
 
+def trip_id_of(trip_root) -> str:
+    """The id a trip's previews are filed under: trip.ini's trip_id, else the
+    trip folder's name."""
+    try:
+        from utils.trip_config import read_trip_ini
+        return (read_trip_ini(str(trip_root)) or {}).get("trip_id") or Path(trip_root).name
+    except Exception:
+        return Path(trip_root).name
+
+
 def open_trip():
     """(trip data folder, trip id, trip pictures folder) of the open trip, or
     (None, None, None). The trip id is the one the previews are filed under."""
@@ -561,10 +616,8 @@ def open_trip():
         trip_root = _config.get("trip", "tripbiotadatabase", fallback="").strip()
         if not trip_root:
             return None, None, None
-        from utils.trip_config import read_trip_ini
         from utils.trip_identity import resolve_trip_picture_root
-        data = read_trip_ini(trip_root) or {}
-        trip_id = data.get("trip_id") or Path(trip_root).name
+        trip_id = trip_id_of(trip_root)
         pics = resolve_trip_picture_root(trip_root, kind="trip",
                                          active_picturedirectory="") or ""
         return trip_root, trip_id, (Path(pics) if pics else None)
@@ -595,11 +648,12 @@ def waiting_in(day_dir, trip=None) -> dict:
     if not data["pictures"]:
         return {}
     folder = preview_folder(trip_id)
+    states = _on_card_states()
     out = {}
     for pic in data["pictures"].values():
         rel = pic.get("xmp")
-        if not rel or pic.get("state", CATALOGUED) not in ON_CARD:
-            continue                       # copied: an ordinary picture now
+        if not rel or pic.get("state", CATALOGUED) not in states:
+            continue                       # copied (or left there, and hidden)
         xmp = pics / rel
         if not _same(xmp.parent, day_dir) or not xmp.exists():
             continue
@@ -720,8 +774,9 @@ def _pending(data: dict, pics: Path, card_id=None, days=None):
     from utils.day_folders import day_folder
     todo, here = [], []
     prefixes: dict[str, str] = {}
+    states = _on_card_states()
     for key, pic in data["pictures"].items():
-        if (pic.get("state", CATALOGUED) not in ON_CARD
+        if (pic.get("state", CATALOGUED) not in states
                 or (card_id is not None and pic.get("card") != card_id)
                 or (days is not None and pic.get("day") not in days)):
             continue
@@ -849,6 +904,101 @@ def day_overview(trip_root) -> dict[str, dict]:
         else:
             d["done"] += 1
     return out
+
+
+# ── every card, every trip (Settings ▸ Cards) ───────────────────────────────
+
+def _folder_size(folder: Path) -> tuple[int, int]:
+    n = size = 0
+    try:
+        with os.scandir(folder) as it:
+            for e in it:
+                if e.is_file():
+                    n += 1
+                    size += e.stat().st_size
+    except OSError:
+        pass
+    return n, size
+
+
+def all_cards(trips_root=None, extra_trips=(), roots=None) -> list[dict]:
+    """One row per card of every trip with a card record (the trips under
+    `trips_root`, plus `extra_trips`), and one per preview folder whose trip is
+    gone: {"trip_root" (None when gone), "trip_id", "trip", "card", "label",
+    "pictures", "waiting", "stayed", "copied", "previews", "bytes", "first_day",
+    "last_day", "last_read", "where" (Path or None)}."""
+    trips: list[Path] = []
+    if trips_root and Path(trips_root).is_dir():
+        try:
+            trips = [d for d in Path(trips_root).iterdir()
+                     if d.is_dir() and (d / CATALOGUE_REL).exists()]
+        except OSError:
+            trips = []
+    for t in extra_trips:
+        if t and (Path(t) / CATALOGUE_REL).exists() and \
+                not any(_same(t, x) for x in trips):
+            trips.append(Path(t))
+    rows, known = [], set()
+    for tr in sorted(trips, key=lambda p: p.name.lower()):
+        try:
+            data = load(tr)
+        except Exception as e:
+            logger.warning(f"The card record of {tr.name} cannot be read: {e}")
+            continue
+        trip_id = trip_id_of(tr)
+        known.add(trip_id)
+        folder = preview_folder(trip_id)
+        for card_id, info in data["cards"].items():
+            pics = [p for p in data["pictures"].values() if p.get("card") == card_id]
+            if not pics:
+                continue
+            states = [p.get("state", CATALOGUED) for p in pics]
+            n_prev = size = 0
+            for p in pics:
+                if p.get("preview"):
+                    try:
+                        size += (folder / p["preview"]).stat().st_size
+                        n_prev += 1
+                    except OSError:
+                        pass
+            days = sorted({p.get("day", "") for p in pics} - {""})
+            waiting = states.count(CATALOGUED)
+            stayed = states.count(STAYED)
+            rows.append({
+                "trip_root": tr, "trip_id": trip_id, "trip": tr.name, "card": card_id,
+                "label": card_label(data, card_id), "pictures": len(pics),
+                "waiting": waiting, "stayed": stayed, "copied": states.count(COPIED),
+                "previews": n_prev, "bytes": size,
+                "first_day": days[0] if days else "", "last_day": days[-1] if days else "",
+                "last_read": info.get("last_read", ""),
+                "where": card_source(data, card_id, roots) if (waiting or stayed) else None})
+    try:
+        gone = [d for d in preview_root().iterdir() if d.is_dir() and d.name not in known]
+    except OSError:
+        gone = []
+    for d in sorted(gone):
+        n, size = _folder_size(d)
+        if n:
+            rows.append({"trip_root": None, "trip_id": d.name, "trip": d.name, "card": "",
+                         "label": "", "pictures": 0, "waiting": 0, "stayed": 0,
+                         "copied": 0, "previews": n, "bytes": size, "first_day": "",
+                         "last_day": "", "last_read": "", "where": None})
+    return rows
+
+
+def release_gone_trip(trip_id: str, log=None) -> tuple[int, int]:
+    """Remove the previews of a trip that no longer has a card record (the trip
+    was deleted or moved): its folder in the preview cache, nothing else.
+    Returns (previews removed, bytes freed)."""
+    import shutil
+    log = log or logger
+    folder = preview_folder(trip_id)
+    if not trip_id or folder.parent != preview_root() or not folder.is_dir():
+        return 0, 0
+    n, size = _folder_size(folder)
+    shutil.rmtree(folder, ignore_errors=True)
+    log.info(f"Released the card previews of {trip_id}: {n} preview(s), {size / 1e6:.0f} MB.")
+    return n, size
 
 
 # ── where is that card now? ──────────────────────────────────────────────────

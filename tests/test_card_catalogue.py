@@ -79,14 +79,33 @@ def test_cataloguing_twice_makes_nothing_twice(card):
     assert len(cc.load(trip)["pictures"]) == 3
 
 
-def test_half_size_previews(card, monkeypatch):
+def test_smaller_previews(card, monkeypatch):
     source, trip, files, cache = card
-    monkeypatch.setattr(cc, "preview_edge", lambda: cc.HALF_EDGE)
+    monkeypatch.setattr(cc, "preview_edge", lambda: 2300)
     s = cc.catalogue_card(source, trip, "test", files, ["2026-12-14"], workers=1)
-    assert s["edge"] == cc.HALF_EDGE
+    assert s["edge"] == 2300
     pic = next(iter(cc.load(trip)["pictures"].values()))
     with Image.open(cache / "test" / pic["preview"]) as im:
-        assert im.size == (1600, 1200)
+        assert im.size == (2300, 1725)
+
+
+def test_the_cameras_own_size_is_kept(card, monkeypatch):
+    source, trip, files, cache = card
+    monkeypatch.setattr(cc, "preview_edge", lambda: cc.CAMERA_OWN)
+    cc.catalogue_card(source, trip, "test", files, ["2026-12-14"], workers=1)
+    pic = next(iter(cc.load(trip)["pictures"].values()))
+    with Image.open(cache / "test" / pic["preview"]) as im:
+        assert im.size == (4000, 3000)
+
+
+@pytest.mark.parametrize("value, edge", [
+    ("", 3200), ("full", 3200), ("half", 2300), ("4500", 4500), ("6400", 6400),
+    ("camera", 0), ("3000", 3200), ("1600", 2300), ("20000", 6400), ("rubbish", 3200)])
+def test_the_preview_size_setting(value, edge, monkeypatch):
+    from utils.config import _config
+    monkeypatch.setattr(_config, "get", lambda s, k, fallback="": value
+                        if (s, k) == ("cardcatalogue", "preview_size") else fallback)
+    assert cc.preview_edge() == edge
 
 
 def test_releasing_a_card_drops_its_previews_and_keeps_the_record(card):
@@ -626,3 +645,67 @@ def test_the_pictures_cell_counts_the_pictures_still_on_a_card():
     assert _format_total_files_item(31, None, {"waiting": 0, "stayed": 0,
                                                "done": 31, "cards": []}).text() == "31"
     assert _format_total_files_item(5, None).text() == "5"
+
+
+# ── Settings ▸ Cards ─────────────────────────────────────────────────────────
+
+def test_out_of_sight_hides_what_stayed_and_switching_back_returns_it(keepers, monkeypatch):
+    source, trip, _, day, labels = keepers
+    labels["T - P2.xmp"] = "Purple"
+    monkeypatch.setattr(cc, "stayed_shown", lambda: False)
+    cc.copy_keepers(cc.keeper_plan(source))
+    assert cc.waiting_in(day) == {}                 # out of sight
+    labels["T - P2.xmp"] = "Green"
+    assert cc.keeper_plan(source)["copy"] == []     # and out of every copy
+    assert cc.waiting_days() == []
+    monkeypatch.setattr(cc, "stayed_shown", lambda: True)
+    assert [p.name for p in cc.waiting_in(day)] == ["T - P2.xmp"]   # nothing forgotten
+    assert [f.name for _, f, _ in cc.keeper_plan(source)["copy"]] == ["P2.ORF"]
+
+
+def test_the_pictures_cell_leaves_out_what_is_out_of_sight(monkeypatch):
+    from PyQt6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
+    from gui.trip_overview import _format_total_files_item
+    monkeypatch.setattr(cc, "stayed_shown", lambda: False)
+    item = _format_total_files_item(31, None, {"waiting": 0, "stayed": 297, "done": 31,
+                                               "cards": ["OM"]})
+    assert item.text() == "31" and "out of sight" in item.toolTip()
+
+
+def test_all_cards_lists_every_trip_and_previews_of_a_trip_that_is_gone(kept_day, monkeypatch):
+    source, trip, pics, day = kept_day
+    monkeypatch.setattr(cc, "trip_id_of", lambda t: "test")
+    gone = cc.preview_root() / "old-trip"
+    gone.mkdir(parents=True)
+    (gone / "x.jpg").write_bytes(b"12345")
+    rows = cc.all_cards(trip.parent, roots=[])
+    mine = [r for r in rows if r["trip_root"] is not None]
+    assert len(mine) == 1 and mine[0]["label"] == "OM" and mine[0]["waiting"] == 4
+    assert mine[0]["previews"] == 4 and mine[0]["first_day"] == "2026-12-14"
+    old = [r for r in rows if r["trip_root"] is None]
+    assert [(r["trip_id"], r["previews"], r["bytes"]) for r in old] == [("old-trip", 1, 5)]
+    assert cc.release_gone_trip("old-trip") == (1, 5) and not gone.exists()
+    assert cc.release_gone_trip("..") == (0, 0)     # never outside the cache
+
+
+def test_the_cards_settings_page_shows_the_cards_and_saves_its_choices(kept_day, monkeypatch):
+    from PyQt6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
+    _, trip, _, _ = kept_day
+    saved = {}
+    import utils.config as uc
+    monkeypatch.setattr(uc, "set_setting", lambda s, k, v: saved.__setitem__((s, k), v))
+    monkeypatch.setattr(uc, "get_trips_root", lambda: str(trip.parent))
+    monkeypatch.setattr(cc, "mounted_roots", lambda: [])
+    monkeypatch.setattr(cc, "trip_id_of", lambda t: "test")
+    from settings.cardsettings import CardSettingsDialog
+    dlg = CardSettingsDialog(None)
+    assert dlg.table.rowCount() == 1
+    assert dlg.table.item(0, 0).text() == "OM" and dlg.table.item(0, 3).text() == "4"
+    assert dlg.size_box.currentData() == 3200       # the default
+    dlg.size_box.setCurrentIndex(dlg.size_box.findData(4500))
+    dlg.size_box.setCurrentIndex(dlg.size_box.findData(cc.CAMERA_OWN))
+    dlg._hidden.setChecked(True)
+    assert saved == {("cardcatalogue", "preview_size"): "camera",
+                     ("cardcatalogue", "stayed"): "hidden"}

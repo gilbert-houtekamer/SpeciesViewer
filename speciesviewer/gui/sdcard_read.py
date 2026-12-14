@@ -595,7 +595,7 @@ class ReadSDCardDialog(QDialog):
             "Read then notes which pictures of the ticked days are on this card, "
             "in the trip, and keeps a preview of each on this computer. "
             "No RAW is copied and nothing is written to the card.\n"
-            "The previews stay until you release them with Kept cards….")
+            "The previews stay until you release them in Settings ▸ Cards.")
         self.catalogue_checkbox.setChecked(
             get_cache_gui_section("sdcard_ingest", "choose_first") == "1")
         self.catalogue_checkbox.setVisible(self._catalogue_ok)
@@ -606,13 +606,6 @@ class ReadSDCardDialog(QDialog):
         # were pushed out of sight to the right.
         cat_row = QHBoxLayout()
         cat_row.setContentsMargins(24, 0, 0, 0)
-        self.kept_cards_btn = QPushButton("Kept cards…")
-        self.kept_cards_btn.setToolTip("The cards kept for choosing in this trip, "
-                                       "how much room their previews take, and "
-                                       "releasing them.")
-        self.kept_cards_btn.clicked.connect(self._on_kept_cards)
-        self.kept_cards_btn.setVisible(self._catalogue_ok)
-        cat_row.addWidget(self.kept_cards_btn)
         self.keepers_btn = QPushButton("Copy the keepers…")
         self.keepers_btn.setToolTip(
             "For days you chose before copying: copies every picture that is not "
@@ -2197,7 +2190,7 @@ class ReadSDCardDialog(QDialog):
         days = sorted(include_dates)
         n = sum(len(self._files_by_day.get(d, [])) for d in days)
         edge = cc.preview_edge()
-        per_pic = 0.85 if edge == cc.FULL_EDGE else 0.25
+        per_pic = cc.preview_mb(edge)
         size = n * per_pic / 1000
         size_txt = f"{size:.1f} GB" if size >= 1 else f"{n * per_pic:.0f} MB"
         # Measured 2026-12-14: 993 OM-1 pictures in 1 min 16 s off the card.
@@ -2210,10 +2203,12 @@ class ReadSDCardDialog(QDialog):
                 f"notes which pictures are on this card, each RAW gets its XMP sidecar "
                 f"in the trip's day folder already (the RAW follows when you copy), "
                 f"and this computer "
-                f"keeps a preview of each ({'full' if edge == cc.FULL_EDGE else 'half'} "
-                f"size, {edge} pixels): about {size_txt}. That takes about "
+                f"keeps a preview of each ("
+                + (f"{edge} pixels on the longest side" if edge else
+                   "the camera's own, as large as the camera made it")
+                + f"): about {size_txt}. That takes about "
                 f"{minutes} minute(s).\n\n"
-                f"The previews stay until you release this card with Kept cards….\n\n"
+                f"The previews stay until you release this card in Settings ▸ Cards.\n\n"
                 f"Proceed?") != QMessageBox.StandardButton.Yes:
             return
         self._read_start_time = time.time()
@@ -2384,64 +2379,6 @@ class ReadSDCardDialog(QDialog):
             self.logger.debug(f"Copy the keepers: no card from {source}: {e}")
         if open_keepers(self, days=days, card=card):
             self._fill_choose_column()
-
-    def _on_kept_cards(self):
-        from engine import card_catalogue as cc
-        trip_root, trip_id = self._catalogue_trip()
-        if not trip_root:
-            return
-        try:
-            lines = cc.cards(trip_root, trip_id)
-        except Exception as e:
-            QMessageBox.warning(self, "Kept cards", f"Cannot read the record of kept "
-                                                   f"cards: {e}")
-            return
-        if not lines:
-            QMessageBox.information(self, "Kept cards",
-                                    "No card is kept for choosing in this trip.")
-            return
-        from PyQt6.QtWidgets import QListWidget, QDialogButtonBox
-        dlg = QDialog(self)
-        dlg.setWindowTitle("Kept cards")
-        lay = QVBoxLayout(dlg)
-        from gui.widgets import wrapped
-        lay.addWidget(wrapped("Cards kept for choosing in this trip. Releasing a card "
-                              "removes its previews from this computer; the trip still "
-                              "knows which pictures are on it."))
-        lst = QListWidget()
-        for c in lines:
-            days = (f"{c['days'][0]} – {c['days'][-1]}" if len(c["days"]) > 1
-                    else (c["days"][0] if c["days"] else "no days"))
-            lst.addItem(f"{c['label'] or c['id']}: {c['pictures']} picture(s), {days}, "
-                        f"{c['previews']} preview(s), {c['bytes'] / 1e6:,.0f} MB")
-        lay.addWidget(lst)
-        buttons = QDialogButtonBox()
-        release = buttons.addButton("Release the previews of this card…",
-                                    QDialogButtonBox.ButtonRole.ActionRole)
-        buttons.addButton(QDialogButtonBox.StandardButton.Close)
-        buttons.rejected.connect(dlg.reject)
-        lay.addWidget(buttons)
-        release.setEnabled(False)
-        lst.currentRowChanged.connect(lambda r: release.setEnabled(r >= 0))
-
-        def on_release():
-            c = lines[lst.currentRow()]
-            if QMessageBox.question(
-                    dlg, "Release a card",
-                    f"Remove the {c['previews']} preview(s) of card "
-                    f"“{c['label'] or c['id']}” from this computer "
-                    f"({c['bytes'] / 1e6:,.0f} MB)?\n\nThe pictures on the card are "
-                    f"not touched, and the trip still knows which pictures are on it.") \
-                    != QMessageBox.StandardButton.Yes:
-                return
-            n, freed = cc.release_card(trip_root, trip_id, c["id"])
-            item = lst.item(lst.currentRow())
-            item.setText(f"{c['label'] or c['id']}: released ({n} preview(s), "
-                         f"{freed / 1e6:,.0f} MB freed)")
-            release.setEnabled(False)
-        release.clicked.connect(on_release)
-        dlg.resize(620, 300)
-        dlg.exec()
 
     # ── the AI during the read (gui.card_ai) ─────────────────────────────────
     def _start_ai(self, bucket_by_date: bool):

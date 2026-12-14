@@ -68,14 +68,18 @@ class KeepersDialog(QDialog):
         self.copied_days: set[str] = set()
 
         lay = QVBoxLayout(self)
+        from engine.card_catalogue import stayed_shown
+        self._shown = stayed_shown()
         lay.addWidget(wrapped(
             "These days were chosen before copying: their pictures are still on the "
             "card. Tick the days, put the card in, and copy the keepers. Each picture "
             "lands next to its XMP in the trip. Blue and purple pictures are not "
-            "copied: they stay only on the card, and keep showing in the day's "
-            "pictures. Give one another colour there and copy the keepers again to "
-            "bring it in, as long as the card is not formatted. Nothing is deleted, "
-            "on the card or here."))
+            "copied: they stay only on the card. "
+            + ("They keep showing in the day's pictures: give one another colour "
+               "there and copy the keepers again to bring it in, as long as the card "
+               "is not formatted. " if self._shown else
+               "They no longer show in the day (Settings ▸ Cards). ")
+            + "Nothing is deleted, on the card or here."))
         self.table = QTableWidget(0, 5)
         self.table.setHorizontalHeaderLabels(
             ["Day", "Card", "To copy", "Blue or purple — stay on the card",
@@ -235,8 +239,10 @@ class KeepersDialog(QDialog):
                  f"• {n} picture(s) are copied into the trip, each next to its XMP."]
         if stay:
             lines.append(f"• {stay} blue or purple picture(s) are NOT copied: they "
-                         f"exist only on their card. Another colour and a next copy "
-                         f"still bring them in — until you format the card.")
+                         f"exist only on their card. "
+                         + ("Another colour and a next copy still bring them in — "
+                            "until you format the card." if self._shown else
+                            "They no longer show in the day."))
         if out:
             lines.append(f"• Left for later, their card is not in: {', '.join(out)}.")
         lines += ["", "Nothing is deleted, on the card or here. Go ahead?"]
@@ -296,9 +302,11 @@ class KeepersDialog(QDialog):
         secs = time.time() - getattr(self, "_t0", time.time())
         parts = [f"Copied {copied} picture(s) into the trip in {secs:.0f} s."]
         if stayed:
-            parts.append(f"{stayed} blue or purple picture(s) stay on the card: give "
-                         f"one another colour in the day's pictures and copy again to "
-                         f"bring it in, as long as the card is not formatted.")
+            parts.append(f"{stayed} blue or purple picture(s) stay on the card"
+                         + (": give one another colour in the day's pictures and copy "
+                            "again to bring it in, as long as the card is not "
+                            "formatted." if self._shown else
+                            ", out of sight."))
         if missing:
             parts.append(f"⚠ {missing} picture(s) were not found on the card — another card?")
         if renamed:
@@ -309,8 +317,8 @@ class KeepersDialog(QDialog):
             parts.insert(0, "Stopped.")
             parts.append("Copy the keepers again to finish.")
         else:
-            parts.append("The previews of a finished card can be released with "
-                         "Kept cards… in Read Card or Folder.")
+            parts.append("The previews of a finished card can be released in "
+                         "Settings ▸ Cards.")
         self._result = " ".join(parts)
         logger.info(f"Copy the keepers: {self._result}")
         self._load()

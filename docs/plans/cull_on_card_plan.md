@@ -144,8 +144,11 @@ Each step is tried on a real card, into a throw-away master, before the next.
    *Built 2026-12-14, awaiting test:* `engine/card_catalogue.py`; the tick box "Choose before
    copying" and the **Kept cards…** button in Read Card or Folder (a trip open, not in Import
    Trip); half size via `[cardcatalogue] preview_size = half` (no Settings page yet).
-   *Later (2026-12-14):* a Settings page for this, once it works and it is clear what needs to
-   be set — full/half size, and the caches themselves (where, how big, release).
+   *Settings ▸ Cards (2026-12-14):* the preview's longest side — 2300, 3200 (default), 4500, 6400 or the camera's own (measured: at 3200 a Canon R5 0.7 MB, a Sony A1 2.5 MB; the camera's own is ten times faster to make); whether blue and purple pictures left on
+   a card keep showing (changeable) or go out of sight (final, until switched back); and a
+   table of every card kept for choosing, across all trips, with what is not copied yet,
+   left on the card, copied, the room its previews take and whether it is in — and
+   releasing its previews (also of a trip that is gone). Replaces the Kept cards… button.
 2. **XMP-first day folders** — the XMPs written at catalogue time; the day table's states.
    *Built 2026-12-14, awaiting test:* each RAW's XMP is made from the RAW on the card, in the
    trip's day folder, under the name the copy will give the RAW (prefix; ' B' when another

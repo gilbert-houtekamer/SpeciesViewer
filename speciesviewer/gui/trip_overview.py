@@ -343,18 +343,24 @@ def _on_card_part(on_card):
     (0, "") for a day with none."""
     if not on_card:
         return 0, ""
+    from engine.card_catalogue import stayed_shown
     waiting, stayed = on_card.get("waiting", 0), on_card.get("stayed", 0)
-    n = waiting + stayed
-    if not n:
-        return 0, ""
+    shown = stayed_shown()
+    n = waiting + (stayed if shown else 0)
     cards = ", ".join(on_card.get("cards", [])) or "a card"
+    if not n:
+        return 0, (f"{stayed} blue or purple picture(s) left on {cards}, out of sight "
+                   f"(Settings ▸ Cards)." if stayed else "")
     parts = []
     if waiting:
         parts.append(f"{waiting} not copied yet")
-    if stayed:
+    if stayed and shown:
         parts.append(f"{stayed} blue or purple, left there")
-    return n, (f"{n} picture(s) still on {cards}: {', '.join(parts)}. "
-               f"They show in the day's pictures; Copy the keepers brings them in.")
+    tip = (f"{n} picture(s) still on {cards}: {', '.join(parts)}. "
+           f"They show in the day's pictures; Copy the keepers brings them in.")
+    if stayed and not shown:
+        tip += f" {stayed} blue or purple left there are out of sight (Settings ▸ Cards)."
+    return n, tip
 
 
 def _format_total_files_item(pictures, health, on_card=None):
@@ -523,11 +529,15 @@ def _format_on_card_item(status):
                            f"{cards}. Double-click to copy the keepers.")
         return item
     if status.get("stayed"):
+        from engine.card_catalogue import stayed_shown
+        cards = ", ".join(status["cards"])
         return action_cell(
             "✅", f"The keepers of this day were copied. {status['stayed']} blue or "
-                  f"purple picture(s) stayed on {', '.join(status['cards'])}: give one "
-                  f"another colour in the day's pictures and copy the keepers again to "
-                  f"bring it in, as long as the card is not formatted.")
+                  f"purple picture(s) stayed on {cards}"
+                  + (": give one another colour in the day's pictures and copy the "
+                     "keepers again to bring it in, as long as the card is not "
+                     "formatted." if stayed_shown() else
+                     ", out of sight (Settings ▸ Cards)."))
     return action_cell("✅", "The keepers of this day were copied from the card.")
 
 
