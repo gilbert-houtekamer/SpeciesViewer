@@ -1705,6 +1705,14 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
     def request_image(self, stem: str, target_w, on_ready: PixmapCallback,
                       crop: bool = True) -> None:
         src = self._source_file(stem)
+        raw0 = self._groups.get(stem, {}).get("raw")
+        if not crop and raw0 and Path(raw0).exists():
+            # The crop tool draws on the FULL frame: the RAW's, never a JPG that
+            # is itself the previous crop. Drawing on that JPG showed a saved
+            # crop the wrong size (fractions of the frame laid over the crop),
+            # and a crop applied there landed somewhere else (2026-12-14, after
+            # Make JPG had made the picture's JPG).
+            src = raw0
         # Crop the RAW embedded preview to the PhotoLab/Lightroom crop so the cull
         # composition matches the edit. A JPG source (a DxO/LR render) is already
         # cropped, so it's shown as-is — unless its pixels show the full frame, not

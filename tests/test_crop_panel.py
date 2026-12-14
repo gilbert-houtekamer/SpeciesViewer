@@ -227,3 +227,27 @@ def test_overlay_100_percent_never_more_than_2000(app):
     assert o.snap_to_standard() is None  # the button: too big, left alone
     assert o.snap_to_standard(shrink=True) == 2000
     assert o.crop_pixels() == (2000, 1333)
+
+
+def test_culling_crop_tool_draws_on_the_raw_not_our_jpg(app, tmp_path, monkeypatch):
+    """After Make JPG the picture's JPG IS the old crop; drawing a new crop on
+    it showed the saved crop the wrong size and saved a new one elsewhere."""
+    from PIL import Image
+    import gui.sidecar_provider as sp
+    import gui.thumb_cache as tc
+    raw, jpg = tmp_path / "a.ARW", tmp_path / "a.jpg"
+    raw.write_bytes(b"raw")
+    Image.new("RGB", (40, 30)).save(jpg)               # a 4:3 crop of the frame
+    frame = tmp_path / "frame.jpg"
+    Image.new("RGB", (60, 40)).save(frame)             # the RAW's 3:2 frame
+    monkeypatch.setattr(sp, "cached_jpg_for",
+                        lambda src, _d: frame if src.suffix == ".ARW" else src)
+    monkeypatch.setattr(tc, "cached_thumb_request",
+                        lambda _c, _l, _k, _w, _s, produce, on_ready, **kw: on_ready(produce()))
+    c = sp.SidecarCollection([str(raw), str(jpg)], cache_root=tmp_path / "cache")
+    stem = next(iter(c._groups))
+    got = []
+    c.request_image(stem, None, got.append, crop=False)
+    assert (got[-1].width(), got[-1].height()) == (60, 40)
+    c.request_image(stem, None, got.append)            # the cull view: our JPG
+    assert (got[-1].width(), got[-1].height()) == (40, 30)
