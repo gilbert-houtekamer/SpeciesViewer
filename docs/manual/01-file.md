@@ -112,6 +112,7 @@ this section: [Where your settings and data are kept](#where-your-settings-and-d
 | **Database** | How the master's fast read-copy is doing, and the master's deleted pictures |
 | **Decode quality** | How a RAW is turned into the picture you look at |
 | **Location** | How a GPS position becomes a place name |
+| **Cards** | Choosing before copying: the preview size, the blue and purple pictures left on a card, and every card kept for choosing — see [Cards](#cards) |
 | **Lightroom & PhotoLab** | Three sub-tabs: PhotoLab location, PhotoLab denoise, Sidecar behaviour |
 | **AI models** | Download the optional AI models — see [AI Models](#ai-models) |
 | **AI species lists** | Per country, what the AI names there — see [AI species lists](#ai-species-lists) |
@@ -199,6 +200,40 @@ feels slow.
 How a coordinate becomes "Lesvos, Greece", using OpenStreetMap: the language of
 the place name, how detailed it is (village or region), and whether a lookup may
 replace place text you already have.
+
+### Cards
+
+For [Choose before copying](04-trips.md#choose-before-copying): you choose your
+pictures from previews kept on this computer, and copy only the keepers later.
+A choice here is saved the moment you make it.
+
+- **Previews — Longest side.** 2300, **3200 (recommended)**, 4500 or 6400
+  pixels, or *as large as the camera made it*. Each step takes about twice the
+  room of the one before; how much depends on the camera and the scene (at 3200
+  a Canon R5 picture took 0.7 MB, a Sony A1 picture 2.5 MB). Larger previews
+  take more room and time but can make the AI more sensitive: it finds the
+  animal at 1280 pixels, names it from a cut-out of at most 1024 pixels, and
+  measures sharpness on the preview itself. A camera whose own picture is
+  smaller keeps its own size (an OM System makes 3200). It applies to the next
+  card you read; keep one size for all the cards of a day, as the AI compares
+  sharpness within a day. *Your previews so far* gives the average size.
+- **Blue and purple pictures left on the card.**
+  - *Keep showing them* (the default) — they stay in the day with an ON CARD
+    badge: change your mind and copy them later, as long as the card is not
+    formatted.
+  - *Put them out of sight* — once the keepers are copied, the others no longer
+    show in the day and are not copied. The days stay clean; switch back and they
+    return, as long as their previews are kept.
+- **Cards kept for choosing** — every card, across all your trips: the trip, its
+  days, how many pictures are *not copied yet*, *left on the card* (blue or
+  purple) and *copied*, the room its previews take, and whether it is *in the
+  computer*. **Release the previews of this card…** removes its previews from
+  this computer — after saying what that means for pictures not copied yet, or
+  left on the card. The pictures on the card, their XMPs and the trip's record of
+  the card are not touched. Previews of a trip that is no longer here get a row
+  of their own and can be released too. **Look again** counts again and looks
+  which cards are in. The line below the table gives the total and where the
+  previews are kept.
 
 ### Lightroom & PhotoLab
 

@@ -45,11 +45,12 @@ does the same things one step at a time.
 | Column | Shows | Double-click |
 |---|---|---|
 | **Day** | The day folder | |
-| **Pictures** | Pictures, and a health mark: ✅ all species fine · ⚠️ species name typos · 🔒 a species whose location is hidden on the website | Open the day's pictures |
+| **Pictures** | Pictures, and a health mark: ✅ all species fine · ⚠️ species name typos · 🔒 a species whose location is hidden on the website. A day you [chose before copying](#choose-before-copying) adds the pictures still on the card: *33 + 295 on card*, or *243 on card* when none is copied yet | Open the day's pictures |
 | **JPEG Files** | How many developed JPGs | Open the day's JPGs |
 | **GPS** | ✅ every picture has GPS · 📍 *n* pictures without | |
 | **Geotag 🛰️** | 🛰️: a tracklog was found for the day. *no log*: none found | Fill missing GPS and altitude from the tracklog; with none found, the window opens so you can choose a log yourself |
 | **Sync Sidecars** | | Bring PhotoLab's and Lightroom's crop and exposure in step for the day — see [Sync Lightroom & PhotoLab Metadata](#sync-lightroom--photolab-metadata) |
+| **On card 📇** | Only in a trip where you [chose before copying](#choose-before-copying). 📇 *n*: pictures of the day still on the card, not copied yet · ✅ the keepers are copied (the tooltip says how many blue or purple pictures stayed on the card) | Opens [Copy the keepers](#copy-the-keepers) with this day ticked |
 | **In Blog** | A tick: does this day get a blog? Untick a day (the phone pictures, say) to leave it out | |
 | **1 Read & Summarize · 2 Write Blog · 3 Publish Day** | The pipeline, one sphere per step (below) | Run that step for the day |
 | **Translations** | 🟢 all texts checked · 🔵 *n* still to check | |
@@ -285,6 +286,80 @@ What it tells you on the way:
 
 Once read, **View pictures** opens the new pictures, **Open day in PhotoLab**
 hands a day to PhotoLab, and **Geotag from tracklog…** fills missing GPS.
+
+#### Choose before copying
+
+Tick **Choose before copying: keep a preview of each picture, copy nothing
+yet** to choose your pictures first and copy only the keepers later — with the
+card out, on the road, without filling the laptop. The tick is remembered. It is
+offered in *Trips ▸ Read Card or Folder* only (not in Days, Unfiled or Import
+Trip).
+
+Scan the days, tick the ones to keep, and press **Read**. A box says how many
+pictures, how much room the previews take and about how long it takes. Then,
+for the ticked days:
+
+- **Nothing is copied and nothing is written to the card.**
+- The trip notes which picture is on which card. A card is known by its serial
+  number, so it is recognised again under any drive letter; a card without a
+  name is called *card 3037-6638*.
+- This computer keeps a **preview** of each picture, at the size chosen in
+  [Settings ▸ Cards](01-file.md#cards) (3200 pixels by default).
+- Each RAW gets its **XMP sidecar** in the trip's day folder already, under the
+  name the RAW will get when it is copied. That is where your colours, stars,
+  names and places go.
+- With the boxes ticked, the AI looks at the previews while they are made, the
+  tracklog geotags the XMPs and place names are added — the same as after a
+  copy. **View pictures** opens them.
+
+The *For choosing* column in the day table shows how many pictures of a day are
+kept for choosing from this card.
+
+Choose in the day's [culling grid](10-viewers.md#the-culling-grid) as usual: the
+pictures still on the card have an **ON CARD** badge. **Blue** is your own "not
+this one", **Purple** the AI's (or your) suggestion; neither is copied. When you
+are done, copy the keepers (below). *Read & Summarize* leaves pictures still on a
+card out, so a day can be summarised before its pictures are in.
+
+A plain **Read** of a day you chose before copying is refused: it would copy the
+blue and purple pictures too. Use **Copy the keepers…** next to the tick box, or
+untick that day.
+
+### Copy the keepers
+
+*Needs: an active trip in which you chose before copying.*
+
+One window, opened from the **On card** column of the Trip panel, from **Copy the
+keepers…** in the day's culling grid, or from **Copy the keepers…** in Read Card
+or Folder. One row per day and card:
+
+| Column | Means |
+|---|---|
+| **Day** | Tick the days to copy |
+| **Card** | The card the pictures are on |
+| **To copy** | The keepers: every picture that is not blue or purple |
+| **Blue or purple — stay on the card** | Not copied |
+| **Card in the computer** | ✅ where the card is now (found by itself, under whatever drive letter it has today) · ✖ not in — put it in and press **Look for the cards again** |
+
+**Copy *n* keeper(s)** asks first, and says how many blue and purple pictures
+then exist only on the card. Each picture lands next to its XMP; each copy is
+checked, and nothing is written over an existing file. A JPG, HEIC or video
+has nothing to choose on and is copied as a plain Read would. The progress bar
+shows how far it is; **Stop** stops after the picture in hand, and copying the
+keepers again finishes the job. **Nothing is deleted, on the card or here.**
+
+Afterwards a day that had already been read is read again by itself (*Read &
+Summarize*), so its pictures and reports are right, and the Trip panel and the
+grid show the copied pictures.
+
+**Changing your mind.** By default a blue or purple picture left on the card
+keeps showing in the day with its ON CARD badge. Give it another colour, copy the
+keepers again, and it comes in — as long as the card is not formatted and its
+previews are kept. If you prefer clean days, choose *Put them out of sight* in
+[Settings ▸ Cards](01-file.md#cards); switching back brings them back.
+
+Releasing a card's previews — when its keepers are in and you no longer need to
+look at what stayed on it — is done in [Settings ▸ Cards](01-file.md#cards).
 
 > **The other lane.** If you do not yet know which trip a card belongs to, use
 > [Utilities ▸ Read Card into Unfiled…](08-utilities.md) instead. It asks nothing
