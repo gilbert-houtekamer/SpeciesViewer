@@ -903,7 +903,8 @@ class MainWindow(QMainWindow):
                                        state_cell_symbol, _verified_crc_set,
                                        _format_translations_item,
                                        _format_total_files_item, _format_gps_item,
-                                       count_files, _count_pictures, _day_health)
+                                       count_files, _count_pictures, _day_health,
+                                       on_card_status)
 
         trip_root = Path(_config.get("trip", "tripbiotadatabase"))
         review_root = trip_root / "metadata" / "review"
@@ -924,7 +925,8 @@ class MainWindow(QMainWindow):
             pictures = _count_pictures(day_path, files=day_files)
             health = _day_health(review_day)
             self.trip_table.setItem(
-                row, 1, _format_total_files_item(pictures, health))
+                row, 1, _format_total_files_item(pictures, health,
+                                                 on_card_status(trip_root, day_name)))
             self.trip_table.setItem(
                 row, GPS_COL, _format_gps_item(pictures, health))
             _total, jpgs = count_files(day_path, files=day_files)

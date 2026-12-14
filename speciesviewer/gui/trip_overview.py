@@ -327,14 +327,50 @@ def _count_pictures(day_path, files=None):
     return len(upns)
 
 
-def _format_total_files_item(pictures, health):
+def on_card_status(trip_root, day_name):
+    """engine.card_catalogue.day_overview for one day, or None — for the
+    single-row refreshes (the full overview reads it once for all days)."""
+    try:
+        from engine.card_catalogue import day_overview
+        return day_overview(trip_root).get(day_name)
+    except Exception:
+        return None
+
+
+def _on_card_part(on_card):
+    """(how many, tooltip line) for the pictures of a day still on a card
+    (choose before copying): not copied yet plus left there blue or purple.
+    (0, "") for a day with none."""
+    if not on_card:
+        return 0, ""
+    waiting, stayed = on_card.get("waiting", 0), on_card.get("stayed", 0)
+    n = waiting + stayed
+    if not n:
+        return 0, ""
+    cards = ", ".join(on_card.get("cards", [])) or "a card"
+    parts = []
+    if waiting:
+        parts.append(f"{waiting} not copied yet")
+    if stayed:
+        parts.append(f"{stayed} blue or purple, left there")
+    return n, (f"{n} picture(s) still on {cards}: {', '.join(parts)}. "
+               f"They show in the day's pictures; Copy the keepers brings them in.")
+
+
+def _format_total_files_item(pictures, health, on_card=None):
     """Build the Pictures cell with the species-health marker and tooltip,
     from a precomputed picture count and _day_health() result (or None). Both
     are cheap to recompute for one day — refresh_day_health does exactly
     that — but the bulk populate loop computes them once per day and shares
     them with _format_gps_item rather than re-reading the same folder/CSVs
-    for each cell."""
+    for each cell.
+
+    `on_card`: the day's day_overview entry — pictures still on a card are
+    added as "+ N on card" (they are not in the folder, so not in `pictures`)."""
     total = pictures
+    n_card, card_tip = _on_card_part(on_card)
+    if n_card:
+        total = f"{pictures} + {n_card} on card" if pictures else f"{n_card} on card"
     if health is None:
         text = str(total)
         tooltip = "Read Directory not yet run for this day."
@@ -354,6 +390,8 @@ def _format_total_files_item(pictures, health):
             species_tip = "All species OK"
         text = f"{total}  {species_mark}"
         tooltip = species_tip
+    if card_tip:
+        tooltip = f"{tooltip}\n{card_tip}"
     item = QTableWidgetItem(text)
     item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
     item.setToolTip(tooltip)
@@ -559,7 +597,8 @@ def refresh_day_health(main_window, day_name):
         if cell and cell.text() == day_name:
             pictures = _count_pictures(day_path)
             health = _day_health(review_root / day_name)
-            new_item = _format_total_files_item(pictures, health)
+            new_item = _format_total_files_item(
+                pictures, health, on_card_status(trip_root, day_name))
             table.setItem(row, 1, new_item)
             gps_item = _format_gps_item(pictures, health)
             table.setItem(row, GPS_COL, gps_item)
@@ -919,7 +958,8 @@ def populate_trip_overview(self):
         health = _day_health(review_root / day_key)
 
         self.trip_table.setItem(i, 0, QTableWidgetItem(day_key))
-        self.trip_table.setItem(i, 1, _format_total_files_item(pictures, health))
+        self.trip_table.setItem(i, 1, _format_total_files_item(
+            pictures, health, on_card.get(day_key)))
 
         jpgs_item = QTableWidgetItem(str(jpgs))
         jpgs_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)

@@ -611,3 +611,18 @@ def test_the_colour_label_is_read_from_the_xmp_text(tmp_path, monkeypatch):
     got = cc._labels([a, b, c])
     key = lambda p: os.path.normcase(os.path.normpath(str(p)))
     assert (got[key(a)], got[key(b)], got[key(c)]) == ("Purple", "Blue", "")
+
+
+def test_the_pictures_cell_counts_the_pictures_still_on_a_card():
+    from PyQt6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
+    from gui.trip_overview import _format_total_files_item
+    status = {"waiting": 0, "stayed": 297, "done": 31, "cards": ["card 3037-6638"]}
+    item = _format_total_files_item(31, (0, 0, 0), status)
+    assert item.text() == "31 + 297 on card  ✅"
+    assert "297 blue or purple, left there" in item.toolTip()
+    assert _format_total_files_item(0, None, {"waiting": 328, "stayed": 0,
+                                              "cards": ["OM"]}).text() == "328 on card"
+    assert _format_total_files_item(31, None, {"waiting": 0, "stayed": 0,
+                                               "done": 31, "cards": []}).text() == "31"
+    assert _format_total_files_item(5, None).text() == "5"
