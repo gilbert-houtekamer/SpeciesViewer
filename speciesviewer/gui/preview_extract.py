@@ -489,34 +489,62 @@ def _crop(im, crop: dict | None):
     return im.crop((x, y, x + cw, y + ch))
 
 
-def _raw_lane_image(src: Path, crop: dict | None, small_below: int):
+# The camera's built-in JPEG counts as the full picture at or above this share
+# of the sensor's long side. Measured 2026-12-14 on 24 bodies: Canon, Nikon,
+# Panasonic and Sony 99-100 % (the A7C II 90 %), OM System 61 % (3200 / 5220).
+FULL_EMBED = 0.75
+
+
+def _sensor_long(src: Path) -> int:
+    """The RAW's own long side in pixels (its EXIF), 0 when unknown."""
+    with _lock:
+        try:
+            out = _get_helper().execute("-s", "-s", "-s", "-n", "-ImageWidth",
+                                        "-ImageHeight", str(src)) or ""
+        except Exception as e:
+            logger.warning(f"Could not read the size of {src.name}: {e}")
+            _drop_helper()
+            return 0
+    nums = [int(v) for v in re.findall(r"\d+", out)]
+    return max(nums) if nums else 0
+
+
+def _raw_lane_image(src: Path, crop: dict | None):
     """The cropped picture a RAW's Create JPG starts from.
 
-    ONE JOB: pick the source with enough pixels. The camera's embedded JPEG is
-    clean and quick but small (OM-1: 3200 long against a 5184 sensor), so a crop
-    of it can come out short of pixels. When the cropped embed is under
-    `small_below` (the resize threshold, 3200) and the full-resolution decoder is
-    macOS, the RAW is decoded by macOS (~1 s) and cropped instead: same crop, about
-    1.6x the pixels on an OM-1. At or over the threshold the embed is kept: the
-    result is resampled to the 2000 target anyway, and an uncropped OM-1 frame
-    (exactly 3200) stays the camera's JPEG as before.
+    ONE JOB: pick the source. The camera's built-in JPEG has the CAMERA'S
+    colours (its picture style, what you saw on the back screen) and is quick.
+    Most cameras build it full size (Canon, Nikon, Panasonic, Sony): that is
+    the picture, kept. OM System builds it small (3200 against a 5220 sensor):
+    on a Mac the RAW is then decoded by macOS — about 1.6x the pixels, in
+    Apple's colours — whatever the crop. The choice is per CAMERA (built-in
+    JPEG under FULL_EMBED of the sensor), so one camera's pictures never mix
+    the two looks on a page; the old rule (macOS when the cropped JPEG was
+    under 3200 px) gave a tight crop Apple's colours and a loose one the
+    camera's (his call, 2026-12-14).
 
     INVARIANT: never worse than before — if macOS cannot read the file, the
-    embed is used; if there is no embed either, a LibRaw decode, as before."""
+    built-in JPEG is used; if there is none either, a LibRaw decode."""
     from io import BytesIO
     from PIL import Image
     data = extract_preview_bytes(src)                # LARGEST embed
-    embed = _crop(Image.open(BytesIO(data)).convert("RGB"), crop) if data else None
-    if embed is None or max(embed.size) < small_below:
-        from gui.fullres import decoder, _decode_macos
-        if decoder() == "macos":
+    full = Image.open(BytesIO(data)).convert("RGB") if data else None
+    embed = _crop(full, crop) if full is not None else None
+    from gui.fullres import decoder, _decode_macos
+    if decoder() == "macos":
+        small = full is None
+        if not small:
+            sensor = _sensor_long(src)
+            small = bool(sensor) and max(full.size) < FULL_EMBED * sensor
+        if small:
             rgb = _decode_macos(src)
             if rgb is not None:
                 im = _crop(Image.fromarray(rgb), crop)
                 logger.info(f"Create JPG: {src.name} decoded by macOS "
-                            f"({im.size[0]}x{im.size[1]} after the crop"
-                            + (f", the camera JPEG gave {embed.size[0]}x{embed.size[1]})"
-                               if embed is not None else ")"))
+                            f"({im.size[0]}x{im.size[1]}"
+                            + (" after the crop" if crop else "")
+                            + (f"; the camera's own JPEG has {full.size[0]}x{full.size[1]})"
+                               if full is not None else ")"))
                 return im
     if embed is not None:
         return embed
@@ -541,7 +569,7 @@ def bake_blog_jpg(src: Path, out: Path, crop: dict | None, *,
     Two lanes, chosen by the source:
       * self-describing (HEIC/HEIF/PNG) — opened DIRECTLY at full resolution.
       * anything else (a RAW) — its embedded preview; on a Mac the RAW decoded
-        by macOS when the cropped embed is under the threshold (see
+        by macOS when the camera builds it small (OM System, see
         _raw_lane_image); a full LibRaw decode when there is no embed.
     Either way the result is resampled only if it is over the threshold (see
     create_jpg_resize_rule), judged after the crop.
@@ -567,7 +595,7 @@ def bake_blog_jpg(src: Path, out: Path, crop: dict | None, *,
     if own:
         im = _crop(im, crop)
     else:
-        im = _raw_lane_image(src, crop, above or 3200)
+        im = _raw_lane_image(src, crop)
 
     # A print size chosen in the CROP section (3240×2160) wins: exactly that
     # size. Otherwise resample only what is genuinely oversized — see

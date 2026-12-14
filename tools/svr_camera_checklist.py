@@ -454,8 +454,9 @@ def render(bodies: list, rows: list, v: dict, mac_from: dict | None = None) -> s
         "does its own decoding. |")
     if mac:
         add("| **macOS decode** | Does Apple's own RAW decoder (the one Preview and "
-            "Photos use) read it? On a Mac this is the default for the 100% view and "
-            "Create JPG; LibRaw is only the fallback. | As for Decode — but only "
+            "Photos use) read it? On a Mac this is the default for the 100% view, "
+            "and Create JPG uses it when the camera's own JPEG is under 75 % of the "
+            "sensor (OM System); LibRaw is only the fallback. | As for Decode — but only "
             "when LibRaw cannot read the file either. |")
     add("| **Vertical** | Does a frame shot with the camera on its side come back the "
         "right way up? | The picture appears rotated 90°. |")
