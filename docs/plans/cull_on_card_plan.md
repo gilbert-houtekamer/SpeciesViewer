@@ -171,8 +171,15 @@ Each step is tried on a real card, into a throw-away master, before the next.
    badge. Colour, rating, names, places go into the XMP (there is no .dop to push to). Purple
    delete and the map's delete leave them alone ("nothing to move — they will not be copied").
    The Editor's 100 % and Camera JPEG tabs read the RAW from the card when it is in (read only),
-   else name the card to insert. Crop and Make JPG need the RAW and refuse. *4b next:* the AI
-   on the cached previews.
+   else name the card to insert. Crop and Make JPG need the RAW and refuse.
+   *4b built 2026-12-14, awaiting test:* AI… on such a day measures each picture on its cached
+   preview. The camera data the AI needs (model, sensor size, where it focused) is only in the
+   RAW, so cataloguing now reads it from the card and keeps it in the catalogue; for a card
+   catalogued before that, the AI reads it from the card when it is in, else goes without (as for
+   a JPG). Accept writes purple and names into the XMPs. After a choose-before-copying read the
+   same steps follow as after a copy, on the XMPs of the ticked days: the AI on the previews
+   ("Let the AI look…"), the tracklog geotag, the place names, and "open with AI…"; View
+   pictures shows them.
 5. **Copy the keepers** — insert a card, it is recognised, every non-purple picture lands next to
    its XMP; the AI's measurements move along; the summary says what stays behind.
 

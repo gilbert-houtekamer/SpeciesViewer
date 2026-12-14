@@ -795,6 +795,9 @@ class ReadSDCardDialog(QDialog):
         self.tabs.currentChanged.connect(lambda _i: self._fit_to_content())
 
         self._last_targets = []     # picture paths from the most recent read
+        # XMPs of the pictures a "Choose before copying" read kept on the card:
+        # the tracklog, the place names and the viewer work on them instead.
+        self._catalogue_xmps = []
         self._last_dest = ""        # destination root (used as preview cache dir)
         self._thread = None
         self._worker = None
@@ -905,6 +908,8 @@ class ReadSDCardDialog(QDialog):
                 continue
             day = day_of(p.parent) or None
             xmps.append((p.stem, target, day))
+        for x in self._catalogue_xmps:      # still on the card: only the XMP is here
+            xmps.append((Path(x).stem, x, day_of(Path(x).parent) or None))
         if not xmps:
             return [], {}
         from gui.geolocate import batch_datetime_gps
@@ -2080,6 +2085,7 @@ class ReadSDCardDialog(QDialog):
                                     "Tick at least one day to copy, or press “Scan days”.")
             return
 
+        self._catalogue_xmps = []
         if self._catalogue_ok and self.catalogue_checkbox.isChecked():
             self._start_catalogue(source, include_dates)
             return
@@ -2202,6 +2208,14 @@ class ReadSDCardDialog(QDialog):
             self.close_btn.setText("Cancel")
             self._close_connected = False
         self._cancelled = False
+        self._read_failed = 0
+        self._catalogue_days = days
+        self._last_per_day = {}
+        self._last_targets = []
+        self._last_dest = self.dest_field.get_path()
+        # The AI looks at each day once it is catalogued, on the previews
+        # (gui.card_ai; the days are handed over in _after_catalogue).
+        self._start_ai(self.bucket_checkbox.isChecked())
         self._thread = QThread()
         self._worker = _CatalogueWorker(source, trip_root, trip_id,
                                         self._files_by_day, days,
@@ -2228,6 +2242,8 @@ class ReadSDCardDialog(QDialog):
         self.read_btn.setEnabled(True)
         self._restore_close_btn()
         self._set_progress("")
+        if (error or summary.get("stopped")) and self._ai is not None:
+            self._ai.stop()
         if error:
             self.logger.warning(f"❌ Choose before copying failed: {error}")
             self.status_label.setText(f"❌ {error}")
@@ -2241,15 +2257,43 @@ class ReadSDCardDialog(QDialog):
             if summary.get("xmp_failed"):
                 missing += (f" ❌ {len(summary['xmp_failed'])} XMP sidecar(s) could "
                             f"not be written — see the log; Read again to retry.")
-            self.status_label.setText(
-                f"✓ Card “{label}”: {summary['pictures']} picture(s) kept for choosing "
-                f"({summary['new']} new), {summary['previews']} preview(s) made, "
-                f"{summary.get('xmps', 0)} XMP sidecar(s) written in the trip. "
-                f"This card's previews take {summary['card_bytes'] / 1e6:,.0f} MB on "
-                f"this computer.{missing} No picture was copied; you may take the card "
-                f"out.{self._elapsed_summary()}")
+            msg = (f"Card “{label}”: {summary['pictures']} picture(s) kept for choosing "
+                   f"({summary['new']} new), {summary['previews']} preview(s) made, "
+                   f"{summary.get('xmps', 0)} XMP sidecar(s) written in the trip. "
+                   f"This card's previews take {summary['card_bytes'] / 1e6:,.0f} MB on "
+                   f"this computer.{missing} No picture was copied.")
+            self._read_summary_msg = msg
+            self._log_read_done(msg)
+            self.status_label.setText(f"✓ {msg}{self._elapsed_summary()}")
         self._fill_choose_column()
         self._fit_to_content()
+        if not error and not summary.get("stopped"):
+            self._after_catalogue()
+
+    def _after_catalogue(self):
+        """What a copy does next, on the XMPs of the pictures kept on the card:
+        the AI on their previews, the tracklog, the place names, AI… when asked."""
+        from engine import card_catalogue as cc
+        from utils.day_folders import day_folder
+        trip = cc.open_trip()
+        dest = self.dest_field.get_path()
+        xmps = []
+        for day in getattr(self, "_catalogue_days", []):
+            infos = cc.waiting_in(day_folder(dest, day), trip)
+            xmps += [str(x) for x in sorted(infos)]
+            if self._ai is not None:
+                self._ai.add(day, cc.ai_pictures(infos))
+        if self._ai is not None:
+            self._ai.no_more()
+        self._catalogue_xmps = xmps
+        self.view_btn.setEnabled(bool(xmps))
+        geocode_follows = self.location_checkbox.isChecked() and bool(xmps)
+        tracklog_follows = (self.tracklog_checkbox.isChecked()
+                            and self.tracklog_checkbox.isEnabled() and bool(xmps))
+        if tracklog_follows:
+            self._start_tracklog_auto_pass(geocode_follows)
+        else:
+            self._finish_read(geocode_follows)
 
     def _fill_choose_column(self):
         """The "For choosing" column: per day, how many pictures of THIS card the
@@ -2432,7 +2476,8 @@ class ReadSDCardDialog(QDialog):
                 and getattr(self, "_read_done", False) and self._ai is None):
             return
         self._open_ai_pending = False
-        if getattr(self, "_cancelled", False) or not self._last_targets:
+        if getattr(self, "_cancelled", False) or not (self._last_targets
+                                                      or self._catalogue_xmps):
             return
         self.on_view()
         grid = self._preview_dlg
@@ -2759,6 +2804,8 @@ class ReadSDCardDialog(QDialog):
             xmp = p.with_suffix(".xmp")
             if xmp.exists():
                 targets.append((p.stem, str(xmp), [str(xmp)]))  # GPS + write both in the sidecar
+        for x in self._catalogue_xmps:      # still on the card: only the XMP is here
+            targets.append((Path(x).stem, x, [x]))
         # Skip what already HAS a place name. copy_card reports every destination
         # file, skipped ones included, so a re-read of the same card handed the
         # whole set here — and while the write is fill-empties-only (nothing was
@@ -2823,6 +2870,8 @@ class ReadSDCardDialog(QDialog):
         pictures = [p for p in self._last_targets
                     if Path(p).suffix.lower() in PICTURE]   # canonical table
         paths = [p for p in pictures if Path(p).suffix.lower() in card_exts]
+        # Still on the card: the collection shows them from the card cache.
+        paths += list(self._catalogue_xmps)
         # Say what is being left out, by format and count. Silence here is what
         # made the missing pictures look like data loss rather than a viewer limit.
         skipped = Counter(Path(p).suffix.lower().lstrip(".").upper()

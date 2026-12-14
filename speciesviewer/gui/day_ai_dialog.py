@@ -112,10 +112,18 @@ def day_pictures(grid) -> tuple[list[dict], str]:
                 src = None
             if src:
                 break
+        extra = {}
+        waiting = getattr(coll, "waiting_info", None)
+        info = waiting(key) if (not src and waiting) else None
+        if info and info.get("preview"):
+            # Still on its card: measured on its cached preview, with the camera
+            # data the catalogue read from the RAW (engine.day_measure).
+            src = info["preview"]
+            extra = {"af": info.get("af"), "card_raw": coll.card_raw(key)}
         if not src or not Path(src).exists():
             continue
         src = Path(src)
-        pics.append({"key": key, "upn": key, "src": src, "time": rd._time(item.date),
+        pics.append({**extra, "key": key, "upn": key, "src": src, "time": rd._time(item.date),
                      "stars": int(getattr(item, "rating", 0) or 0),
                      "label": (getattr(item, "color", "") or "").strip().capitalize()
                      .replace("Grey", "").replace("None", ""),

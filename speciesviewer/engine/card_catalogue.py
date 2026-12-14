@@ -309,6 +309,11 @@ def catalogue_card(source, trip_root, trip_id, files_by_day: dict, days,
             phase("Writing the XMP sidecars into the trip's day folders…")
         xmps = write_xmps(data, files, times, source, pictures_root, prefix, log)
         save(trip_root, data)          # the XMPs exist now: record them at once
+    # Where the camera focused, its model and sensor size: the AI needs them
+    # and only the RAW has them, so they are read now, while the card is in.
+    if phase:
+        phase("Reading where the camera focused…")
+    _record_af(data, files, times)
     if phase:
         phase("Making the previews…")
 
@@ -349,6 +354,33 @@ def catalogue_card(source, trip_root, trip_id, files_by_day: dict, days,
              f"{no_preview} without a preview, {xmps['written']} XMP(s) written"
              + (f", {len(xmps['failed'])} XMP(s) FAILED" if xmps["failed"] else "") + ".")
     return summary
+
+
+def _record_af(data: dict, files, times) -> None:
+    """pic["af"] = engine.af_point's reading of the RAW (one batched ExifTool
+    run), for the RAWs whose camera it knows. Never fails the catalogue."""
+    from batch.sv0ReadSDCard import _norm
+    from engine import af_point
+    todo = {}
+    for f in files:
+        if not str(f).lower().endswith(af_point._AF_RAWS):
+            continue                       # a camera af_point cannot read
+        try:
+            key = picture_key(f.name, f.stat().st_size, times.get(_norm(f)))
+        except OSError:
+            continue
+        if key in data["pictures"] and "af" not in data["pictures"][key]:
+            todo[f] = key
+    if not todo:
+        return
+    try:
+        found = af_point.read(list(todo))
+    except Exception as e:
+        logger.warning(f"Could not read where the camera focused: {e}")
+        return
+    for f, key in todo.items():
+        # {} = read, nothing found: not asked again on the next read
+        data["pictures"][key]["af"] = found.get(af_point._key(f)) or {}
 
 
 # ── the XMPs in the trip ─────────────────────────────────────────────────────
@@ -567,12 +599,34 @@ def waiting_in(day_dir, trip=None) -> dict:
             path = str(Path(card["source"]) / pic.get("folder", "") / pic["name"])
         prev = folder / pic["preview"] if pic.get("preview") else None
         out[xmp] = {"preview": prev if prev is not None and prev.exists() else None,
+                    "af": pic.get("af"), "taken": pic.get("taken", ""),
                     "card": (card.get("label")
                              or (f"card {card['serial']}" if card.get("serial")
                                  else pic.get("card", ""))),
                     "card_file": Path(path) if path else None,
                     "size": pic.get("size", 0)}
     return out
+
+
+def ai_pictures(infos: dict) -> list[dict]:
+    """The AI's picture dicts (as engine.day_measure.card_batch makes them) for
+    pictures still on their card, from waiting_in's infos: each measured on its
+    cached preview, with the camera data the catalogue read from its RAW."""
+    pics = []
+    for info in infos.values():
+        prev = info.get("preview")
+        if prev is None:
+            continue                       # released: nothing to look at
+        try:
+            when = datetime.fromisoformat(info["taken"]) if info.get("taken") else None
+            size = prev.stat().st_size
+        except (ValueError, OSError):
+            continue
+        pics.append({"key": str(prev), "upn": str(prev), "src": prev, "time": when,
+                     "stars": 0, "label": "", "jpg": False, "bytes": size,
+                     "af": info.get("af"), "card_raw": card_file_if_in(info)})
+    pics.sort(key=lambda p: (p["time"] or datetime.min, p["key"]))
+    return pics
 
 
 def card_file_if_in(info) -> Path | None:

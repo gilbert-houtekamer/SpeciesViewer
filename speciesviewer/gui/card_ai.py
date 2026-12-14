@@ -106,13 +106,16 @@ class CardAiWorker(QThread):
             if item is None:
                 break
             day, paths, last_part, part = item
+            # Pictures still on their card come as ready-made picture dicts
+            # (engine.card_catalogue.ai_pictures): their files are previews.
+            ready = bool(paths) and isinstance(paths[0], dict)
             seen = per_day.setdefault(day, [0, 0])
             # "part 2: …" while a long day comes in parts (the copy goes on)
             tag = f"part {part}: " if part > 1 or not last_part else ""
             t_day = time.time()
             try:
                 self.state.emit(day, f"{self._day_count(day, seen)}{tag}reading the dates")
-                pics = card_batch(paths)
+                pics = paths if ready else card_batch(paths)
                 if not pics:
                     if last_part:
                         self._day_finished(day, seen, total)

@@ -1323,6 +1323,11 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         info = self._waiting.get(key)
         return (info["card"] or "a card") if info else ""
 
+    def waiting_info(self, key: str) -> dict | None:
+        """engine.card_catalogue.waiting_in's info for a picture still on its
+        card ("preview", "af", "card", …), else None."""
+        return self._waiting.get(key)
+
     def card_raw(self, key: str):
         """The RAW of a picture still on its card, when that card is in the
         computer — for LOOKING only (the 100 % view). Never write to it."""

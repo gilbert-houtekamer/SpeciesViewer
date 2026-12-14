@@ -115,6 +115,17 @@ def measure_day(pics: list[dict], region: str = "", master_root=None, *,
     took("sharpness")
     progress("Reading the cameras", 0, n)
     af = af_point.read([p["src"] for p in pics])
+    # A picture still on its card is measured on its cached preview, which has
+    # no camera data: what the catalogue read from the RAW stands in (or, for
+    # one catalogued before that, the RAW on the card when the card is in).
+    on_card = [p for p in pics if p.get("card_raw") and not p.get("af")]
+    if on_card:
+        from_card = af_point.read([p["card_raw"] for p in on_card])
+        for p in on_card:
+            p["af"] = from_card.get(af_point._key(p["card_raw"]))
+    for p in pics:
+        if p.get("af"):
+            af[af_point._key(p["src"])] = p["af"]
     took("cameras")
     progress("Getting the yardstick (your master pictures)", 0, n)
     yard = ai_yardstick.get(master_root)

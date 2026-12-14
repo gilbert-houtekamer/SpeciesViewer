@@ -347,3 +347,48 @@ def test_an_album_viewer_does_not_show_pictures_on_a_card(kept_day, tmp_path):
     c = sp.SidecarCollection(sorted(cc.waiting_in(day)), readonly=True,
                              cache_root=tmp_path / "c")
     assert c.all_keys() == []
+
+
+# ── step 4b: the AI on the cached previews ───────────────────────────────────
+
+def test_the_catalogue_keeps_where_the_camera_focused(raw_card, monkeypatch):
+    import engine.af_point as af
+    seen = []
+
+    def fake_read(paths):
+        seen.extend(paths)
+        return {af._key(p): {"box": [0.4, 0.4, 0.1, 0.1], "model": "OM-1",
+                             "native": 5184} for p in paths if p.suffix == ".ORF"}
+    monkeypatch.setattr(af, "read", fake_read)
+    _, trip, _, _, _ = raw_card
+    _go(raw_card)
+    pics = {p["name"]: p for p in cc.load(trip)["pictures"].values()}
+    assert pics["P1.ORF"]["af"]["model"] == "OM-1" and "af" not in pics["P4.JPG"]
+    n = len(seen)
+    _go(raw_card)                                  # read once, not on every read
+    assert len(seen) == n
+
+
+def test_the_ai_gets_the_preview_and_the_camera_data(kept_day, tmp_path):
+    from PyQt6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
+    import gui.sidecar_provider as sp
+    from gui.day_ai_dialog import day_pictures
+    _, trip, _, day = kept_day
+    data = cc.load(trip)
+    for p in data["pictures"].values():
+        p["af"] = {"model": "OM-1", "native": 5184, "box": None}
+    cc.save(trip, data)
+    c = sp.SidecarCollection(sorted(cc.waiting_in(day)), cache_root=tmp_path / "c")
+
+    class Grid:
+        _collection = c
+
+        @staticmethod
+        def _base_keys():
+            return c.all_keys()
+    pics, _region = day_pictures(Grid())
+    assert len(pics) == 3
+    for p in pics:
+        assert p["src"].parent == tmp_path / "cardcache" / "test"
+        assert p["af"]["model"] == "OM-1" and p["card_raw"] is not None
