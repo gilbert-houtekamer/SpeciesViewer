@@ -1,12 +1,15 @@
 """Choose before copying, step 1: which picture is on which card, and a preview of each.
 
 ONE JOB: record the ticked days' pictures of a card in the trip's
-``admin/card_catalogue.json`` and keep a preview of each in a cache, so the
-pictures can be looked at (later: culled) with the card out. Release the
-previews of a card by hand. See docs/plans/cull_on_card_plan.md.
+``admin/card_catalogue.json``, keep a preview of each in a cache, and give each
+RAW its XMP sidecar in the trip's day folder already (step 2: the metadata lives
+in the trip, the RAW stays on the card until it is copied). So the pictures can
+be looked at (later: culled) with the card out. Release the previews of a card
+by hand. See docs/plans/cull_on_card_plan.md.
 
 INVARIANTS
-- Nothing is written to the card, and nothing into the trip's picture folders.
+- Nothing is written to the card. In the trip's picture folders only XMPs are
+  written, and an existing file is never overwritten.
 - A picture is known by name + size + capture time, never by its path on the
   card: a path means nothing once the card is out, and a name alone collides
   (two bodies both writing DSC_0001).
@@ -84,6 +87,31 @@ def card_identity(source) -> dict:
     name = label or ("card" if serial else (p.name or "card"))
     card_id = f"{name} {serial}" if serial else name
     return {"id": card_id, "label": label, "serial": serial}
+
+
+def resolve_card(data: dict, card: dict) -> str:
+    """The id `card` has in this catalogue: an already-known card with the same
+    serial keeps its id (relabelled, or named before the label rule changed)."""
+    if card.get("serial"):
+        for known, info in data["cards"].items():
+            if info.get("serial") == card["serial"]:
+                return known
+    return card["id"]
+
+
+def day_counts(trip_root, source) -> dict[str, int]:
+    """{day: pictures of the card in `source` kept for choosing}; {} when this
+    card was never catalogued in the trip."""
+    try:
+        data = load(trip_root)
+    except Exception:
+        return {}
+    card_id = resolve_card(data, card_identity(source))
+    out: dict[str, int] = {}
+    for pic in data["pictures"].values():
+        if pic.get("card") == card_id and pic.get("day"):
+            out[pic["day"]] = out.get(pic["day"], 0) + 1
+    return out
 
 
 def picture_key(name: str, size: int, taken: datetime | None) -> str:
@@ -211,13 +239,19 @@ def _capture_times(files, log, should_cancel, progress=None) -> dict[str, dateti
 
 def catalogue_card(source, trip_root, trip_id, files_by_day: dict, days,
                    log=None, progress=None, should_cancel=None, workers=4,
-                   dates_progress=None) -> dict:
+                   dates_progress=None, pictures_root=None, prefix="",
+                   phase=None) -> dict:
     """Record the pictures of `days` (from scan_days' files_by_day) in the trip's
     catalogue and make their previews. A picture already catalogued with its
     preview in place is not done again, so cataloguing a card twice is harmless.
 
+    pictures_root: the trip's pictures folder — each RAW gets its XMP in its
+    day folder there (write_xmps), named as a copy would name the RAW
+    (`prefix`). None: no XMPs (step 1 behaviour).
+
     dates_progress(done, total) while the capture times are read (the first,
-    quieter part); progress(done, total, name) after each preview. Returns a summary:
+    quieter part); phase(text) when a new part starts; progress(done, total,
+    name) after each preview. Returns a summary:
     {"card", "label", "pictures", "new", "previews", "no_preview", "bytes",
     "card_bytes", "edge"} — bytes = previews made now, card_bytes = all
     previews of this card in the cache."""
@@ -230,13 +264,7 @@ def catalogue_card(source, trip_root, trip_id, files_by_day: dict, days,
     edge = preview_edge()
     folder = preview_folder(trip_id)
     data = load(trip_root)
-    if card["serial"]:
-        # The same card under another name (relabelled, or named before the
-        # label rule changed): the serial says it is the one already known.
-        for known, info in data["cards"].items():
-            if info.get("serial") == card["serial"]:
-                card["id"] = known
-                break
+    card["id"] = resolve_card(data, card)
     now = datetime.now().isoformat(timespec="seconds")
     entry = data["cards"].setdefault(card["id"], {"label": card["label"],
                                                   "serial": card["serial"],
@@ -275,6 +303,15 @@ def catalogue_card(source, trip_root, trip_id, files_by_day: dict, days,
         else:
             todo.append((f, key, dest))
 
+    xmps = {"written": 0, "failed": []}
+    if pictures_root:
+        if phase:
+            phase("Writing the XMP sidecars into the trip's day folders…")
+        xmps = write_xmps(data, files, times, source, pictures_root, prefix, log)
+        save(trip_root, data)          # the XMPs exist now: record them at once
+    if phase:
+        phase("Making the previews…")
+
     made = no_preview = made_bytes = 0
     done = len(files) - len(todo)
     stopped = False
@@ -306,11 +343,102 @@ def catalogue_card(source, trip_root, trip_id, files_by_day: dict, days,
                "new": new, "previews": made, "no_preview": no_preview,
                "bytes": made_bytes, "card_bytes": card_preview_bytes(trip_root, trip_id,
                                                                     card["id"], data),
-               "edge": edge}
+               "edge": edge, "xmps": xmps["written"], "xmp_failed": xmps["failed"]}
     log.info(f"Catalogued card {card['id']}: {len(files)} picture(s), {new} new, "
              f"{made} preview(s) made ({made_bytes / 1e6:.0f} MB), "
-             f"{no_preview} without a preview.")
+             f"{no_preview} without a preview, {xmps['written']} XMP(s) written"
+             + (f", {len(xmps['failed'])} XMP(s) FAILED" if xmps["failed"] else "") + ".")
     return summary
+
+
+# ── the XMPs in the trip ─────────────────────────────────────────────────────
+
+def _pattern_literal(text: str) -> str:
+    """Text inside an exiftool -o pattern: a literal % is written %%."""
+    return text.replace("%", "%%")
+
+
+def write_xmps(data: dict, files, times, source, pictures_root, prefix, log) -> dict:
+    """Give each RAW in `files` its XMP sidecar in the trip's day folder, made
+    from the RAW on the card (the same recipe a copy uses: engine.sidecarlib),
+    and record it in the catalogue entry: "target" (the name the RAW gets when
+    it is copied) and "xmp" (relative to `pictures_root`).
+
+    Never overwrites. A name already taken by ANOTHER picture (two bodies both
+    at DSC_0001 on one day) gets the copy's ' B' suffix, so the RAW will get it
+    too. A picture whose RAW is already in the day folder was copied before:
+    nothing to write. Returns {"written": n, "failed": [names]}."""
+    from batch.sv0ReadSDCard import SIDECAR_EXTENSIONS, _dup_suffix, _norm, target_name
+    from engine.exif_writer import run_exiftool_groups_parallel
+    from engine.sidecarlib import sidecar_opts
+    from utils.day_folders import day_folder
+    root = Path(pictures_root)
+    by_key = {}
+    for f in files:
+        if f.suffix.lower() not in SIDECAR_EXTENSIONS:
+            continue                          # a JPG/HEIC/video carries its own metadata
+        try:
+            key = picture_key(f.name, f.stat().st_size, times.get(_norm(f)))
+        except OSError:
+            continue
+        if key in data["pictures"]:
+            by_key[key] = f
+    owned = {pic["xmp"]: k for k, pic in data["pictures"].items() if pic.get("xmp")}
+    groups: dict[str, list[Path]] = {}       # exiftool -o pattern → card files
+    expect: dict[Path, tuple[str, Path]] = {}   # xmp path → (key, card file)
+    reserved: set[Path] = set()
+    for key, f in by_key.items():
+        pic = data["pictures"][key]
+        if pic.get("xmp") and (root / pic["xmp"]).exists():
+            continue                          # done on an earlier read
+        day_dir = day_folder(root, pic["day"]) if pic.get("day") else root
+        target = day_dir / target_name(f.name, prefix)
+        if target.exists() and target.stat().st_size == f.stat().st_size:
+            continue                          # copied before: the copy wrote its XMP
+        base, n = target, 0
+        while True:
+            xmp = target.with_suffix(".xmp")
+            rel = xmp.relative_to(root).as_posix()
+            if (not target.exists() and xmp not in reserved
+                    and owned.get(rel) in (None, key)):
+                break
+            n += 1
+            target = base.with_name(f"{base.stem}{_dup_suffix(n)}{base.suffix}")
+        reserved.add(xmp)
+        pic["target"] = target.name
+        if xmp.exists():
+            # Ours from a read that stopped before it saved: keep it as it is.
+            pic["xmp"] = rel
+            owned[rel] = key
+            continue
+        day_dir.mkdir(parents=True, exist_ok=True)
+        expect[xmp] = (key, f)
+        plain = target.stem == Path(target_name(f.name, prefix)).stem
+        if plain:
+            stem = target.stem[:len(target.stem) - len(f.stem)]
+            pattern = _pattern_literal(f"{day_dir.as_posix()}/{stem}") + "%f.xmp"
+        else:
+            pattern = _pattern_literal(xmp.as_posix())
+        groups.setdefault(pattern, []).append(f)
+    if not groups:
+        return {"written": 0, "failed": []}
+    jobs = [(sidecar_opts(pattern), fs) for pattern, fs in groups.items()]
+    try:
+        run_exiftool_groups_parallel(jobs)
+    except Exception as e:
+        log.warning(f"Writing the XMP sidecars failed: {e}")
+    written, failed = 0, []
+    for xmp, (key, f) in expect.items():
+        # ExifTool can report success on a refused write: believe the disk.
+        if xmp.exists():
+            data["pictures"][key]["xmp"] = xmp.relative_to(root).as_posix()
+            written += 1
+        else:
+            failed.append(f.name)
+    if failed:
+        log.warning(f"❌ {len(failed)} XMP sidecar(s) could not be written: "
+                    f"{', '.join(failed[:5])}{' …' if len(failed) > 5 else ''}")
+    return {"written": written, "failed": failed}
 
 
 # ── what is cached, and releasing it ─────────────────────────────────────────

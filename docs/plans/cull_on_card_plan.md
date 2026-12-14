@@ -147,6 +147,14 @@ Each step is tried on a real card, into a throw-away master, before the next.
    *Later (2026-12-14):* a Settings page for this, once it works and it is clear what needs to
    be set — full/half size, and the caches themselves (where, how big, release).
 2. **XMP-first day folders** — the XMPs written at catalogue time; the day table's states.
+   *Built 2026-12-14, awaiting test:* each RAW's XMP is made from the RAW on the card, in the
+   trip's day folder, under the name the copy will give the RAW (prefix; ' B' when another
+   picture has the name). The catalogue records that name ("target") and the XMP. Never
+   overwrites; an XMP that did not appear is reported. The day table has a "For choosing" column.
+   *Open for step 4:* a JPG, HEIC or video gets no XMP (a copy does not give it one either) —
+   where does its colour and name go while it is on the card?
+   *Until step 3:* a day of XMPs without RAWs is new to the rest of the program — try it in a
+   throw-away trip only.
 3. **The pipeline guard** — Read & Summarize and every later step ignore XMP-only pictures; the
    purple delete never reaches for a RAW that is not there. Tests first.
 4. **Cull from the cache** — the culling grid and the Editor on XMP-only pictures, with the "on

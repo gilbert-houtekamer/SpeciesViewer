@@ -184,11 +184,15 @@ class _CatalogueWorker(QObject):
     Copies nothing and writes nothing to the card."""
     progress = pyqtSignal(int, int, str)
     dates = pyqtSignal(int, int)
+    phase = pyqtSignal(str)
     finished = pyqtSignal(dict, str)
 
-    def __init__(self, source, trip_root, trip_id, files_by_day, days):
+    def __init__(self, source, trip_root, trip_id, files_by_day, days,
+                 pictures_root, prefix):
         super().__init__()
         self._args = (source, trip_root, trip_id, files_by_day, days)
+        self._pictures_root = pictures_root
+        self._prefix = prefix
         self._cancel = False
 
     def cancel(self):
@@ -202,6 +206,8 @@ class _CatalogueWorker(QObject):
                 source, trip_root, trip_id, files_by_day, days,
                 progress=lambda d, t, n: self.progress.emit(d, t, n),
                 dates_progress=lambda d, t: self.dates.emit(d, t),
+                phase=lambda text: self.phase.emit(text),
+                pictures_root=self._pictures_root, prefix=self._prefix,
                 should_cancel=lambda: self._cancel)
             self.finished.emit(summary, "")
         except cc.Stopped:
@@ -249,7 +255,7 @@ _PL_RAW_EXTS = DXO_RAW  # canonical table — see utils/raw_extensions.py
 # Day-table columns. Named because a sixth column shifted every index below it,
 # and the old magic numbers were spread across six methods.
 (DAY_COL, FILES_COL, COPIED_COL, DELETED_COL, KEPT_COL, TO_COPY_COL, META_COL,
- TRACK_COL, AI_COL) = range(9)
+ TRACK_COL, AI_COL, CHOOSE_COL) = range(10)
 
 
 class ReadSDCardDialog(QDialog):
@@ -653,10 +659,14 @@ class ReadSDCardDialog(QDialog):
         self.all_days_checkbox.setChecked(True)
         self.all_days_checkbox.clicked.connect(self._on_all_days_clicked)
         days_layout.addWidget(self.all_days_checkbox)
-        self.days_table = QTableWidget(0, 9)
+        self.days_table = QTableWidget(0, 10)
         self.days_table.setHorizontalHeaderLabels(
             ["Day", "Files", "Copied", "Deleted", "Kept", "To copy",
-             "Metadata on this source", "Tracklog", "AI"])
+             "Metadata on this source", "Tracklog", "AI", "For choosing"])
+        self.days_table.horizontalHeaderItem(CHOOSE_COL).setToolTip(
+            "Pictures of this card kept for choosing: a preview on this computer, "
+            "the XMP in the trip, the RAW still on the card")
+        self.days_table.setColumnHidden(CHOOSE_COL, True)   # shown once a card is kept
         self.days_table.horizontalHeaderItem(AI_COL).setToolTip(
             "The AI looking at each day while the card copies the next one — "
             "AI… on that day then opens at once")
@@ -1498,6 +1508,7 @@ class ReadSDCardDialog(QDialog):
         self._read_preview = getattr(self._scan_worker, "preview", {}) or {}
         self._files_by_day = getattr(self._scan_worker, "by_day", {}) or {}
         self._populate_days(days)
+        self._fill_choose_column()
         self._check_camera_clock(days)
         self._fit_to_content()
         # The unfiled inbox is per YEAR, and until the card is scanned we only know
@@ -2167,8 +2178,10 @@ class ReadSDCardDialog(QDialog):
         if QMessageBox.question(
                 self, "Choose before copying",
                 f"Keep {n} picture(s) from {len(days)} day(s) for choosing.\n\n"
-                f"Nothing is copied into the trip and nothing is written to the card. "
-                f"The trip notes which pictures are on this card, and this computer "
+                f"No picture is copied and nothing is written to the card. The trip "
+                f"notes which pictures are on this card, each RAW gets its XMP sidecar "
+                f"in the trip's day folder already (the RAW follows when you copy), "
+                f"and this computer "
                 f"keeps a preview of each ({'full' if edge == cc.FULL_EDGE else 'half'} "
                 f"size, {edge} pixels): about {size_txt}. That takes about "
                 f"{minutes} minute(s).\n\n"
@@ -2191,11 +2204,14 @@ class ReadSDCardDialog(QDialog):
         self._cancelled = False
         self._thread = QThread()
         self._worker = _CatalogueWorker(source, trip_root, trip_id,
-                                        self._files_by_day, days)
+                                        self._files_by_day, days,
+                                        self.dest_field.get_path(),
+                                        self.prefix_field.get_text() or "")
         self._worker.moveToThread(self._thread)
         self._thread.started.connect(self._worker.run)
         self._worker.progress.connect(self._on_catalogue_progress)
         self._worker.dates.connect(self._on_catalogue_dates)
+        self._worker.phase.connect(self._set_progress)
         self._worker.finished.connect(self._on_catalogue_finished)
         self._thread.start()
 
@@ -2222,13 +2238,45 @@ class ReadSDCardDialog(QDialog):
             label = summary["label"] or summary["card"]
             missing = (f" {summary['no_preview']} picture(s) gave no preview."
                        if summary["no_preview"] else "")
+            if summary.get("xmp_failed"):
+                missing += (f" ❌ {len(summary['xmp_failed'])} XMP sidecar(s) could "
+                            f"not be written — see the log; Read again to retry.")
             self.status_label.setText(
                 f"✓ Card “{label}”: {summary['pictures']} picture(s) kept for choosing "
-                f"({summary['new']} new), {summary['previews']} preview(s) made. "
+                f"({summary['new']} new), {summary['previews']} preview(s) made, "
+                f"{summary.get('xmps', 0)} XMP sidecar(s) written in the trip. "
                 f"This card's previews take {summary['card_bytes'] / 1e6:,.0f} MB on "
-                f"this computer.{missing} Nothing was copied; you may take the card out."
-                f"{self._elapsed_summary()}")
+                f"this computer.{missing} No picture was copied; you may take the card "
+                f"out.{self._elapsed_summary()}")
+        self._fill_choose_column()
         self._fit_to_content()
+
+    def _fill_choose_column(self):
+        """The "For choosing" column: per day, how many pictures of THIS card the
+        trip keeps for choosing. Hidden when none."""
+        counts = {}
+        if self._catalogue_ok:
+            trip_root, _ = self._catalogue_trip()
+            src = self.source_field.get_path()
+            if trip_root and src:
+                from engine import card_catalogue as cc
+                counts = cc.day_counts(trip_root, src)
+        shown = False
+        for r in range(self.days_table.rowCount()):
+            day = self.days_table.item(r, DAY_COL).text()
+            try:
+                files = int(self.days_table.item(r, FILES_COL).text())
+            except (AttributeError, ValueError):
+                files = 0
+            have = counts.get(day, 0)
+            text = "" if not have else (f"{have} ✓" if have >= files
+                                       else f"{have} of {files}")
+            shown = shown or bool(have)
+            item = QTableWidgetItem(text)
+            item.setFlags(Qt.ItemFlag.ItemIsEnabled)
+            item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            self.days_table.setItem(r, CHOOSE_COL, item)
+        self.days_table.setColumnHidden(CHOOSE_COL, not shown)
 
     def _on_kept_cards(self):
         from engine import card_catalogue as cc

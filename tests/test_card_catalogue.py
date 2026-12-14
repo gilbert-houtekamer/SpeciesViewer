@@ -139,3 +139,128 @@ def test_a_card_without_a_label_is_not_named_after_its_folder(monkeypatch, tmp_p
     monkeypatch.setattr(cc.sys, "platform", "win32")
     monkeypatch.setattr(cc, "_windows_volume", lambda root: ("", "3037-6638"))
     assert cc.card_identity(tmp_path / "DCIM" / "100OMSYS")["id"] == "card 3037-6638"
+
+
+# ── step 2: the XMPs in the trip ─────────────────────────────────────────────
+
+@pytest.fixture
+def raw_card(tmp_path, monkeypatch):
+    """A card with three (fake) RAWs and a JPG on one day; ExifTool replaced
+    by a writer that makes the file each -o pattern names."""
+    src = tmp_path / "card" / "DCIM" / "100OMSYS"
+    src.mkdir(parents=True)
+    files = []
+    for i, n in enumerate(["P1.ORF", "P2.ORF", "P3.ORF"]):
+        (src / n).write_bytes(b"x" * (100 + i))
+        files.append(src / n)
+    jpg = src / "P4.JPG"
+    Image.new("RGB", (40, 30)).save(jpg, "JPEG")
+    files.append(jpg)
+    trip = tmp_path / "trips" / "testdb"
+    pics = tmp_path / "pics"
+    pics.mkdir()
+    monkeypatch.setattr(cc, "preview_root", lambda: tmp_path / "cardcache")
+    monkeypatch.setattr(cc, "card_identity",
+                        lambda s: {"id": "OM 1", "label": "OM", "serial": "1"})
+    monkeypatch.setattr(cc, "_preview_bytes", lambda src, edge: b"jpeg")
+
+    def fake_times(fs, log, should_cancel, progress=None):
+        from batch.sv0ReadSDCard import _norm
+        return {_norm(f): datetime(2026, 12, 14, 9, i) for i, f in enumerate(fs)}
+    monkeypatch.setattr(cc, "_capture_times", fake_times)
+    calls = []
+
+    def fake_exiftool(jobs):
+        for args, fs in jobs:
+            pattern = args[args.index("-o") + 1]
+            for f in fs:
+                out = Path(pattern.replace("%f", Path(f).stem).replace("%%", "%"))
+                if "FAIL" not in out.name:
+                    out.write_text("xmp", encoding="utf-8")
+                calls.append(out)
+        return []
+    import engine.exif_writer as ew
+    monkeypatch.setattr(ew, "run_exiftool_groups_parallel", fake_exiftool)
+    return tmp_path / "card", trip, pics, {"2026-12-14": files}, calls
+
+
+def _go(raw_card, prefix="2026 Test"):
+    source, trip, pics, files, _ = raw_card
+    return cc.catalogue_card(source, trip, "test", files, ["2026-12-14"], workers=1,
+                             pictures_root=pics, prefix=prefix)
+
+
+def test_each_raw_gets_its_xmp_in_the_trip_day_folder(raw_card):
+    _, trip, pics, _, _ = raw_card
+    s = _go(raw_card)
+    assert s["xmps"] == 3 and s["xmp_failed"] == []
+    day = pics / "2026-12-14"
+    assert sorted(p.name for p in day.iterdir()) == [
+        "2026 Test - P1.xmp", "2026 Test - P2.xmp", "2026 Test - P3.xmp"]
+    pics_ = {p["name"]: p for p in cc.load(trip)["pictures"].values()}
+    assert pics_["P1.ORF"]["target"] == "2026 Test - P1.ORF"
+    assert pics_["P1.ORF"]["xmp"] == "2026-12-14/2026 Test - P1.xmp"
+    assert "xmp" not in pics_["P4.JPG"]         # a JPG carries its own metadata
+
+
+def test_no_raw_is_put_in_the_trip(raw_card):
+    _, _, pics, _, _ = raw_card
+    _go(raw_card)
+    assert not [p for p in pics.rglob("*") if p.suffix.lower() in (".orf", ".jpg")]
+
+
+def test_a_second_read_writes_no_xmp_again(raw_card):
+    calls = raw_card[4]
+    _go(raw_card)
+    n = len(calls)
+    again = _go(raw_card)
+    assert again["xmps"] == 0 and len(calls) == n
+
+
+def test_a_name_taken_by_another_picture_gets_a_letter(raw_card):
+    _, trip, pics, _, _ = raw_card
+    day = pics / "2026-12-14"
+    day.mkdir()
+    (day / "2026 Test - P1.ORF").write_bytes(b"another camera's P1, other size")
+    _go(raw_card)
+    assert (day / "2026 Test - P1 B.xmp").exists()
+    assert not (day / "2026 Test - P1.xmp").exists()
+    p1 = next(p for p in cc.load(trip)["pictures"].values() if p["name"] == "P1.ORF")
+    assert p1["target"] == "2026 Test - P1 B.ORF"
+
+
+def test_a_raw_copied_before_gets_no_new_xmp(raw_card):
+    source, _, pics, _, _ = raw_card
+    day = pics / "2026-12-14"
+    day.mkdir()
+    (day / "2026 Test - P2.ORF").write_bytes((source / "DCIM/100OMSYS/P2.ORF").read_bytes())
+    s = _go(raw_card)
+    assert s["xmps"] == 2 and not (day / "2026 Test - P2.xmp").exists()
+
+
+def test_an_existing_xmp_is_never_overwritten(raw_card):
+    _, _, pics, _, _ = raw_card
+    day = pics / "2026-12-14"
+    day.mkdir()
+    (day / "2026 Test - P3.xmp").write_text("mine", encoding="utf-8")
+    _go(raw_card)
+    assert (day / "2026 Test - P3.xmp").read_text(encoding="utf-8") == "mine"
+
+
+def test_a_failed_xmp_is_reported_not_recorded(raw_card):
+    _, trip, _, _, _ = raw_card
+    s = _go(raw_card, prefix="FAIL")
+    assert sorted(s["xmp_failed"]) == ["P1.ORF", "P2.ORF", "P3.ORF"]
+    assert not any(p.get("xmp") for p in cc.load(trip)["pictures"].values())
+
+
+def test_without_a_prefix_the_camera_name_is_kept(raw_card):
+    _, _, pics, _, _ = raw_card
+    _go(raw_card, prefix="")
+    assert (pics / "2026-12-14" / "P1.xmp").exists()
+
+
+def test_day_counts_are_per_card(raw_card):
+    source, trip, _, _, _ = raw_card
+    _go(raw_card)
+    assert cc.day_counts(trip, source) == {"2026-12-14": 4}
