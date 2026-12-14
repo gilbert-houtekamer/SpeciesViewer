@@ -438,6 +438,11 @@ class SidecarItem(PictureItem):
         return f"{ll[0]:.5f}, {ll[1]:.5f}" if ll else ""
 
     @property
+    def on_card(self) -> str:
+        """The card this picture's RAW is still on ("" once it is here)."""
+        return self._c.on_card(self._stem)
+
+    @property
     def file_exts(self) -> list[str]:
         exts = set()
         for kind in ("raw", "jpg", "xmp"):
@@ -634,8 +639,13 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
                     src = _source_xmp_for(p)
                     if src is not None:
                         grp["xmp"] = src
+        # A picture still on its card (choose before copying): its XMP is here, its
+        # pixels are a preview in the card cache, its RAW is on the card. Kept as a
+        # picture with "cached" as its image (engine.card_catalogue.waiting_in).
+        self._waiting: dict[str, dict] = self._find_waiting()
         # Drop groups that ended up with no image file (e.g. a stray .xmp passed in).
-        self._groups = {s: g for s, g in self._groups.items() if g.get("raw") or g.get("jpg")}
+        self._groups = {s: g for s, g in self._groups.items()
+                        if g.get("raw") or g.get("jpg") or s in self._waiting}
         # "meta" = the file this picture's ANNOTATIONS live in, which is not always
         # a sidecar (see _SELF_DESCRIBING). Everything that reads or writes a
         # rating, colour, species, caption or place goes through this; everything
@@ -1272,10 +1282,55 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
     # ── image + write helpers ───────────────────────────────────────────────
     def _source_file(self, stem: str):
         """Best display source: JPG (fast) if present, else the RAW (embedded
-        preview). Always a Path (or None) — callers do `.parent` on it."""
+        preview), else — a picture still on its card — its cached preview.
+        Always a Path (or None) — callers do `.parent` on it."""
         g = self._groups.get(stem, {})
-        src = g.get("jpg") or g.get("raw")
+        src = g.get("jpg") or g.get("raw") or g.get("cached")
         return Path(src) if src else None
+
+    def _find_waiting(self) -> dict:
+        """{stem: info} for the groups that are only an XMP whose RAW is still on
+        a card the open trip catalogued; sets the group's "cached" preview. Not in
+        a read-only viewer (an album: those pictures are in the master)."""
+        lone = {s: g["xmp"] for s, g in self._groups.items()
+                if g.get("xmp") and not (g.get("raw") or g.get("jpg"))}
+        if not lone or self.read_only:
+            return {}
+        try:
+            from engine import card_catalogue as cc
+            trip = cc.open_trip()
+            infos = {}
+            for folder in {Path(x).parent for x in lone.values()}:
+                for xmp, info in cc.waiting_in(folder, trip).items():
+                    infos[os.path.normcase(str(xmp))] = info
+        except Exception as e:
+            logger.warning(f"Pictures still on a card cannot be shown: {e}")
+            return {}
+        out = {}
+        for stem, xmp in lone.items():
+            info = infos.get(os.path.normcase(str(xmp)))
+            if info is not None:
+                self._groups[stem]["cached"] = info["preview"]
+                out[stem] = info
+        return out
+
+    def waiting_keys(self) -> list[str]:
+        """The pictures still on their card (their RAW not copied yet)."""
+        return [k for k in self._groups if k in self._waiting]
+
+    def on_card(self, key: str) -> str:
+        """The name of the card this picture's RAW is still on, else ""."""
+        info = self._waiting.get(key)
+        return (info["card"] or "a card") if info else ""
+
+    def card_raw(self, key: str):
+        """The RAW of a picture still on its card, when that card is in the
+        computer — for LOOKING only (the 100 % view). Never write to it."""
+        info = self._waiting.get(key)
+        if not info:
+            return None
+        from engine.card_catalogue import card_file_if_in
+        return card_file_if_in(info)
 
     def _cache_dir_for(self, src: Path) -> Path:
         return self._cache_root if self._cache_root else preview_cache_dir_for(src.parent)
@@ -1805,6 +1860,8 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
             return None
         if grp.get("jpg"):
             return None                      # protected — the JPG is the finished asset
+        if key in self._waiting:
+            return None                      # still on its card: nothing here to trash
         dest = Path(trash_dir) / key
         dest.mkdir(parents=True, exist_ok=True)
         moved, srcs = [], []
@@ -1846,7 +1903,9 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         total = len(matching)
         for i, stem in enumerate(matching):
             grp = self._groups.get(stem, {})
-            if grp.get("jpg"):
+            # A picture still on its card: purple means "do not copy". Its XMP is
+            # the record of that and stays; there is no RAW here to trash.
+            if grp.get("jpg") or stem in self._waiting:
                 protected += 1
                 if progress_cb and progress_cb(i + 1, total) is False:
                     break

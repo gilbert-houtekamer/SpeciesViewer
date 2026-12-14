@@ -178,7 +178,7 @@ def main(args, config):
         if not os.path.isdir(MyProject.getProjectPath()):
             raise SVException(f"Directory {MyProject.getProjectPath()} cannot be found, or refers to a file.")
 
-        logger.info(f"Reading directories (takes about 1 minute for every 4000 files)...")
+        logger.info("Reading the pictures in the day folder — this may take a while…")
         file_extension_count = {}
         # Files the allow list rejected: {ext: count}, plus the first few names,
         # so "not a picture" is always something you can look at and judge.

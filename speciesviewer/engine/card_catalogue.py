@@ -296,7 +296,7 @@ def catalogue_card(source, trip_root, trip_id, files_by_day: dict, days,
         pic.update({"name": f.name, "size": size,
                     "taken": taken.isoformat(timespec="seconds") if taken else "",
                     "day": day_of_file.get(_norm(f), ""), "card": card["id"],
-                    "folder": on_card.replace("\\", "/")})
+                    "folder": on_card.replace("\\", "/"), "path": str(f)})
         dest = folder / f"{key}.jpg"
         if dest.exists():
             pic["preview"] = dest.name
@@ -505,3 +505,83 @@ def release_card(trip_root, trip_id, card_id, log=None) -> tuple[int, int]:
     save(trip_root, data)
     log.info(f"Released card {card_id}: {n} preview(s), {freed / 1e6:.0f} MB.")
     return n, freed
+
+
+# ── the open trip's pictures that wait on a card (step 4) ────────────────────
+
+def open_trip():
+    """(trip data folder, trip id, trip pictures folder) of the open trip, or
+    (None, None, None). The trip id is the one the previews are filed under."""
+    try:
+        from utils.config import _config
+        trip_root = _config.get("trip", "tripbiotadatabase", fallback="").strip()
+        if not trip_root:
+            return None, None, None
+        from utils.trip_config import read_trip_ini
+        from utils.trip_identity import resolve_trip_picture_root
+        data = read_trip_ini(trip_root) or {}
+        trip_id = data.get("trip_id") or Path(trip_root).name
+        pics = resolve_trip_picture_root(trip_root, kind="trip",
+                                         active_picturedirectory="") or ""
+        return trip_root, trip_id, (Path(pics) if pics else None)
+    except Exception as e:
+        logger.debug(f"No open trip for the card catalogue: {e}")
+        return None, None, None
+
+
+def _same(a, b) -> bool:
+    return os.path.normcase(os.path.normpath(str(a))) == \
+        os.path.normcase(os.path.normpath(str(b)))
+
+
+def waiting_in(day_dir, trip=None) -> dict:
+    """{xmp Path: info} for the pictures of `day_dir` whose XMP is here and whose
+    RAW is still on a card: info = {"preview": Path | None (None once the card
+    is released), "card": the card's name, "card_file": Path on the card as
+    read, "size": bytes}. {} outside the open trip or with no catalogue.
+    `trip` = open_trip()'s answer, for a caller that has it."""
+    trip_root, trip_id, pics = trip or open_trip()
+    if not trip_root or pics is None:
+        return {}
+    try:
+        data = load(trip_root)
+    except Exception as e:
+        logger.warning(f"The record of kept cards cannot be read: {e}")
+        return {}
+    if not data["pictures"]:
+        return {}
+    folder = preview_folder(trip_id)
+    out = {}
+    for pic in data["pictures"].values():
+        rel = pic.get("xmp")
+        if not rel:
+            continue
+        xmp = pics / rel
+        if not _same(xmp.parent, day_dir) or not xmp.exists():
+            continue
+        if pic.get("target") and (xmp.parent / pic["target"]).exists():
+            continue                       # the RAW arrived: an ordinary picture
+        card = data["cards"].get(pic.get("card", ""), {})
+        path = pic.get("path") or ""
+        if not path and card.get("source"):
+            path = str(Path(card["source"]) / pic.get("folder", "") / pic["name"])
+        prev = folder / pic["preview"] if pic.get("preview") else None
+        out[xmp] = {"preview": prev if prev is not None and prev.exists() else None,
+                    "card": (card.get("label")
+                             or (f"card {card['serial']}" if card.get("serial")
+                                 else pic.get("card", ""))),
+                    "card_file": Path(path) if path else None,
+                    "size": pic.get("size", 0)}
+    return out
+
+
+def card_file_if_in(info) -> Path | None:
+    """The picture's RAW on its card when that card is in the computer (same
+    place, same size), else None. Only ever READ: never write to it."""
+    path = info.get("card_file")
+    try:
+        if path is not None and path.is_file() and path.stat().st_size == info.get("size"):
+            return path
+    except OSError:
+        pass
+    return None

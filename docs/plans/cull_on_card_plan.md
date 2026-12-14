@@ -166,6 +166,13 @@ Each step is tried on a real card, into a throw-away master, before the next.
    size-matched copy of the RAW, which an XMP is not.
 4. **Cull from the cache** — the culling grid and the Editor on XMP-only pictures, with the "on
    card" badge; the AI on the cached previews; the 100 % view asks for the card.
+   *4a built 2026-12-14, awaiting test:* a day folder opened in the culling viewer (trip,
+   not an album) shows its pictures still on a card, from the card cache, with an "ON CARD"
+   badge. Colour, rating, names, places go into the XMP (there is no .dop to push to). Purple
+   delete and the map's delete leave them alone ("nothing to move — they will not be copied").
+   The Editor's 100 % and Camera JPEG tabs read the RAW from the card when it is in (read only),
+   else name the card to insert. Crop and Make JPG need the RAW and refuse. *4b next:* the AI
+   on the cached previews.
 5. **Copy the keepers** — insert a card, it is recognised, every non-purple picture lands next to
    its XMP; the AI's measurements move along; the summary says what stays behind.
 

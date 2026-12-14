@@ -222,8 +222,23 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         # (sidecar culling viewer / file list) instead of crashing on the read.
         day_csv = os.path.join(self.trip_root_dir, "metadata", "review",
                                projectname, "data_files.csv")
+        # Pictures still on their card (choose before copying) are not in the
+        # day's CSV — Read & Summarize leaves them out on purpose — so a day that
+        # has any opens in culling mode, which reads the folder and its XMPs.
+        self._waiting_here = {}
+        if (self._injected_collection is None and self.image_dir and not readonly
+                and self._file_list is None and mode in ("all", "raw")):
+            try:
+                from engine.card_catalogue import waiting_in
+                self._waiting_here = waiting_in(self.image_dir)
+            except Exception as e:
+                logger.warning(f"Pictures still on a card cannot be shown: {e}")
         if self._injected_collection is not None:
             self.fpr = None  # injected collection is its own backend
+        elif self._waiting_here:
+            logger.info(f"{len(self._waiting_here)} picture(s) of this day are still "
+                        f"on a card: opening the day in culling mode.")
+            self.fpr = None
         elif self.image_dir and os.path.exists(day_csv):
             self.fpr = FilePicture(None)
             try:
@@ -262,6 +277,10 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             # folder's date shown as the species. The sidecar collection groups
             # JPG-only pictures and writes the first .xmp when you name one.
             day_folder = self._file_list is None
+            if day_folder and self._waiting_here:
+                # Pictures still on their card (choose before copying): only their
+                # XMP is here; the collection shows them from the card cache.
+                paths = list(paths) + sorted(self._waiting_here)
             if paths and (day_folder
                           or any(Path(p).with_suffix(".xmp").exists() for p in paths)):
                 from gui.sidecar_provider import SidecarCollection
@@ -3854,7 +3873,11 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                                     f"No {color.lower()} pictures found here.")
             return
         allow_jpg_keys, blogged, strict = self._jpg_protection_plan(matching)
-        protected = len(blogged) + len(strict)
+        # Still on their card (choose before copying): nothing here to trash —
+        # the colour already means "do not copy", and the XMP keeps saying so.
+        on_card = (set(self._collection.waiting_keys()) & set(matching)
+                   if hasattr(self._collection, "waiting_keys") else set())
+        protected = len(blogged) + len(strict) + len(on_card)
         deletable = len(matching) - protected
 
         n = len(matching)
@@ -3863,6 +3886,9 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             lines.append(f"Kept (JPG published in a blog): {len(blogged)}")
         if strict:
             lines.append(f"Skipped (have JPG): {len(strict)}")
+        if on_card:
+            lines.append(f"Still on the card, so nothing to move — they will not "
+                         f"be copied: {len(on_card)}")
         lines.append(f"Will be moved to .trash: {deletable}")
         msg = "\n".join(lines)
 

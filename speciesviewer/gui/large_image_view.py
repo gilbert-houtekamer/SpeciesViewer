@@ -1852,7 +1852,20 @@ class LargeImageView(QDialog):
         what to do instead."""
         if getattr(self._item, "is_video", False):
             return "This is a movie — press v, or click the picture, to play it."
+        card = getattr(self._item, "on_card", "")
+        if card:
+            return (f"This picture is still on card “{card}”. Put the card in to "
+                    f"see it here — or judge it from the preview.")
         return "No RAW file for this picture."
+
+    def _view_raw(self, key):
+        """The RAW to LOOK at in the zoom tabs: the one here, or — a picture
+        still on its card — the one on the card when that card is in. Only
+        these two tabs read it; nothing is ever written to a card."""
+        raw = self._collection.raw_path(key)
+        if raw is None and hasattr(self._collection, "card_raw"):
+            raw = self._collection.card_raw(key)
+        return raw
 
     def _load_embedded(self):
         """Show the camera's own embedded JPEG at 1:1 — no decode, no cache.
@@ -1870,7 +1883,7 @@ class LargeImageView(QDialog):
         key = self._keys[self._index]
         if self._embed_key == key:
             return                       # already showing this picture
-        raw = self._collection.raw_path(key)
+        raw = self._view_raw(key)
         if not raw:
             self._view_tabs.setTabText(self._TAB_EMBED, "Camera JPEG")
             self._embed_view.set_message(self._no_raw_message())
@@ -2034,7 +2047,7 @@ class LargeImageView(QDialog):
         if (item.color or "").capitalize() in ("Blue", "Purple"):
             self._fullres_view.set_message("Blue / Purple — already a reject, skipped.")
             return
-        raw = self._collection.raw_path(key)
+        raw = self._view_raw(key)
         if not raw:
             self._fullres_view.set_message(self._no_raw_message())
             return

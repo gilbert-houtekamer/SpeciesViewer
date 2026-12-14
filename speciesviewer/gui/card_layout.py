@@ -87,6 +87,9 @@ def render_datum(datum: str, item) -> str | None:
     In the framed card, 'colour'/'lock'/'rate' are handled specially (dot / glyph
     / live label) BEFORE this is called; the strip cell uses this for all of them."""
     if datum == "format":
+        # A picture still on its card (choose before copying): no RAW here yet.
+        if getattr(item, "on_card", ""):
+            return "ON CARD"
         exts = getattr(item, "file_exts", None) or []
         primary = next((e for e in exts if e.upper() not in ("XMP", "DOP", "DNG")), None)
         return ("JPG" if item.has_jpg else (primary or "RAW")).upper()

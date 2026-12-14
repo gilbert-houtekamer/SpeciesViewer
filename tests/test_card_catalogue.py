@@ -264,3 +264,86 @@ def test_day_counts_are_per_card(raw_card):
     source, trip, _, _, _ = raw_card
     _go(raw_card)
     assert cc.day_counts(trip, source) == {"2026-12-14": 4}
+
+
+# ── step 4a: culling a picture still on its card ─────────────────────────────
+
+@pytest.fixture
+def kept_day(raw_card, monkeypatch, tmp_path):
+    """raw_card catalogued into an open trip with real previews."""
+    source, trip, pics, files, _ = raw_card
+
+    def jpeg(src, edge):
+        from io import BytesIO
+        out = BytesIO()
+        Image.new("RGB", (64, 48), (200, 30, 30)).save(out, "JPEG")
+        return out.getvalue()
+    monkeypatch.setattr(cc, "_preview_bytes", jpeg)
+    cc.catalogue_card(source, trip, "test", files, ["2026-12-14"], workers=1,
+                      pictures_root=pics, prefix="T")
+    monkeypatch.setattr(cc, "open_trip", lambda: (trip, "test", pics))
+    return source, trip, pics, pics / "2026-12-14"
+
+
+def test_waiting_in_lists_the_xmps_whose_raw_is_on_the_card(kept_day):
+    source, _, _, day = kept_day
+    got = cc.waiting_in(day)
+    assert sorted(p.name for p in got) == ["T - P1.xmp", "T - P2.xmp", "T - P3.xmp"]
+    info = got[day / "T - P1.xmp"]
+    assert info["card"] == "OM" and info["preview"].exists()
+    assert cc.card_file_if_in(info) == source / "DCIM" / "100OMSYS" / "P1.ORF"
+
+
+def test_a_copied_raw_is_no_longer_waiting(kept_day):
+    source, _, _, day = kept_day
+    (day / "T - P2.ORF").write_bytes((source / "DCIM/100OMSYS/P2.ORF").read_bytes())
+    assert sorted(p.name for p in cc.waiting_in(day)) == ["T - P1.xmp", "T - P3.xmp"]
+
+
+def test_the_card_file_is_not_offered_when_the_card_is_out(kept_day):
+    import shutil
+    source, _, _, day = kept_day
+    info = cc.waiting_in(day)[day / "T - P1.xmp"]
+    shutil.rmtree(source)
+    assert cc.card_file_if_in(info) is None
+    assert cc.waiting_in(day)[day / "T - P1.xmp"]["preview"].exists()
+
+
+def test_the_culling_grid_shows_a_picture_still_on_its_card(kept_day, tmp_path):
+    from PyQt6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
+    import gui.sidecar_provider as sp
+    from gui.card_layout import render_datum
+    _, _, _, day = kept_day
+    c = sp.SidecarCollection(sorted(cc.waiting_in(day)), cache_root=tmp_path / "c")
+    assert sorted(c.all_keys()) == ["t - p1", "t - p2", "t - p3"]
+    assert sorted(c.waiting_keys()) == ["t - p1", "t - p2", "t - p3"]
+    item = c.item_for_key("t - p1")
+    assert item.on_card == "OM" and render_datum("format", item) == "ON CARD"
+    assert c.raw_path("t - p1") is None                  # nothing to write a .dop for
+    assert c._source_file("t - p1").parent == tmp_path / "cardcache" / "test"
+
+
+def test_purple_on_a_picture_still_on_its_card_trashes_nothing(kept_day, tmp_path):
+    from PyQt6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
+    import gui.sidecar_provider as sp
+    _, _, _, day = kept_day
+    c = sp.SidecarCollection(sorted(cc.waiting_in(day)), cache_root=tmp_path / "c")
+    for key in c.all_keys():
+        xmp = c._groups[key]["xmp"]
+        c._rows.setdefault(sp._norm(xmp), {})["Label"] = "Purple"
+    total, protected, deleted = c.delete_by_color("Purple", tmp_path / ".trash")
+    assert deleted == 0 and protected == total == 3
+    assert c.trash_upn("t - p1", tmp_path / ".trash") is None
+    assert len(list(day.glob("*.xmp"))) == 3 and not (tmp_path / ".trash").exists()
+
+
+def test_an_album_viewer_does_not_show_pictures_on_a_card(kept_day, tmp_path):
+    from PyQt6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
+    import gui.sidecar_provider as sp
+    _, _, _, day = kept_day
+    c = sp.SidecarCollection(sorted(cc.waiting_in(day)), readonly=True,
+                             cache_root=tmp_path / "c")
+    assert c.all_keys() == []
