@@ -7,8 +7,9 @@ on a worker thread, with progress. Opened from the trip overview's "On card"
 column, the culling viewer and Read Card or Folder; see
 docs/plans/cull_on_card_plan.md, step 5.
 
-INVARIANT: nothing is deleted, on a card or in the trip. Purple pictures are never
-copied, and the confirm box says first that they stay only on their card.
+INVARIANT: nothing is deleted, on a card or in the trip. Blue and purple pictures
+are not copied, and the confirm box says first that they stay only on their card.
+That is not final: given another colour, the next copy brings them in.
 """
 from __future__ import annotations
 
@@ -24,7 +25,7 @@ from gui.widgets import wrapped
 
 logger = logging.getLogger("speciesviewer")
 
-DAY_COL, CARD_COL, KEEP_COL, PURPLE_COL, WHERE_COL = range(5)
+DAY_COL, CARD_COL, KEEP_COL, STAY_COL, WHERE_COL = range(5)
 
 
 class _Job(QObject):
@@ -70,11 +71,15 @@ class KeepersDialog(QDialog):
         lay.addWidget(wrapped(
             "These days were chosen before copying: their pictures are still on the "
             "card. Tick the days, put the card in, and copy the keepers. Each picture "
-            "lands next to its XMP in the trip. Purple pictures are not copied: they "
-            "stay only on the card. Nothing is deleted, on the card or here."))
+            "lands next to its XMP in the trip. Blue and purple pictures are not "
+            "copied: they stay only on the card, and keep showing in the day's "
+            "pictures. Give one another colour there and copy the keepers again to "
+            "bring it in, as long as the card is not formatted. Nothing is deleted, "
+            "on the card or here."))
         self.table = QTableWidget(0, 5)
         self.table.setHorizontalHeaderLabels(
-            ["Day", "Card", "To copy", "Purple — stay on the card", "Card in the computer"])
+            ["Day", "Card", "To copy", "Blue or purple — stay on the card",
+             "Card in the computer"])
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
@@ -191,7 +196,7 @@ class KeepersDialog(QDialog):
             day.setCheckState(Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
             self.table.setItem(i, DAY_COL, day)
             self.table.setItem(i, CARD_COL, QTableWidgetItem(r["label"]))
-            for col, n in ((KEEP_COL, r["keepers"]), (PURPLE_COL, r["purple"])):
+            for col, n in ((KEEP_COL, r["keepers"]), (STAY_COL, r["stay"])):
                 it = QTableWidgetItem(str(n))
                 it.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 self.table.setItem(i, col, it)
@@ -212,10 +217,10 @@ class KeepersDialog(QDialog):
             return
         ready = [r for r in self._ticked() if self._sources.get(r["card"])]
         n = sum(r["keepers"] for r in ready)
-        purple = sum(r["purple"] for r in ready)
-        self.copy_btn.setText(f"Copy {n} keeper(s)" if n or not purple
-                              else "Leave the purple ones")
-        self.copy_btn.setEnabled(bool(n or purple))
+        stay = sum(r["stay"] for r in ready)
+        self.copy_btn.setText(f"Copy {n} keeper(s)" if n or not stay
+                              else "Leave the blue and purple ones")
+        self.copy_btn.setEnabled(bool(n or stay))
 
     # ── copying ──────────────────────────────────────────────────────────────
     def _on_copy(self):
@@ -224,13 +229,14 @@ class KeepersDialog(QDialog):
         ready = [r for r in ticked if self._sources.get(r["card"])]
         out = sorted({r["label"] for r in ticked if not self._sources.get(r["card"])})
         n = sum(r["keepers"] for r in ready)
-        purple = sum(r["purple"] for r in ready)
+        stay = sum(r["stay"] for r in ready)
         days = sorted({r["day"] for r in ready})
         lines = [f"Copy the keepers of {len(days)} day(s):", "",
                  f"• {n} picture(s) are copied into the trip, each next to its XMP."]
-        if purple:
-            lines.append(f"• {purple} purple picture(s) are NOT copied. From now on "
-                         f"they exist only on their card — until you format it.")
+        if stay:
+            lines.append(f"• {stay} blue or purple picture(s) are NOT copied: they "
+                         f"exist only on their card. Another colour and a next copy "
+                         f"still bring them in — until you format the card.")
         if out:
             lines.append(f"• Left for later, their card is not in: {', '.join(out)}.")
         lines += ["", "Nothing is deleted, on the card or here. Go ahead?"]
@@ -290,8 +296,9 @@ class KeepersDialog(QDialog):
         secs = time.time() - getattr(self, "_t0", time.time())
         parts = [f"Copied {copied} picture(s) into the trip in {secs:.0f} s."]
         if stayed:
-            parts.append(f"{stayed} purple picture(s) were not copied: they exist only "
-                         f"on their card until you format it.")
+            parts.append(f"{stayed} blue or purple picture(s) stay on the card: give "
+                         f"one another colour in the day's pictures and copy again to "
+                         f"bring it in, as long as the card is not formatted.")
         if missing:
             parts.append(f"⚠ {missing} picture(s) were not found on the card — another card?")
         if renamed:

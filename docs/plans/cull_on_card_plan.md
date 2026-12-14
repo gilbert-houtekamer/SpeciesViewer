@@ -124,7 +124,7 @@ see step 5 — the AI measures again on the RAW.)
 ## Decided (2026-12-14)
 
 1. **The trip is the home** for the catalogue and the XMPs; caches stay where caches live.
-2. **Purple = do not copy** — no new mechanism, no new meaning.
+2. **Blue or purple = do not copy** — no new mechanism. Blue is your own choice, purple the AI's; both can be changed back while the card is not formatted.
 3. **The AI** runs per read or per day, as usual; its bins become purple the usual way.
 4. **Trips only.**
 5. **Choosing days is key**; **days may span cards**.
@@ -187,9 +187,14 @@ Each step is tried on a real card, into a throw-away master, before the next.
    on it by name + size. A confirm box says how many are copied, how many purple ones stay
    *only on this card until you format it*, and how many are not on this card. Each RAW lands
    next to its XMP (`copy_known_files`: verified, never over an existing file or XMP); a JPG,
-   HEIC or video, which has nothing to choose, is copied as a plain Read would. Blue is copied —
-   only purple means "do not copy". The catalogue records each picture *copied* or *stayed*;
-   a stayed picture keeps its XMP as the record and leaves the viewer. Nothing is deleted, on
+   HEIC or video, which has nothing to choose, is copied as a plain Read would. The catalogue
+   records each picture *copied* or *stayed*.
+   *Blue and purple stay, and can come back (2026-12-14, after the first test):* blue is a
+   person's own "not this one", purple the AI's suggestion — neither is copied. A picture that
+   stayed keeps showing in the day's pictures from the card cache, with the ON CARD badge; give
+   it another colour and the next Copy the keepers brings it in, as long as the card is not
+   formatted (and its previews not released). Everything in the program can be undone; this
+   should not be the exception. Nothing is deleted, on
    the card or in the trip. A plain Read of a day chosen before copying is refused (it would
    copy the purple ones too). The tick box "Choose before copying" is remembered.
    *One window (2026-12-14):* `gui/keepers_window.py`, a row per day and card: to copy,

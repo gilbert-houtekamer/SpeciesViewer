@@ -484,6 +484,12 @@ def _format_on_card_item(status):
                            f"{status['waiting']} picture(s) of this day are still on "
                            f"{cards}. Double-click to copy the keepers.")
         return item
+    if status.get("stayed"):
+        return action_cell(
+            "✅", f"The keepers of this day were copied. {status['stayed']} blue or "
+                  f"purple picture(s) stayed on {', '.join(status['cards'])}: give one "
+                  f"another colour in the day's pictures and copy the keepers again to "
+                  f"bring it in, as long as the card is not formatted.")
     return action_cell("✅", "The keepers of this day were copied from the card.")
 
 

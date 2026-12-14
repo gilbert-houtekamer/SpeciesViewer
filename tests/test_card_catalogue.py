@@ -413,23 +413,50 @@ def _states(trip):
     return {p["name"]: p["state"] for p in cc.load(trip)["pictures"].values()}
 
 
-def test_the_keepers_land_next_to_their_xmp_and_purple_stays(keepers):
+def test_the_keepers_land_next_to_their_xmp_and_blue_and_purple_stay(keepers):
     source, trip, pics, day, labels = keepers
     labels["T - P2.xmp"] = "Purple"
-    labels["T - P3.xmp"] = "Blue"                   # blue is copied like any other
+    labels["T - P3.xmp"] = "Blue"                   # a person's own "not this one"
     plan = cc.keeper_plan(source)
-    assert sorted(f.name for _, f, _ in plan["copy"]) == ["P1.ORF", "P3.ORF", "P4.JPG"]
-    assert len(plan["purple"]) == 1 and plan["missing"] == []
+    assert sorted(f.name for _, f, _ in plan["copy"]) == ["P1.ORF", "P4.JPG"]
+    assert len(plan["stay"]) == 2 and plan["missing"] == []
     s = cc.copy_keepers(plan)
-    assert s["copied"] == 3 and s["failed"] == 0 and s["stayed"] == 1
+    assert s["copied"] == 2 and s["failed"] == 0 and s["stayed"] == 2
     assert (day / "T - P1.ORF").read_bytes() == (source / "DCIM/100OMSYS/P1.ORF").read_bytes()
-    assert (day / "T - P3.ORF").exists() and not (day / "T - P2.ORF").exists()
+    assert not (day / "T - P2.ORF").exists() and not (day / "T - P3.ORF").exists()
     st = _states(trip)
-    assert st["P1.ORF"] == st["P3.ORF"] == st["P4.JPG"] == cc.COPIED
-    assert st["P2.ORF"] == cc.STAYED
+    assert st["P1.ORF"] == st["P4.JPG"] == cc.COPIED
+    assert st["P2.ORF"] == st["P3.ORF"] == cc.STAYED
     assert (day / "T - P4.JPG").exists()            # nothing to choose: copied as usual
-    assert cc.waiting_in(day) == {}                 # stayed is not waiting any more
-    assert (day / "T - P2.xmp").exists()            # its XMP is kept as the record
+    # Still shown in the day (from the card cache), so the colour can change.
+    assert sorted(p.name for p in cc.waiting_in(day)) == ["T - P2.xmp", "T - P3.xmp"]
+
+
+def test_a_picture_that_stayed_comes_back_with_another_colour(keepers):
+    source, trip, _, day, labels = keepers
+    labels["T - P2.xmp"] = "Purple"
+    labels["T - P3.xmp"] = "Blue"
+    cc.copy_keepers(cc.keeper_plan(source))
+    assert cc.waiting_days() == []                  # all decided: nothing to do
+    labels["T - P2.xmp"] = "Green"                  # changed my mind
+    rows = cc.waiting_days()
+    assert [(r["day"], r["keepers"], r["stay"]) for r in rows] == [("2026-12-14", 1, 1)]
+    plan = cc.keeper_plan(source)
+    assert [f.name for _, f, _ in plan["copy"]] == ["P2.ORF"]
+    s = cc.copy_keepers(plan)
+    assert s["copied"] == 1 and (day / "T - P2.ORF").exists()
+    st = _states(trip)
+    assert st["P2.ORF"] == cc.COPIED and st["P3.ORF"] == cc.STAYED
+    assert [p.name for p in cc.waiting_in(day)] == ["T - P3.xmp"]
+
+
+def test_a_plain_read_still_sees_the_day_while_pictures_stayed(keepers):
+    source, trip, _, _, labels = keepers
+    labels["T - P3.xmp"] = "Blue"
+    cc.copy_keepers(cc.keeper_plan(source))
+    assert cc.day_counts(trip, source) == {"2026-12-14": 1}
+    ov = cc.day_overview(trip)["2026-12-14"]
+    assert (ov["waiting"], ov["stayed"], ov["done"]) == (0, 1, 3)
 
 
 def test_copying_the_keepers_deletes_nothing_on_the_card(keepers):
@@ -444,7 +471,7 @@ def test_a_second_run_has_nothing_to_do(keepers):
     source, _, _, _, _ = keepers
     cc.copy_keepers(cc.keeper_plan(source))
     again = cc.keeper_plan(source)
-    assert again["copy"] == [] and again["purple"] == []
+    assert again["copy"] == [] and again["stay"] == []
 
 
 def test_a_picture_not_on_this_card_waits(keepers):
@@ -527,12 +554,12 @@ def test_the_window_lists_the_days_and_copies_the_ticked_ones(keepers, monkeypat
     monkeypatch.setattr(cc, "card_sources", lambda trip_root, roots=None: {"OM 1": source})
     monkeypatch.setattr(QMessageBox, "question",
                         lambda *a, **k: QMessageBox.StandardButton.Yes)
-    from gui.keepers_window import KeepersDialog, KEEP_COL, PURPLE_COL
+    from gui.keepers_window import KeepersDialog, KEEP_COL, STAY_COL
     dlg = KeepersDialog(None, days={"2026-12-14"})
     _wait(dlg, app)
     assert dlg.table.rowCount() == 1
     assert dlg.table.item(0, KEEP_COL).text() == "3"        # P1, P3 and the JPG
-    assert dlg.table.item(0, PURPLE_COL).text() == "1"
+    assert dlg.table.item(0, STAY_COL).text() == "1"
     assert dlg.copy_btn.isEnabled() and dlg.copy_btn.text() == "Copy 3 keeper(s)"
     dlg._on_copy()
     _wait(dlg, app)
@@ -541,7 +568,8 @@ def test_the_window_lists_the_days_and_copies_the_ticked_ones(keepers, monkeypat
     assert (day / "T - P1.ORF").exists() and not (day / "T - P2.ORF").exists()
     assert dlg.table.rowCount() == 0
     assert "Copied 3 picture(s)" in dlg.status.text()
-    assert cc.day_overview(trip)["2026-12-14"] == {"waiting": 0, "done": 4, "cards": []}
+    assert cc.day_overview(trip)["2026-12-14"] == {"waiting": 0, "stayed": 1, "done": 3,
+                                                   "cards": ["OM"]}
 
 
 def test_a_card_that_is_not_in_is_left_for_later(keepers, monkeypatch):

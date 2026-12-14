@@ -616,8 +616,8 @@ class ReadSDCardDialog(QDialog):
         self.keepers_btn = QPushButton("Copy the keepers…")
         self.keepers_btn.setToolTip(
             "For days you chose before copying: copies every picture that is not "
-            "purple into the trip, next to its XMP. The purple ones stay on the "
-            "card only. Opens a window to choose the days.")
+            "blue or purple into the trip, next to its XMP. The blue and purple ones "
+            "stay on the card only. Opens a window to choose the days.")
         self.keepers_btn.clicked.connect(self._on_copy_keepers)
         self.keepers_btn.setVisible(self._catalogue_ok)
         cat_row.addWidget(self.keepers_btn)
@@ -2360,8 +2360,8 @@ class ReadSDCardDialog(QDialog):
         QMessageBox.information(
             self, "Chosen before copying",
             f"You chose before copying on {len(clash)} of these day(s): {listed}.\n\n"
-            f"Use Copy the keepers… for them: it leaves the purple pictures on the "
-            f"card. A plain Read would copy those too.\n\nUntick those days to read "
+            f"Use Copy the keepers… for them: it leaves the blue and purple pictures "
+            f"on the card. A plain Read would copy those too.\n\nUntick those days to read "
             f"the others.")
         return True
 

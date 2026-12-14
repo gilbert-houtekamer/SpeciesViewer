@@ -2792,8 +2792,9 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
 
     def _on_copy_keepers(self):
         """Copy the keepers of this day; then, once the day has been read again,
-        open it afresh: the copied pictures show from their RAW and the purple
-        ones left on the card go."""
+        open it afresh: the copied pictures show from their RAW; the blue and
+        purple ones left on the card still show from the card cache, so their
+        colour can be changed and they can still be copied."""
         from gui.keepers_window import KeepersDialog, after_copy
         self._flush_collection_csv()
         dlg = KeepersDialog(self, days={day_or_name(self.image_dir)})

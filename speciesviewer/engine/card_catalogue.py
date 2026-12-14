@@ -40,7 +40,12 @@ QUALITY = 85
 
 CATALOGUED = "catalogued"
 COPIED = "copied"        # the RAW is next to its XMP in the trip
-STAYED = "stayed"        # purple: not copied, it exists only on its card
+STAYED = "stayed"        # blue or purple when copying: not copied, it exists only
+                         # on its card — and comes back with another colour
+ON_CARD = (CATALOGUED, STAYED)   # the RAW is on the card, the XMP in the trip
+# The colours that mean "do not copy": blue, a person's own "not this one";
+# purple, the AI's (or the camera's) suggestion. Either can be changed back.
+STAY_LABELS = ("blue", "purple")
 
 
 class Stopped(Exception):
@@ -112,7 +117,7 @@ def day_counts(trip_root, source) -> dict[str, int]:
     out: dict[str, int] = {}
     for pic in data["pictures"].values():
         if (pic.get("card") == card_id and pic.get("day")
-                and pic.get("state", CATALOGUED) == CATALOGUED):
+                and pic.get("state", CATALOGUED) in ON_CARD):
             out[pic["day"]] = out.get(pic["day"], 0) + 1
     return out
 
@@ -593,8 +598,8 @@ def waiting_in(day_dir, trip=None) -> dict:
     out = {}
     for pic in data["pictures"].values():
         rel = pic.get("xmp")
-        if not rel or pic.get("state", CATALOGUED) != CATALOGUED:
-            continue                       # copied, or purple and left on the card
+        if not rel or pic.get("state", CATALOGUED) not in ON_CARD:
+            continue                       # copied: an ordinary picture now
         xmp = pics / rel
         if not _same(xmp.parent, day_dir) or not xmp.exists():
             continue
@@ -716,7 +721,7 @@ def _pending(data: dict, pics: Path, card_id=None, days=None):
     todo, here = [], []
     prefixes: dict[str, str] = {}
     for key, pic in data["pictures"].items():
-        if (pic.get("state", CATALOGUED) != CATALOGUED
+        if (pic.get("state", CATALOGUED) not in ON_CARD
                 or (card_id is not None and pic.get("card") != card_id)
                 or (days is not None and pic.get("day") not in days)):
             continue
@@ -749,15 +754,17 @@ def _pending(data: dict, pics: Path, card_id=None, days=None):
     return todo, here
 
 
-def _is_purple(labels: dict, xmp) -> bool:
+def _stays(labels: dict, xmp) -> bool:
+    """Blue or purple: not copied."""
     return xmp is not None and labels.get(
-        os.path.normcase(os.path.normpath(str(xmp))), "").lower() == "purple"
+        os.path.normcase(os.path.normpath(str(xmp))), "").lower() in STAY_LABELS
 
 
 def keeper_plan(source, days=None, trip=None) -> dict:
     """What copying the keepers of the card in `source` would do, for its
     pictures still on the card (of `days`, or all): {"card", "label",
-    "copy": [(key, card file, target in the trip)], "purple": [key],
+    "copy": [(key, card file, target in the trip)], "stay": [key] (blue or
+    purple: not copied; one that stayed before and has another colour now IS),
     "missing": [key] (not found on this card), "here": [key] (already in its
     day folder, same size), "days": [day]}.
     A picture is found on the card by name + size, wherever it now sits."""
@@ -768,7 +775,7 @@ def keeper_plan(source, days=None, trip=None) -> dict:
     data = load(trip_root)
     card_id = resolve_card(data, card_identity(source))
     plan = {"card": card_id, "label": card_label(data, card_id),
-            "copy": [], "purple": [], "missing": [], "here": [], "days": []}
+            "copy": [], "stay": [], "missing": [], "here": [], "days": []}
     todo, plan["here"] = _pending(data, pics, card_id, days)
     if not todo:
         return plan
@@ -781,8 +788,8 @@ def keeper_plan(source, days=None, trip=None) -> dict:
             pass
     labels = _labels([x for _, _, x, _ in todo if x is not None])
     for key, pic, xmp, target in todo:
-        if _is_purple(labels, xmp):
-            plan["purple"].append(key)
+        if _stays(labels, xmp):
+            plan["stay"].append(key)
             continue
         f = on_card.get((pic["name"], pic["size"]))
         if f is None:
@@ -790,14 +797,15 @@ def keeper_plan(source, days=None, trip=None) -> dict:
             continue
         plan["copy"].append((key, f, target))
     plan["days"] = sorted({data["pictures"][k]["day"] for k, _, _ in plan["copy"]}
-                          | {data["pictures"][k]["day"] for k in plan["purple"]})
+                          | {data["pictures"][k]["day"] for k in plan["stay"]})
     return plan
 
 
 def waiting_days(trip=None) -> list[dict]:
-    """One row per day and card with pictures still to copy: {"day", "card",
-    "label", "keepers", "purple"}, by day. Reads the colour labels of their XMPs
-    (one ExifTool run). The card need not be in."""
+    """One row per day and card with pictures on the card: {"day", "card",
+    "label", "keepers", "stay"} (stay: blue or purple), by day. Reads the colour
+    labels of their XMPs. A day whose pictures all stayed on the card before and
+    are still blue or purple has nothing to do and no row. The card need not be in."""
     trip_root, _trip_id, pics = trip or open_trip()
     if not trip_root or pics is None:
         return []
@@ -809,15 +817,19 @@ def waiting_days(trip=None) -> list[dict]:
         k = (pic.get("day", ""), pic.get("card", ""))
         row = rows.setdefault(k, {"day": k[0], "card": k[1],
                                   "label": card_label(data, k[1]),
-                                  "keepers": 0, "purple": 0})
-        row["purple" if _is_purple(labels, xmp) else "keepers"] += 1
-    return [rows[k] for k in sorted(rows)]
+                                  "keepers": 0, "stay": 0, "new": 0})
+        row["stay" if _stays(labels, xmp) else "keepers"] += 1
+        if pic.get("state", CATALOGUED) == CATALOGUED:
+            row["new"] += 1
+    return [{k: v for k, v in rows[k].items() if k != "new"} for k in sorted(rows)
+            if rows[k]["keepers"] or rows[k]["new"]]
 
 
 def day_overview(trip_root) -> dict[str, dict]:
-    """{day: {"waiting": n, "done": n, "cards": [names]}} from the catalogue
-    alone (no disk, no ExifTool) — for the trip overview's column. "waiting":
-    still on a card; "done": copied, or purple and left on its card."""
+    """{day: {"waiting": n, "stayed": n, "done": n, "cards": [names]}} from the
+    catalogue alone (no disk, no ExifTool) — for the trip overview's column.
+    "waiting": not decided yet; "stayed": blue or purple, left on its card
+    (it can still come back); "done": copied. "cards": those with pictures on."""
     try:
         data = load(trip_root)
     except Exception:
@@ -827,9 +839,10 @@ def day_overview(trip_root) -> dict[str, dict]:
         day = pic.get("day")
         if not day:
             continue
-        d = out.setdefault(day, {"waiting": 0, "done": 0, "cards": []})
-        if pic.get("state", CATALOGUED) == CATALOGUED:
-            d["waiting"] += 1
+        d = out.setdefault(day, {"waiting": 0, "stayed": 0, "done": 0, "cards": []})
+        state = pic.get("state", CATALOGUED)
+        if state in ON_CARD:
+            d["waiting" if state == CATALOGUED else "stayed"] += 1
             name = card_label(data, pic.get("card", ""))
             if name not in d["cards"]:
                 d["cards"].append(name)
@@ -910,7 +923,7 @@ def card_sources(trip_root, roots=None) -> dict[str, Path | None]:
     to copy."""
     data = load(trip_root)
     wanted = {p.get("card") for p in data["pictures"].values()
-              if p.get("state", CATALOGUED) == CATALOGUED}
+              if p.get("state", CATALOGUED) in ON_CARD}
     if roots is None and any(data["cards"].get(c, {}).get("serial") for c in wanted):
         roots = mounted_roots()
     return {c: card_source(data, c, roots) for c in sorted(wanted - {None})}
@@ -920,8 +933,8 @@ def copy_keepers(plan: dict, trip=None, log=None, progress=None,
                  should_cancel=None) -> dict:
     """Copy plan["copy"] — each RAW next to its XMP, verified, never over an
     existing file (batch.sv0ReadSDCard.copy_known_files) — and record it: the
-    copied ones "copied", plan["purple"] "stayed" (they exist only on the card
-    from now on). Returns copy_known_files' summary plus "stayed", "missing"
+    copied ones "copied", plan["stay"] "stayed" (they exist only on the card;
+    another colour and a next copy bring them in). Returns copy_known_files' summary plus "stayed", "missing"
     and "moved_name": [card names that landed under another name than their
     XMP's, because a different file had that name — said, never hidden]."""
     from batch.sv0ReadSDCard import copy_known_files
@@ -957,11 +970,11 @@ def copy_keepers(plan: dict, trip=None, log=None, progress=None,
             data["pictures"][key]["state"] = COPIED
     cancelled = bool(should_cancel and should_cancel())
     if not cancelled:
-        for key in plan["purple"]:
+        for key in plan["stay"]:
             if key in data["pictures"]:
                 data["pictures"][key]["state"] = STAYED
     save(trip_root, data)
-    summary["stayed"] = 0 if cancelled else len(plan["purple"])
+    summary["stayed"] = 0 if cancelled else len(plan["stay"])
     summary["missing"] = len(plan["missing"])
     summary["moved_name"] = moved
     if moved:
@@ -969,6 +982,6 @@ def copy_keepers(plan: dict, trip=None, log=None, progress=None,
                     f"XMP, because a different file already had the name: "
                     f"{', '.join(moved[:5])}{' …' if len(moved) > 5 else ''}")
     log.info(f"Copied the keepers of card {plan['card']}: {summary['copied']} copied, "
-             f"{summary['skipped']} already there, {summary['stayed']} purple stayed on "
+             f"{summary['skipped']} already there, {summary['stayed']} blue or purple stayed on "
              f"the card, {summary['missing']} not found on it, {summary['failed']} failed.")
     return summary
