@@ -1,0 +1,164 @@
+# Choose before copying — cull from the cache, copy only the keepers
+
+**ONE JOB:** the plan for reading cards the other way round: catalogue them, cull from cached
+previews with the cards in a drawer, then copy only the pictures you keep.
+**Started:** 2026-12-14, from beta tester Paul's request (see `docs/user_feedback.md`).
+**Status:** plan agreed 2026-12-14; step 1 under way.
+
+## Why
+
+Paul keeps his RAWs on SSDs, which are costly. Today SpeciesViewer copies the whole card and the
+culling happens on the disk, so every picture he will bin costs SSD space first. His idea: cull
+first, copy only the good pictures — close to "aggressively purple, then copy the best".
+
+It is today's flow with the order swapped: **decide first, copy second.** The pictures you do
+not keep never reach the disk. They stay on the card, and when you format it they are gone —
+your choice, and SpeciesViewer says so plainly.
+
+## The idea in one paragraph
+
+Read five cards' **previews** into the cache and put the cards in a drawer. The trip's day
+folders are made at once, but hold **only the XMPs** at first: you cull, name species, add
+places and descriptions with every tool that exists today, because they all work on the XMP.
+The pixels come from the cache. When you are done, insert the cards again: **every RAW that is
+not purple lands next to its XMP** — exactly where today's layout wants it. Metadata and RAW are
+kept apart until that moment; after it, the day folder is an ordinary day folder.
+
+## What it looks like
+
+An option in **Read Card or Folder**, for a **trip** (not the Days lane): **Choose before
+copying**.
+
+1. **Scan days** as now. **The day table is the centre of this mode**: you tick the days to work
+   on, and each day shows its state — *not catalogued*, *catalogued* (previews and XMPs, no RAWs),
+   *partly copied* (another card still holds pictures of it), *copied*.
+2. **Read** catalogues the ticked days instead of copying them: it records which picture is on
+   which card, puts its preview in the cache, and writes its XMP in the trip's day folder. The
+   summary says what this cost: "1,812 pictures of 4 days from card *NIKON D500* — previews:
+   1.5 GB in the cache". **Do this for as many cards as you like.**
+3. **Cull with the cards out.** The culling grid, the Editor, the AI…, the Sharpness tab, species
+   names, places: all from the cache and the XMPs. A picture whose RAW is still on a card carries a
+   badge ("on card *NIKON D500*"). Only the 100 % view needs the RAW: it asks for the card.
+   **Purple means "do not copy"** — the meaning it already has, "this picture goes": on the disk
+   it goes to the trash, here it simply does not travel.
+4. **Copy the keepers.** Insert a card: SpeciesViewer knows it, and copies every picture of its
+   catalogued days that is **not purple**, next to its XMP. The confirm box and the summary say
+   what stays behind:
+
+   > Copied 1,388 pictures of 4 days. **412 pictures were not copied: they exist only on card
+   > *NIKON D500* until you format it.**
+
+The AI's verdict is a **suggestion**, never a filter on its own: it becomes purple only when you
+accept it, the usual way, in the AI… dialog.
+
+## Rules
+
+1. **Nothing is written to the card** (apart from SpeciesViewer's small date cache,
+   `.sv_ingest_cache.json`, which a card read already writes today).
+2. **Say exactly what stays behind** — before the copy and after it, per day and per card.
+3. **SpeciesViewer never deletes from the card.** Formatting is your own act, in the camera. The
+   "Empty an SD card" check is not involved and not weakened.
+4. **A picture you did not judge is copied.** Only purple leaves a picture behind.
+5. **A purple picture keeps its XMP** in the day folder, as the record "stayed on card X"; it is
+   never mistaken for a picture to trash, because there is no RAW to trash.
+6. **The caches stay until you release them** — per card or per day, with the size said. Never
+   removed behind your back.
+
+## The pieces
+
+### The catalogue — which picture is on which card
+
+In the trip's data folder, `admin/card_catalogue.json`, next to `trip.ini`. For each picture:
+file name, size, capture time, day, the card it is on (its volume label and serial number, plus
+the folder on the card), and its state (catalogued / copied / stayed on card). A picture is
+recognised by **name + size + capture time**, never by its path: a path on a card means nothing
+once the card is out, and a name alone collides across cards and bodies (two `DSC_0001`).
+
+So **a day may span cards** — a full card swapped mid-day, or two bodies on one day: each card
+adds its pictures to the same day. The AI groups poses within what it sees, so a burst split
+exactly across two cards counts as two poses — rare.
+
+### The preview cache
+
+The camera's built-in JPEG, at most **3200 px** on its long side — the same preview the culling
+grid uses today. Measured 2026-12-14: about **0.85 MB** a picture, so a card of 2,000 pictures is
+about **1.7 GB**, against 60–120 GB of RAWs; five cards about 8–9 GB.
+
+**If that is too much: half size** — half the width and half the height, a **quarter** of the
+pixels, about 0.2–0.3 MB a picture (1,600 px). A setting, **full size by default**:
+
+| | full (3200 px) | half (1600 px) |
+|---|---|---|
+| Culling grid, Editor (Fit) | ✓ | ✓ |
+| AI: animal, species, the sharpness score (measured at 1600 px) | ✓ | ✓ |
+| Sharpness *on the spot* — telling the frames of a burst apart at 100 % | ✓ | weaker: half the detail |
+| 100 % view | needs the card in both cases | |
+
+The cache lives where caches live (`%LOCALAPPDATA%/SpeciesViewer`, never in Dropbox), keyed by
+the picture's identity (name + size + capture time), not its path on the card.
+
+### XMP-first day folders
+
+The day folders are created at catalogue time, in the trip's own day-folder naming, each with one
+XMP per picture (capture date, as a copy writes today). The RAW arrives later. Every tool that
+edits an XMP works unchanged.
+
+**The risk is in the code's assumption that an XMP has its RAW beside it.** A picture becomes "an
+XMP here, its pixels in the cache, its RAW on card X". So:
+
+- **The culling grid** shows such a picture from the cache, with the "on card" badge.
+- **Read & Summarize, Write Blog, Freeze and the rest of the pipeline must ignore XMP-only
+  pictures** until their RAW arrives — otherwise a day is summarised before its pictures exist.
+  This is the riskiest step and gets its own step and tests.
+- **Deleting purple** on a day still on cards means "do not copy", never an attempt to trash a RAW
+  that is not there.
+
+### Copy the keepers
+
+`copy_card` already copies only named pictures per day (`include_names`, used to re-apply the
+culling from a backup) and skips what is on disk by content, so reading a card twice does no harm.
+It gets the list "every catalogued picture on this card that is not purple", puts each RAW next to
+its XMP (never overwriting that XMP), and marks it copied in the catalogue. The AI's measurements
+move with the picture to its new path, so nothing is measured twice.
+
+## Decided (2026-12-14)
+
+1. **The trip is the home** for the catalogue and the XMPs; caches stay where caches live.
+2. **Purple = do not copy** — no new mechanism, no new meaning.
+3. **The AI** runs per read or per day, as usual; its bins become purple the usual way.
+4. **Trips only.**
+5. **Choosing days is key**; **days may span cards**.
+6. **Caches stay until released by hand**, visible per card and per day.
+7. **Metadata (XMP, in the trip) and RAW (on the card) stay apart until the copy.**
+8. **Half-size previews** as a setting, full size by default.
+
+## Steps
+
+Each step is tried on a real card, into a throw-away master, before the next.
+
+1. **The catalogue and the preview cache.** "Choose before copying" in Read Card or Folder: Read
+   records the ticked days' pictures in `admin/card_catalogue.json` and puts their previews in the
+   cache (full or half size); the summary says how much. Release by hand, per card. Nothing else
+   changes yet — no XMPs, no culling. Testable: catalogue a card, take it out, the catalogue and
+   the previews are there.
+2. **XMP-first day folders** — the XMPs written at catalogue time; the day table's states.
+3. **The pipeline guard** — Read & Summarize and every later step ignore XMP-only pictures; the
+   purple delete never reaches for a RAW that is not there. Tests first.
+4. **Cull from the cache** — the culling grid and the Editor on XMP-only pictures, with the "on
+   card" badge; the AI on the cached previews; the 100 % view asks for the card.
+5. **Copy the keepers** — insert a card, it is recognised, every non-purple picture lands next to
+   its XMP; the AI's measurements move along; the summary says what stays behind.
+
+## Test
+
+On a card full of days and pictures, into a **new, throw-away master**, never the real one:
+
+- The card's files are unchanged afterwards (names, sizes, dates; only `.sv_ingest_cache.json` new).
+- With the card out: the grid, the Editor and the AI work on every catalogued picture.
+- Read & Summarize on a catalogued day does not treat XMP-only pictures as pictures.
+- After the copy: the kept count on disk equals the summary; purple pictures have their XMP but no
+  RAW; a picture never looked at was copied.
+- A day on two cards: catalogue both, cull, copy card A then card B — one day folder, the state
+  goes from *partly copied* to *copied*, nothing doubled.
+- The cache: its size is said per card; releasing a card removes exactly its previews.
+- Timing: catalogue + cull + copy against today's copy-then-cull, for the same card.

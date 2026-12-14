@@ -129,6 +129,10 @@ and eye modes.
    the sidecars.
    Option to think about: a trip that reads the pictures *in place* (his own
    folder, read-only), instead of copying them.
+   2026-12-14: his idea taken further — **cull on the card, copy only the
+   keepers** ("aggressively purple, then copy the best"). Plan for review:
+   `docs/plans/cull_on_card_plan.md`. To be tried on a full card into a
+   throw-away master.
 
 5. **Works without DxO PhotoLab** — **ASKED**
    He does not use PhotoLab. We asked what he uses to make his JPGs today.
