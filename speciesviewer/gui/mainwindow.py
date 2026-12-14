@@ -1096,7 +1096,8 @@ class MainWindow(QMainWindow):
 
     def handle_trip_table_double_click(self, row, column):
         from gui.trip_overview import (GPS_COL, GEOTAG_COL, SYNC_COL, BACKUP_COL,
-                                       RAW_BACKUP_COL, STATE_COL_START, STATE_COLUMNS)
+                                       RAW_BACKUP_COL, STATE_COL_START, STATE_COLUMNS,
+                                       ON_CARD_COL)
         # Translations column: open the per-day validation panel. No separate
         # Progress column exists (see trip_overview.state_cell_symbol) — this is
         # the first trailing non-action column after the 3 state columns.
@@ -1188,6 +1189,14 @@ class MainWindow(QMainWindow):
             # sidecars only, so that count legitimately doesn't move until
             # Read & Summarize runs again.
             self._run_trip_geotag(day_str)
+
+        # On card: Copy the keepers, this day ticked (gui.keepers_window).
+        elif column == ON_CARD_COL:
+            if not (self.trip_table.item(row, column) and
+                    self.trip_table.item(row, column).text()):
+                return
+            from gui.keepers_window import open_keepers
+            open_keepers(self, days={day_str})    # re-reads the days, repaints
 
         # Metadata backup and RAW backup columns: Export Trip, opened at its
         # step 2 (the day's WORK to the SV INDEX card) or step 3 (the PICTURES
@@ -1578,7 +1587,7 @@ class MainWindow(QMainWindow):
         runner = ColumnBatchRunner(self, self, "Selected steps", day_steps, lambda: None)
         runner.start()
 
-    def rerun_read_summarize_day(self, day_name, reason="", confirm=True):
+    def rerun_read_summarize_day(self, day_name, reason="", confirm=True, on_done=None):
         """Re-run Read & Summarize for ONE day so an edit reaches the reports.
         Used after an edit/delete on a not-yet-frozen day in the image preview:
         the day on disk changed, so it must be re-read and re-summarized. Phase 3
@@ -1587,7 +1596,8 @@ class MainWindow(QMainWindow):
 
         confirm=True asks first (Yes/No). confirm=False saves silently behind a
         "Saving changes…" spinner that auto-closes when done — the re-read is fast
-        enough that a prompt is just friction (the auto-save-on-close path)."""
+        enough that a prompt is just friction (the auto-save-on-close path).
+        on_done: called when it has finished, also after a failure."""
         import configparser
         import batch.sv2ReadDirExif
         import batch.sv3WritePictures
@@ -1626,6 +1636,8 @@ class MainWindow(QMainWindow):
         def on_complete():
             sm2 = StateMachine(str(trip_root), str(review_day), readState=True)
             self.refresh_trip_row(sm2, day_name)
+            if on_done is not None:
+                on_done()
 
         runner = ChainedBatchRunner(self, self, steps, module_config, sm,
                                     day_name, on_complete,

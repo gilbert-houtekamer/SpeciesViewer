@@ -118,8 +118,8 @@ XMP here, its pixels in the cache, its RAW on card X". So:
 `copy_card` already copies only named pictures per day (`include_names`, used to re-apply the
 culling from a backup) and skips what is on disk by content, so reading a card twice does no harm.
 It gets the list "every catalogued picture on this card that is not purple", puts each RAW next to
-its XMP (never overwriting that XMP), and marks it copied in the catalogue. The AI's measurements
-move with the picture to its new path, so nothing is measured twice.
+its XMP (never overwriting that XMP), and marks it copied in the catalogue. (Built differently:
+see step 5 — the AI measures again on the RAW.)
 
 ## Decided (2026-12-14)
 
@@ -182,6 +182,24 @@ Each step is tried on a real card, into a throw-away master, before the next.
    pictures shows them.
 5. **Copy the keepers** — insert a card, it is recognised, every non-purple picture lands next to
    its XMP; the AI's measurements move along; the summary says what stays behind.
+   *Built 2026-12-14, awaiting test:* **Copy the keepers…** in Read Card or Folder (next to Kept
+   cards…), for the ticked days or all. The card is recognised by its serial; a picture is found
+   on it by name + size. A confirm box says how many are copied, how many purple ones stay
+   *only on this card until you format it*, and how many are not on this card. Each RAW lands
+   next to its XMP (`copy_known_files`: verified, never over an existing file or XMP); a JPG,
+   HEIC or video, which has nothing to choose, is copied as a plain Read would. Blue is copied —
+   only purple means "do not copy". The catalogue records each picture *copied* or *stayed*;
+   a stayed picture keeps its XMP as the record and leaves the viewer. Nothing is deleted, on
+   the card or in the trip. A plain Read of a day chosen before copying is refused (it would
+   copy the purple ones too). The tick box "Choose before copying" is remembered.
+   *One window (2026-12-14):* `gui/keepers_window.py`, a row per day and card: to copy,
+   purple, and whether the card is in (found by its serial under whatever drive it has
+   today). Tick days, copy with a progress bar, stop. Opened from the trip overview's
+   **📇 On card** column (hidden in a trip that never chose before copying), from
+   **Copy the keepers…** in the culling viewer (which then reopens the day), and from Read
+   Card or Folder (that card's days ticked).
+   *Changed from the plan:* the AI's measurements do **not** move — its caches are keyed by
+   path, size and date, so it measures again on the RAW, which is the better measurement.
 
 ## Test
 

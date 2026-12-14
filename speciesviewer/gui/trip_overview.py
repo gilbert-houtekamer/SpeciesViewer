@@ -25,10 +25,15 @@ GPS_COL = 3
 # literal, so inserting one only moves the numbers below.
 GEOTAG_COL = 4
 SYNC_COL = 5
+# On card (📇): the day's pictures chosen before copying that are still on their
+# card (docs/plans/cull_on_card_plan.md). Before the pipeline steps because
+# copying them comes before Read & Summarize. Hidden in a trip that never chose
+# before copying. Double-click: Copy the keepers (gui.keepers_window).
+ON_CARD_COL = 6
 # In Blog sits here — before the pipeline steps — because it is a decision about
 # the day, taken early, that step 2 (Write Blog) then obeys.
-INBLOG_COL = 6
-STATE_COL_START = 7
+INBLOG_COL = 7
+STATE_COL_START = 8
 
 # ── Trip-overview pipeline state columns ─────────────────────────────────────
 # Single source of truth shared by trip_overview (rendering) and mainwindow
@@ -466,6 +471,22 @@ def _format_raw_backup_item(day_dir, trip_name: str, total_pictures: int, state:
     return item
 
 
+def _format_on_card_item(status):
+    """The On card (📇) cell for one day, from engine.card_catalogue.day_overview:
+    how many pictures still wait on a card, ✅ when all were copied (or left on
+    the card purple), empty for a day read the usual way."""
+    from gui.overview_table import action_cell
+    if not status:
+        return QTableWidgetItem("")
+    if status["waiting"]:
+        cards = ", ".join(status["cards"])
+        item = action_cell(f"📇 {status['waiting']}",
+                           f"{status['waiting']} picture(s) of this day are still on "
+                           f"{cards}. Double-click to copy the keepers.")
+        return item
+    return action_cell("✅", "The keepers of this day were copied from the card.")
+
+
 def _format_geotag_item(day_name, gpslogs_root):
     """Build the Geotag (🛰️) cell for one day.
 
@@ -806,6 +827,14 @@ def populate_trip_overview(self):
     # destination scan per day — see _format_raw_backup_item.
     from engine.raw_backup import load_backup_state
     raw_backup_state = load_backup_state(trip_root)
+    # On card: the card catalogue, read once (no disk, no ExifTool).
+    try:
+        from engine.card_catalogue import day_overview
+        on_card = day_overview(trip_root)
+    except Exception as e:
+        logging.getLogger("speciesviewer").debug(
+            f"No card catalogue for the trip overview: {e}")
+        on_card = {}
 
     # +1 for Translations, +1 for the trailing In-Blog column. Translations and
     # In-Blog are LAST on purpose so the state-column indices (and the
@@ -814,7 +843,7 @@ def populate_trip_overview(self):
     # on the 3 step columns themselves (state_cell_symbol), not a 4th column.
     header_labels = (
         ["Day", "Pictures", "JPEG\nFiles", "GPS", "Geo-\ntag", "Sync\nSidecars",
-         "In\nBlog"]
+         "On\ncard", "In\nBlog"]
         + self.state_labels
         + ["Trans-\nlations", "Metadata\nbackup", "RAW\nbackup"]
     )
@@ -833,9 +862,11 @@ def populate_trip_overview(self):
         # Pictures, JPEG Files and GPS auto-size to their content (short glyph
         # markers like "N ✅" or "📍 3" that don't fit a stretched column).
         fit_columns=(1, 2, GPS_COL, GEOTAG_COL, BACKUP_COL, RAW_BACKUP_COL,
-                    translations_col, inblog_col),
+                    translations_col, inblog_col, ON_CARD_COL),
         min_section=None, row_height=None,
         select="cells", edit_cells=False, row_header=True)
+    # A trip that never chose before copying does not need the On card column.
+    self.trip_table.setColumnHidden(ON_CARD_COL, not on_card)
 
     def _paint_blog_state_excluded(row, day_name):
         """Grey the day's Write-Blog cell to show it is excluded (or leave the
@@ -896,6 +927,7 @@ def populate_trip_overview(self):
         sync_item.setToolTip("Not yet run.")
         sync_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
         self.trip_table.setItem(i, SYNC_COL, sync_item)
+        self.trip_table.setItem(i, ON_CARD_COL, _format_on_card_item(on_card.get(day_key)))
         self.trip_table.setItem(i, BACKUP_COL, _format_backup_item(day))
         self.trip_table.setItem(i, RAW_BACKUP_COL,
                                 _format_raw_backup_item(day, image_root.name, raw_backup_total,

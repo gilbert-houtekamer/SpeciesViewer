@@ -523,6 +523,19 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         self.ai_btn.clicked.connect(lambda: self._on_ai())
         controls_layout.addWidget(self.ai_btn)
 
+        # Copy the keepers… — only on a day with pictures still on a card
+        # (choose before copying): copies the ones not purple (gui.keepers_window).
+        self.keepers_btn = QPushButton("Copy the keepers…")
+        self.keepers_btn.setFixedHeight(24)
+        # No vertical padding, like Species: the theme's padding clipped the "p".
+        self.keepers_btn.setStyleSheet("QPushButton { padding: 0 8px; }")
+        self.keepers_btn.setToolTip(
+            "Copy this day's pictures that are still on the card into the trip — "
+            "all but the purple ones, which stay only on the card")
+        self.keepers_btn.clicked.connect(self._on_copy_keepers)
+        self.keepers_btn.setVisible(bool(self._waiting_here))
+        controls_layout.addWidget(self.keepers_btn)
+
         self.all_btn = QPushButton("All")
         self.all_btn.setFixedSize(40, 24)
         self.all_btn.setCheckable(True)
@@ -2776,6 +2789,29 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                     card.reload_thumbnail()   # re-decode: new render / re-crop
             self._notify_large_view(k, reload_image=(k in image_changed))
         logger.debug(f"Refreshed {len(changed)} picture(s) from disk (external edits).")
+
+    def _on_copy_keepers(self):
+        """Copy the keepers of this day; then, once the day has been read again,
+        open it afresh: the copied pictures show from their RAW and the purple
+        ones left on the card go."""
+        from gui.keepers_window import KeepersDialog, after_copy
+        self._flush_collection_csv()
+        dlg = KeepersDialog(self, days={day_or_name(self.image_dir)})
+        dlg.exec()
+        if not dlg.copied_days:
+            return
+        parent, image_dir = self.main_window, self.image_dir
+        trip_root, mode = self.trip_root_dir, self.mode
+        self.close()
+
+        def reopen():
+            again = ImagePreviewDialog(parent, image_dir=image_dir,
+                                       trip_root_dir=trip_root, mode=mode)
+            again.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
+            if parent is not None:
+                parent.image_viewer_dialog = again   # keep a reference (PyQt GC)
+            again.show()
+        after_copy(parent, dlg.copied_days, after=reopen)
 
     def _flush_collection_csv(self):
         """Persist the collection's debounced day-CSV writes now."""

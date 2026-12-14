@@ -39,6 +39,8 @@ HALF_EDGE = 1600
 QUALITY = 85
 
 CATALOGUED = "catalogued"
+COPIED = "copied"        # the RAW is next to its XMP in the trip
+STAYED = "stayed"        # purple: not copied, it exists only on its card
 
 
 class Stopped(Exception):
@@ -109,7 +111,8 @@ def day_counts(trip_root, source) -> dict[str, int]:
     card_id = resolve_card(data, card_identity(source))
     out: dict[str, int] = {}
     for pic in data["pictures"].values():
-        if pic.get("card") == card_id and pic.get("day"):
+        if (pic.get("card") == card_id and pic.get("day")
+                and pic.get("state", CATALOGUED) == CATALOGUED):
             out[pic["day"]] = out.get(pic["day"], 0) + 1
     return out
 
@@ -407,14 +410,18 @@ def write_xmps(data: dict, files, times, source, pictures_root, prefix, log) -> 
     root = Path(pictures_root)
     by_key = {}
     for f in files:
-        if f.suffix.lower() not in SIDECAR_EXTENSIONS:
-            continue                          # a JPG/HEIC/video carries its own metadata
         try:
             key = picture_key(f.name, f.stat().st_size, times.get(_norm(f)))
         except OSError:
             continue
-        if key in data["pictures"]:
-            by_key[key] = f
+        if key not in data["pictures"]:
+            continue
+        if f.suffix.lower() not in SIDECAR_EXTENSIONS:
+            # A JPG/HEIC/video carries its own metadata: no XMP, nothing to
+            # choose on the card. Only the name its copy will get.
+            data["pictures"][key].setdefault("target", target_name(f.name, prefix))
+            continue
+        by_key[key] = f
     owned = {pic["xmp"]: k for k, pic in data["pictures"].items() if pic.get("xmp")}
     groups: dict[str, list[Path]] = {}       # exiftool -o pattern → card files
     expect: dict[Path, tuple[str, Path]] = {}   # xmp path → (key, card file)
@@ -586,8 +593,8 @@ def waiting_in(day_dir, trip=None) -> dict:
     out = {}
     for pic in data["pictures"].values():
         rel = pic.get("xmp")
-        if not rel:
-            continue
+        if not rel or pic.get("state", CATALOGUED) != CATALOGUED:
+            continue                       # copied, or purple and left on the card
         xmp = pics / rel
         if not _same(xmp.parent, day_dir) or not xmp.exists():
             continue
@@ -639,3 +646,329 @@ def card_file_if_in(info) -> Path | None:
     except OSError:
         pass
     return None
+
+
+# ── copy the keepers (step 5) ────────────────────────────────────────────────
+
+_LABEL_ATTR = re.compile(r'xmp:Label\s*=\s*["\']([^"\']*)["\']')
+_LABEL_ELEM = re.compile(r'<xmp:Label>([^<]*)</xmp:Label>')
+
+
+def _labels(xmps) -> dict[str, str]:
+    """{normcase path: XMP:Label}. An XMP is a small text file: the label is read
+    from it directly (0.1 s for thousands, where ExifTool took 8 s). Only a file
+    that mentions a Label in another form goes to ExifTool, in one run."""
+    out: dict[str, str] = {}
+    odd = []
+    for x in xmps:
+        key = os.path.normcase(os.path.normpath(str(x)))
+        try:
+            text = Path(x).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            out[key] = ""
+            continue
+        m = _LABEL_ATTR.search(text) or _LABEL_ELEM.search(text)
+        if m:
+            out[key] = m.group(1).strip()
+        elif "Label" in text:
+            odd.append(x)
+        else:
+            out[key] = ""
+    if odd:
+        from engine.exif_writer import run_exiftool_files
+        res = run_exiftool_files(["-j", "-XMP:Label"], [str(x) for x in odd])
+        try:
+            rows = json.loads(res.stdout or "[]")
+        except ValueError:
+            rows = []
+        for r in rows:
+            out[os.path.normcase(os.path.normpath(r.get("SourceFile", "")))] = \
+                str(r.get("Label", "") or "")
+    return out
+
+
+def _card_prefix(data: dict, card_id: str) -> str:
+    """The name prefix a read of this card used, from one of its RAWs' targets
+    ("2026 Kreta - P1.ORF" for P1.ORF → "2026 Kreta - "). For a JPG catalogued
+    before its target was recorded."""
+    for pic in data["pictures"].values():
+        t, n = pic.get("target", ""), pic.get("name", "")
+        if pic.get("card") == card_id and n and t.lower().endswith(n.lower()):
+            return t[:len(t) - len(n)]
+    return ""
+
+
+def card_label(data: dict, card_id: str) -> str:
+    """The name a person knows the card by: its label, else "card <serial>"."""
+    info = data["cards"].get(card_id, {})
+    return info.get("label") or (f"card {info['serial']}" if info.get("serial")
+                                 else card_id)
+
+
+def _pending(data: dict, pics: Path, card_id=None, days=None):
+    """The catalogued pictures still to copy (of one card / some days, or all):
+    ([(key, pic, xmp or None, target in the trip)], [key already in its day
+    folder, same size]). A RAW is copied next to its XMP; a JPG, HEIC or video
+    has no XMP and nothing to choose, so it goes to its day folder as a plain
+    Read would put it."""
+    from batch.sv0ReadSDCard import SIDECAR_EXTENSIONS
+    from utils.day_folders import day_folder
+    todo, here = [], []
+    prefixes: dict[str, str] = {}
+    for key, pic in data["pictures"].items():
+        if (pic.get("state", CATALOGUED) != CATALOGUED
+                or (card_id is not None and pic.get("card") != card_id)
+                or (days is not None and pic.get("day") not in days)):
+            continue
+        if pic.get("xmp"):
+            if not pic.get("target"):
+                continue
+            xmp = pics / pic["xmp"]
+            if not xmp.exists():
+                continue                   # its XMP was removed by hand: not chosen
+            target = xmp.parent / pic["target"]
+        elif Path(pic.get("name", "")).suffix.lower() in SIDECAR_EXTENSIONS:
+            continue                       # a RAW whose XMP was never written
+        else:
+            name = pic.get("target")
+            if not name:
+                c = pic.get("card", "")
+                if c not in prefixes:
+                    prefixes[c] = _card_prefix(data, c)
+                name = prefixes[c] + pic["name"]
+            xmp = None
+            target = (day_folder(pics, pic["day"]) if pic.get("day") else pics) / name
+        try:
+            if target.exists():
+                if target.stat().st_size == pic.get("size"):
+                    here.append(key)       # copied before, some other way
+                continue                   # a different file has the name: leave it
+        except OSError:
+            continue
+        todo.append((key, pic, xmp, target))
+    return todo, here
+
+
+def _is_purple(labels: dict, xmp) -> bool:
+    return xmp is not None and labels.get(
+        os.path.normcase(os.path.normpath(str(xmp))), "").lower() == "purple"
+
+
+def keeper_plan(source, days=None, trip=None) -> dict:
+    """What copying the keepers of the card in `source` would do, for its
+    pictures still on the card (of `days`, or all): {"card", "label",
+    "copy": [(key, card file, target in the trip)], "purple": [key],
+    "missing": [key] (not found on this card), "here": [key] (already in its
+    day folder, same size), "days": [day]}.
+    A picture is found on the card by name + size, wherever it now sits."""
+    from batch.sv0ReadSDCard import scan_source
+    trip_root, trip_id, pics = trip or open_trip()
+    if not trip_root or pics is None:
+        raise ValueError("No trip is open.")
+    data = load(trip_root)
+    card_id = resolve_card(data, card_identity(source))
+    plan = {"card": card_id, "label": card_label(data, card_id),
+            "copy": [], "purple": [], "missing": [], "here": [], "days": []}
+    todo, plan["here"] = _pending(data, pics, card_id, days)
+    if not todo:
+        return plan
+    files, _ = scan_source(source)
+    on_card = {}
+    for f in files:
+        try:
+            on_card[(f.name, f.stat().st_size)] = f
+        except OSError:
+            pass
+    labels = _labels([x for _, _, x, _ in todo if x is not None])
+    for key, pic, xmp, target in todo:
+        if _is_purple(labels, xmp):
+            plan["purple"].append(key)
+            continue
+        f = on_card.get((pic["name"], pic["size"]))
+        if f is None:
+            plan["missing"].append(key)
+            continue
+        plan["copy"].append((key, f, target))
+    plan["days"] = sorted({data["pictures"][k]["day"] for k, _, _ in plan["copy"]}
+                          | {data["pictures"][k]["day"] for k in plan["purple"]})
+    return plan
+
+
+def waiting_days(trip=None) -> list[dict]:
+    """One row per day and card with pictures still to copy: {"day", "card",
+    "label", "keepers", "purple"}, by day. Reads the colour labels of their XMPs
+    (one ExifTool run). The card need not be in."""
+    trip_root, _trip_id, pics = trip or open_trip()
+    if not trip_root or pics is None:
+        return []
+    data = load(trip_root)
+    todo, _here = _pending(data, pics)
+    labels = _labels([x for _, _, x, _ in todo if x is not None])
+    rows: dict[tuple, dict] = {}
+    for _key, pic, xmp, _target in todo:
+        k = (pic.get("day", ""), pic.get("card", ""))
+        row = rows.setdefault(k, {"day": k[0], "card": k[1],
+                                  "label": card_label(data, k[1]),
+                                  "keepers": 0, "purple": 0})
+        row["purple" if _is_purple(labels, xmp) else "keepers"] += 1
+    return [rows[k] for k in sorted(rows)]
+
+
+def day_overview(trip_root) -> dict[str, dict]:
+    """{day: {"waiting": n, "done": n, "cards": [names]}} from the catalogue
+    alone (no disk, no ExifTool) — for the trip overview's column. "waiting":
+    still on a card; "done": copied, or purple and left on its card."""
+    try:
+        data = load(trip_root)
+    except Exception:
+        return {}
+    out: dict[str, dict] = {}
+    for pic in data["pictures"].values():
+        day = pic.get("day")
+        if not day:
+            continue
+        d = out.setdefault(day, {"waiting": 0, "done": 0, "cards": []})
+        if pic.get("state", CATALOGUED) == CATALOGUED:
+            d["waiting"] += 1
+            name = card_label(data, pic.get("card", ""))
+            if name not in d["cards"]:
+                d["cards"].append(name)
+        else:
+            d["done"] += 1
+    return out
+
+
+# ── where is that card now? ──────────────────────────────────────────────────
+
+def mounted_roots() -> list[Path]:
+    """The volumes a card could be in: removable and local drives on Windows
+    (never network drives: asking a lost one hangs), /Volumes on macOS,
+    /media and /run/media on Linux."""
+    roots: list[Path] = []
+    try:
+        if sys.platform.startswith("win"):
+            import ctypes
+            k32 = ctypes.windll.kernel32
+            mask = k32.GetLogicalDrives()
+            for i in range(26):
+                if mask & (1 << i):
+                    root = f"{chr(65 + i)}:\\"
+                    if k32.GetDriveTypeW(ctypes.c_wchar_p(root)) in (2, 3):
+                        roots.append(Path(root))
+        else:
+            bases = [Path("/Volumes")] if sys.platform == "darwin" else [
+                *Path("/media").glob("*"), *Path("/run/media").glob("*")]
+            for b in bases:
+                if b.is_dir():
+                    roots += [v for v in b.iterdir() if v.is_dir()]
+    except Exception as e:
+        logger.debug(f"Cannot list the volumes: {e}")
+    return roots
+
+
+def card_source(data: dict, card_id: str, roots=None) -> Path | None:
+    """Where the card is now, or None when it is not in. Found by its serial,
+    under whatever drive letter it has today, at the folder it was read from
+    (its root when that folder is not there). A card without a serial (macOS,
+    Linux, a plain folder) only where it was read from."""
+    info = data["cards"].get(card_id)
+    if not info:
+        return None
+    src = Path(info["source"]) if info.get("source") else None
+    serial = info.get("serial")
+    if not serial:
+        try:
+            if src is not None and src.is_dir() and \
+                    resolve_card(data, card_identity(src)) == card_id:
+                return src
+        except OSError:
+            pass
+        return None
+    cands = ([Path(src.anchor)] if src is not None and src.anchor else []) + \
+        list(roots if roots is not None else mounted_roots())
+    seen = set()
+    for root in cands:
+        key = os.path.normcase(str(root))
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            if card_identity(root).get("serial") != serial:
+                continue
+        except Exception:
+            continue
+        if src is not None:
+            again = root / src.relative_to(src.anchor)
+            if again.is_dir():
+                return again
+        return root
+    return None
+
+
+def card_sources(trip_root, roots=None) -> dict[str, Path | None]:
+    """{card id: where it is now, or None} for every card with a picture still
+    to copy."""
+    data = load(trip_root)
+    wanted = {p.get("card") for p in data["pictures"].values()
+              if p.get("state", CATALOGUED) == CATALOGUED}
+    if roots is None and any(data["cards"].get(c, {}).get("serial") for c in wanted):
+        roots = mounted_roots()
+    return {c: card_source(data, c, roots) for c in sorted(wanted - {None})}
+
+
+def copy_keepers(plan: dict, trip=None, log=None, progress=None,
+                 should_cancel=None) -> dict:
+    """Copy plan["copy"] — each RAW next to its XMP, verified, never over an
+    existing file (batch.sv0ReadSDCard.copy_known_files) — and record it: the
+    copied ones "copied", plan["purple"] "stayed" (they exist only on the card
+    from now on). Returns copy_known_files' summary plus "stayed", "missing"
+    and "moved_name": [card names that landed under another name than their
+    XMP's, because a different file had that name — said, never hidden]."""
+    from batch.sv0ReadSDCard import copy_known_files
+    log = log or logger
+    trip_root, _trip_id, _pics = trip or open_trip()
+    pairs = [(f, target) for _, f, target in plan["copy"]]
+    summary = copy_known_files(pairs, logger=log, progress=progress,
+                               should_cancel=should_cancel)
+    landed = [Path(t) for t in summary.get("targets", [])]
+    landed_keys = {os.path.normcase(os.path.normpath(str(t))) for t in landed}
+    planned = {os.path.normcase(os.path.normpath(str(t))) for _, _, t in plan["copy"]}
+    data = load(trip_root)
+    moved = []
+    for key, f, target in plan["copy"]:
+        pic = data["pictures"].get(key)
+        if pic is None:
+            continue
+        if os.path.normcase(os.path.normpath(str(target))) in landed_keys:
+            pic["state"] = COPIED
+            continue
+        # Not at its name: a different file had it, so the copy took the next
+        # free one ("… B.ORF"). It IS in the trip — recorded, and said.
+        other = [t for t in landed if t.parent == target.parent
+                 and os.path.normcase(os.path.normpath(str(t))) not in planned
+                 and t.suffix.lower() == target.suffix.lower()
+                 and t.stem.lower().startswith(target.stem.lower() + " ")]
+        if other:
+            pic["state"] = COPIED
+            pic["landed_as"] = other[0].name
+            moved.append(f.name)
+    for key in plan.get("here", []):
+        if key in data["pictures"]:
+            data["pictures"][key]["state"] = COPIED
+    cancelled = bool(should_cancel and should_cancel())
+    if not cancelled:
+        for key in plan["purple"]:
+            if key in data["pictures"]:
+                data["pictures"][key]["state"] = STAYED
+    save(trip_root, data)
+    summary["stayed"] = 0 if cancelled else len(plan["purple"])
+    summary["missing"] = len(plan["missing"])
+    summary["moved_name"] = moved
+    if moved:
+        log.warning(f"⚠ {len(moved)} picture(s) landed under another name than their "
+                    f"XMP, because a different file already had the name: "
+                    f"{', '.join(moved[:5])}{' …' if len(moved) > 5 else ''}")
+    log.info(f"Copied the keepers of card {plan['card']}: {summary['copied']} copied, "
+             f"{summary['skipped']} already there, {summary['stayed']} purple stayed on "
+             f"the card, {summary['missing']} not found on it, {summary['failed']} failed.")
+    return summary

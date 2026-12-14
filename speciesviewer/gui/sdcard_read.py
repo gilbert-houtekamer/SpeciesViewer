@@ -584,8 +584,8 @@ class ReadSDCardDialog(QDialog):
 
         # Choose before copying (docs/plans/cull_on_card_plan.md, step 1): Read
         # then records the ticked days in the trip and keeps a preview of each
-        # picture, and copies nothing. Trips only. Not remembered: an early
-        # step of a new way of working, ticked on purpose each time.
+        # picture, and copies nothing. Trips only. Remembered, like the
+        # other boxes here (sdcard_ingest choose_first).
         self._catalogue_ok = bool(self.trip_picture_root) and not (
             days_mode or unfiled_mode or self.own_folder or self.trip_mode)
         cat_row = QHBoxLayout()
@@ -596,8 +596,16 @@ class ReadSDCardDialog(QDialog):
             "in the trip, and keeps a preview of each on this computer. "
             "No RAW is copied and nothing is written to the card.\n"
             "The previews stay until you release them with Kept cards….")
+        self.catalogue_checkbox.setChecked(
+            get_cache_gui_section("sdcard_ingest", "choose_first") == "1")
         self.catalogue_checkbox.setVisible(self._catalogue_ok)
         cat_row.addWidget(self.catalogue_checkbox)
+        cat_row.addStretch()
+        input_layout.addLayout(cat_row)
+        # The buttons on a row of their own: beside the long tick-box text they
+        # were pushed out of sight to the right.
+        cat_row = QHBoxLayout()
+        cat_row.setContentsMargins(24, 0, 0, 0)
         self.kept_cards_btn = QPushButton("Kept cards…")
         self.kept_cards_btn.setToolTip("The cards kept for choosing in this trip, "
                                        "how much room their previews take, and "
@@ -605,6 +613,14 @@ class ReadSDCardDialog(QDialog):
         self.kept_cards_btn.clicked.connect(self._on_kept_cards)
         self.kept_cards_btn.setVisible(self._catalogue_ok)
         cat_row.addWidget(self.kept_cards_btn)
+        self.keepers_btn = QPushButton("Copy the keepers…")
+        self.keepers_btn.setToolTip(
+            "For days you chose before copying: copies every picture that is not "
+            "purple into the trip, next to its XMP. The purple ones stay on the "
+            "card only. Opens a window to choose the days.")
+        self.keepers_btn.clicked.connect(self._on_copy_keepers)
+        self.keepers_btn.setVisible(self._catalogue_ok)
+        cat_row.addWidget(self.keepers_btn)
         cat_row.addStretch()
         input_layout.addLayout(cat_row)
 
@@ -2086,6 +2102,12 @@ class ReadSDCardDialog(QDialog):
             return
 
         self._catalogue_xmps = []
+        if (self._catalogue_ok and not self.catalogue_checkbox.isChecked()
+                and self._chosen_days_in(source, include_dates)):
+            return
+        if self._catalogue_ok:
+            update_cache_gui_section("sdcard_ingest", "choose_first",
+                                     "1" if self.catalogue_checkbox.isChecked() else "0")
         if self._catalogue_ok and self.catalogue_checkbox.isChecked():
             self._start_catalogue(source, include_dates)
             return
@@ -2321,6 +2343,47 @@ class ReadSDCardDialog(QDialog):
             item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             self.days_table.setItem(r, CHOOSE_COL, item)
         self.days_table.setColumnHidden(CHOOSE_COL, not shown)
+
+    def _chosen_days_in(self, source, include_dates) -> bool:
+        """A plain Read of days chosen before copying would copy their purple
+        pictures too: say so and refuse (True). Those days go through Copy the
+        keepers…."""
+        from engine import card_catalogue as cc
+        trip_root, _ = self._catalogue_trip()
+        if not trip_root:
+            return False
+        counts = cc.day_counts(trip_root, source)
+        clash = sorted(d for d in counts if include_dates is None or d in include_dates)
+        if not clash:
+            return False
+        listed = ", ".join(clash[:6]) + (" …" if len(clash) > 6 else "")
+        QMessageBox.information(
+            self, "Chosen before copying",
+            f"You chose before copying on {len(clash)} of these day(s): {listed}.\n\n"
+            f"Use Copy the keepers… for them: it leaves the purple pictures on the "
+            f"card. A plain Read would copy those too.\n\nUntick those days to read "
+            f"the others.")
+        return True
+
+    def _on_copy_keepers(self):
+        """Open Copy the keepers (gui.keepers_window) with this card's days
+        ticked — or the ticked days, after a scan of this source."""
+        from engine import card_catalogue as cc
+        from gui.keepers_window import open_keepers
+        trip_root, _ = self._catalogue_trip()
+        if not trip_root:
+            return
+        card = days = None
+        source = self.source_field.get_path()
+        try:
+            if source and os.path.isdir(source):
+                card = cc.resolve_card(cc.load(trip_root), cc.card_identity(source))
+                if self._scanned_source == os.path.normpath(source):
+                    days = self._selected_days() or None
+        except Exception as e:
+            self.logger.debug(f"Copy the keepers: no card from {source}: {e}")
+        if open_keepers(self, days=days, card=card):
+            self._fill_choose_column()
 
     def _on_kept_cards(self):
         from engine import card_catalogue as cc

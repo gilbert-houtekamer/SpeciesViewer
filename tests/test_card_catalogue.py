@@ -392,3 +392,194 @@ def test_the_ai_gets_the_preview_and_the_camera_data(kept_day, tmp_path):
     for p in pics:
         assert p["src"].parent == tmp_path / "cardcache" / "test"
         assert p["af"]["model"] == "OM-1" and p["card_raw"] is not None
+
+
+# ── step 5: copy the keepers ─────────────────────────────────────────────────
+
+@pytest.fixture
+def keepers(kept_day, monkeypatch):
+    """kept_day with the colour labels of its XMPs set by name."""
+    labels = {}
+
+    def fake_labels(xmps):
+        import os
+        return {os.path.normcase(os.path.normpath(str(x))): labels.get(Path(x).name, "")
+                for x in xmps}
+    monkeypatch.setattr(cc, "_labels", fake_labels)
+    return (*kept_day, labels)
+
+
+def _states(trip):
+    return {p["name"]: p["state"] for p in cc.load(trip)["pictures"].values()}
+
+
+def test_the_keepers_land_next_to_their_xmp_and_purple_stays(keepers):
+    source, trip, pics, day, labels = keepers
+    labels["T - P2.xmp"] = "Purple"
+    labels["T - P3.xmp"] = "Blue"                   # blue is copied like any other
+    plan = cc.keeper_plan(source)
+    assert sorted(f.name for _, f, _ in plan["copy"]) == ["P1.ORF", "P3.ORF", "P4.JPG"]
+    assert len(plan["purple"]) == 1 and plan["missing"] == []
+    s = cc.copy_keepers(plan)
+    assert s["copied"] == 3 and s["failed"] == 0 and s["stayed"] == 1
+    assert (day / "T - P1.ORF").read_bytes() == (source / "DCIM/100OMSYS/P1.ORF").read_bytes()
+    assert (day / "T - P3.ORF").exists() and not (day / "T - P2.ORF").exists()
+    st = _states(trip)
+    assert st["P1.ORF"] == st["P3.ORF"] == st["P4.JPG"] == cc.COPIED
+    assert st["P2.ORF"] == cc.STAYED
+    assert (day / "T - P4.JPG").exists()            # nothing to choose: copied as usual
+    assert cc.waiting_in(day) == {}                 # stayed is not waiting any more
+    assert (day / "T - P2.xmp").exists()            # its XMP is kept as the record
+
+
+def test_copying_the_keepers_deletes_nothing_on_the_card(keepers):
+    source, _, _, _, labels = keepers
+    labels["T - P1.xmp"] = "Purple"
+    before = sorted(source.rglob("*"))
+    cc.copy_keepers(cc.keeper_plan(source))
+    assert sorted(source.rglob("*")) == before
+
+
+def test_a_second_run_has_nothing_to_do(keepers):
+    source, _, _, _, _ = keepers
+    cc.copy_keepers(cc.keeper_plan(source))
+    again = cc.keeper_plan(source)
+    assert again["copy"] == [] and again["purple"] == []
+
+
+def test_a_picture_not_on_this_card_waits(keepers):
+    source, trip, _, day, _ = keepers
+    (source / "DCIM/100OMSYS/P3.ORF").unlink()
+    plan = cc.keeper_plan(source)
+    assert len(plan["missing"]) == 1
+    cc.copy_keepers(plan)
+    assert _states(trip)["P3.ORF"] == cc.CATALOGUED
+    assert [p.name for p in cc.waiting_in(day)] == ["T - P3.xmp"]
+
+
+def test_only_the_chosen_days_are_copied(keepers):
+    source, _, _, _, _ = keepers
+    assert cc.keeper_plan(source, days={"2026-12-15"})["copy"] == []
+    assert len(cc.keeper_plan(source, days={"2026-12-14"})["copy"]) == 4
+
+
+def test_a_cancelled_copy_marks_nothing_purple_and_can_be_finished(keepers):
+    source, trip, _, day, labels = keepers
+    labels["T - P3.xmp"] = "Purple"
+    plan = cc.keeper_plan(source)
+    s = cc.copy_keepers(plan, should_cancel=lambda: True)
+    assert s["copied"] == 0 and s["stayed"] == 0
+    assert set(_states(trip).values()) == {cc.CATALOGUED}
+    s = cc.copy_keepers(cc.keeper_plan(source))
+    assert s["copied"] == 3 and s["stayed"] == 1
+
+
+def test_a_raw_already_in_the_day_is_not_copied_again(keepers):
+    source, trip, _, day, _ = keepers
+    (day / "T - P1.ORF").write_bytes((source / "DCIM/100OMSYS/P1.ORF").read_bytes())
+    plan = cc.keeper_plan(source)
+    assert sorted(f.name for _, f, _ in plan["copy"]) == ["P2.ORF", "P3.ORF", "P4.JPG"]
+    assert len(plan["here"]) == 1
+    cc.copy_keepers(plan)
+    assert _states(trip)["P1.ORF"] == cc.COPIED     # no longer holds the day back
+    assert cc.day_counts(trip, source) == {}
+
+
+def test_a_jpg_from_an_older_catalogue_gets_the_raws_prefix(keepers):
+    source, trip, _, day, _ = keepers
+    data = cc.load(trip)
+    for pic in data["pictures"].values():
+        if pic["name"] == "P4.JPG":
+            pic.pop("target")
+    cc.save(trip, data)
+    plan = cc.keeper_plan(source)
+    assert day / "T - P4.JPG" in [t for _, _, t in plan["copy"]]
+
+
+def test_a_name_taken_during_the_copy_is_recorded_and_said(keepers, caplog):
+    source, trip, _, day, _ = keepers
+    plan = cc.keeper_plan(source)
+    (day / "T - P1.ORF").write_bytes(b"something else, put there in between")
+    s = cc.copy_keepers(plan)
+    assert s["moved_name"] == ["P1.ORF"]
+    p1 = next(p for p in cc.load(trip)["pictures"].values() if p["name"] == "P1.ORF")
+    assert p1["state"] == cc.COPIED and p1["landed_as"].startswith("T - P1 ")
+    assert (day / "T - P1.ORF").read_bytes() == b"something else, put there in between"
+
+
+# ── step 5: the Copy the keepers window ──────────────────────────────────────
+
+def _wait(dlg, app, seconds=10):
+    import time
+    end = time.time() + seconds
+    while dlg._thread is not None and time.time() < end:
+        app.processEvents()
+        time.sleep(0.01)
+    app.processEvents()
+    assert dlg._thread is None
+
+
+def test_the_window_lists_the_days_and_copies_the_ticked_ones(keepers, monkeypatch):
+    from PyQt6.QtWidgets import QApplication, QMessageBox
+    app = QApplication.instance() or QApplication([])
+    source, trip, pics, day, labels = keepers
+    labels["T - P2.xmp"] = "Purple"
+    monkeypatch.setattr(cc, "card_sources", lambda trip_root, roots=None: {"OM 1": source})
+    monkeypatch.setattr(QMessageBox, "question",
+                        lambda *a, **k: QMessageBox.StandardButton.Yes)
+    from gui.keepers_window import KeepersDialog, KEEP_COL, PURPLE_COL
+    dlg = KeepersDialog(None, days={"2026-12-14"})
+    _wait(dlg, app)
+    assert dlg.table.rowCount() == 1
+    assert dlg.table.item(0, KEEP_COL).text() == "3"        # P1, P3 and the JPG
+    assert dlg.table.item(0, PURPLE_COL).text() == "1"
+    assert dlg.copy_btn.isEnabled() and dlg.copy_btn.text() == "Copy 3 keeper(s)"
+    dlg._on_copy()
+    _wait(dlg, app)
+    _wait(dlg, app)                                         # the reload after it
+    assert dlg.copied_days == {"2026-12-14"}
+    assert (day / "T - P1.ORF").exists() and not (day / "T - P2.ORF").exists()
+    assert dlg.table.rowCount() == 0
+    assert "Copied 3 picture(s)" in dlg.status.text()
+    assert cc.day_overview(trip)["2026-12-14"] == {"waiting": 0, "done": 4, "cards": []}
+
+
+def test_a_card_that_is_not_in_is_left_for_later(keepers, monkeypatch):
+    from PyQt6.QtWidgets import QApplication
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(cc, "card_sources", lambda trip_root, roots=None: {"OM 1": None})
+    from gui.keepers_window import KeepersDialog
+    dlg = KeepersDialog(None)
+    _wait(dlg, app)
+    assert dlg.table.rowCount() == 1
+    assert not dlg.copy_btn.isEnabled()                     # nothing ticked: card out
+    assert "Not in the computer: OM" in dlg.status.text()
+
+
+def test_the_card_is_found_by_its_serial_under_another_letter(keepers, monkeypatch, tmp_path):
+    source, trip, _, _, _ = keepers
+    data = cc.load(trip)
+    data["cards"]["OM 1"]["source"] = "E:/DCIM/100OMSYS"
+    new_root = tmp_path / "otherdrive"
+    (new_root / "DCIM" / "100OMSYS").mkdir(parents=True)
+    monkeypatch.setattr(cc, "card_identity",
+                        lambda p: {"id": "OM 1", "label": "OM", "serial": "1"}
+                        if str(p).startswith(str(new_root)) else
+                        {"id": "X", "label": "X", "serial": "9"})
+    assert cc.card_source(data, "OM 1", roots=[new_root]) == new_root / "DCIM" / "100OMSYS"
+    assert cc.card_source(data, "OM 1", roots=[]) is None
+
+
+def test_the_colour_label_is_read_from_the_xmp_text(tmp_path, monkeypatch):
+    import os
+    a, b, c = tmp_path / "a.xmp", tmp_path / "b.xmp", tmp_path / "c.xmp"
+    a.write_text('<rdf:Description xmp:Label="Purple" xmp:Rating="1"/>', encoding="utf-8")
+    b.write_text("<rdf:Description><xmp:Label>Blue</xmp:Label></rdf:Description>",
+                 encoding="utf-8")
+    c.write_text('<rdf:Description xmp:Rating="3"/>', encoding="utf-8")
+    import engine.exif_writer as ew
+    monkeypatch.setattr(ew, "run_exiftool_files",
+                        lambda *a, **k: (_ for _ in ()).throw(AssertionError("no exiftool")))
+    got = cc._labels([a, b, c])
+    key = lambda p: os.path.normcase(os.path.normpath(str(p)))
+    assert (got[key(a)], got[key(b)], got[key(c)]) == ("Purple", "Blue", "")
