@@ -39,6 +39,11 @@ _DEFAULT_SUBDIR = {
     # exiftool on every open. A per-machine throwaway cache does not belong in
     # synced storage.
     "sidecar": "sidecar_cache",
+    # Previews of pictures still on a card (engine/card_catalogue.py). Apart from
+    # "preview" on purpose: the preview sweep (utils/preview_cache) drops entries
+    # whose source is gone, and a card that is out is exactly that. These stay
+    # until you release the card by hand.
+    "cardpreview": "card_preview_cache",
 }
 
 # Logical cache kinds → [caches] ini key holding a user override (absolute path).
@@ -47,6 +52,7 @@ _CONFIG_KEY = {
     "preview": "preview_dir",
     "exif": "exif_dir",
     "sidecar": "sidecar_dir",
+    "cardpreview": "card_preview_dir",
 }
 
 

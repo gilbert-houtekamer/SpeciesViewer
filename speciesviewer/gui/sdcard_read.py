@@ -147,6 +147,7 @@ class _SDCardScanWorker(QObject):
         # read would copy and which metadata is newer, here, off the GUI thread.
         self._preview = preview
         self.preview = {}
+        self.by_day = {}          # {day: [Path, …]} — "Choose before copying" needs it
         self.stopped = False
 
     def cancel(self):
@@ -156,7 +157,7 @@ class _SDCardScanWorker(QObject):
         from batch.sv0ReadSDCard import ScanStopped
         try:
             from batch.sv0ReadSDCard import scan_days, preview_read, is_camera_card
-            by_day = {} if self._preview else None
+            by_day = self.by_day
             days, total, ignored = scan_days(self._source,
                                              tz_offset_hours=self._tz_offset_hours,
                                              use_card_cache=self._use_card_cache,
@@ -175,6 +176,38 @@ class _SDCardScanWorker(QObject):
             self.finished.emit([], 0, {}, "")
         except Exception as e:
             self.finished.emit([], 0, {}, str(e))
+
+
+class _CatalogueWorker(QObject):
+    """Choose before copying: records the ticked days of a card in the trip's
+    catalogue and keeps a preview of each picture (engine.card_catalogue).
+    Copies nothing and writes nothing to the card."""
+    progress = pyqtSignal(int, int, str)
+    dates = pyqtSignal(int, int)
+    finished = pyqtSignal(dict, str)
+
+    def __init__(self, source, trip_root, trip_id, files_by_day, days):
+        super().__init__()
+        self._args = (source, trip_root, trip_id, files_by_day, days)
+        self._cancel = False
+
+    def cancel(self):
+        self._cancel = True
+
+    def run(self):
+        from engine import card_catalogue as cc
+        source, trip_root, trip_id, files_by_day, days = self._args
+        try:
+            summary = cc.catalogue_card(
+                source, trip_root, trip_id, files_by_day, days,
+                progress=lambda d, t, n: self.progress.emit(d, t, n),
+                dates_progress=lambda d, t: self.dates.emit(d, t),
+                should_cancel=lambda: self._cancel)
+            self.finished.emit(summary, "")
+        except cc.Stopped:
+            self.finished.emit({"stopped": True}, "")
+        except Exception as e:
+            self.finished.emit({}, str(e))
 
 
 class _TracklogAutoWorker(QObject):
@@ -542,6 +575,32 @@ class ReadSDCardDialog(QDialog):
         self.recull_checkbox.setVisible(False)
         input_layout.addWidget(self.recull_checkbox)
         self._refresh_recull()
+
+        # Choose before copying (docs/plans/cull_on_card_plan.md, step 1): Read
+        # then records the ticked days in the trip and keeps a preview of each
+        # picture, and copies nothing. Trips only. Not remembered: an early
+        # step of a new way of working, ticked on purpose each time.
+        self._catalogue_ok = bool(self.trip_picture_root) and not (
+            days_mode or unfiled_mode or self.own_folder or self.trip_mode)
+        cat_row = QHBoxLayout()
+        self.catalogue_checkbox = QCheckBox(
+            "Choose before copying: keep a preview of each picture, copy nothing yet")
+        self.catalogue_checkbox.setToolTip(
+            "Read then notes which pictures of the ticked days are on this card, "
+            "in the trip, and keeps a preview of each on this computer. "
+            "No RAW is copied and nothing is written to the card.\n"
+            "The previews stay until you release them with Kept cards….")
+        self.catalogue_checkbox.setVisible(self._catalogue_ok)
+        cat_row.addWidget(self.catalogue_checkbox)
+        self.kept_cards_btn = QPushButton("Kept cards…")
+        self.kept_cards_btn.setToolTip("The cards kept for choosing in this trip, "
+                                       "how much room their previews take, and "
+                                       "releasing them.")
+        self.kept_cards_btn.clicked.connect(self._on_kept_cards)
+        self.kept_cards_btn.setVisible(self._catalogue_ok)
+        cat_row.addWidget(self.kept_cards_btn)
+        cat_row.addStretch()
+        input_layout.addLayout(cat_row)
 
         layout.addWidget(self.input_frame)
         layout.addStretch(1)
@@ -976,6 +1035,9 @@ class ReadSDCardDialog(QDialog):
                 give_independent_taskbar_entry(self)
             finally:
                 self._placing = False
+            # Now that it is on screen its rows can be MEASURED (see
+            # _fit_to_content): the first fit, before showing, can only estimate.
+            self._fit_to_content()
             self._place()
         QTimer.singleShot(0, taskbar_then_place)
         # Trip mode scans at once: which days a card or dump holds is the first
@@ -1434,6 +1496,7 @@ class ReadSDCardDialog(QDialog):
             self.status_label.setText(f"❌ {error}")
             return
         self._read_preview = getattr(self._scan_worker, "preview", {}) or {}
+        self._files_by_day = getattr(self._scan_worker, "by_day", {}) or {}
         self._populate_days(days)
         self._check_camera_clock(days)
         self._fit_to_content()
@@ -1563,6 +1626,15 @@ class ReadSDCardDialog(QDialog):
         chrome_h = (self.tabs.tabBar().sizeHint().height()
                     + self._btn_row.sizeHint().height()
                     + self.layout().spacing() * 2 + 16)
+        # Once shown, MEASURE rather than estimate: everything outside the scroll
+        # area's viewport is chrome, and wrapped text is as tall as it is at the
+        # width it actually has. The estimate came up a few rows short when the
+        # "Choose before copying" row was added, and the Input tab scrolled.
+        viewport = active.parentWidget()
+        if self.isVisible() and viewport is not None and viewport.height() > 0:
+            chrome_h = self.height() - viewport.height()
+            if active.hasHeightForWidth():
+                content_h = max(content_h, active.heightForWidth(viewport.width()))
         want_h = max(content_h + chrome_h, self.minimumSizeHint().height())
 
         screen = self.screen() or QGuiApplication.primaryScreen()
@@ -1997,6 +2069,10 @@ class ReadSDCardDialog(QDialog):
                                     "Tick at least one day to copy, or press “Scan days”.")
             return
 
+        if self._catalogue_ok and self.catalogue_checkbox.isChecked():
+            self._start_catalogue(source, include_dates)
+            return
+
         # Confirm what will happen — destination + filename prefix + scope.
         if include_dates is None:
             scope = "all pictures on the card"
@@ -2057,6 +2133,160 @@ class ReadSDCardDialog(QDialog):
         self._worker.progress.connect(self.on_progress)
         self._worker.finished.connect(self.on_finished)
         self._thread.start()
+
+    # ── choose before copying (engine.card_catalogue) ────────────────────────
+    def _catalogue_trip(self):
+        """(trip data folder, trip id) of the open trip, or (None, None)."""
+        trip_root = _config.get("trip", "tripbiotadatabase", fallback="").strip()
+        stamp = self._trip_stamp()
+        if not trip_root or not stamp:
+            return None, None
+        return trip_root, stamp["trip_id"]
+
+    def _start_catalogue(self, source, include_dates):
+        from engine import card_catalogue as cc
+        trip_root, trip_id = self._catalogue_trip()
+        if not trip_root:
+            QMessageBox.information(self, "Choose before copying",
+                                    "Open a trip first: the trip keeps the record "
+                                    "of what is on the card.")
+            return
+        if include_dates is None or not getattr(self, "_files_by_day", None):
+            QMessageBox.information(self, "Choose before copying",
+                                    "Press “Scan days” first and tick the days to keep.")
+            return
+        days = sorted(include_dates)
+        n = sum(len(self._files_by_day.get(d, [])) for d in days)
+        edge = cc.preview_edge()
+        per_pic = 0.85 if edge == cc.FULL_EDGE else 0.25
+        size = n * per_pic / 1000
+        size_txt = f"{size:.1f} GB" if size >= 1 else f"{n * per_pic:.0f} MB"
+        # Measured 2026-12-14: 993 OM-1 pictures in 1 min 16 s off the card.
+        minutes = max(1, round(n * 0.08 / 60))
+        self._catalogue_minutes = minutes
+        if QMessageBox.question(
+                self, "Choose before copying",
+                f"Keep {n} picture(s) from {len(days)} day(s) for choosing.\n\n"
+                f"Nothing is copied into the trip and nothing is written to the card. "
+                f"The trip notes which pictures are on this card, and this computer "
+                f"keeps a preview of each ({'full' if edge == cc.FULL_EDGE else 'half'} "
+                f"size, {edge} pixels): about {size_txt}. That takes about "
+                f"{minutes} minute(s).\n\n"
+                f"The previews stay until you release this card with Kept cards….\n\n"
+                f"Proceed?") != QMessageBox.StandardButton.Yes:
+            return
+        self._read_start_time = time.time()
+        self.read_btn.setEnabled(False)
+        self.status_label.setText("")
+        self._log_phase(
+            f"Keeping a preview of each picture — this takes about "
+            f"{self._catalogue_minutes} minute(s). First the date each picture was "
+            f"taken is read, then the previews are made. The card stays as it is…")
+        self._set_progress("Reading the date each picture was taken…")
+        if self._close_connected:
+            self.close_btn.clicked.disconnect(self.reject)
+            self.close_btn.clicked.connect(self._on_cancel)
+            self.close_btn.setText("Cancel")
+            self._close_connected = False
+        self._cancelled = False
+        self._thread = QThread()
+        self._worker = _CatalogueWorker(source, trip_root, trip_id,
+                                        self._files_by_day, days)
+        self._worker.moveToThread(self._thread)
+        self._thread.started.connect(self._worker.run)
+        self._worker.progress.connect(self._on_catalogue_progress)
+        self._worker.dates.connect(self._on_catalogue_dates)
+        self._worker.finished.connect(self._on_catalogue_finished)
+        self._thread.start()
+
+    def _on_catalogue_dates(self, done, total):
+        self._set_progress(f"Reading the date each picture was taken: {done}/{total}")
+
+    def _on_catalogue_progress(self, done, total, name):
+        # A bound method, not a lambda: only then does Qt run it on the GUI thread.
+        self._set_progress(f"Preview {done}/{total}: {name}")
+
+    def _on_catalogue_finished(self, summary, error):
+        self._thread.quit()
+        self._thread.wait()
+        self.read_btn.setEnabled(True)
+        self._restore_close_btn()
+        self._set_progress("")
+        if error:
+            self.logger.warning(f"❌ Choose before copying failed: {error}")
+            self.status_label.setText(f"❌ {error}")
+        elif summary.get("stopped"):
+            self.status_label.setText("Stopped. What was done so far is kept; "
+                                      "Read again to finish — nothing is done twice.")
+        else:
+            label = summary["label"] or summary["card"]
+            missing = (f" {summary['no_preview']} picture(s) gave no preview."
+                       if summary["no_preview"] else "")
+            self.status_label.setText(
+                f"✓ Card “{label}”: {summary['pictures']} picture(s) kept for choosing "
+                f"({summary['new']} new), {summary['previews']} preview(s) made. "
+                f"This card's previews take {summary['card_bytes'] / 1e6:,.0f} MB on "
+                f"this computer.{missing} Nothing was copied; you may take the card out."
+                f"{self._elapsed_summary()}")
+        self._fit_to_content()
+
+    def _on_kept_cards(self):
+        from engine import card_catalogue as cc
+        trip_root, trip_id = self._catalogue_trip()
+        if not trip_root:
+            return
+        try:
+            lines = cc.cards(trip_root, trip_id)
+        except Exception as e:
+            QMessageBox.warning(self, "Kept cards", f"Cannot read the record of kept "
+                                                   f"cards: {e}")
+            return
+        if not lines:
+            QMessageBox.information(self, "Kept cards",
+                                    "No card is kept for choosing in this trip.")
+            return
+        from PyQt6.QtWidgets import QListWidget, QDialogButtonBox
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Kept cards")
+        lay = QVBoxLayout(dlg)
+        from gui.widgets import wrapped
+        lay.addWidget(wrapped("Cards kept for choosing in this trip. Releasing a card "
+                              "removes its previews from this computer; the trip still "
+                              "knows which pictures are on it."))
+        lst = QListWidget()
+        for c in lines:
+            days = (f"{c['days'][0]} – {c['days'][-1]}" if len(c["days"]) > 1
+                    else (c["days"][0] if c["days"] else "no days"))
+            lst.addItem(f"{c['label'] or c['id']}: {c['pictures']} picture(s), {days}, "
+                        f"{c['previews']} preview(s), {c['bytes'] / 1e6:,.0f} MB")
+        lay.addWidget(lst)
+        buttons = QDialogButtonBox()
+        release = buttons.addButton("Release the previews of this card…",
+                                    QDialogButtonBox.ButtonRole.ActionRole)
+        buttons.addButton(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dlg.reject)
+        lay.addWidget(buttons)
+        release.setEnabled(False)
+        lst.currentRowChanged.connect(lambda r: release.setEnabled(r >= 0))
+
+        def on_release():
+            c = lines[lst.currentRow()]
+            if QMessageBox.question(
+                    dlg, "Release a card",
+                    f"Remove the {c['previews']} preview(s) of card "
+                    f"“{c['label'] or c['id']}” from this computer "
+                    f"({c['bytes'] / 1e6:,.0f} MB)?\n\nThe pictures on the card are "
+                    f"not touched, and the trip still knows which pictures are on it.") \
+                    != QMessageBox.StandardButton.Yes:
+                return
+            n, freed = cc.release_card(trip_root, trip_id, c["id"])
+            item = lst.item(lst.currentRow())
+            item.setText(f"{c['label'] or c['id']}: released ({n} preview(s), "
+                         f"{freed / 1e6:,.0f} MB freed)")
+            release.setEnabled(False)
+        release.clicked.connect(on_release)
+        dlg.resize(620, 300)
+        dlg.exec()
 
     # ── the AI during the read (gui.card_ai) ─────────────────────────────────
     def _start_ai(self, bucket_by_date: bool):

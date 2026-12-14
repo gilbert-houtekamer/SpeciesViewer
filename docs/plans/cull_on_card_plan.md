@@ -141,6 +141,11 @@ Each step is tried on a real card, into a throw-away master, before the next.
    cache (full or half size); the summary says how much. Release by hand, per card. Nothing else
    changes yet — no XMPs, no culling. Testable: catalogue a card, take it out, the catalogue and
    the previews are there.
+   *Built 2026-12-14, awaiting test:* `engine/card_catalogue.py`; the tick box "Choose before
+   copying" and the **Kept cards…** button in Read Card or Folder (a trip open, not in Import
+   Trip); half size via `[cardcatalogue] preview_size = half` (no Settings page yet).
+   *Later (2026-12-14):* a Settings page for this, once it works and it is clear what needs to
+   be set — full/half size, and the caches themselves (where, how big, release).
 2. **XMP-first day folders** — the XMPs written at catalogue time; the day table's states.
 3. **The pipeline guard** — Read & Summarize and every later step ignore XMP-only pictures; the
    purple delete never reaches for a RAW that is not there. Tests first.
