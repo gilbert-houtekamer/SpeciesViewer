@@ -349,6 +349,17 @@ def main(args, config):
                 if len(ignored_names) < 10:
                     ignored_names.append(row["File:FileName"])
 
+        # An XMP whose picture is still on its card (choose before copying) is
+        # not a picture yet: no row, so no later step sees it (and the GPS
+        # backfill below writes nothing into it). See engine/waiting_pictures.
+        from engine.waiting_pictures import split_waiting, describe as describe_waiting
+        all_rows, waiting = split_waiting(all_rows)
+        if waiting:
+            file_extension_count["xmp"] = file_extension_count.get("xmp", 0) - len(waiting)
+            if not file_extension_count["xmp"]:
+                del file_extension_count["xmp"]
+            logger.info(describe_waiting(waiting))
+
         # GPS backfill.
         #
         # Pass 1 (forward window): fill missing GPS from the first later picture

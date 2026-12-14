@@ -157,6 +157,13 @@ Each step is tried on a real card, into a throw-away master, before the next.
    throw-away trip only.
 3. **The pipeline guard** — Read & Summarize and every later step ignore XMP-only pictures; the
    purple delete never reaches for a RAW that is not there. Tests first.
+   *Built 2026-12-14, awaiting test:* `engine/waiting_pictures.py` — Read & Summarize leaves out
+   every XMP with no picture beside it (same folder, same picture name) and says so in one log
+   line. Every later step works from its rows, so none of them sees a waiting picture; the GPS
+   backfill writes nothing into it. Checked, no change needed: the culling grid already drops a
+   group without an image (so its purple delete cannot reach the XMP — tested); the trip-wide
+   delete only removes files the master holds a verified copy of; "Empty an SD card" needs a
+   size-matched copy of the RAW, which an XMP is not.
 4. **Cull from the cache** — the culling grid and the Editor on XMP-only pictures, with the "on
    card" badge; the AI on the cached previews; the 100 % view asks for the card.
 5. **Copy the keepers** — insert a card, it is recognised, every non-purple picture lands next to
