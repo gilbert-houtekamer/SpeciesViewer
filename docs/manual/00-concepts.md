@@ -49,6 +49,67 @@ Your collection stays **plain folders and files**: pictures, their
 sidecars, and lists you can open in a spreadsheet. Nothing is locked inside a
 catalog that only SpeciesViewer can read.
 
+## Where your pictures live
+
+Most photo programs ask for one thing: a folder of pictures to browse.
+SpeciesViewer asks for more places, because a picture passes through several
+stages: shot and culled, written up in a trip, kept in your collection. Each
+stage has its own place on your disks, and you choose where each one is.
+
+| | Place | What it holds | How long | How big |
+|---|---|---|---|---|
+| 1 | **Master** | Your collection: the kept pictures, filed by species in a tree that follows the scientific classification (kingdom, class, family …), with their sidecars, the species lists and the master's website | Permanent | The largest place, mostly RAWs: well over 1 TB for twenty years of pictures |
+| 2 | **Trips** | One folder per trip: its days, blogs and website. Once you publish, a copy of every published picture — RAW, sidecars and JPG — because the trip's species report is built from them | Until the trip is retired to an album | Small until you publish; then as large as the pictures you published |
+| 3 | **Current Pictures** | The RAW files and JPGs from your trip, as you read them off the card, and the JPGs you make; this is where you cull | Your call | Up to hundreds of GB of pictures not culled yet |
+| 4 | **Albums** | Trips you have finished: their story and website. The pictures themselves come from the master | Permanent | Small, about 1 % of the master |
+| 5 | **Caches** | Previews and data SpeciesViewer has read, kept so it can show things fast | Always there; rebuilt when deleted | Tens of GB for a large master, mostly previews |
+
+You choose the first four in the [Setup Checklist](01-file.md#start-here-the-setup-checklist).
+The caches sit on this computer, outside Dropbox, and can be moved to another
+disk with [Manage Caches](01-file.md#manage-caches).
+
+**Fast disks first.** The caches gain most from the fastest disk, then Current
+Pictures, then Trips. The master can sit on a slower disk, or a NAS.
+
+**Dropbox** suits the master, trips and albums when you work on more than one
+computer. The caches never belong there.
+
+**Keeping Current Pictures small.** Once the master holds a trip's pictures,
+*Delete Local Files* removes the originals — only those with a copy of the same
+size in the master, and through a `.trash` folder first. Or move them to an
+archive, such as a NAS, as many photographers do before deleting.
+
+### How a trip's pictures are laid out
+
+What SpeciesViewer needs is one folder per trip, with one folder per day in it:
+
+```
+<trip folder> \ <date>
+```
+
+The trip folder can be anywhere; you choose it when you create the trip. The
+usual place, and what SpeciesViewer suggests, is under Current Pictures, by year:
+
+```
+<Current Pictures> \ <year> \ <trip name> \ <date>
+```
+
+for example `D:\CurrentPictures\2026\2026 Madagascar\2026-10-30`. A trip
+there also opens on your other computers, where Current Pictures may be on
+another disk.
+
+The date may be written your own way: `2026-10-30`, `30_10_2026`, `10-30-2026` …
+When you create a trip, SpeciesViewer reads how your day folders are named, and
+asks when it cannot tell days from months (is `10_11_2026` 10 November or
+11 October?).
+
+When your pictures are not in day folders — one folder for a whole year, say —
+SpeciesViewer copies them into day folders of a new trip folder, and leaves your
+own folders as they are.
+
+Inside a trip you never need to know how things are stored; it keeps its data by
+day, with dates written `yyyy-mm-dd`.
+
 ## How SpeciesViewer is organised
 
 Everything in SpeciesViewer happens inside one of four **scopes**. Almost every
@@ -63,7 +124,7 @@ owns. Learn these four and the menus stop being arbitrary.
 | Scope | Lives in | Owns pictures? | Has a website? | Lifetime |
 |---|---|---|---|---|
 | **Day** | any `YYYY-MM-DD` folder you point at | The originals, in place | No | As long as you want; it is just a folder you registered |
-| **Trip** | `…\trips\<name>db` | Only the published JPGs; the RAWs you cull live in a separate `CurrentPictures` folder | Yes — `/trips/<slug>` | The working area until its pictures are in the master and an album has taken over; then retired |
+| **Trip** | `…\trips\<name>db` | A copy of each published picture (RAW, sidecars, JPG); the pictures you cull live in Current Pictures | Yes — `/trips/<slug>` | The working area until its pictures are in the master and an album has taken over; then retired |
 | **Master** | `…\naturedb` | **Yes — the permanent store** | Yes — `/nature` | Permanent |
 | **Album** | `…\virttrips\<name>` | None — its pages are built from the master | Yes — `/trips/<slug>` | Permanent, cheap |
 
@@ -107,8 +168,8 @@ overview page listing the species you saw.
 ## Trip
 
 A **Trip** is a working repository — a folder like `kretadb` holding metadata,
-per-day review data, blog drafts, and copies of the pictures that make it onto
-the trip website. It is the only scope with the full per-day **pipeline**:
+per-day review data, blog drafts, and a copy of every picture you publish
+(RAW, sidecars and JPG). It is the only scope with the full per-day **pipeline**:
 
 ```
 1. Read & Summarize  →  2. Write Blog  →  3. Publish Day
@@ -134,8 +195,9 @@ the same web address, and the working repository — its job done — is retired
 
 Two roots matter and are easy to confuse:
 
-- The **trip repository** (`…\trips\kretadb`) — metadata, per-day review data and
-  website files: the bookkeeping that drives the culling and builds the trip site.
+- The **trip repository** (`…\trips\kretadb`) — metadata, per-day review data,
+  website files and, once a day is published, a copy of its published pictures:
+  what drives the culling and builds the trip site and its species report.
 - The **picture root** (`D:\CurrentPictures\2026\2026 Crete`) — the actual RAW
   files you are culling, one `YYYY-MM-DD` folder per day. It is not part of the
   repository.

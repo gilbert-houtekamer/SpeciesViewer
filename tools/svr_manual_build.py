@@ -128,6 +128,9 @@ def inline(text: str, link_rewriter=None) -> str:
 
     text = re.sub(r"`([^`]+)`", stash, text)
     text = html.escape(text)
+    # A few plain tags may be written in the text (<small> for the trademark
+    # note); everything else stays escaped, so "<name>" placeholders show.
+    text = re.sub(r"&lt;(/?)(small|br|sup|sub)\s*/?&gt;", r"<\1\2>", text)
 
     def link(m):
         label, href = m.group(1), m.group(2)
