@@ -2,6 +2,36 @@
 
 ## 0.6.4 — not released yet
 
+New since beta 1:
+
+- **Choose before copying.** Read a card as a catalogue: a preview of each
+  picture stays on this computer, nothing is copied. Choose with the card out —
+  colours, names, the AI — then **Copy the keepers**: blue and purple stay on the
+  card and can still come back while it is not formatted. The trip's **On card**
+  column shows what is still on a card. Off unless you tick it in Read Card or
+  Folder; **File ▸ Settings ▸ Cards** sets the preview size and whether blue and
+  purple stay in sight.
+- **Only the trip's days are ticked.** Reading a card or a whole year folder
+  into a trip ticks only the days within the trip's dates; the others are shown
+  in grey and can still be ticked.
+- **Pictures on your disk get the day they were taken.** A folder that is not a
+  camera card is sorted by the date in each picture, not by the file date (which
+  Canon's Digital Photo Professional changes when it saves an edit).
+- **Your own day-folder names.** `30_10_2026`, `10-30-2026` …: Create Trip reads
+  how your day folders are named, asks when days and months could be swapped, and
+  keeps your names.
+- **Where the camera focused, for Canon and Sony.** The Sharpness tab shows the
+  autofocus points of CR2, CR3 and ARW files, like it did for Olympus and Nikon.
+- **Crop in any shape.** A CROP section in the Editor: the camera's shape, free,
+  1:1 … 2:1, your own shapes, and print sizes such as 3840×2160; Make JPG then
+  makes exactly that size. The culling viewer's crop draws on the RAW itself.
+- **On a Mac**, Make JPG lets macOS develop the RAW when the camera's own JPG is
+  small.
+- **The manual says where your pictures live**: the five places a picture passes
+  through, what each holds, and how a trip's folders are laid out.
+
+From beta 1:
+
 - **The AI takes your word for it.** When you set a species on one picture while
   AI… is open, the other pictures of that animal in the same pose get your name
   too, and so do the table and Accept. Where the AI had said something else, the
