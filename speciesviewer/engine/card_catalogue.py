@@ -889,10 +889,26 @@ def day_overview(trip_root) -> dict[str, dict]:
         data = load(trip_root)
     except Exception:
         return {}
+    return _overview(data)
+
+
+def card_day_overview(trip_root, source) -> dict[str, dict]:
+    """day_overview, for the pictures of the card in `source` only — what the
+    Read card window shows per day, so it tells the same story as the trip
+    overview. {} when this card was never catalogued in the trip."""
+    try:
+        data = load(trip_root)
+        card_id = resolve_card(data, card_identity(source))
+    except Exception:
+        return {}
+    return _overview(data, card_id) if card_id else {}
+
+
+def _overview(data: dict, card_id: str | None = None) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for pic in data["pictures"].values():
         day = pic.get("day")
-        if not day:
+        if not day or (card_id is not None and pic.get("card") != card_id):
             continue
         d = out.setdefault(day, {"waiting": 0, "stayed": 0, "done": 0, "cards": []})
         state = pic.get("state", CATALOGUED)

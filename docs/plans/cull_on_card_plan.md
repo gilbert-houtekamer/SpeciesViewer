@@ -153,7 +153,7 @@ Each step is tried on a real card, into a throw-away master, before the next.
    *Built 2026-12-14, awaiting test:* each RAW's XMP is made from the RAW on the card, in the
    trip's day folder, under the name the copy will give the RAW (prefix; ' B' when another
    picture has the name). The catalogue records that name ("target") and the XMP. Never
-   overwrites; an XMP that did not appear is reported. The day table has a "For choosing" column.
+   overwrites; an XMP that did not appear is reported. The day table has an "On card" column (renamed from "For choosing" on 2026-12-15): it, the Copied column and the ticks come from the catalogue, so they match the trip overview.
    *Open for step 4:* a JPG, HEIC or video gets no XMP (a copy does not give it one either) —
    where does its colour and name go while it is on the card?
    *Until step 3:* a day of XMPs without RAWs is new to the rest of the program — try it in a

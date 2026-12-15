@@ -709,3 +709,104 @@ def test_the_cards_settings_page_shows_the_cards_and_saves_its_choices(kept_day,
     dlg._hidden.setChecked(True)
     assert saved == {("cardcatalogue", "preview_size"): "camera",
                      ("cardcatalogue", "stayed"): "hidden"}
+
+
+# ── the Read card window tells the same story as the trip ───────────────────
+
+def test_the_card_day_overview_is_per_card_and_counts_what_stayed(keepers, monkeypatch):
+    source, trip, _, _, labels = keepers
+    labels["T - P2.xmp"] = "Purple"
+    assert cc.card_day_overview(trip, source)["2026-12-14"]["waiting"] == 4
+    cc.copy_keepers(cc.keeper_plan(source))
+    st = cc.card_day_overview(trip, source)["2026-12-14"]
+    assert (st["waiting"], st["stayed"], st["done"]) == (0, 1, 3)
+    monkeypatch.setattr(cc, "card_identity",
+                        lambda s: {"id": "Other 2", "label": "Other", "serial": "2"})
+    assert cc.card_day_overview(trip, source) == {}
+
+
+def _read_window_table(trip, source, dest, rows):
+    """ReadSDCardDialog._fill_choose_column on a stub window with a real table."""
+    from types import SimpleNamespace
+    from PyQt6.QtWidgets import QApplication, QTableWidget, QTableWidgetItem
+    from PyQt6.QtCore import Qt
+    from gui import sdcard_read as sr
+    QApplication.instance() or QApplication([])
+    table = QTableWidget(0, 10)
+    for day, files, copied in rows:
+        r = table.rowCount()
+        table.insertRow(r)
+        item = QTableWidgetItem(day)
+        item.setFlags(Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled)
+        item.setCheckState(Qt.CheckState.Checked)
+        table.setItem(r, sr.DAY_COL, item)
+        table.setItem(r, sr.FILES_COL, QTableWidgetItem(str(files)))
+        table.setItem(r, sr.COPIED_COL, QTableWidgetItem(copied))
+    import logging
+    stub = SimpleNamespace(
+        days_table=table, _catalogue_ok=True,
+        _catalogue_trip=lambda: (trip, "test"),
+        source_field=SimpleNamespace(get_path=lambda: str(source)),
+        dest_field=SimpleNamespace(get_path=lambda: str(dest)),
+        logger=logging.getLogger("test"),
+        _refresh_all_days_checkbox=lambda: None,
+        _on_card_text=sr.ReadSDCardDialog._on_card_text,
+        _on_card_tip=sr.ReadSDCardDialog._on_card_tip)
+    sr.ReadSDCardDialog._fill_choose_column(stub)
+    return stub, table
+
+
+def test_the_read_window_shows_a_day_not_chosen_yet_unticked(keepers):
+    source, trip, pics, _, _ = keepers
+    from gui import sdcard_read as sr
+    from PyQt6.QtCore import Qt
+    stub, t = _read_window_table(trip, source, pics, [("2026-12-14", 4, "")])
+    assert t.item(0, sr.CHOOSE_COL).text() == "📇 4"
+    assert t.item(0, sr.DAY_COL).checkState() == Qt.CheckState.Unchecked
+    assert "Copy the keepers" in stub._chosen_note
+
+
+def test_the_read_window_counts_copied_then_deleted_and_what_stayed(keepers, monkeypatch):
+    source, trip, pics, day, labels = keepers
+    from gui import sdcard_read as sr
+    from PyQt6.QtCore import Qt
+    labels["T - P2.xmp"] = "Purple"
+    cc.copy_keepers(cc.keeper_plan(source))
+    (day / "T - P1.ORF").unlink()                     # deleted after the copy
+    import batch.sv0ReadSDCard as sv0
+    monkeypatch.setattr(sv0, "pictures_on_disk_by_day", lambda d: {"2026-12-14": 2})
+    monkeypatch.setattr(cc, "stayed_shown", lambda: True)
+    _, t = _read_window_table(trip, source, pics, [("2026-12-14", 4, "2 of 4")])
+    assert t.item(0, sr.COPIED_COL).text() == "3 ✓"
+    assert "1 of them were deleted since" in t.item(0, sr.COPIED_COL).toolTip()
+    assert t.item(0, sr.CHOOSE_COL).text() == "✅ 1 left on the card"
+    assert t.item(0, sr.DAY_COL).checkState() == Qt.CheckState.Unchecked
+
+
+def test_the_read_window_hides_what_stayed_when_out_of_sight(keepers, monkeypatch):
+    source, trip, pics, _, labels = keepers
+    from gui import sdcard_read as sr
+    labels["T - P2.xmp"] = "Purple"
+    cc.copy_keepers(cc.keeper_plan(source))
+    monkeypatch.setattr(cc, "stayed_shown", lambda: False)
+    stub, t = _read_window_table(trip, source, pics, [("2026-12-14", 4, "")])
+    assert t.item(0, sr.CHOOSE_COL).text() == "✅"
+    assert stub._chosen_note == ""
+
+
+def test_the_read_window_leaves_a_day_read_the_usual_way_alone(keepers):
+    source, trip, pics, _, _ = keepers
+    from gui import sdcard_read as sr
+    from PyQt6.QtCore import Qt
+    _, t = _read_window_table(trip, source, pics, [("2026-12-15", 7, "")])
+    assert t.item(0, sr.CHOOSE_COL).text() == ""
+    assert t.item(0, sr.DAY_COL).checkState() == Qt.CheckState.Checked
+
+
+def test_a_card_with_new_pictures_on_a_chosen_day_stays_ticked(keepers):
+    source, trip, pics, _, _ = keepers
+    from gui import sdcard_read as sr
+    from PyQt6.QtCore import Qt
+    _, t = _read_window_table(trip, source, pics, [("2026-12-14", 6, "")])
+    assert t.item(0, sr.CHOOSE_COL).text() == "📇 4"
+    assert t.item(0, sr.DAY_COL).checkState() == Qt.CheckState.Checked

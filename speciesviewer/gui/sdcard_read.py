@@ -671,10 +671,11 @@ class ReadSDCardDialog(QDialog):
         self.days_table = QTableWidget(0, 10)
         self.days_table.setHorizontalHeaderLabels(
             ["Day", "Files", "Copied", "Deleted", "Kept", "To copy",
-             "Metadata on this source", "Tracklog", "AI", "For choosing"])
+             "Metadata on this source", "Tracklog", "AI", "On card"])
         self.days_table.horizontalHeaderItem(CHOOSE_COL).setToolTip(
-            "Pictures of this card kept for choosing: a preview on this computer, "
-            "the XMP in the trip, the RAW still on the card")
+            "Days you chose on before copying: 📇 pictures not chosen yet, still "
+            "only on the card; ✅ the keepers were copied. The same as the On card "
+            "column of the trip. Double-click to copy the keepers")
         self.days_table.setColumnHidden(CHOOSE_COL, True)   # shown once a card is kept
         self.days_table.horizontalHeaderItem(AI_COL).setToolTip(
             "The AI looking at each day while the card copies the next one — "
@@ -713,6 +714,7 @@ class ReadSDCardDialog(QDialog):
         _hdr.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         _hdr.setStretchLastSection(True)
         self.days_table.itemChanged.connect(self._on_day_item_changed)
+        self.days_table.cellDoubleClicked.connect(self._on_day_double_clicked)
         # Vertical Expanding + the stretch below: a taller dialog becomes more
         # visible days rather than empty space under the block. How far it may
         # grow is bounded in _size_days_table (never past the rows it has).
@@ -1545,9 +1547,10 @@ class ReadSDCardDialog(QDialog):
             if rest:
                 note += (f"  ⚠ Not recognised as pictures, so NOT copied: "
                          f"{describe_ignored(rest)}.")
+        chosen = getattr(self, "_chosen_note", "")
         self.status_label.setText(
             f"Found {total} picture(s) across {len(days)} day(s). "
-            f"Tick the days to copy, then Read.{note}")
+            f"Tick the days to copy, then Read.{'  ' + chosen if chosen else ''}{note}")
 
     def _populate_days(self, days):
         """Fill the day table with one checkable row per (date, count), all ticked."""
@@ -2313,31 +2316,101 @@ class ReadSDCardDialog(QDialog):
             self._finish_read(geocode_follows)
 
     def _fill_choose_column(self):
-        """The "For choosing" column: per day, how many pictures of THIS card the
-        trip keeps for choosing. Hidden when none."""
-        counts = {}
+        """The "On card" column, and the Copied column and the ticks of the days
+        this card was chosen on before copying: from the card catalogue, the
+        same story the trip overview tells. A picture copied and deleted since
+        counts as copied; a blue or purple one left on the card is decided, not
+        "for choosing". Days the catalogue covers whole are not ticked — a Read
+        would have nothing to do there; their keepers go through Copy the
+        keepers…. Days read the usual way keep what _populate_days showed."""
+        status = {}
         if self._catalogue_ok:
             trip_root, _ = self._catalogue_trip()
             src = self.source_field.get_path()
             if trip_root and src:
                 from engine import card_catalogue as cc
-                counts = cc.day_counts(trip_root, src)
-        shown = False
+                status = cc.card_day_overview(trip_root, src)
+        from engine.card_catalogue import stayed_shown
+        show_stayed = stayed_shown()
+        on_disk_by_day = {}
+        if status:
+            from batch.sv0ReadSDCard import pictures_on_disk_by_day
+            try:
+                on_disk_by_day = pictures_on_disk_by_day(self.dest_field.get_path())
+            except Exception as e:
+                self.logger.debug(f"Read SD-cards: no on-disk counts: {e}")
+        right = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        shown = copied_shown = False
+        chosen_days = []
+        self.days_table.blockSignals(True)
         for r in range(self.days_table.rowCount()):
             day = self.days_table.item(r, DAY_COL).text()
             try:
                 files = int(self.days_table.item(r, FILES_COL).text())
             except (AttributeError, ValueError):
                 files = 0
-            have = counts.get(day, 0)
-            text = "" if not have else (f"{have} ✓" if have >= files
-                                       else f"{have} of {files}")
-            shown = shown or bool(have)
-            item = QTableWidgetItem(text)
+            st = status.get(day)
+            item = QTableWidgetItem(self._on_card_text(st, show_stayed) if st else "")
             item.setFlags(Qt.ItemFlag.ItemIsEnabled)
-            item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            item.setTextAlignment(right)
+            if st:
+                item.setToolTip(self._on_card_tip(st, show_stayed))
             self.days_table.setItem(r, CHOOSE_COL, item)
+            if not st:
+                continue
+            shown = True
+            known = st["waiting"] + st["stayed"] + st["done"]
+            covered = known >= files
+            if st["done"]:
+                copied_shown = True
+                on_disk = on_disk_by_day.get(day, 0)
+                text = (f"{st['done']} ✓" if covered and not st["waiting"]
+                        else str(st["done"]))
+                tip = f"{st['done']} picture(s) of this day were copied from the card"
+                if on_disk < st["done"]:
+                    tip += f"; {st['done'] - on_disk} of them were deleted since"
+                if st["stayed"]:
+                    tip += (f"; {st['stayed']} blue or purple stayed on the card"
+                            if show_stayed else "")
+                c = QTableWidgetItem(text)
+                c.setFlags(Qt.ItemFlag.ItemIsEnabled)
+                c.setTextAlignment(right)
+                c.setToolTip(tip + ".")
+                self.days_table.setItem(r, COPIED_COL, c)
+            if covered:
+                self.days_table.item(r, DAY_COL).setCheckState(Qt.CheckState.Unchecked)
+                if st["waiting"] or (show_stayed and st["stayed"]):
+                    chosen_days.append(day)
+        self.days_table.blockSignals(False)
         self.days_table.setColumnHidden(CHOOSE_COL, not shown)
+        if copied_shown:
+            self.days_table.setColumnHidden(COPIED_COL, False)
+        self._refresh_all_days_checkbox()
+        self._chosen_note = (
+            f"{len(chosen_days)} day(s) chosen before copying are not ticked — "
+            f"use Copy the keepers… for them." if chosen_days else "")
+
+    @staticmethod
+    def _on_card_text(st, show_stayed) -> str:
+        """📇 729 (not chosen yet); ✅ 295 left on the card; ✅ (all copied)."""
+        if st["waiting"]:
+            return f"📇 {st['waiting']}"
+        if st["stayed"] and show_stayed:
+            return f"✅ {st['stayed']} left on the card"
+        return "✅"
+
+    @staticmethod
+    def _on_card_tip(st, show_stayed) -> str:
+        if st["waiting"]:
+            return (f"{st['waiting']} picture(s) of this day are still on the card, "
+                    f"not chosen yet. Choose them in the day's pictures, then "
+                    f"double-click to copy the keepers.")
+        if st["stayed"] and show_stayed:
+            return (f"The keepers of this day were copied. {st['stayed']} blue or "
+                    f"purple picture(s) stayed on the card: give one another colour "
+                    f"in the day's pictures and copy the keepers again to bring it "
+                    f"in, as long as the card is not formatted.")
+        return "The keepers of this day were copied from the card."
 
     def _chosen_days_in(self, source, include_dates) -> bool:
         """A plain Read of days chosen before copying would copy their purple
@@ -2360,21 +2433,27 @@ class ReadSDCardDialog(QDialog):
             f"the others.")
         return True
 
-    def _on_copy_keepers(self):
+    def _on_day_double_clicked(self, row, col):
+        """A double-click on a day's On card cell: Copy the keepers for it."""
+        item = self.days_table.item(row, CHOOSE_COL)
+        if col != CHOOSE_COL or item is None or not item.text():
+            return
+        self._on_copy_keepers(days={self.days_table.item(row, DAY_COL).text()})
+
+    def _on_copy_keepers(self, checked=False, days=None):
         """Open Copy the keepers (gui.keepers_window) with this card's days
-        ticked — or the ticked days, after a scan of this source."""
+        ticked — or only `days` (a double-click on a day's On card cell). The
+        ticks of the day table are not used: chosen days are never ticked."""
         from engine import card_catalogue as cc
         from gui.keepers_window import open_keepers
         trip_root, _ = self._catalogue_trip()
         if not trip_root:
             return
-        card = days = None
+        card = None
         source = self.source_field.get_path()
         try:
             if source and os.path.isdir(source):
                 card = cc.resolve_card(cc.load(trip_root), cc.card_identity(source))
-                if self._scanned_source == os.path.normpath(source):
-                    days = self._selected_days() or None
         except Exception as e:
             self.logger.debug(f"Copy the keepers: no card from {source}: {e}")
         if open_keepers(self, days=days, card=card):

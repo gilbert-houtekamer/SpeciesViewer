@@ -312,8 +312,13 @@ for the ticked days:
   tracklog geotags the XMPs and place names are added — the same as after a
   copy. **View pictures** opens them.
 
-The *For choosing* column in the day table shows how many pictures of a day are
-kept for choosing from this card.
+The *On card* column in the day table shows the same as the trip's On card
+column, for this card: **📇 729** — pictures not chosen yet, still only on the
+card; **✅ 295 left on the card** — the keepers were copied and that many blue or
+purple pictures stayed (just ✅ when you put those out of sight in Settings ▸
+Cards). *Copied* counts what was copied from the card, also pictures you deleted
+since. Days you chose on are not ticked — a Read would copy their blue and purple
+pictures too; double-click their On card cell to copy the keepers instead.
 
 Choose in the day's [culling grid](10-viewers.md#the-culling-grid) as usual: the
 pictures still on the card have an **ON CARD** badge. **Blue** is your own "not
