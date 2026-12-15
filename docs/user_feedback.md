@@ -19,6 +19,20 @@ folders with day folders named `2016_03_17` (underscores).
 He managed to create a trip from recent pictures. Our reply went out; his
 answer to our questions has not come back yet.
 
+**2026-12-14 (WhatsApp) — a correction that changes item 4.** He does not
+work from SD cards but from **SSDs**: he downloads from the camera to his
+fastest SSD and does the first selection there, in Canon's **Digital Photo
+Professional** (much faster than Lightroom or Photoshop); after that maybe
+Lightroom or Photoshop on what is left.
+
+**His set-up, as far as we know (2026-12-15):** close to ours. The SSD holds
+the trip being worked on, not his trips over the years. His own "database"
+holds **JPGs** ("I tried to read my own database, but those are all JPEGs");
+the RAWs from before 2026 are on his **NAS** — his archive keeps the chosen
+JPGs and puts the RAWs away. So what he asked for was never culling on the
+card: it is a workflow where the RAWs need not all sit on the expensive SSD,
+and a master that can be smaller than ours.
+
 ### Samples received
 
 Five files in `D:\code\camerafiles\Canon`, one per body:
@@ -133,9 +147,25 @@ and eye modes.
    keepers** ("aggressively purple, then copy the best"). Plan for review:
    `docs/plans/cull_on_card_plan.md`. To be tried on a full card into a
    throw-away master.
+   2026-12-14/15: **built** as "Choose before copying" (commits 35a2557 …
+   7e4c12a). **But it was not his request** (see the correction above): he
+   works from an SSD, not a card. The feature stays, for people who do
+   shoot to cards. For Paul: OPEN — to understand his set-up first (SSD =
+   current trip, database = JPGs, RAWs on the NAS).
 
-5. **Works without DxO PhotoLab** — **ASKED**
+5. **Works without DxO PhotoLab** — **ANSWERED 2026-12-14**
    He does not use PhotoLab. We asked what he uses to make his JPGs today.
+   Answer: **Canon Digital Photo Professional** (DPP), also for his first
+   selection. DPP writes its edits *into* the CR2 (the mtime issue of item 1)
+   and can make good JPGs itself. Still to find out: whether DPP's JPGs can
+   take the place PhotoLab's `_DxO.jpg` has in SV.
+   2026-12-15: tested DPP 4.22 ourselves (with his R7 serial — to tell him).
+   DPP writes its recipe INSIDE the CR3 (+32 bytes); his sample already held
+   his own crop. ExifTool reads the crop (CanonDR4 CropX/Y/Width/Height). The
+   JPG lands next to the RAW with the RAW's name — SV takes it as the picture
+   shown, like a PhotoLab render. DPP opens on the file it is given, but does
+   not take a second one while open. Backlog ch.3 "Work with the camera
+   maker's free program". To talk with Paul about his expectations.
    SV's own Create JPG is basic (no sharpening or noise reduction). Every
    path that assumes PhotoLab should have a clear non-PhotoLab route.
 
@@ -163,6 +193,10 @@ and eye modes.
    (answer above: long/short *side* of the picture).
 
 ## Ralph — Sony samples (December 2026)
+
+**2026-12-14 (WhatsApp):** works on a **Mac** with **DxO PhotoLab 9**, his
+only photo program — the same set-up the app is built around, so the
+reference profile for the Mac port.
 
 ### Samples received
 

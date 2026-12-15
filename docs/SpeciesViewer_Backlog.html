@@ -307,6 +307,24 @@ reads <em>No current work planned</em>.</p>
     &mdash; finding a species by any part of a Dutch, English or scientific name shipped on 28 Oct (see
     Capabilities ch.3, &ldquo;One species picker&rdquo;). Still missing from the Biota Browser&rsquo;s way of
     finding: the number of photos next to each match.</li>
+  <li><span class="tag-new">NEW</span> <strong>Work with the camera maker&rsquo;s free program (Canon DPP, Nikon NX Studio, OM Workspace)</strong>
+    &mdash; for users without PhotoLab (Paul: Canon DPP). Tested 15 Dec with <code>tools/svr_raw_tool_probe.py</code>:
+    <ul>
+      <li><strong>Canon DPP 4.22</strong> writes its recipe <em>inside</em> the CR2/CR3 (+32 bytes, the picture data
+        untouched); the crop is readable with ExifTool (CanonDR4 CropX/Y/Width/Height, AngleAdj). The camera&rsquo;s
+        embedded preview is not updated.</li>
+      <li><strong>Nikon NX Studio 1.11</strong> leaves the NEF and our XMP alone and writes
+        <code>NKSC_PARAM\&lt;name&gt;.NEF.nksc</code> &mdash; readable XML, crop as <code>cropStart</code>/<code>cropEnd</code>
+        in pixels (matched the JPG exactly). Keeps its own rating and colour there.</li>
+      <li><strong>OM Workspace 2.2</strong> leaves every file alone; edits sit in its own catalogue in the user profile,
+        keyed by full path &mdash; not readable, lost when the file moves. Only the saved JPG counts.</li>
+      <li>All three save the JPG next to the RAW with the RAW&rsquo;s name; SV already takes it as the picture shown.</li>
+    </ul>
+    To do: (1) show a DPP / NX Studio crop like a PhotoLab or Lightroom crop (read only &mdash; SV never writes into a
+    RAW); (2) carry <code>NKSC_PARAM</code> along when a day is copied or moved to the master; (3) name the
+    &ldquo;Open in PhotoLab&rdquo; button after the program that will open (Windows: the file&rsquo;s default program;
+    DPP does not take a second picture while it is open); (4) the camera-data lookups in <code>projectlib</code>
+    know only ORF/NEF/NRW/HEIC &mdash; CR2/CR3/ARW should come from the RAW table. First talk with Paul about what he expects.</li>
 </ul>
 <h3>Done</h3>
 <ul>
