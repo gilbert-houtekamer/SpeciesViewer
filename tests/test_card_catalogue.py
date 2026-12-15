@@ -731,7 +731,8 @@ def _read_window_table(trip, source, dest, rows):
     from PyQt6.QtWidgets import QApplication, QTableWidget, QTableWidgetItem
     from PyQt6.QtCore import Qt
     from gui import sdcard_read as sr
-    QApplication.instance() or QApplication([])
+    global _READ_APP
+    _READ_APP = QApplication.instance() or QApplication([])   # kept alive
     table = QTableWidget(0, 10)
     for day, files, copied in rows:
         r = table.rowCount()

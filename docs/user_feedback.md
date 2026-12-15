@@ -121,7 +121,10 @@ and eye modes.
      JPGs; the others hold only CR2s. This ties to bug 1.
    With the date fix the days are now the real shooting days. Still to decide:
    - The copy should honour the trip's start and end date, or at least
-     preselect only the days inside the range.
+     preselect only the days inside the range — **BUILT 2026-12-15, awaiting
+     your test**: Read Card or Folder ticks only the days within the trip's
+     dates; the others are grey and can still be ticked. When no day lies
+     within the dates, nothing is unticked and a line says to check them.
    - Recognise his own day-folder naming — **DONE 2026-12-13, tested,
      committed 34da23a**. Decided with the user: any format, made
      explicit (DD-MM-YYYY is only ambiguous when guessed). Create Trip

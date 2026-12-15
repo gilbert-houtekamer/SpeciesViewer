@@ -268,6 +268,11 @@ also shows **To copy** and **Metadata on this source**.
 Tick the days to copy, then **Read**. Alongside the pictures it carries the
 sidecars it finds (`.xmp`, `.dop`).
 
+Only the days within the trip's dates start ticked. A card, or a folder with a
+whole year of pictures, often holds more than this trip: the other days are
+listed in grey, and you can still tick them. When none of the days lies within
+the trip's dates, all stay ticked and a line asks you to check the trip's dates.
+
 What it tells you on the way:
 
 - **The camera's clock in another time zone.** When the pictures and the day's

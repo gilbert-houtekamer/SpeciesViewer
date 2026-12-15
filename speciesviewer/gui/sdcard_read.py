@@ -1547,10 +1547,11 @@ class ReadSDCardDialog(QDialog):
             if rest:
                 note += (f"  ⚠ Not recognised as pictures, so NOT copied: "
                          f"{describe_ignored(rest)}.")
-        chosen = getattr(self, "_chosen_note", "")
+        extra = "".join(f"  {n}" for n in (getattr(self, "_range_note", ""),
+                                            getattr(self, "_chosen_note", "")) if n)
         self.status_label.setText(
             f"Found {total} picture(s) across {len(days)} day(s). "
-            f"Tick the days to copy, then Read.{'  ' + chosen if chosen else ''}{note}")
+            f"Tick the days to copy, then Read.{extra}{note}")
 
     def _populate_days(self, days):
         """Fill the day table with one checkable row per (date, count), all ticked."""
@@ -1621,6 +1622,7 @@ class ReadSDCardDialog(QDialog):
             if self.trip_mode:
                 self._set_preview_cells(r, date_str, day_item)
         self.days_table.setColumnHidden(COPIED_COL, not on_disk)
+        self._range_note = self._untick_outside_trip()
         self._show_cull_columns()
         self.days_table.blockSignals(False)
         self.days_container.setVisible(bool(days))
@@ -1628,6 +1630,56 @@ class ReadSDCardDialog(QDialog):
         self._refresh_all_days_checkbox()
         self._size_days_table()
         self._fit_to_content()
+
+    def _trip_range(self):
+        """(first day, last day) of the trip the pictures go into, as
+        YYYY-MM-DD, or None: not copying into a trip, or no dates in trip.ini."""
+        if self.days_mode or self.unfiled_mode:
+            return None
+        trip_root = _config.get("trip", "tripbiotadatabase", fallback="").strip()
+        if not trip_root:
+            return None
+        from utils.trip_config import read_trip_ini
+        try:
+            info = read_trip_ini(trip_root) or {}
+        except Exception as e:
+            self.logger.debug(f"Read SD-cards: no trip dates from {trip_root}: {e}")
+            return None
+        start = (info.get("fromdate") or "").strip()[:10]
+        end = (info.get("todate") or "").strip()[:10]
+        from utils.day_folders import is_day
+        if not (is_day(start) and is_day(end)) or end < start:
+            return None
+        return start, end
+
+    def _untick_outside_trip(self) -> str:
+        """Days outside the trip's dates are shown but not ticked — a card or a
+        year folder holds more than this trip. They stay tickable by hand.
+        When NO day lies within the dates, nothing is unticked (the dates are
+        more likely wrong than every picture): the note says so instead."""
+        rng = self._trip_range()
+        rows = self.days_table.rowCount()
+        if not rng or not rows:
+            return ""
+        start, end = rng
+        days = [(r, self.days_table.item(r, DAY_COL)) for r in range(rows)]
+        outside = [(r, it) for r, it in days if not (start <= it.text() <= end)]
+        if not outside:
+            return ""
+        from datetime import date
+        a, b = date.fromisoformat(start), date.fromisoformat(end)
+        span = f"{a.day} {a:%B %Y} – {b.day} {b:%B %Y}"   # 17 March 2016 – 30 March 2016
+        if len(outside) == rows:
+            return (f"⚠ None of these days lie within the trip's dates ({span}); "
+                    f"all are left ticked — check the dates of the trip.")
+        from PyQt6.QtGui import QPalette
+        grey = self.palette().color(QPalette.ColorRole.PlaceholderText)
+        for _, it in outside:
+            it.setCheckState(Qt.CheckState.Unchecked)
+            it.setForeground(grey)
+            it.setToolTip(f"Outside the trip's dates ({span}) — tick it to copy it all the same")
+        return (f"{len(outside)} day(s) outside the trip's dates ({span}) are "
+                f"not ticked.")
 
     def _fit_to_content(self):
         """Grow the dialog to fit whatever is currently visible, but stop at a
