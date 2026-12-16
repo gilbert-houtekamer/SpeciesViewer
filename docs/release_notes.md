@@ -1,5 +1,27 @@
 # What's new in SpeciesViewer
 
+## For testers: start here
+
+Thank you for trying a test version. A test version can still contain
+mistakes, so try it on **copies** of your pictures, never on the only copy.
+
+1. **Start in a new, empty master.** **Master ▸ Masters ▸ New Master…** gives
+   you a collection to play with, which you can remove afterwards. Your own
+   pictures and folders are only read until you say otherwise.
+2. **Read how SpeciesViewer sees your pictures.** It thinks in days, trips,
+   one master and albums, and that differs from Lightroom or a camera maker's
+   program. Spend five minutes on **Where your pictures live** in the Concepts
+   chapter of the manual (**Help ▸ Reference Manual**, or `F1`).
+3. **Follow the Quick Start** (**Help ▸ Quick Start**). It goes from a card or
+   a folder you already have to a trip with species names. **Help ▸ Setup
+   Checklist…** shows what is still to set up.
+4. **Tell us what you expected and what happened**, with a screenshot. Where
+   you got stuck is the most useful thing you can report. For a hang or an
+   error, also send the log: tick **Enable debug functionality** in **File ▸
+   Settings ▸ Global**, do it again, and send
+   `%LOCALAPPDATA%\SpeciesViewer\logs\speciesviewer.log`
+   (on a Mac: `~/Library/Application Support/SpeciesViewer/logs/speciesviewer.log`).
+
 ## 0.6.4 — not released yet
 
 New since beta 1:
