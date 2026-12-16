@@ -74,3 +74,72 @@ def test_a_long_ai_line_keeps_its_row_one_line(monkeypatch):
         assert dlg.days_table.rowHeight(0) == normal
     finally:
         dlg.close()
+
+
+def test_the_sideways_scroll_bar_does_not_cover_the_only_day(monkeypatch):
+    """2026-12-16, on a Mac: a card with one day. The AI column came, the columns
+    no longer fitted, and the scroll bar lay over the one row there was."""
+    dlg = _window(1, monkeypatch)
+    try:
+        table = dlg.days_table
+        table.setColumnHidden(sr.CHOOSE_COL, False)     # "On card": chosen before copying
+        for text in ("✓ 263 of 388 with an animal " * 12, "✓"):
+            table.setColumnHidden(sr.AI_COL, False)
+            dlg._on_ai_state("2016-07-01", text)
+            for _ in range(5):
+                _APP.processEvents()
+            assert (table.horizontalScrollBar().maximum() > 0) == (len(text) > 5)
+            assert table.viewport().height() >= table.rowHeight(0)
+            assert table.viewport().height() < 2 * table.rowHeight(0)   # no empty band
+            area = dlg._tab_card.parentWidget().parentWidget()
+            assert area.verticalScrollBar().maximum() == 0              # the window grew along
+    finally:
+        dlg.close()
+
+
+def _settle():
+    for _ in range(8):
+        _APP.processEvents()
+
+
+def test_after_a_scan_everything_shows_without_scrolling(monkeypatch):
+    """2026-12-16: a clock warning and a three-line status. The window was sized
+    before the status was written, and the warning's last line was cut off."""
+    from types import SimpleNamespace
+    dlg = _window(1, monkeypatch)
+    try:
+        dlg.resize(700, 320)
+        _settle()
+        monkeypatch.setattr(dlg, "_trip_range", lambda: ("2017-07-17", "2017-07-24"))
+
+        def clock(_days):
+            dlg.clock_note.setText("<b>The camera's clock is set to another time zone.</b><br>"
+                                   + "Positions are unaffected, the local time is off. " * 14)
+            dlg.clock_note.setVisible(True)
+        monkeypatch.setattr(dlg, "_check_camera_clock", clock)
+        dlg._scan_thread = SimpleNamespace(quit=lambda: None, wait=lambda: None,
+                                           isRunning=lambda: False)
+        dlg._scan_worker = SimpleNamespace(stopped=False, preview={}, by_day={})
+        area = dlg._tab_card.parentWidget().parentWidget()
+        note = dlg.clock_note
+
+        def check(when):
+            _settle()
+            assert area.verticalScrollBar().maximum() == 0, when
+            assert note.height() >= note.heightForWidth(note.width()), when
+
+        dlg.on_scan_finished([("2016-06-27", 388)], 388, {}, "")
+        check("after the scan")
+        dlg._set_progress("Copying 1/388")
+        check("while copying")
+        dlg._show_ai_line("The AI looks at the pictures as soon as they are copied " * 3)
+        check("while the AI runs")
+        big = dlg.height() + 60
+        dlg.resize(dlg.width() - 60, big)                # yours: narrower and taller
+        check("after resizing by hand")
+        dlg._set_progress("")
+        dlg._set_progress("Copying 2/388")
+        _settle()
+        assert dlg.height() == big                       # never made smaller while it runs
+    finally:
+        dlg.close()

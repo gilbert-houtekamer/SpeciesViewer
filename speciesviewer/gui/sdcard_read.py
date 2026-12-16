@@ -13,9 +13,9 @@ Moved out of gui/trip_process.py (backlog 5.1); behaviour unchanged.
 """
 from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QCheckBox,
     QTabWidget, QWidget, QSizePolicy, QTableWidget, QTableWidgetItem, QHeaderView,
-    QAbstractItemView, QMessageBox, QFrame, QApplication, QScrollArea)
+    QAbstractItemView, QMessageBox, QFrame, QApplication, QScrollArea, QStyle)
 from PyQt6.QtGui import QGuiApplication
-from PyQt6.QtCore import Qt, QThread, QObject, pyqtSignal
+from PyQt6.QtCore import Qt, QThread, QObject, QTimer, pyqtSignal
 import logging
 import re
 import os, time
@@ -319,6 +319,17 @@ _PL_RAW_EXTS = DXO_RAW  # canonical table — see utils/raw_extensions.py
 # and the old magic numbers were spread across six methods.
 (DAY_COL, FILES_COL, COPIED_COL, DELETED_COL, KEPT_COL, TO_COPY_COL, META_COL,
  TRACK_COL, AI_COL, CHOOSE_COL) = range(10)
+
+
+class _DayBlock(QFrame):
+    """The frame around the day table; says when its width changed (the clock
+    warning in it then wraps into another height)."""
+    width_changed = pyqtSignal()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.width_changed.emit()
 
 
 class ReadSDCardDialog(QDialog):
@@ -718,7 +729,8 @@ class ReadSDCardDialog(QDialog):
         # file count so you can untick days you don't want before copying. Its own
         # framed block; hidden until you scan (if you never scan, Read copies every
         # day as before). Greyed after a completed run to show it's done. ───────
-        self.days_container = QFrame()
+        self.days_container = _DayBlock()
+        self.days_container.width_changed.connect(self._cap_days_container)
         self.days_container.setFrameShape(QFrame.Shape.StyledPanel)
         days_layout = QVBoxLayout(self.days_container)
         days_layout.setContentsMargins(12, 10, 12, 10)
@@ -786,6 +798,9 @@ class ReadSDCardDialog(QDialog):
         # Every cell is one line. With wrapping on, a long AI line in a still
         # narrow column made its row several lines tall, and it stayed tall.
         self.days_table.setWordWrap(False)
+        self._days_bar_shown = False
+        self.days_table.horizontalScrollBar().rangeChanged.connect(
+            lambda _lo, _hi: QTimer.singleShot(0, self._on_days_bar))
         days_layout.addWidget(self.days_table, 1)
         # Camera-clock check, filled by _check_camera_clock after a scan. Hidden
         # unless there is something to say — a note that is always there stops
@@ -1450,8 +1465,11 @@ class ReadSDCardDialog(QDialog):
 
     def _set_progress(self, text):
         """Live progress in the green block (shown only while something runs)."""
+        appears = bool(text) and self.progress_label.isHidden()
         self.progress_label.setText(text)
         self.progress_label.setVisible(bool(text))
+        if appears:
+            self._fit_to_content(grow_only=True)
 
     def _log_phase(self, text):
         """Announce a long phase in the LOG as well as on the dialog.
@@ -1564,7 +1582,6 @@ class ReadSDCardDialog(QDialog):
         self._fill_choose_column()
         self._check_camera_clock(days)
         self._cap_days_container()      # the clock warning may have come or gone
-        self._fit_to_content()
         # The unfiled inbox is per YEAR, and until the card is scanned we only know
         # today's year — a card shot last December would otherwise land in the wrong
         # one. Now that the dates are known, re-point at the year they are in.
@@ -1590,6 +1607,7 @@ class ReadSDCardDialog(QDialog):
         self.status_label.setText(
             f"Found {total} picture(s) across {len(days)} day(s). "
             f"Tick the days to copy, then Read.{extra}{note}")
+        self._fit_to_content()          # last: the status can be several lines
 
     def _populate_days(self, days):
         """Fill the day table with one checkable row per (date, count), all ticked."""
@@ -1719,7 +1737,7 @@ class ReadSDCardDialog(QDialog):
         return (f"{len(outside)} day(s) outside the trip's dates ({span}) are "
                 f"not ticked.")
 
-    def _fit_to_content(self):
+    def _fit_to_content(self, grow_only=False):
         """Grow the dialog to fit whatever is currently visible, but stop at a
         comfortable ceiling — each tab's own scroll area (see __init__)
         absorbs whatever doesn't fit, rather than the window growing without
@@ -1737,7 +1755,10 @@ class ReadSDCardDialog(QDialog):
         sizeHint() does not simply track its content (Qt caps it internally),
         so the dialog's height is built by hand instead — the active tab's
         own content widget's real sizeHint() (unaffected by the scroll area
-        wrapping it), the tab bar, and the button row below it."""
+        wrapping it), the tab bar, and the button row below it.
+
+        grow_only: never lower than it is now — while a read runs, so a window
+        you made taller stays that way."""
         active = self._tab_card if self.tabs.currentIndex() == 1 else self._tab_input
         active.layout().activate()
         content_h = active.sizeHint().height()
@@ -1754,6 +1775,7 @@ class ReadSDCardDialog(QDialog):
             if active.hasHeightForWidth():
                 content_h = max(content_h, active.heightForWidth(viewport.width()))
         want_h = max(content_h + chrome_h, self.minimumSizeHint().height())
+        floor_h = self.height() if grow_only else 0
 
         screen = self.screen() or QGuiApplication.primaryScreen()
         if screen is not None:
@@ -1763,6 +1785,7 @@ class ReadSDCardDialog(QDialog):
             # it. 80% leaves room to see it's a dialog, not the whole app.
             cap = int(screen.availableGeometry().height() * 0.8)
             want_h = min(want_h, max(cap, chrome_h + 150))
+        want_h = max(want_h, floor_h)
         want_w = max(self.width(), self.minimumSizeHint().width())
         # Width: the day table's columns, all of them readable. minimumSizeHint
         # does not include them (a table is happy to scroll sideways), so the
@@ -1968,12 +1991,38 @@ class ReadSDCardDialog(QDialog):
         self.days_table.resizeRowsToContents()
         header = self.days_table.horizontalHeader()
         header_h = max(header.height(), header.sizeHint().height())
-        chrome = 2 * self.days_table.frameWidth() + 2
+        chrome = 2 * self.days_table.frameWidth() + 2 + self._days_bar_height()
         heights = [self.days_table.rowHeight(i) for i in range(rows)]
         floor_rows = min(rows, 8)
         self.days_table.setMinimumHeight(header_h + sum(heights[:floor_rows]) + chrome)
         self.days_table.setMaximumHeight(header_h + sum(heights) + chrome)
         self._cap_days_container()
+
+    def _days_bar_height(self) -> int:
+        """What the table's sideways scroll bar takes from its rows now; 0 when
+        every column fits, or when the bar floats over the rows (a Mac setting)."""
+        bar = self.days_table.horizontalScrollBar()
+        if bar.maximum() <= 0 or bar.style().styleHint(
+                QStyle.StyleHint.SH_ScrollBar_Transient, None, bar):
+            return 0
+        return bar.sizeHint().height()
+
+    def _on_days_bar(self):
+        """The sideways scroll bar came or went (the AI column appears, its text
+        gets longer): give the table its height, or the bar covers a row — on a
+        card with one day, the only one. The window grows along when the tab
+        would otherwise have to scroll for it."""
+        height = self._days_bar_height()
+        if bool(height) == self._days_bar_shown:
+            return
+        self._days_bar_shown = bool(height)
+        self._size_days_table()
+        viewport = self._tab_card.parentWidget()
+        if height and self.isVisible() and self.tabs.currentIndex() == 1 and viewport:
+            self._tab_card.layout().activate()
+            short = self._tab_card.minimumSizeHint().height() - viewport.height()
+            if short > 0:
+                self._resize_within_screen(self.width(), self.height() + min(short, height))
 
     def _cap_days_container(self):
         """The day block's ceiling: its title, the All-days box, the table at
@@ -2001,11 +2050,6 @@ class ReadSDCardDialog(QDialog):
         cap = (sum(parts) + lay.spacing() * max(len(parts) - 1, 0)
                + m.top() + m.bottom() + 2 * box.frameWidth())
         box.setMaximumHeight(cap)
-
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        if getattr(self, "clock_note", None) is not None and self.clock_note.isVisible():
-            self._cap_days_container()
 
     def _on_all_days_clicked(self):
         """Master checkbox: tick all days unless they're all ticked (then clear)."""
@@ -2600,11 +2644,16 @@ class ReadSDCardDialog(QDialog):
         self._ai.overall.connect(self._on_ai_overall)
         self._ai.all_done.connect(self._on_ai_done)
         self.days_table.setColumnHidden(AI_COL, False)
-        self.ai_status_label.setText("⏳ The AI looks at the pictures as soon as they are copied "
-                                     "(a long day in parts of about 250)…")
-        self.ai_status_label.setVisible(True)
+        self._show_ai_line("⏳ The AI looks at the pictures as soon as they are copied "
+                           "(a long day in parts of about 250)…")
         self._ai.start()
         self._ai.setPriority(QThread.Priority.LowPriority)   # the copy comes first
+
+    def _show_ai_line(self, text: str):
+        """The AI's own line under the status; the window makes room for it."""
+        self.ai_status_label.setText(text)
+        self.ai_status_label.setVisible(True)
+        self._fit_to_content(grow_only=True)
 
     def _expected_per_day(self) -> dict:
         """Ticked day → the pictures it will bring (as _selected_file_count
