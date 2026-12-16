@@ -2040,12 +2040,13 @@ class LargeImageView(QDialog):
         self._show_location(key)   # a grid-side Edit location / Paste GPS changed the XMP
 
     def _fullres_scale_label(self):
-        """Label for the full-res tab — the configured Render scale (% of sensor)."""
+        """Label for the full-res tab: "RAW" and the configured Render scale (% of
+        sensor) — beside "Camera JPEG …", say which picture it decodes."""
         try:
             from utils.config import _config
-            return f"{_config.getint('fullres', 'scale', fallback=80)}%"
+            return f"RAW {_config.getint('fullres', 'scale', fallback=80)}%"
         except Exception:
-            return "100%"
+            return "RAW 100%"
 
     def _load_fullres(self):
         if getattr(self, "_view_tabs", None) is None \

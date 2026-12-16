@@ -64,20 +64,20 @@ species…" for bulk edits over a multi-selection.
 | `Space` | Move to the next picture (no change) |
 | `←` / `→` | Previous / next picture (Editor) |
 | Mouse wheel | Over the image in the Editor: up → next, down → previous |
-| `f` | Editor: toggle **Fit ⇄ Camera JPEG** (the quick zoom double-click uses). The **100%** tab is a third tab, reached by clicking it |
-| Double-click image | Editor: open the 100% tab centred on the clicked spot |
+| `f` | Editor: toggle **Fit ⇄ Camera JPEG** (the quick zoom double-click uses). The **RAW 100%** tab is a third tab, reached by clicking it |
+| Double-click image | Editor: open the RAW 100% tab centred on the clicked spot |
 | `v` | **Play the movie** — in the grids and the Editor alike. On a movie, clicking the picture plays it too |
 
 ## 100% (full-resolution) view — Editor
 
-A **100%** tab shows the picture decoded from the RAW at full sensor resolution
+A **RAW 100%** tab shows the picture decoded from the RAW at full sensor resolution
 (the embedded preview is only ~3200×2400). It's decoded lazily on first view and
 cached, so later views are instant. **Blue/Purple** pictures are skipped (already
 rejected). Drag with the left mouse button to pan; the 1:1 point **stays put as
 you move through a group** (→ / Space), so a set of similar shots compares at the
 same crop and the sharpest one stands out.
 
-While the 100% tab is active, **navigation steps over Blue/Purple** pictures
+While the RAW 100% tab is active, **navigation steps over Blue/Purple** pictures
 (→ / ← / Space / wheel) — you flip only through the live candidates. The Fit tab
 and the grids keep normal navigation, so a reject is still reachable to re-judge.
 
