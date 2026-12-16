@@ -247,3 +247,33 @@ def test_a_card_read_into_a_formatted_trip_uses_its_names(tmp_path, monkeypatch)
         assert sorted(p.name for p in dest.iterdir()) == ["2016_03_17", "2016_03_20"]
     finally:
         forget_formats()
+
+
+# ── a trip folder inside the folder you read ────────────────────────────────
+
+def _year_with_trip_inside(tmp_path):
+    """D:/CurrentPictures/2016 with an original, and the trip folder under it
+    holding the copy of an earlier read."""
+    year = tmp_path / "2016"
+    (year / "juli").mkdir(parents=True)
+    (year / "juli" / "DS5_1.NEF").write_bytes(b"nef")
+    trip = year / "2016 range-test"
+    (trip / "2016-07-17").mkdir(parents=True)
+    (trip / "2016-07-17" / "2016 range-test - DS5_1.NEF").write_bytes(b"nef")
+    return year, trip
+
+
+def test_the_scan_leaves_out_the_trip_folder_inside_the_source(tmp_path):
+    from batch.sv0ReadSDCard import scan_source
+    year, trip = _year_with_trip_inside(tmp_path)
+    assert len(scan_source(year)[0]) == 2                      # without: the copy too
+    pictures, _ = scan_source(year, skip=(trip,))
+    assert [p.name for p in pictures] == ["DS5_1.NEF"]
+
+
+def test_the_copy_leaves_out_its_own_destination(tmp_path):
+    from batch.sv0ReadSDCard import copy_card
+    year, trip = _year_with_trip_inside(tmp_path)
+    summary = copy_card(year, trip, prefix="2016 range-test", bucket_by_date=True)
+    assert summary["total"] == 1                     # without the fix: 2, its own copy
+    assert summary["failed"] == 0 and summary["present"] == 1

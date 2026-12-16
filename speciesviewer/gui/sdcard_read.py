@@ -138,9 +138,11 @@ class _SDCardScanWorker(QObject):
     the dialog stays responsive while the card is walked / dates are read."""
     finished = pyqtSignal(list, int, dict, str)   # days [(date, count)], total, ignored, error
 
-    def __init__(self, source, tz_offset_hours=0.0, preview=None, use_card_cache=True):
+    def __init__(self, source, tz_offset_hours=0.0, preview=None, use_card_cache=True,
+                 skip=()):
         super().__init__()
         self._source = source
+        self._skip = skip          # the destination, when it lies inside the source
         self._use_card_cache = use_card_cache   # False: write nothing into the source
         self._tz_offset_hours = tz_offset_hours
         # Trip mode: {"dest", "prefix", "include_names"} — also work out what a
@@ -165,7 +167,8 @@ class _SDCardScanWorker(QObject):
                                                  self._use_card_cache
                                                  and is_camera_card(self._source)),
                                              files_by_day=by_day,
-                                             should_cancel=lambda: self.stopped)
+                                             should_cancel=lambda: self.stopped,
+                                             skip=self._skip)
             if self._preview:
                 try:
                     self.preview = preview_read(by_day, **self._preview)
@@ -720,6 +723,9 @@ class ReadSDCardDialog(QDialog):
         # grow is bounded in _size_days_table (never past the rows it has).
         self.days_table.setSizePolicy(QSizePolicy.Policy.Preferred,
                                       QSizePolicy.Policy.Expanding)
+        # Every cell is one line. With wrapping on, a long AI line in a still
+        # narrow column made its row several lines tall, and it stayed tall.
+        self.days_table.setWordWrap(False)
         days_layout.addWidget(self.days_table, 1)
         # Camera-clock check, filled by _check_camera_clock after a scan. Hidden
         # unless there is something to say — a note that is always there stops
@@ -733,17 +739,17 @@ class ReadSDCardDialog(QDialog):
         self.clock_note.setVisible(False)
         days_layout.addWidget(self.clock_note)
         self.days_container.setVisible(False)
-        # Most of a manual enlargement goes to the day table (stretch 4 against
-        # the trailing stretch 1 below), which is what a big screen is for. Not
-        # all of it: the trailing stretch must keep a share, or once the table
-        # hits its row-count ceiling the leftover would have nowhere to go and
-        # would open a gap inside the block instead.
-        card_layout.addWidget(self.days_container, 4)
+        # ALL of a manual enlargement goes to the day table, which is what a big
+        # screen is for, until it shows every day: the block then has a ceiling
+        # (_cap_days_container) and the trailing stretch takes the rest. A share
+        # for the stretch from the start (it had 1 against 4) left an empty band
+        # under a table that still scrolled.
+        card_layout.addWidget(self.days_container, 1)
 
-        # Extra vertical space (when the dialog is enlarged) collects here, so the
-        # blocks stay compact at the top and the buttons stay at the bottom rather
-        # than the widgets spreading apart.
-        card_layout.addStretch(1)
+        # Extra vertical space beyond that collects here, so the blocks stay
+        # compact at the top and the buttons stay at the bottom rather than the
+        # widgets spreading apart. Stretch 0: it only gets what the block can't take.
+        card_layout.addStretch(0)
 
         self.status_label = QLabel("")
         self.status_label.setWordWrap(True)
@@ -1497,7 +1503,8 @@ class ReadSDCardDialog(QDialog):
                        if getattr(self, "recull_checkbox", None) is None
                        or self.recull_checkbox.isChecked() else None}
         self._scan_worker = _SDCardScanWorker(source, self._tz_offset(), preview,
-                                              use_card_cache=not self.own_folder)
+                                              use_card_cache=not self.own_folder,
+                                              skip=(self.dest_field.get_path(),))
         self._scan_worker.moveToThread(self._scan_thread)
         self._scan_thread.started.connect(self._scan_worker.run)
         self._scan_worker.finished.connect(self.on_scan_finished)
@@ -1526,6 +1533,7 @@ class ReadSDCardDialog(QDialog):
         self._populate_days(days)
         self._fill_choose_column()
         self._check_camera_clock(days)
+        self._cap_days_container()      # the clock warning may have come or gone
         self._fit_to_content()
         # The unfiled inbox is per YEAR, and until the card is scanned we only know
         # today's year — a card shot last December would otherwise land in the wrong
@@ -1935,6 +1943,39 @@ class ReadSDCardDialog(QDialog):
         floor_rows = min(rows, 8)
         self.days_table.setMinimumHeight(header_h + sum(heights[:floor_rows]) + chrome)
         self.days_table.setMaximumHeight(header_h + sum(heights) + chrome)
+        self._cap_days_container()
+
+    def _cap_days_container(self):
+        """The day block's ceiling: its title, the All-days box, the table at
+        its own ceiling (every row) and the clock warning when shown. Without
+        one the block would take every enlargement and open a gap inside it
+        once the table shows all its days. Re-done when the warning comes or
+        goes and when the window's width changes (the warning wraps)."""
+        box = getattr(self, "days_container", None)
+        if box is None or self.days_table.rowCount() == 0:
+            return
+        lay = box.layout()
+        m = lay.contentsMargins()
+        width = max(box.width() - m.left() - m.right(), 100)
+        parts = []
+        for i in range(lay.count()):
+            w = lay.itemAt(i).widget()
+            if w is None or w.isHidden():
+                continue
+            if w is self.days_table:
+                parts.append(w.maximumHeight())
+            elif w.hasHeightForWidth():
+                parts.append(w.heightForWidth(width))
+            else:
+                parts.append(w.sizeHint().height())
+        cap = (sum(parts) + lay.spacing() * max(len(parts) - 1, 0)
+               + m.top() + m.bottom() + 2 * box.frameWidth())
+        box.setMaximumHeight(cap)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if getattr(self, "clock_note", None) is not None and self.clock_note.isVisible():
+            self._cap_days_container()
 
     def _on_all_days_clicked(self):
         """Master checkbox: tick all days unless they're all ticked (then clear)."""

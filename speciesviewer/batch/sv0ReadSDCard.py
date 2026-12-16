@@ -142,9 +142,13 @@ class ScanStopped(Exception):
     """The scan was stopped (Stop scan, or its window closed)."""
 
 
-def scan_source(source, should_cancel=None):
+def scan_source(source, should_cancel=None, skip=()):
     """ONE walk of the source → (pictures, ignored) where `ignored` is
     {extension: count} for files this ingest will NOT take.
+
+    `skip`: folders not to walk into — the destination, when it lies inside the
+    source (reading D:/CurrentPictures/2016 into a trip folder under it found
+    the copies of the last read as pictures to read again: "464 of 928").
 
     The ignored tally exists because the silent version of this cost real data:
     a card of 3863 files reported "2413 pictures" and said nothing about the
@@ -159,6 +163,7 @@ def scan_source(source, should_cancel=None):
     pictures, and are not worth reporting either.
     """
     pictures, ignored = [], {}
+    skipped = {_walk_key(p) for p in skip if p}
     # os.walk, not rglob, for the one thing rglob cannot do: prune a directory
     # before descending into it. It also hands back files and directories
     # already separated, so the per-file is_file() stat is gone — over USB, on a
@@ -175,6 +180,9 @@ def scan_source(source, should_cancel=None):
         if should_cancel and should_cancel():
             raise ScanStopped()            # a whole drive takes minutes to walk
         _prune_walk(dirnames)
+        if skipped:
+            dirnames[:] = [d for d in dirnames
+                           if _walk_key(os.path.join(dirpath, d)) not in skipped]
         for name in filenames:
             if name.startswith(".") or name == _CardCache._FILENAME:
                 continue
@@ -191,6 +199,10 @@ def scan_source(source, should_cancel=None):
             elif ext not in SIDECAR_SUFFIXES:
                 ignored[ext or "(no extension)"] = ignored.get(ext or "(no extension)", 0) + 1
     return sorted(pictures), ignored
+
+
+def _walk_key(path) -> str:
+    return os.path.normcase(os.path.normpath(os.path.abspath(str(path))))
 
 
 def describe_ignored(ignored) -> str:
@@ -929,7 +941,7 @@ def pictures_on_disk_by_day(dest):
 
 
 def scan_days(source, tz_offset_hours=0.0, use_card_cache=True, logger=None,
-              files_by_day=None, should_cancel=None, trust_file_dates=True):
+              files_by_day=None, should_cancel=None, trust_file_dates=True, skip=()):
     """Group the card's pictures by capture day WITHOUT copying anything — a
     preview for the day-picker. For a camera original (RAW, video) the file
     system mtime stands in for the capture date: cheap, already known from the
@@ -960,7 +972,7 @@ def scan_days(source, tz_offset_hours=0.0, use_card_cache=True, logger=None,
     from collections import Counter
     log = logger or logging.getLogger("speciesviewer")
     source = Path(source)
-    files, ignored = scan_source(source, should_cancel)
+    files, ignored = scan_source(source, should_cancel, skip=skip)
     total = len(files)
     # Before the copy, not after: this is the moment the answer can still change
     # what you do (point at a different folder, add the format, keep the card).
@@ -1514,7 +1526,7 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
     source = Path(source)
     dest   = Path(dest)
 
-    files, ignored = scan_source(source)
+    files, ignored = scan_source(source, skip=(dest,))
     total = len(files)
     summary = {"total": total, "copied": 0, "skipped": 0, "deselected": 0,
                "renamed": 0, "conflict": 0, "failed": 0, "bytes": 0,
