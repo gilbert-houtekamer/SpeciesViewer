@@ -220,25 +220,22 @@ class _CatalogueWorker(QObject):
 
 
 class _TracklogAutoWorker(QObject):
-    """Runs engine.tracklog_geotag.auto_geotag_entries on a worker thread so
-    the Read dialog's silent per-day tracklog pass never blocks the GUI
-    thread — parsing tracklogs and writing GPS/altitude via exiftool across
-    several days can take real time, and this pass has no progress dialog to
-    pump the event loop the way the geocode step's does. Mirrors
+    """Runs the Read dialog's silent per-day tracklog pass on a worker thread,
+    ALL of it: which days have a log, reading the pictures' times and GPS
+    (one ExifTool run over every sidecar — 5 s for 645 pictures, 2026-12-16,
+    when it still ran on the window's thread), and
+    engine.tracklog_geotag.auto_geotag_entries. Mirrors
     _SDCardCopyWorker/_SDCardScanWorker."""
     finished = pyqtSignal(dict)
 
-    def __init__(self, entries_by_day, files_by_key, root):
+    def __init__(self, xmps, root):
         super().__init__()
-        self._entries_by_day = entries_by_day
-        self._files_by_key = files_by_key
+        self._xmps = xmps            # [(stem, target, day)] — _tracklog_targets
         self._root = root
 
     def run(self):
-        from engine.tracklog_geotag import auto_geotag_entries
         try:
-            summary = auto_geotag_entries(
-                self._entries_by_day, self._files_by_key, root=self._root)
+            summary = _tracklog_auto_pass(self._xmps, self._root)
         except Exception as e:
             # Non-fatal by design — the Read itself must still complete and
             # move on to geocoding/Done, same as a per-picture geocode
@@ -247,6 +244,69 @@ class _TracklogAutoWorker(QObject):
             summary = {"days_matched": 0, "days_no_log": 0, "days_no_offset": 0,
                       "gps_files": 0, "altitude_files": 0, "pictures": 0, "logs_used": []}
         self.finished.emit(summary)
+
+
+def _tracklog_targets(targets, catalogue_xmps) -> list:
+    """[(stem, write target, day or None)] for the pictures of a read — cheap,
+    no file is opened. A RAW is stamped through its sidecar, a HEIC/PNG in the
+    picture itself (that is where its GPS lives, and where PhotoLab and
+    Lightroom read it); a RAW without .xmp has nothing to correlate cheaply
+    and is skipped. "day" = the destination day folder's name, None when the
+    file did not land in a day folder."""
+    xmps = []
+    for t in targets or []:
+        p = Path(t)
+        if not p.is_file():
+            continue
+        ext = p.suffix.lower()
+        if ext in _PL_RAW_EXTS and p.with_suffix(".xmp").exists():
+            target = str(p.with_suffix(".xmp"))
+        elif ext in SELF_DESCRIBING:
+            target = str(p)
+        else:
+            continue
+        xmps.append((p.stem, target, day_of(p.parent) or None))
+    for x in catalogue_xmps or []:      # still on the card: only the XMP is here
+        xmps.append((Path(x).stem, x, day_of(Path(x).parent) or None))
+    return xmps
+
+
+def _tracklog_entries(xmps) -> tuple:
+    """(entries, files_by_key) for `xmps` — reads each file's time and GPS in
+    one ExifTool run. Slow on a big read: keep it off the window's thread."""
+    if not xmps:
+        return [], {}
+    from gui.geolocate import batch_datetime_gps
+    meta = batch_datetime_gps([x[1] for x in xmps])
+    entries, files_by_key = [], {}
+    for stem, xmp, day in xmps:
+        m = meta.get(os.path.normcase(os.path.normpath(xmp)))
+        if not m:
+            continue
+        entries.append({"key": stem, "date": m["date"], "has_gps": m["has_gps"],
+                        "cur_alt": m.get("cur_alt"), "day": day})
+        files_by_key[stem] = [xmp]
+    return entries, files_by_key
+
+
+def _tracklog_auto_pass(xmps, root) -> dict:
+    """The automatic pass: only the days that HAVE a tracklog are read at all
+    (a day without one used to cost its ExifTool read for nothing); the days
+    without still count as "no matching log" in the summary."""
+    from engine.tracklog_geotag import auto_geotag_entries, find_day_tracklogs
+    days = {d for _s, _t, d in xmps if d}
+    with_log = {d for d in days if find_day_tracklogs(d, root)}
+    entries, files_by_key = _tracklog_entries([x for x in xmps if x[2] in with_log])
+    entries_by_day: dict = {}
+    for e in entries:
+        entries_by_day.setdefault(e["day"], []).append(e)
+    if entries_by_day:
+        summary = auto_geotag_entries(entries_by_day, files_by_key, root=root)
+    else:
+        summary = {"days_matched": 0, "days_no_log": 0, "days_no_offset": 0,
+                   "gps_files": 0, "altitude_files": 0, "pictures": 0, "logs_used": []}
+    summary["days_no_log"] = summary.get("days_no_log", 0) + len(days - with_log)
+    return summary
 
 
 # RAW extensions PhotoLab opens — used to pick a sensible file to hand it when
@@ -909,37 +969,7 @@ class ReadSDCardDialog(QDialog):
         (date-subfolder bucketing off). The manual button ignores it.
 
         Returns (entries, files_by_key)."""
-        targets = [t for t in (self._last_targets or []) if Path(t).is_file()]
-        xmps = []
-        for t in targets:
-            p = Path(t)
-            ext = p.suffix.lower()
-            # Same rule as the day-folder dialog: a RAW is stamped through its
-            # sidecar, a HEIC/PNG in the picture itself (that is where its GPS
-            # lives, and where PhotoLab and Lightroom read it).
-            if ext in _PL_RAW_EXTS and p.with_suffix(".xmp").exists():
-                target = str(p.with_suffix(".xmp"))
-            elif ext in SELF_DESCRIBING:
-                target = str(p)
-            else:
-                continue
-            day = day_of(p.parent) or None
-            xmps.append((p.stem, target, day))
-        for x in self._catalogue_xmps:      # still on the card: only the XMP is here
-            xmps.append((Path(x).stem, x, day_of(Path(x).parent) or None))
-        if not xmps:
-            return [], {}
-        from gui.geolocate import batch_datetime_gps
-        meta = batch_datetime_gps([x[1] for x in xmps])
-        entries, files_by_key = [], {}
-        for stem, xmp, day in xmps:
-            m = meta.get(os.path.normcase(os.path.normpath(xmp)))
-            if not m:
-                continue
-            entries.append({"key": stem, "date": m["date"], "has_gps": m["has_gps"],
-                            "cur_alt": m.get("cur_alt"), "day": day})
-            files_by_key[stem] = [xmp]
-        return entries, files_by_key
+        return _tracklog_entries(_tracklog_targets(self._last_targets, self._catalogue_xmps))
 
     def on_geotag_from_tracklog(self):
         """Fill missing GPS/altitude for the pictures just read, matched to a
@@ -2849,19 +2879,15 @@ class ReadSDCardDialog(QDialog):
         captured earlier in the Read), so a picture that gets GPS written
         here picks up a place name in the same run too — sequencing alone
         makes that cascade, no extra plumbing needed."""
-        entries, files_by_key = self._build_tracklog_entries()
-        entries_by_day: dict = {}
-        for e in entries:
-            if e.get("day"):
-                entries_by_day.setdefault(e["day"], []).append(e)
-        if not entries_by_day:
+        xmps = _tracklog_targets(self._last_targets, self._catalogue_xmps)
+        if not any(day for _s, _t, day in xmps):
             self._finish_read(geocode_follows)
             return
         self.status_label.setText(
             self.status_label.text() + "  ⏳ Now geotagging from each day's tracklog…")
         QApplication.processEvents()   # paint that line before the worker starts
         self._tracklog_thread = QThread()
-        self._tracklog_worker = _TracklogAutoWorker(entries_by_day, files_by_key, self._gpslogs_root)
+        self._tracklog_worker = _TracklogAutoWorker(xmps, self._gpslogs_root)
         self._tracklog_worker.moveToThread(self._tracklog_thread)
         self._tracklog_thread.started.connect(self._tracklog_worker.run)
         self._tracklog_worker.finished.connect(

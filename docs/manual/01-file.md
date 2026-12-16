@@ -312,6 +312,12 @@ pictures is sent anywhere.
 **AI…** dialog of culling: faster on a slow computer, where poses that show the
 same animal share one name.
 
+**Load the AI when SpeciesViewer starts** (on) loads the models in the
+background a few seconds after the start, so the first **AI…**, **AI: name a
+part** or card read with the AI does not have to wait half a minute or more for
+them. The price is about 4 GB of memory for as long as SpeciesViewer runs. Off,
+the AI loads the first time it is used. The change counts from the next start.
+
 The models: MegaDetector (where the animal is) and BioCLIP 2 (what it is),
 both MIT-licensed; see `NOTICE.md`, which comes with the program.
 <!-- Source: ../../NOTICE.md -->

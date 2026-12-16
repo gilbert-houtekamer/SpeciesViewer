@@ -148,6 +148,18 @@ class AiModelsDialog(QDialog):
         sure_row.addWidget(self._sure)
         sure_row.addStretch()
         lay.addLayout(sure_row)
+        # [ai] preload — engine.ai_preload, read at the next start.
+        from engine import ai_preload
+        self._preload = QCheckBox("Load the AI when SpeciesViewer starts")
+        self._preload.setChecked(ai_preload.wanted())
+        self._preload.setToolTip(
+            "The AI then loads in the background a few seconds after the start, so "
+            "the first AI step does not have to wait for it (half a minute or more "
+            "from a slow disk).\nIt uses about 4 GB of memory for as long as "
+            "SpeciesViewer runs. Off: the AI loads the first time it is used.\n"
+            "Takes effect the next time SpeciesViewer starts.")
+        self._preload.toggled.connect(ai_preload.remember)
+        lay.addWidget(self._preload)
         lay.addStretch()
         row = QHBoxLayout()
         row.addStretch()

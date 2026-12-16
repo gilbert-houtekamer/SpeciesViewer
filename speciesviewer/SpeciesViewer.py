@@ -173,6 +173,13 @@ def start_main():
         single_instance.set_window(_main_window)
         main_window = _main_window
         main_window.logger = init_logger(main_window.green_log_box)           # ✅ Set up logging
+        # Debug log only: where the window was busy when it stopped answering.
+        from utils import window_watch
+        window_watch.start()
+        # Load the AI on a helper thread a little after start, so the first
+        # AI step does not wait for ~4 GB to come off the disk. Settings ▸ AI Models.
+        from engine import ai_preload
+        QTimer.singleShot(3000, ai_preload.start)
         from utils import masters
         main_window.logger.info(masters.describe())  # which master — first line, always
         from utils.config import MIGRATION_NOTES
