@@ -213,6 +213,8 @@ A7R V, A9 III). Camera checklist 2026-12-13: date, sidecar, focus distance and
 preview pass on all; the RAW decode fails on the **A7 V (ILCE-7M5)** —
 LibRaw 0.22.1 does not know it yet — so the 100 % view and Make JPG use the
 camera's embedded JPEG there.
+On a Mac the A7 V does decode, at 7008×4672 (macOS's own decoder; tested by the
+user 2026-12-16), so this limit is for Windows only.
 
 ### Bugs
 

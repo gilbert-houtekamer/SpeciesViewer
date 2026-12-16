@@ -18,7 +18,7 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
 4. **Tell us what you expected and what happened**, with a screenshot. Where
    you got stuck is the most useful thing you can report. For a hang or an
    error, also send the log: tick **Enable debug functionality** in **File ▸
-   Settings ▸ Global**, do it again, and send
+   Settings ▸ Global**, restart SpeciesViewer, do it again, and send
    `%LOCALAPPDATA%\SpeciesViewer\logs\speciesviewer.log`
    (on a Mac: `~/Library/Application Support/SpeciesViewer/logs/speciesviewer.log`).
 
