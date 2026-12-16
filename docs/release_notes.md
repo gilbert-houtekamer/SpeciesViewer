@@ -22,7 +22,7 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
    `%LOCALAPPDATA%\SpeciesViewer\logs\speciesviewer.log`
    (on a Mac: `~/Library/Application Support/SpeciesViewer/logs/speciesviewer.log`).
 
-## 0.6.4 — not released yet
+## 0.6.4 — test version, beta 2 (December 2026)
 
 New since beta 1:
 
