@@ -27,6 +27,15 @@ New since beta 1:
   makes exactly that size. The culling viewer's crop draws on the RAW itself.
 - **On a Mac**, Make JPG lets macOS develop the RAW when the camera's own JPG is
   small.
+- **The AI is ready before you ask.** A few seconds after the start the AI
+  loads in the background, so the first AI…, **AI: name a part** or card read
+  with the AI no longer waits half a minute for it. It uses about 4 GB of
+  memory; switch it off in **File ▸ Settings ▸ AI models**.
+- **No more pause after a card read.** Looking for tracklogs no longer holds up
+  the window, and days without a tracklog are not read for it at all.
+- **The Read Card window has no empty space** where the camera-clock warning
+  goes when there is none, and a day's row no longer stays tall after the AI
+  has worked on it. A trip folder inside the folder you read is not read twice.
 - **The manual says where your pictures live**: the five places a picture passes
   through, what each holds, and how a trip's folders are laid out.
 

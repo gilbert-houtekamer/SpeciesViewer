@@ -64,6 +64,15 @@ Cancel-during-copy, Lightroom-in-place, and tz-offset are validated.</p>
   <li><strong>Only the trip&rsquo;s days are ticked</strong> <span class="tag-shipped">SHIPPED</span>
     <code>6a23db5</code>. Reading a card or a year folder into a trip ticks only the days within
     the trip&rsquo;s dates (from Paul&rsquo;s Costa Rica 2016 report).</li>
+  <li><strong>Read Card window: no empty space, no tall row</strong> <span class="tag-shipped">SHIPPED</span>
+    <code>b338132</code>. The camera-clock warning takes room only when it is there; rows keep one
+    line height; a destination inside the source folder is not scanned (it doubled the work).</li>
+  <li><strong>AI loaded at start; window watch; tracklog pass off the window</strong>
+    <span class="tag-shipped">SHIPPED</span> <code>8fce487</code>. The AI models load on a helper
+    thread 3 s after the start (Settings &#9656; AI models, on by default, about 4 GB). The debug log
+    says where the window was busy when it had no turn for 3 s. The card read&rsquo;s tracklog pass
+    ran ExifTool over every sidecar on the window&rsquo;s thread (5 s for 645 pictures), also for days
+    without a log; now on its thread, and only for days with a log.</li>
 </ul>
 
 <h3>Shipped 2026-07-20 — the <code>.dop</code> arc</h3>

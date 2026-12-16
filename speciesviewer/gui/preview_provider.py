@@ -170,14 +170,16 @@ def _dbg(where, key, path, extra=""):
 
 
 def next_free_jpg(src) -> Path:
-    """<stem>-HEIC-2.jpg, -3, … beside `src`: a second JPG that still belongs to the
-    same picture (deriveUniquePictureName cuts at "-heic", PhotoLab's own suffix
-    for a JPG exported from a HEIC)."""
+    """A free name for a second JPG beside `src` that still belongs to the same
+    picture: <stem>-JPG-1.jpg, -2, … for a RAW, <stem>-HEIC-2.jpg, -3, … for a
+    HEIC. deriveUniquePictureName cuts at "-jpg" and "-heic" (PhotoLab's own
+    markers); a plain "_1" would make it another picture."""
     src = Path(src)
-    n = 2
-    while (src.with_name(f"{src.stem}-HEIC-{n}.jpg")).exists():
+    marker, n = ("HEIC", 2) if src.suffix.lower() == ".heic" else ("JPG", 1)
+    while any(src.with_name(f"{src.stem}-{marker}-{n}{ext}").exists()
+              for ext in (".jpg", ".JPG", ".jpeg")):
         n += 1
-    return src.with_name(f"{src.stem}-HEIC-{n}.jpg")
+    return src.with_name(f"{src.stem}-{marker}-{n}.jpg")
 
 
 def _same_path(a, b) -> bool:

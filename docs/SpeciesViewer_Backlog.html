@@ -85,11 +85,12 @@ reads <em>No current work planned</em>.</p>
 <h2>1. SD-card Ingest &amp; Culling</h2>
 <h3>To do</h3>
 <ul>
-  <li><span class="tag-new">NEW</span> <strong>Read Card window: no empty space, no tall row</strong>
-    (2026-12-15). (1) The space for the camera-clock (time-zone) warning stays between the day table
-    and the progress lines when there is no warning &mdash; make it appear only when needed.
-    (2) A day&rsquo;s row in the AI column grows tall while the AI works on it and does not shrink back
-    when the text gets short again. Cosmetic. Size S.</li>
+  <li><span class="tag-new">NEW</span> <strong>Opening the culling window holds up SpeciesViewer for
+    seconds</strong> (2026-12-16, caught by the window watch in the debug log). AI&hellip; on 645
+    pictures after a card read: the window had no turn for 4.5 s &mdash; reading the sidecars and
+    building the GPS and place maps 1.3 s, building the grid with 112 thumbnails 1.5 s, then a
+    second layout of the grid. All on the window&rsquo;s thread; each step does real work, so the
+    fix is moving parts to a helper thread (maps first), not one quick change. After beta 2. Size M.</li>
   <li>Read-Card dialog shrinks after <em>Scan days</em> (the day-picker table collapses to its
     content height) but Qt doesn't re-center the now-smaller window on screen — it stays where it
     was placed, so it can drift toward an edge. Still fits, just needs re-centering (or a fixed

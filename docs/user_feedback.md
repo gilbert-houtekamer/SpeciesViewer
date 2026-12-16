@@ -172,7 +172,7 @@ and eye modes.
    SV's own Create JPG is basic (no sharpening or noise reduction). Every
    path that assumes PhotoLab should have a clear non-PhotoLab route.
 
-6. **Crop in other aspect ratios** — **BUILT 2026-12-13, awaiting your test**
+6. **Crop in other aspect ratios** — **DONE, shapes confirmed by the user 2026-12-16**
    Today the crop keeps the camera's ratio (3:2 Canon/Nikon, 4:3 Olympus).
    He wants free choices: 16:9, 3:2, 1:1, 2:3 …
    Built: a CROP section at the top of the Editor's right panel (the toolbar's
@@ -183,7 +183,12 @@ and eye modes.
    belongs to Make JPG (item 7). 2000×1500 from Snap size is a different thing:
    that many pixels of the picture, at 100 %.
 
-7. **Resize on the short side, to any size** — **BUILT 2026-12-13, awaiting your test**
+7. **Resize on the short side, to any size** — **DONE, confirmed by the user 2026-12-16** (exact pixel size, and New file name)
+   2026-12-16 test: "New file name" replaced the JPG instead (the culling
+   viewer skipped the question for a JPG made in the same session), and the new
+   name would have been `-HEIC-2` for a RAW. FIXED and confirmed: the
+   second JPG is `<name>-JPG-1.jpg`, `-2` … (the "-jpg" marker keeps it the
+   same picture; `_1` would make it another one).
    Built as a print size in the CROP section's Size list (3840×2160,
    3240×2160, 2160×2160, 1440×2160, your own): the crop takes its shape and
    Make JPG makes exactly that size. Make JPG now also recognises a JPG it
@@ -211,7 +216,7 @@ camera's embedded JPEG there.
 
 ### Bugs
 
-1. **No AF point on Sony files** — **BUILT 2026-12-13, awaiting your test**
+1. **No AF point on Sony files** — **DONE, confirmed by the user 2026-12-16**
    The Sharpness tab drew no AF point, and said "not read from a JPG" for an
    ARW. Sony support added (`engine/af_point.py`): `FocusLocation` (Y down,
    measured on these files) with `FocusFrameSize`; 12 of the 15 get their

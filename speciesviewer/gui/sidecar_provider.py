@@ -1381,13 +1381,17 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         # a new crop could never reach it (2026-12-13).
         from gui.preview_extract import is_our_bake
         from gui.preview_provider import _same_path, next_free_jpg
-        ours = (existing is not None and _same_path(existing, out)
-                and key not in self._created_blog_jpgs and is_our_bake(existing))
-        if existing is not None and key not in self._created_blog_jpgs and not ours:
+        # One made in THIS session is ours too — and is asked about like any
+        # other: it used to be replaced without a word, also after "New file
+        # name" (2026-12-16).
+        ours = existing is not None and (
+            key in self._created_blog_jpgs
+            or (_same_path(existing, out) and is_our_bake(existing)))
+        if existing is not None and not ours:
             return {"status": "skipped", "jpg": str(existing)}
         if ours and new_name:
             out = next_free_jpg(raw)
-        elif ours and not overwrite:
+        elif ours and not overwrite and out.exists():
             return {"status": "exists", "jpg": str(out)}
         # ONE bake for all three collections (gui.preview_extract.bake_blog_jpg):
         # a RAW goes through its embedded preview / LibRaw decode, a HEIC or PNG is
