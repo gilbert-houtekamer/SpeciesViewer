@@ -183,7 +183,7 @@ def build(src: Path = SRC, out: Path = OUT) -> Path:
 <body>
 <main>
 <header><h1>{inline(title)}</h1>
-<div class="sub">Draft · built {date.today().isoformat()}</div></header>
+<div class="sub">Built {date.today().isoformat()}</div></header>
 <div class="top"><nav><strong>Contents</strong><ol>{nav}</ol></nav>{cover}</div>
 {body}
 </main>
