@@ -6,6 +6,11 @@ import pytest
 from PIL import Image
 
 import engine.card_catalogue as cc
+from PyQt6.QtWidgets import QApplication
+
+# Kept for the whole module: a QApplication made inside a test and dropped
+# crashes Qt when this file runs on its own (exit 127).
+_APP = QApplication.instance() or QApplication([])
 
 
 @pytest.fixture
@@ -811,3 +816,46 @@ def test_a_card_with_new_pictures_on_a_chosen_day_stays_ticked(keepers):
     _, t = _read_window_table(trip, source, pics, [("2026-12-14", 6, "")])
     assert t.item(0, sr.CHOOSE_COL).text() == "📇 4"
     assert t.item(0, sr.DAY_COL).checkState() == Qt.CheckState.Checked
+
+
+# ── the Mac: every card is "Untitled"; the serial tells them apart ───────────
+
+def test_a_mac_card_gets_its_serial_from_the_volume_uuid(monkeypatch):
+    from pathlib import PurePosixPath
+    monkeypatch.setattr(cc.sys, "platform", "darwin")
+    monkeypatch.setattr(cc, "Path", PurePosixPath)
+    monkeypatch.setattr(cc, "_mac_volume_serial",
+                        lambda root: "3037-6638" if str(root) == "/Volumes/Untitled" else "")
+    ident = cc.card_identity("/Volumes/Untitled/DCIM/100OMSYS")
+    assert ident == {"id": "Untitled 3037-6638", "label": "Untitled", "serial": "3037-6638"}
+    assert cc.volume_root("/Volumes/Untitled/DCIM") == PurePosixPath("/Volumes/Untitled")
+
+
+def test_a_mac_card_read_before_it_had_a_serial_keeps_its_pictures():
+    data = {"cards": {"Untitled": {"label": "Untitled", "serial": ""}}}
+    card = {"id": "Untitled 3037-6638", "label": "Untitled", "serial": "3037-6638"}
+    assert cc.resolve_card(data, card) == "Untitled"
+    data["cards"]["Untitled"]["serial"] = "3037-6638"          # adopted at the next read
+    other = {"id": "Untitled 9999-0000", "label": "Untitled", "serial": "9999-0000"}
+    assert cc.resolve_card(data, other) == "Untitled 9999-0000"   # a second card: its own
+
+
+def test_a_mac_card_is_found_again_under_another_mount_name(tmp_path, monkeypatch):
+    """Two "Untitled" cards in at once: macOS mounts the second as "Untitled 1"."""
+    monkeypatch.setattr(cc, "volume_root", lambda p: tmp_path / "Volumes" / "Untitled")
+    (tmp_path / "Volumes" / "Untitled 1" / "DCIM").mkdir(parents=True)
+    data = {"cards": {"Untitled 3037-6638": {
+        "serial": "3037-6638", "source": str(tmp_path / "Volumes" / "Untitled" / "DCIM")}}}
+    monkeypatch.setattr(cc, "card_identity", lambda root: {
+        "serial": "3037-6638" if Path(root).name == "Untitled 1" else "1111-2222"})
+    roots = [tmp_path / "Volumes" / "Untitled", tmp_path / "Volumes" / "Untitled 1"]
+    found = cc.card_source(data, "Untitled 3037-6638", roots=roots)
+    assert found == tmp_path / "Volumes" / "Untitled 1" / "DCIM"
+
+
+def test_two_cards_with_the_same_label_show_their_serial():
+    data = {"cards": {"Untitled": {"label": "Untitled", "serial": "3037-6638"}}}
+    assert cc.card_label(data, "Untitled") == "Untitled"            # the only one
+    data["cards"]["Untitled 9999-0000"] = {"label": "Untitled", "serial": "9999-0000"}
+    assert cc.card_label(data, "Untitled") == "Untitled 3037-6638"
+    assert cc.card_label(data, "Untitled 9999-0000") == "Untitled 9999-0000"

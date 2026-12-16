@@ -91,6 +91,51 @@ def _windows_volume(root: str) -> tuple[str, str]:
     return label.value, f"{serial.value >> 16:04X}-{serial.value & 0xFFFF:04X}"
 
 
+def volume_root(p) -> Path:
+    """The root of the volume `p` is on: the drive (Windows), /Volumes/NAME
+    (macOS), /media/<user>/NAME or /run/media/<user>/NAME (Linux); else its
+    anchor ("/")."""
+    p = Path(p)
+    if sys.platform.startswith("win"):
+        return Path(p.anchor or str(p))
+    parts = p.parts
+    for i, part in enumerate(parts):
+        if part == "Volumes" and i + 1 < len(parts):
+            return Path(*parts[:i + 2])
+        if part == "media" and i + 2 < len(parts):
+            return Path(*parts[:i + 3])
+    return Path(p.anchor or str(p))
+
+
+_mac_serials: dict = {}
+
+
+def _mac_volume_serial(root: Path) -> str:
+    """The card's serial on macOS: the first 8 hex digits of its Volume UUID
+    (diskutil; for a camera's FAT/exFAT card macOS makes it from the card's own
+    serial, so it changes only when the card is formatted). In "3037-6638"
+    form, like on Windows — but not the same digits: a card read on both
+    computers counts as two cards. "" when macOS gives none. Asked once per
+    mounted volume."""
+    import plistlib
+    import subprocess
+    try:
+        key = (str(root), root.stat().st_dev)
+    except OSError:
+        return ""
+    if key not in _mac_serials:
+        uuid = ""
+        try:
+            out = subprocess.run(["diskutil", "info", "-plist", str(root)],
+                                 capture_output=True, timeout=10).stdout
+            uuid = str(plistlib.loads(out).get("VolumeUUID") or "") if out else ""
+        except Exception as e:
+            logger.debug(f"No volume serial for {root}: {e}")
+        hexes = uuid.replace("-", "").upper()[:8]
+        _mac_serials[key] = f"{hexes[:4]}-{hexes[4:]}" if len(hexes) == 8 else ""
+    return _mac_serials[key]
+
+
 def card_identity(source) -> dict:
     """{"id", "label", "serial"} of the volume `source` is on. The id names the
     card in the catalogue: label + serial where the system tells us both (two
@@ -102,15 +147,14 @@ def card_identity(source) -> dict:
         if sys.platform.startswith("win"):
             label, serial = _windows_volume(p.anchor or str(p))
         else:
-            parts = p.parts
             # /Volumes/NAME (macOS), /media/<user>/NAME or /run/media/<user>/NAME (Linux)
-            for i, part in enumerate(parts):
-                if part == "Volumes" and i + 1 < len(parts):
-                    label = parts[i + 1]
-                    break
-                if part == "media" and i + 2 < len(parts):
-                    label = parts[i + 2]
-                    break
+            root = volume_root(p)
+            if root != Path(p.anchor or str(p)):
+                label = root.name
+                if sys.platform == "darwin":
+                    # every card the camera formats is "Untitled": the serial
+                    # tells two of them apart (2026-12-16)
+                    serial = _mac_volume_serial(root)
     except Exception as e:
         logger.debug(f"No volume information for {p}: {e}")
     # No label (a card the camera formatted without one): "card 3037-6638", not
@@ -127,6 +171,11 @@ def resolve_card(data: dict, card: dict) -> str:
         for known, info in data["cards"].items():
             if info.get("serial") == card["serial"]:
                 return known
+        # Read before its serial was known (a Mac before 2026-12-16): the card
+        # stored under its bare label is this one.
+        old = data["cards"].get(card.get("label") or "")
+        if old is not None and not old.get("serial"):
+            return card["label"]
     return card["id"]
 
 
@@ -323,6 +372,8 @@ def catalogue_card(source, trip_root, trip_id, files_by_day: dict, days,
                                                   "first_read": now})
     entry["last_read"] = now
     entry["source"] = str(source)
+    if card["serial"] and not entry.get("serial"):
+        entry["serial"] = card["serial"]      # from now on found by its serial
 
     log.info(f"Cataloguing {len(files)} picture(s) of card {card['id']} "
              f"(previews {f'at {edge} px' if edge else 'as the camera made them'}) "
@@ -397,7 +448,7 @@ def catalogue_card(source, trip_root, trip_id, files_by_day: dict, days,
     save(trip_root, data)
     if stopped:
         raise Stopped()
-    summary = {"card": card["id"], "label": card["label"], "pictures": len(files),
+    summary = {"card": card["id"], "label": card_label(data, card["id"]), "pictures": len(files),
                "new": new, "previews": made, "no_preview": no_preview,
                "bytes": made_bytes, "card_bytes": card_preview_bytes(trip_root, trip_id,
                                                                     card["id"], data),
@@ -666,9 +717,7 @@ def waiting_in(day_dir, trip=None) -> dict:
         prev = folder / pic["preview"] if pic.get("preview") else None
         out[xmp] = {"preview": prev if prev is not None and prev.exists() else None,
                     "af": pic.get("af"), "taken": pic.get("taken", ""),
-                    "card": (card.get("label")
-                             or (f"card {card['serial']}" if card.get("serial")
-                                 else pic.get("card", ""))),
+                    "card": card_label(data, pic.get("card", "")),
                     "card_file": Path(path) if path else None,
                     "size": pic.get("size", 0)}
     return out
@@ -758,10 +807,17 @@ def _card_prefix(data: dict, card_id: str) -> str:
 
 
 def card_label(data: dict, card_id: str) -> str:
-    """The name a person knows the card by: its label, else "card <serial>"."""
+    """The name a person knows the card by: its label, else "card <serial>".
+    When another card of this trip has the same label (a Mac calls every camera
+    card "Untitled"), the serial is added to tell them apart."""
     info = data["cards"].get(card_id, {})
-    return info.get("label") or (f"card {info['serial']}" if info.get("serial")
-                                 else card_id)
+    label, serial = info.get("label"), info.get("serial")
+    if not label:
+        return f"card {serial}" if serial else card_id
+    if serial and any(other.get("label") == label
+                      for c, other in data["cards"].items() if c != card_id):
+        return f"{label} {serial}"
+    return label
 
 
 def _pending(data: dict, pics: Path, card_id=None, days=None):
@@ -1063,7 +1119,8 @@ def card_source(data: dict, card_id: str, roots=None) -> Path | None:
         except OSError:
             pass
         return None
-    cands = ([Path(src.anchor)] if src is not None and src.anchor else []) + \
+    home = volume_root(src) if src is not None else None
+    cands = ([home] if home is not None else []) + \
         list(roots if roots is not None else mounted_roots())
     seen = set()
     for root in cands:
@@ -1077,7 +1134,7 @@ def card_source(data: dict, card_id: str, roots=None) -> Path | None:
         except Exception:
             continue
         if src is not None:
-            again = root / src.relative_to(src.anchor)
+            again = root / src.relative_to(home)
             if again.is_dir():
                 return again
         return root
