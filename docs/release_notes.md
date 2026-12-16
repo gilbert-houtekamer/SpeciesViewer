@@ -22,6 +22,15 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
    `%LOCALAPPDATA%\SpeciesViewer\logs\speciesviewer.log`
    (on a Mac: `~/Library/Application Support/SpeciesViewer/logs/speciesviewer.log`).
 
+## Since beta 2 (not released yet)
+
+- **The focus distance, for Canon, Sony and Nikon too.** The Editor shows how
+  far away the camera focused, next to the focal length, as it did for Olympus.
+  It also works for pictures you copied earlier and for pictures that are only
+  a JPG, as long as the camera wrote a distance (Panasonic does not). ∞ means
+  focused at infinity. Canon and Sony pictures on a website now show the
+  distance too, after their day has been read and frozen again.
+
 ## 0.6.4 — test version, beta 2 (December 2026)
 
 New since beta 1:

@@ -66,7 +66,7 @@ Canon's two bounds are averaged. The true subject distance is not quite the midp
 
 Panasonic is the one genuine absence: there is nothing in the file to read. Reporting `HyperfocalDistance` instead would fill the field with a number that answers a different question.
 
-> The XMP sidecar written at ingest is narrower than any of this — it maps only `Olympus:FocusDistance`. That does not show up in this column, because the website and the info panels read the master scan's fields rather than the sidecar.
+When one end of Canon's range is infinite, the distance is infinity. The `.xmp` sidecar made when a card is read gets the same distance, for every maker in this table.
 
 ## Still wanted: a vertical frame
 

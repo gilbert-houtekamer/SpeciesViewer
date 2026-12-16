@@ -66,20 +66,36 @@ def focus_distance(d: dict) -> str:
     if sony:
         return str(sony)
 
+    # One end at infinity ("81.91 m" to "inf"): focused far away, and the finite
+    # end is not where. Averaging only what is a number reported 81.91 m.
+    canon = [str(d.get(f"MakerNotes:FocusDistance{end}") or "")
+             for end in ("Upper", "Lower")]
+    if any("inf" in c.lower() for c in canon):
+        return "inf"
+
     # Canon: a range. Take min/max rather than trusting the names — exiftool has
     # been seen reporting Upper below Lower on the same body, and an average does
     # not care which end is which anyway.
-    ends = [v for v in (_metres(d.get("MakerNotes:FocusDistanceUpper")),
-                        _metres(d.get("MakerNotes:FocusDistanceLower")))
-            if v is not None]
+    ends = [v for v in map(_metres, canon) if v is not None]
     if ends:
         mid = sum(ends) / len(ends)
         # Two decimals matches what the makers write; getDistance() trims further
         # for display, and does its own thing above 10 m.
         return f"{mid:.2f} m"
-
-    # Both Canon bounds "inf" means focused at infinity, which is a reading, not a
-    # gap — report it rather than leaving the field blank.
-    if d.get("MakerNotes:FocusDistanceUpper") or d.get("MakerNotes:FocusDistanceLower"):
-        return "inf"
     return ""
+
+
+#: What focus_distance() needs, for a read of just this.
+TAGS = ("-FocusDistance", "-SubjectDistance", "-FocusDistance2",
+        "-FocusDistanceUpper", "-FocusDistanceLower")
+
+
+def short_distance(text) -> str:
+    """The distance for a screen: "34.7 m", "1.07 m", "∞"; "" when there is none."""
+    s = str(text or "").strip()
+    if "inf" in s.lower():
+        return "∞"
+    v = _metres(s)
+    if v is None:
+        return ""
+    return f"{v:.{2 if v < 10 else 1 if v < 100 else 0}f} m"

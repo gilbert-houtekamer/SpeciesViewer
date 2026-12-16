@@ -564,6 +564,24 @@ def ensure_dop(raw_path):
     return dop_path if os.path.exists(dop_path) else None
 
 
+# The focus distance for a new sidecar, whichever maker's tag holds it — the same
+# order and rules as engine.focus_distance (a test keeps the two in step). One
+# expression on FileName, a tag every file has, because a tag the file lacks would
+# skip the whole expression. Canon gives a range: its middle, or "inf" when an end
+# is infinite (stored as 655.35). Olympus and Nikon store infinity as 0, which went
+# into the sidecars as "0 m" until 2026-12-16. `scalar`: GetValue returns an EMPTY LIST for a
+# missing tag, which would shift the others. A file without a distance gets none.
+_SUBJECT_DISTANCE = (
+    '-XMP-exif:SubjectDistance<${FileName;'
+    'my ($d,$s,$u,$l)=map{scalar $self->GetValue($_,"ValueConv")}'
+    'qw(FocusDistance FocusDistance2 FocusDistanceUpper FocusDistanceLower);'
+    '$d="inf" if defined $d and $d==0;'
+    '$d=$s unless defined $d;'
+    '$d=($u=~/inf/i||$l=~/inf/i||$u>=655||$l>=655)?"inf":($u+$l)/2 '
+    'if !defined $d and defined $u and defined $l;'
+    '$_=!defined $d?undef:$d=~/inf/i?"inf":$d>0?sprintf("%.3f",$d)+0:undef}')
+
+
 def sidecar_opts(out_pattern: str = "%d%f.xmp") -> list:
     """The exiftool options that create one XMP sidecar per RAW.
 
@@ -579,7 +597,7 @@ def sidecar_opts(out_pattern: str = "%d%f.xmp") -> list:
     ``out_pattern`` is exiftool's -o target; the default writes beside the RAW.
     """
     return ["-tagsfromfile", "@", "-xmp:all<all",
-            "-XMP-exif:SubjectDistance<Olympus:FocusDistance#",
+            _SUBJECT_DISTANCE,
             "-XMP-exif:DateTimeOriginal<${DateTimeOriginal}${OffsetTimeOriginal}",
             "-o", out_pattern]
 

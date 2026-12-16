@@ -112,11 +112,8 @@ def check_focus(paths) -> dict:
     blog and the info panels actually read, via
     engine.focus_distance.focus_distance() — the same merge the master scan applies,
     so Canon's range and Sony's composite count as captured here exactly when they
-    count as captured in the CSV. Not by checking the XMP sidecar, which is a different and
-    narrower path: the sidecar maps only Olympus, but the master scan requests
-    -Nikon:FocusDistance too, and both come back under the MakerNotes group. Asking
-    the sidecar would have reported a red mark for every Nikon while a D500's focus
-    distance was visibly sitting on the published website."""
+    count as captured in the CSV. Not by checking the XMP sidecar, which is a different path
+    with its own recipe (sidecarlib.sidecar_opts, all makers since 2026-12-16)."""
     from engine.exif_writer import run_exiftool_files
     from engine.selected_fields import SELECTED_FIELDS
     from engine.exifcache import COMMON_ARGS
@@ -508,10 +505,9 @@ def render(bodies: list, rows: list, v: dict, mac_from: dict | None = None) -> s
             "read. Reporting `HyperfocalDistance` instead would fill the field with "
             "a number that answers a different question.")
         add("")
-        add("> The XMP sidecar written at ingest is narrower than any of this — it "
-            "maps only `Olympus:FocusDistance`. That does not show up in this column, "
-            "because the website and the info panels read the master scan's fields "
-            "rather than the sidecar.")
+        add("When one end of Canon's range is infinite, the distance is infinity. The "
+            "`.xmp` sidecar made when a card is read gets the same distance, for every "
+            "maker in this table.")
         add("")
 
     untested = [b for b in bodies if not b["vertical"]]

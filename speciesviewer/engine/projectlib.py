@@ -14,10 +14,14 @@ from engine.species_count import certainty_of, counts_as_species
 from engine.statemachine import getAllProjectStatus
 import engine.breadcrumb
 import engine.translatelib
+from utils.raw_extensions import RAW, bare
 import requests
 import logging
 
 logger = logging.getLogger("speciesviewer")
+
+#: Every RAW type as the CSVs spell it ("CR3").
+_RAW_TYPES = frozenset(e.upper() for e in bare(RAW))
 
 # The intro template's tiles: '…/insecta/003 odonata/003 odonata' (ch.6 — the
 # number goes when a species list is converted).
@@ -725,8 +729,12 @@ class Project:
     # carries no date, which is invisible (no card badge) rather than obviously
     # wrong, so it went unnoticed until a real video UPN existed to show it.
     def findRawOrJPGItem(self, filelist, column):
-        return self.findBestItem(filelist, column,
-                                 ("ORF", "NEF", "NRW", "HEIC", "JPG", "JPEG", "MOV", "MP4"))
+        # The other RAWs (Canon, Sony, Panasonic …) in a second look, so they only
+        # fill what was empty: without it a CR3 or ARW had no distance, and one
+        # without a JPG no settings at all.
+        return (self.findBestItem(filelist, column,
+                                  ("ORF", "NEF", "NRW", "HEIC", "JPG", "JPEG", "MOV", "MP4"))
+                or self.findBestItem(filelist, column, _RAW_TYPES))
     def findCameraOrXMPItem(self, filelist, column):
         return self.findBestItem(filelist, column, ("ORF", "NEF", "NRW", "HEIC", "XMP"))
     def findCameraItem(self, filelist, column):

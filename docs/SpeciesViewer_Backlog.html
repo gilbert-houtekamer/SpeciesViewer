@@ -327,10 +327,9 @@ reads <em>No current work planned</em>.</p>
       <li>All three save the JPG next to the RAW with the RAW&rsquo;s name; SV already takes it as the picture shown.</li>
     </ul>
     To do: (1) show a DPP / NX Studio crop like a PhotoLab or Lightroom crop (read only &mdash; SV never writes into a
-    RAW); (2) carry <code>NKSC_PARAM</code> along when a day is copied or moved to the master; (3) name the
+    RAW); (2) carry <code>NKSC_PARAM</code> along when a day is copied or moved to the master; and (3) name the
     &ldquo;Open in PhotoLab&rdquo; button after the program that will open (Windows: the file&rsquo;s default program;
-    DPP does not take a second picture while it is open); (4) the camera-data lookups in <code>projectlib</code>
-    know only ORF/NEF/NRW/HEIC &mdash; CR2/CR3/ARW should come from the RAW table. First talk with Paul about what he expects.</li>
+    DPP does not take a second picture while it is open). First talk with Paul about what he expects.</li>
 </ul>
 <h3>Done</h3>
 <ul>
@@ -2573,8 +2572,8 @@ can fail at any one of them while working at the other three:</p>
     <code>-XMP-exif:SubjectDistance&lt;Olympus:FocusDistance#</code>. That single line is the
     clearest statement of the problem: every maker keeps focus distance under its own tag.
     <span class="tag-shipped">RESOLVED 24 Aug</span> for the path that matters &mdash; the master
-    scan now merges all four shapes (see below). The <em>sidecar</em> expression above is still
-    Olympus-only, which costs nothing while the website and the panels read the master fields.
+    scan now merges all four shapes (see below). The <em>sidecar</em> gets the distance
+    of every maker since 16 Dec 2026, because the Editor reads the sidecar.
     The parked question in ch.1 about a curated field list is the same question seen from the
     other side.</li>
   <li><strong>Embedded preview extraction</strong> — the fast path that makes culling usable.

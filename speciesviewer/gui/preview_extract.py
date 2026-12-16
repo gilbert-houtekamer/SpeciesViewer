@@ -453,6 +453,24 @@ def fit_to_size(im, size):
     return im if new == (w, h) else im.resize(new, Image.Resampling.LANCZOS)
 
 
+def read_focus_distance(src) -> str:
+    """The focus distance in the picture file itself ("" if none). For a picture
+    whose sidecar has none. ~20 ms on the shared ExifTool; call it off the GUI thread."""
+    import json
+    from engine.focus_distance import TAGS, focus_distance
+    with _lock:
+        try:
+            out = _get_helper().execute("-j", "-G", *TAGS, str(src)) or ""
+        except Exception as e:
+            logger.warning(f"Could not read the distance of {Path(str(src)).name}: {e}")
+            _drop_helper()
+            return ""
+    try:
+        return focus_distance(json.loads(out)[0])
+    except (ValueError, IndexError, TypeError):
+        return ""
+
+
 MAKE_JPG_SOFTWARE = "SpeciesViewer Make JPG"
 
 

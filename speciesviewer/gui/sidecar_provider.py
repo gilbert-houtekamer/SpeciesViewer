@@ -463,11 +463,31 @@ class SidecarItem(PictureItem):
             focal_length=str(r.get("FocalLength", "") or ""),
             model=str(r.get("Model", "") or ""),
             lens=str(r.get("LensModel", "") or ""),
-            distance=str(r.get("SubjectDistance", "") or ""),
+            distance=(self._sidecar_distance()
+                      or self._c.known_distances.get(self._stem, "")),
             dimensions=dims,
             gps=str(r.get("GPSPosition", "") or ""),
             altitude=str(r.get("GPSAltitude", "") or ""),
         )
+
+    def _sidecar_distance(self) -> str:
+        """The sidecar's distance, "" if none. "0 m" is none: that is how an older
+        sidecar holds an Olympus picture focused at infinity."""
+        from engine.focus_distance import short_distance
+        text = str(self._row.get("SubjectDistance", "") or "")
+        return text if short_distance(text) else ""
+
+    def distance_source(self):
+        """The file to ask for a focus distance the sidecar does not have, or None:
+        it has one, the file was asked already, or there is no file here."""
+        if self._sidecar_distance() or self._stem in self._c.known_distances:
+            return None
+        src = self._c.raw_path(self._stem) or self._grp.get("jpg")
+        return Path(src) if src and Path(src).exists() else None
+
+    def note_distance(self, text: str) -> None:
+        """Remember what the file said ("" = it has none) while the window is open."""
+        self._c.known_distances[self._stem] = text
 
     # async image — embedded preview from the best source (JPG if present, else RAW)
     def request_thumbnail(self, target_w: int, on_ready: PixmapCallback) -> None:
@@ -683,6 +703,7 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         self._triple_by_name: dict[str, dict] = {}
         self._sc = None
         self._sc_loaded = False
+        self.known_distances: dict[str, str] = {}   # stem -> distance read from the picture
         self._image_changed: set = set() # stems whose IMAGE changed at last refresh()
         self._attach_sibling_jpgs()
         _mark("attach_sibling_jpgs")

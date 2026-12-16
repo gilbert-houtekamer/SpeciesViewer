@@ -19,6 +19,7 @@ Navigation: ←/→ step through keys; assigning a rating or colour auto-advance
 import logging
 import os
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -1099,6 +1100,7 @@ class LargeImageView(QDialog):
     # share the same [ / ] administration).
     selection_changed = pyqtSignal(set, object, object)
     delete_requested  = pyqtSignal(set)  # keys — right-click Delete on a filmstrip cell
+    _distance_read    = pyqtSignal(object, str)  # item, distance — from the reading thread
 
     def __init__(self, parent, collection, keys, index, *,
                  settings_key="LargeImageView", auto_advance=True,
@@ -1129,6 +1131,10 @@ class LargeImageView(QDialog):
         self._pixmap = QPixmap()
         self._fit_base_img = None   # unadjusted decode, for cheap exposure re-renders
         self._load_token = 0
+        # Started by every picture shown: only one you stay on is asked its distance.
+        self._distance_timer = QTimer(self, singleShot=True, interval=200)
+        self._distance_timer.timeout.connect(self._read_distance)
+        self._distance_read.connect(self._on_distance_read)
         self._original_description = ""
         self._original_headline = ""
         self._panel_first_show = True
@@ -3105,6 +3111,40 @@ class LargeImageView(QDialog):
         self._panel_sci.setText(_sec)
         self._panel_sci.setVisible(bool(_sec))
 
+    # ── Focus distance ────────────────────────────────────────────────────────
+
+    def _show_focal(self, exif):
+        """The line "400 mm  ·  @ 12.5 m"."""
+        from engine.focus_distance import short_distance
+        dist = short_distance(exif.distance)
+        text = "  ·  ".join(t for t in (exif.focal_length, f"@ {dist}" if dist else "") if t)
+        self._exif_focal_lbl.setText(text)
+        self._exif_focal_lbl.setVisible(bool(text))
+
+    def _read_distance(self):
+        """Ask the picture file for a distance its sidecar lacks (sidecars made
+        before 2026-12-16 have it for Olympus only; a JPG alone has no sidecar)."""
+        item = self._item
+        source = getattr(item, "distance_source", None)
+        src = source() if source else None
+        if src is None:
+            return
+
+        def work():
+            from gui.preview_extract import read_focus_distance
+            text = read_focus_distance(src)
+            try:
+                self._distance_read.emit(item, text)
+            except RuntimeError:
+                pass                      # the window was closed meanwhile
+
+        threading.Thread(target=work, name="focus-distance", daemon=True).start()
+
+    def _on_distance_read(self, item, text):
+        item.note_distance(text)
+        if text and self._item is not None and self._item.key == item.key:
+            self._show_focal(self._item.exif)
+
     # ── Load the current picture ──────────────────────────────────────────────
 
     def _load_current(self):
@@ -3228,14 +3268,8 @@ class LargeImageView(QDialog):
         self._exif_settings_lbl.setText(shot_t)
         self._exif_settings_lbl.setVisible(bool(shot_t))
 
-        focal = []
-        if exif.focal_length:
-            focal.append(exif.focal_length)
-        if exif.distance:
-            focal.append(f"@ {exif.distance}")
-        focal_t = "  ·  ".join(focal)
-        self._exif_focal_lbl.setText(focal_t)
-        self._exif_focal_lbl.setVisible(bool(focal_t))
+        self._show_focal(exif)
+        self._distance_timer.start()      # nothing to do when the sidecar has it
 
         # Show the master/RAW size and, when it differs, the displayed JPG size
         # too: "5600x3728  (JPG 800x533)". Older pictures often have a small JPG.
