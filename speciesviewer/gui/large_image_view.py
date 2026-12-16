@@ -1796,13 +1796,26 @@ class LargeImageView(QDialog):
                 src = None
             if src:
                 break
+        af = None
+        # Still on its card (read for choosing): the RAW on the card when that
+        # card is in the computer — only read — else the preview kept of it,
+        # with the AF point the catalogue read from the RAW (2026-12-16, Mac:
+        # the tab said "No picture file to measure").
+        if not src and hasattr(self._collection, "card_raw"):
+            try:
+                src = self._collection.card_raw(key)
+                info = None if src else self._collection.waiting_info(key)
+            except Exception:
+                src, info = None, None
+            if info and info.get("preview"):
+                src, af = info["preview"], info.get("af") or None
         region = ""
         try:                         # the picture's country → eBird's list there
             from engine.countries import iso_of
             region = iso_of((self._collection.read_location(key) or {}).get("Country", ""))
         except Exception:
             region = ""
-        self._sharp_view.set_picture(src, *self._ai_verdict(key), region=region)
+        self._sharp_view.set_picture(src, *self._ai_verdict(key), region=region, af=af)
 
     def _ai_host(self):
         """The Species Viewer that opened us, when its AI… dialog is open on the

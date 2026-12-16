@@ -60,9 +60,11 @@ class _Load(QThread):
     done = pyqtSignal(int, object)          # generation, result dict | None
     ai = pyqtSignal(int, object)            # generation, engine.ai_measure result | {"error"}
 
-    def __init__(self, gen: int, src: Path, parent=None, alive=None, region: str = ""):
+    def __init__(self, gen: int, src: Path, parent=None, alive=None, region: str = "",
+                 af: dict | None = None):
         super().__init__(parent)
         self._gen, self._src, self._region = gen, src, region
+        self._af = af                # already read (a card's catalogue), else None
         self._alive = alive or (lambda: True)     # False once you moved on
 
     def run(self):
@@ -85,7 +87,8 @@ class _Load(QThread):
                         cache.put(self._src, sc)
             finally:
                 cache.close()
-            af = af_point.lookup_info(af_point.read([self._src]), self._src)
+            af = (self._af if self._af is not None
+                  else af_point.lookup_info(af_point.read([self._src]), self._src))
             self.done.emit(self._gen, {"image": img, "score": sc, "af": af})
         except Exception as e:                       # shown, never fatal
             logger.warning(f"Sharpness tab: {self._src}: {e}", exc_info=True)
@@ -402,9 +405,10 @@ class SharpnessView(QWidget):
             self._render()
 
     def set_picture(self, src: Path | None, suggestion: str = "", yours: bool = False,
-                    region: str = "") -> None:
+                    region: str = "", af: dict | None = None) -> None:
         """Show `src` (a RAW, HEIC or JPG). `suggestion`: the AI… verdict, if any;
-        `region`: the picture's country (ISO code) — the AI names from eBird's list there."""
+        `region`: the picture's country (ISO code) — the AI names from eBird's list there;
+        `af`: the AF point when `src` cannot say (a card preview: read from its RAW)."""
         self._gen += 1
         self._clicked_spot = None    # a new picture: the spot follows it again
         self._suggestion, self._yours = suggestion or "", bool(yours)
@@ -425,7 +429,7 @@ class SharpnessView(QWidget):
         self._info.setText("")
         self._ai.clear("The AI is looking…")
         gen = self._gen
-        t = _Load(gen, Path(src), self, alive=lambda: self._gen == gen, region=region)
+        t = _Load(gen, Path(src), self, alive=lambda: self._gen == gen, region=region, af=af)
         t.done.connect(self._on_loaded)
         t.ai.connect(self._on_ai)
         t.finished.connect(lambda t=t: self._threads.remove(t) if t in self._threads else None)
