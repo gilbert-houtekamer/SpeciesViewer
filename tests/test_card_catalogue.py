@@ -820,37 +820,132 @@ def test_a_card_with_new_pictures_on_a_chosen_day_stays_ticked(keepers):
 
 # ── the Mac: every card is "Untitled"; the serial tells them apart ───────────
 
-def test_a_mac_card_gets_its_serial_from_the_volume_uuid(monkeypatch):
-    from pathlib import PurePosixPath
+@pytest.fixture
+def mac(tmp_path, monkeypatch):
+    """/Volumes in a temp folder. mac.put(card, name) mounts a card, mac.out(name)
+    takes it out. A card = a folder with a SERIAL file; its pictures' "capture
+    time" is their text."""
+    class Mac:
+        volumes = tmp_path / "Volumes"
+        trip = tmp_path / "trips" / "testdb"
+
+        def card(self, serial, days):
+            root = tmp_path / "bag" / serial
+            (root / "DCIM").mkdir(parents=True)
+            (root / "SERIAL").write_text(serial)
+            for day, names in days.items():
+                for i, n in enumerate(names):
+                    (root / "DCIM" / n).write_text(f"{day}T10:00:{i:02d}")
+            return root
+
+        def put(self, card, name="Untitled"):
+            card.rename(self.volumes / name)
+
+        def out(self, name, card):
+            (self.volumes / name).rename(card)
+
+        def read(self, name="Untitled"):
+            src = self.volumes / name
+            files = {}
+            for f in sorted((src / "DCIM").iterdir()):
+                files.setdefault(f.read_text()[:10], []).append(f)
+            return cc.catalogue_card(src / "DCIM", self.trip, "test", files, list(files),
+                                     workers=1)
+
+    m = Mac()
+    m.volumes.mkdir()
+    m.trip.mkdir(parents=True)
+    from batch.sv0ReadSDCard import _norm
     monkeypatch.setattr(cc.sys, "platform", "darwin")
-    monkeypatch.setattr(cc, "Path", PurePosixPath)
-    monkeypatch.setattr(cc, "_mac_volume_serial",
-                        lambda root: "3037-6638" if str(root) == "/Volumes/Untitled" else "")
-    ident = cc.card_identity("/Volumes/Untitled/DCIM/100OMSYS")
-    assert ident == {"id": "Untitled 3037-6638", "label": "Untitled", "serial": "3037-6638"}
-    assert cc.volume_root("/Volumes/Untitled/DCIM") == PurePosixPath("/Volumes/Untitled")
+    monkeypatch.setattr(cc, "preview_root", lambda: tmp_path / "cache")
+    monkeypatch.setattr(cc, "mounted_roots", lambda: sorted(m.volumes.iterdir()))
+    monkeypatch.setattr(cc, "_mac_volume", lambda root: (
+        "Untitled", (Path(root) / "SERIAL").read_text()))
+    monkeypatch.setattr(cc, "_capture_times", lambda fs, *a, **k: {
+        _norm(f): datetime.fromisoformat(Path(f).read_text()) for f in fs})
+    monkeypatch.setattr(cc, "_record_af", lambda *a: None)
+    monkeypatch.setattr(cc, "make_preview", lambda *a: 0)
+    return m
 
 
-def test_a_mac_card_read_before_it_had_a_serial_keeps_its_pictures():
-    data = {"cards": {"Untitled": {"label": "Untitled", "serial": ""}}}
-    card = {"id": "Untitled 3037-6638", "label": "Untitled", "serial": "3037-6638"}
-    assert cc.resolve_card(data, card) == "Untitled"
-    data["cards"]["Untitled"]["serial"] = "3037-6638"          # adopted at the next read
-    other = {"id": "Untitled 9999-0000", "label": "Untitled", "serial": "9999-0000"}
-    assert cc.resolve_card(data, other) == "Untitled 9999-0000"   # a second card: its own
+def _days_by_card(trip):
+    out = {}
+    for pic in cc.load(trip)["pictures"].values():
+        out.setdefault(pic["card"], set()).add(pic["day"])
+    return out
 
 
-def test_a_mac_card_is_found_again_under_another_mount_name(tmp_path, monkeypatch):
-    """Two "Untitled" cards in at once: macOS mounts the second as "Untitled 1"."""
-    monkeypatch.setattr(cc, "volume_root", lambda p: tmp_path / "Volumes" / "Untitled")
-    (tmp_path / "Volumes" / "Untitled 1" / "DCIM").mkdir(parents=True)
-    data = {"cards": {"Untitled 3037-6638": {
-        "serial": "3037-6638", "source": str(tmp_path / "Volumes" / "Untitled" / "DCIM")}}}
-    monkeypatch.setattr(cc, "card_identity", lambda root: {
-        "serial": "3037-6638" if Path(root).name == "Untitled 1" else "1111-2222"})
-    roots = [tmp_path / "Volumes" / "Untitled", tmp_path / "Volumes" / "Untitled 1"]
-    found = cc.card_source(data, "Untitled 3037-6638", roots=roots)
-    assert found == tmp_path / "Volumes" / "Untitled 1" / "DCIM"
+def test_a_swapped_mac_card_is_another_card(mac):
+    nov = mac.card("AAAA-0001", {"2026-11-01": ["N1.ORF", "N2.ORF"]})
+    june = mac.card("BBBB-0002", {"2026-06-27": ["J1.ORF"]})
+    mac.put(nov)
+    mac.read()
+    mac.out("Untitled", nov)
+    mac.put(june)                                  # the same place, /Volumes/Untitled
+    mac.read()
+    assert _days_by_card(mac.trip) == {"Untitled AAAA-0001": {"2026-11-01"},
+                                       "Untitled BBBB-0002": {"2026-06-27"}}
+    mac.put(nov, "Untitled 1")                     # both in: the first one, last added
+    assert cc.card_sources(mac.trip) == {
+        "Untitled AAAA-0001": mac.volumes / "Untitled 1" / "DCIM",
+        "Untitled BBBB-0002": mac.volumes / "Untitled" / "DCIM"}
+
+
+@pytest.mark.parametrize("serial", ["", "BBBB-0002"])
+def test_two_mac_cards_that_became_one_are_separated(mac, serial):
+    """The trip of 2026-12-16: one "Untitled" with the pictures of both cards."""
+    nov = mac.card("AAAA-0001", {"2026-11-01": ["N1.ORF", "N2.ORF"]})
+    june = mac.card("BBBB-0002", {"2026-06-27": ["J1.ORF"]})
+    for c in (nov, june):
+        mac.put(c)
+        mac.read()
+        mac.out("Untitled", c)
+    data = cc.load(mac.trip)
+    for pic in data["pictures"].values():
+        pic["card"] = "Untitled"
+    data["cards"] = {"Untitled": {"label": "Untitled", "serial": serial,
+                                  "source": str(mac.volumes / "Untitled" / "DCIM")}}
+    cc.save(mac.trip, data)
+    mac.put(june)
+    mac.put(nov, "Untitled 1")
+    cc.settle_cards(mac.trip)
+    june_id = "Untitled" if serial else "Untitled BBBB-0002"
+    assert _days_by_card(mac.trip) == {"Untitled AAAA-0001": {"2026-11-01"},
+                                       june_id: {"2026-06-27"}}
+    assert set(cc.load(mac.trip)["cards"]) == {"Untitled AAAA-0001", june_id}
+    where = cc.card_sources(mac.trip)
+    assert where["Untitled AAAA-0001"] == mac.volumes / "Untitled 1" / "DCIM"
+    assert where[june_id] == mac.volumes / "Untitled" / "DCIM"
+    assert cc.settle_cards(mac.trip) == 0
+
+
+def test_the_same_name_and_size_is_not_proof(mac):
+    """A camera that numbers from 1 on each card, every RAW the same size."""
+    one = mac.card("AAAA-0001", {"2026-11-01": ["DSC1.ARW"]})
+    two = mac.card("BBBB-0002", {"2026-06-27": ["DSC1.ARW"]})
+    mac.put(one)
+    mac.read()
+    mac.out("Untitled", one)
+    mac.put(two)
+    assert cc.settle_cards(mac.trip) == 0
+    assert _days_by_card(mac.trip) == {"Untitled AAAA-0001": {"2026-11-01"}}
+
+
+def test_the_serial_is_not_remembered_over_a_card_swap(monkeypatch):
+    import plistlib
+    import subprocess
+    import time
+    from types import SimpleNamespace
+    uuid, now = ["1F9886E7-E5AD-3A91-8E6D-AD435E818FF2"], [100.0]
+    monkeypatch.setattr(cc, "_mac_volumes", {})
+    monkeypatch.setattr(time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: SimpleNamespace(
+        stdout=plistlib.dumps({"VolumeName": "Untitled", "VolumeUUID": uuid[0]})))
+    root = Path("/Volumes/Untitled 1")
+    assert cc._mac_volume(root) == ("Untitled", "1F98-86E7")
+    uuid[0] = "22222222-E5AD-3A91-8E6D-AD435E818FF2"
+    now[0] += 5
+    assert cc._mac_volume(root) == ("Untitled", "2222-2222")
 
 
 def test_two_cards_with_the_same_label_show_their_serial():

@@ -154,6 +154,7 @@ class KeepersDialog(QDialog):
         self._busy("Looking at the days and for the cards…")
 
         def work(progress, should_cancel):
+            cc.settle_cards(trip[0])     # each picture under the card that holds it
             return cc.waiting_days(trip), cc.card_sources(trip[0])
         self._start(work, self._on_loaded)
 
