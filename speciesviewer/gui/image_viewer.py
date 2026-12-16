@@ -2176,6 +2176,13 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                 "Write a <name>.jpg next to each RAW from the camera's embedded "
                 "preview, applying the crop — a quick trip-blog picture without "
                 "the full render. Skips a picture that already has a JPG.")
+        # A crop made in the camera maker's program (Canon DPP) sits inside the RAW.
+        act_raw_crop = None
+        if getattr(item, "can_set_crop", False):
+            from engine.raw_crop import may_hold_crop
+            if any(may_hold_crop(self._collection.raw_path(k) or "")
+                   for k in keys_for_action):
+                act_raw_crop = menu.addAction(f"Get crop from the RAW file…  ({lbl})")
         act_geo = menu.addAction(f"Get location  ({lbl})")
         # The mirror of "Get location": that one turns GPS into a place name, this
         # one turns the place name a picture ALREADY carries into GPS. For the older
@@ -2304,6 +2311,8 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             self._cull_full_res(keys_for_action)
         elif act_create_jpg is not None and chosen == act_create_jpg:
             self._cull_create_jpg(keys_for_action)
+        elif act_raw_crop is not None and chosen == act_raw_crop:
+            self._get_raw_crops(keys_for_action)
         elif chosen == act_geo:
             self._cull_geolocate(keys_for_action)
         elif chosen == act_gps_from_loc:
@@ -3155,6 +3164,16 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         from gui.create_jpg_result import show_create_jpg_result
         show_create_jpg_result(self, created_paths, skipped, no_raw, failed,
                                already_jpg)
+
+    def _get_raw_crops(self, keys):
+        """Take over the crops Canon's program left inside these RAWs."""
+        from gui.raw_crop_dialog import get_crops
+
+        def written(key):
+            self._on_large_view_image_changed(key)
+            self._notify_large_view(key, reload_image=True)
+        get_crops(self, self._collection, [k for k in self._order if k in keys]
+                  or list(keys), written)
 
     def _cull_geolocate(self, keys=None):
         """Reverse-geocode the selection (else focused picture) in display order

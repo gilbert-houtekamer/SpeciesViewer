@@ -1933,8 +1933,17 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
                 if progress:
                     progress(total, total, f"Writing XMP sidecars… {done}/{n_total}")
 
+            fresh = [t for t in raw_targets if not Path(t).with_suffix(".xmp").exists()]
             summary["sidecars"] = _write_sidecars(raw_targets, log,
                                                    progress_cb=_xmp_progress)
+            # A crop made in Canon's program, for pictures new here. Not for a
+            # camera card: nobody edits there, and it would read every RAW again.
+            if not trust_file_dates:
+                from engine.raw_crop import fill_missing
+                try:
+                    fill_missing(fresh, log)
+                except Exception as e:
+                    log.warning(f"Could not take over the crops in the RAW files: {e}")
 
             # Build per-folder sidecar cache so the culling viewer opens
             # without re-running exiftool.  Incremental: only new/changed XMPs

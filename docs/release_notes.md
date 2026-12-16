@@ -30,6 +30,15 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
   a JPG, as long as the camera wrote a distance (Panasonic does not). ∞ means
   focused at infinity. Canon and Sony pictures on a website now show the
   distance too, after their day has been read and frozen again.
+- **Crops from Canon's Digital Photo Professional.** A crop you made in DPP sits
+  inside the CR2 or CR3. SpeciesViewer takes it over when it copies pictures
+  from a folder, so the picture shows as you cropped it, and PhotoLab and
+  Lightroom find the crop too. For pictures you copied earlier: select them in
+  the culling viewer and choose **Get crop from the RAW file…** in the
+  right-click menu. A picture that has a crop already keeps it, unless you tick
+  the box to replace it, and the RAW is never changed. Not yet: crops from the
+  old DPP 3, and a straightened horizon (the crop comes over, the straightening
+  does not).
 
 ## 0.6.4 — test version, beta 2 (December 2026)
 

@@ -169,6 +169,10 @@ and eye modes.
    shown, like a PhotoLab render. DPP opens on the file it is given, but does
    not take a second one while open. Backlog ch.3 "Work with the camera
    maker's free program". To talk with Paul about his expectations.
+   2026-12-16: **DPP crops are taken over** (tested by the user): on a copy from
+   a folder, and with *Get crop from the RAW file…* for pictures copied earlier.
+   Three of his five samples get their crop; the 6D's is in the old DPP 3
+   recipe, which SV cannot read yet. The focus distance of Canon files shows too.
    SV's own Create JPG is basic (no sharpening or noise reduction). Every
    path that assumes PhotoLab should have a clear non-PhotoLab route.
 
