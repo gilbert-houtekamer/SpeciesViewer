@@ -68,6 +68,11 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
 - **Open in PhotoLab** always starts the PhotoLab from **File ▸ Settings**. On
   Windows it opened the program Windows had for that kind of file, which could be
   Photos.
+- **Refresh reads the day again.** Pictures that came into a trip day after its Read &
+  Summarize were missing in the Image Viewer, and nothing said so. The **Refresh**
+  button (or `F5`) now runs Read & Summarize and shows the result in the same window,
+  with your filter and place kept. When the folder holds pictures the window does not
+  show yet, the button says how many: **Refresh (3 new)**.
 - **Vertical JPGs stand up.** A JPG from a phone, a camera or Sony's Edit that was
   taken with the camera on its side, or upside down, lay that way in the viewers and
   among the small pictures of the website. RAW files were right already. Small

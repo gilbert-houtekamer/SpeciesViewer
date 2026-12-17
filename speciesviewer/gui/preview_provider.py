@@ -1364,6 +1364,27 @@ class PreviewCollection(PictureCollection):
         changed |= self._image_changed
         return changed
 
+    def reload(self, fpr) -> set:
+        """Take over a day that has just been read again (Read & Summarize), in
+        place: the Editor, the map and AI… hold this same object and follow.
+        Returns the keys whose IMAGE is another one than before."""
+        self.fpr = fpr
+        self._csv_dirty_summary = self._csv_dirty_files = False   # the old rows are gone
+        self._gps_override = {}
+        self._pic_folders = None
+        self._jpg_stale.clear()
+        self._extra_jpgs = {}
+        self._xmp_mtimes = {}
+        self.rebuild()
+        self._baseline_xmp_mtimes()
+        self._scan_extra_jpgs()
+        before, self._img_sigs = self._img_sigs, {k: self._img_sig(k) for k in self.all_keys()}
+        self._image_changed = {k for k, sig in self._img_sigs.items()
+                               if k in before and before[k] != sig}
+        for k in self._image_changed:
+            self._drop_thumb_caches(k)
+        return self._image_changed
+
     def _drop_thumb_caches(self, key):
         """Forget every cached thumbnail (RAM + on-disk) for one picture — its
         image changed (re-crop / new render / Create JPG)."""

@@ -340,6 +340,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         # offer to re-run Read & Summarize (kept distinct from _species_changed,
         # which the species-name path already sets).
         self._day_edited = False
+        self._reading_day = False    # Read & Summarize is running for this window
 
         # Grid state (Step 4 — viewport virtualization). `_order` is the single
         # source of truth: the visible keys in display order. A fixed `_pool` of
@@ -424,17 +425,14 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             self.dir_field = DirectoryFieldQt("Image Directory", initial_path=image_dir)
             self.dir_field.field.setReadOnly(True)
             dir_layout.addWidget(self.dir_field)
-        # Refresh — re-read sidecars an external tool changed (PhotoLab / LR
-        # colour, rating). Only shown for sidecar-backed (culling) collections;
-        # also bound to F5 and fired automatically when the window regains focus.
+        # Refresh — read the day again (refresh_day; also F5). Only for collections
+        # backed by files on disk. The light half, colours and ratings an external
+        # tool changed, also runs by itself when the window regains focus.
         self.refresh_button = None
         if getattr(self._collection, "supports_external_refresh", False):
             self.refresh_button = QPushButton("🔄 Refresh")
-            self.refresh_button.setToolTip(
-                "Re-read colours, ratings and metadata changed by another tool "
-                "(PhotoLab, Lightroom) — also F5, and automatic when this window "
-                "regains focus.")
-            self.refresh_button.clicked.connect(lambda: self.refresh_from_disk("manual"))
+            self.refresh_button.setToolTip(self._refresh_tip())
+            self.refresh_button.clicked.connect(lambda: self.refresh_day())
             dir_layout.addWidget(self.refresh_button)
         self.cancel_button = QPushButton("Cancel")
         self.cancel_button.setEnabled(False)
@@ -816,6 +814,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         QApplication.instance().applicationStateChanged.connect(
             self._on_application_state_changed)
         self._setup_sidecar_watch(image_dir)
+        self._show_new_count()
 
     # ── Mode / key helpers ─────────────────────────────────────────────────
     def _base_keys(self) -> list[str]:
@@ -2767,10 +2766,13 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         `source="watch"` marks the call as coming from the folder watcher: our
         own colour/rating write trips it ~400 ms later, and that echo is not an
         external edit — skip the full disk re-read (the rows are already current).
-        F5 / the Refresh button / regaining focus still do a real refresh."""
+        Regaining focus still does a real refresh."""
         coll = self._collection
         if coll is None or not getattr(coll, "supports_external_refresh", False):
             return
+        if self._reading_day:
+            return    # Read & Summarize is writing the day's lists; don't write ours over them
+        self._show_new_count()
         if source == "watch":
             echo = getattr(coll, "consume_self_write_echo", None)
             if callable(echo) and echo():
@@ -2798,6 +2800,140 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                     card.reload_thumbnail()   # re-decode: new render / re-crop
             self._notify_large_view(k, reload_image=(k in image_changed))
         logger.debug(f"Refreshed {len(changed)} picture(s) from disk (external edits).")
+
+    # ── Refresh button / F5: read the day again ─────────────────────────────
+    def _is_day_folder(self) -> bool:
+        """This window shows a folder of its own (not an album's or a card's list)."""
+        return bool(self.image_dir and self._file_list is None
+                    and self._injected_collection is None)
+
+    def _refresh_tip(self) -> str:
+        if self.fpr is not None and self._is_day_folder() and not self._day_frozen:
+            return ("Read this day again (Read & Summarize): new pictures, new JPGs, "
+                    "and what you changed in PhotoLab or Lightroom. Also F5.")
+        if self.fpr is None and self._is_day_folder():
+            return ("Look in the folder again: new pictures, new JPGs, and what you "
+                    "changed in PhotoLab or Lightroom. Also F5.")
+        return ("Re-read colours, ratings and metadata changed by another tool "
+                "(PhotoLab, Lightroom) — also F5, and automatic when this window "
+                "regains focus.")
+
+    def _new_in_folder(self) -> list:
+        """Files of pictures that are in the folder but not in this window."""
+        if not self._is_day_folder() or self._day_frozen:
+            return []
+        from engine.handling import deriveUniquePictureName
+        from gui.sidecar_provider import SidecarCollection
+        have = set(self._collection.all_keys())
+        try:
+            entries = list(Path(self.image_dir).iterdir())
+        except OSError:
+            return []
+        return [p for p in entries
+                if p.suffix.lower() in SidecarCollection.CARD_EXTENSIONS
+                and not p.name.startswith(".")
+                and not p.name.lower().endswith("-small.jpg")
+                and deriveUniquePictureName(p.name) not in have]
+
+    def _show_new_count(self):
+        """Pictures this window does not show yet are named on the Refresh button."""
+        if self.refresh_button is None:
+            return
+        from engine.handling import deriveUniquePictureName
+        n = len({deriveUniquePictureName(p.name) for p in self._new_in_folder()})
+        self.refresh_button.setText(f"🔄 Refresh ({n} new)" if n else "🔄 Refresh")
+
+    def refresh_day(self):
+        """The Refresh button and F5. A trip day: run Read & Summarize and show
+        the result in this same window. A folder that is not read that way: take
+        in its new pictures. A committed day, an album or a card list: only
+        re-read the sidecars."""
+        if self._reading_day:
+            return
+        lv = self._live_editor()
+        if lv is not None:
+            lv._save_description()      # text being typed in the Editor
+            lv._save_headline()
+        self.refresh_from_disk("manual")
+        if not self._is_day_folder() or self._day_frozen:
+            return
+        if self.fpr is None:
+            if hasattr(self._collection, "add_new_files"):
+                if self._collection.add_new_files(self._new_in_folder()):
+                    self._rearm_sidecar_watch()
+                    self._show_reloaded(set())
+            return
+        rerun = getattr(self.main_window, "rerun_read_summarize_day", None)
+        from utils.config import _config
+        active = _config.get("trip", "tripbiotadatabase", fallback="")
+        if rerun is None or not active or Path(active) != Path(self.trip_root_dir):
+            logger.info("This day belongs to a trip that is not open now: open that "
+                        "trip to read the day again.")
+            return
+        timer = getattr(self, "_csv_flush_timer", None)
+        if timer is not None:
+            timer.stop()
+        self._flush_collection_csv()
+        self._reading_day = True
+        try:
+            rerun(day_or_name(self.image_dir), confirm=False, parent=self,
+                  title="Reading the day again…", on_done=self._day_was_read)
+        except Exception:
+            self._reading_day = False
+            raise
+
+    def _day_was_read(self):
+        """Read & Summarize has finished: show the day as it is now. When it
+        failed, or its lists cannot be read, the window stays as it was."""
+        self._reading_day = False
+        day = day_or_name(self.image_dir)
+        try:
+            from engine.statemachine import StateMachine
+            review = Path(self.trip_root_dir) / "metadata" / "review" / day
+            state = StateMachine(str(self.trip_root_dir), str(review), readState=True).Taskstate
+            if not all(state.get(s, [False])[0] for s in ("ReadDirExif", "WritePictures")):
+                return          # the log says what went wrong
+            fpr = FilePicture(None)
+            fpr.readMaster(self.trip_root_dir, day)
+            fpr.readTripDay(self.trip_root_dir, day)
+        except Exception as e:
+            logger.warning(f"Could not show {day} again after reading it: {e}")
+            return
+        self.fpr = fpr
+        changed = self._collection.reload(fpr)
+        self._day_edited = self._species_changed = False   # all of it has been read
+        self._rearm_sidecar_watch()
+        self._show_reloaded(changed)
+
+    def _live_editor(self):
+        """The Editor opened from this window, or None."""
+        lv = getattr(self, "_large_view", None)
+        try:
+            return lv if lv is not None and lv.isVisible() else None
+        except RuntimeError:
+            return None          # closed / destroyed
+
+    def _show_reloaded(self, image_changed: set):
+        """The collection's contents were replaced: grid, buttons and Editor follow."""
+        coll = self._collection
+        if coll.no_gps_keys():
+            self.no_gps_btn.setEnabled(True)
+        self._reapply_filter()
+        for k, card in list(self._bound.items()):
+            card.refresh()
+            if k in image_changed:
+                card.reload_thumbnail()
+        self._show_new_count()
+        lv = self._live_editor()
+        if lv is not None:
+            keys = set(coll.all_keys())
+            gone = set(lv._keys) - keys
+            if gone:
+                lv.drop_keys(gone)
+            lv.refresh_after_host_action(keys)
+            for k in image_changed:
+                lv.refresh_external(k, reload_image=True)
+        self._refresh_open_map()
 
     def _on_copy_keepers(self):
         """Copy the keepers of this day; then, once the day has been read again,
@@ -3540,7 +3676,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         from gui.viewer_keys import (handle_cull_key, handle_grid_arrows,
                                      handle_video_key, text_input_focused)
         if event.key() == Qt.Key.Key_F5:
-            self.refresh_from_disk()
+            self.refresh_day()
             event.accept()
             return
         if handle_cull_key(event, order=list(self._order),
@@ -3649,7 +3785,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         that Lightroom (or another tool) wrote to the XMP sidecar while the user
         was away. The RAW file itself doesn't change, so we also probe the .xmp
         sibling explicitly."""
-        if not self.fpr:
+        if not self.fpr or self._reading_day:
             return
         if not self.no_gps_only:
             return

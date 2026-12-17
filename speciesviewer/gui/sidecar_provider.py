@@ -640,25 +640,7 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
             _t = now
 
         self._groups: dict[str, dict] = {}
-        for p in paths:
-            p = Path(p)
-            ext = p.suffix.lower()
-            grp = self._groups.setdefault(deriveUniquePictureName(p.name), {})
-            if ext in _CARD_SOURCE_EXTS:
-                grp["raw"] = p
-            elif ext in _JPG_EXTS:
-                grp["jpg"] = better_jpg(grp.get("jpg"), p)
-            # Pair each group with its sidecar (stem.xmp beside the source).
-            if "xmp" not in grp:
-                xmp = p.with_suffix(".xmp")
-                if xmp.exists():
-                    grp["xmp"] = xmp
-                elif ext in _JPG_EXTS:
-                    # A DxO/render JPG's .xmp is named after the SOURCE, not the
-                    # render — so its rating/colour/subject were coming up empty.
-                    src = _source_xmp_for(p)
-                    if src is not None:
-                        grp["xmp"] = src
+        self._group_files(paths)
         # A picture still on its card (choose before copying): its XMP is here, its
         # pixels are a preview in the card cache, its RAW is on the card. Kept as a
         # picture with "cached" as its image (engine.card_catalogue.waiting_in).
@@ -677,12 +659,7 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         # the whole point: a stray sidecar (ingest briefly wrote one for every HEIC
         # on 2026-09-23) must not shadow what PhotoLab and Lightroom read and write
         # inside the file. Such sidecars are simply ignored from here on.
-        for g in self._groups.values():
-            own = g.get("raw") or g.get("jpg")
-            if own is not None and Path(own).suffix.lower() in _SELF_DESCRIBING:
-                g["meta"] = own
-            elif g.get("xmp"):
-                g["meta"] = g["xmp"]
+        self._set_meta()
         _mark("group")
         self._crop_cache: dict = {}      # stem -> normalised crop | None (cleared on refresh)
         # stem -> its JPG shows the full frame, not the crop (jpg_ignores_crop)
@@ -742,6 +719,54 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         logger.debug("SidecarCollection built: %d pictures in %.2f s  ·  %s",
                     len(self._groups), total / 1000,
                     ", ".join(f"{lbl} {ms:.0f}ms" for lbl, ms in _phase if ms >= 1))
+
+    def _group_files(self, paths) -> None:
+        """Put each file in the group of its picture, with its sidecar."""
+        for p in paths:
+            p = Path(p)
+            ext = p.suffix.lower()
+            grp = self._groups.setdefault(deriveUniquePictureName(p.name), {})
+            if ext in _CARD_SOURCE_EXTS:
+                grp["raw"] = p
+            elif ext in _JPG_EXTS:
+                grp["jpg"] = better_jpg(grp.get("jpg"), p)
+            # Pair each group with its sidecar (stem.xmp beside the source).
+            if "xmp" not in grp:
+                xmp = p.with_suffix(".xmp")
+                if xmp.exists():
+                    grp["xmp"] = xmp
+                elif ext in _JPG_EXTS:
+                    # A DxO/render JPG's .xmp is named after the SOURCE, not the
+                    # render — so its rating/colour/subject were coming up empty.
+                    src = _source_xmp_for(p)
+                    if src is not None:
+                        grp["xmp"] = src
+
+    def _set_meta(self) -> None:
+        """The file each picture's annotations live in (see the note in __init__)."""
+        for g in self._groups.values():
+            own = g.get("raw") or g.get("jpg")
+            if own is not None and Path(own).suffix.lower() in _SELF_DESCRIBING:
+                g["meta"] = own
+            elif g.get("xmp"):
+                g["meta"] = g["xmp"]
+
+    def add_new_files(self, paths) -> set:
+        """Take in the pictures among `paths` that are not here yet (copied into
+        the folder after it was opened). Returns their keys. Only adds: what is
+        already here stays as it is, refresh() brings that up to date."""
+        new = [p for p in paths
+               if deriveUniquePictureName(Path(p).name) not in self._groups]
+        if not new:
+            return set()
+        before = set(self._groups)
+        self._group_files(new)
+        self._set_meta()
+        added = set(self._groups) - before
+        self.refresh()                       # their sidecar rows, colours and JPGs
+        self._gps_by_stem = self._build_gps_map()
+        self.rebuild()
+        return added
 
     def _attach_sibling_jpgs(self) -> set:
         """Fold any *.jpg/*.jpeg in the picture folders onto its UPN group — a DxO

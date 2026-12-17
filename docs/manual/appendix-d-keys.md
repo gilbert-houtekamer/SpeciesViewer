@@ -233,7 +233,7 @@ Species Image Preview grid, which is the one that carries the colour-filter bar.
 |-----|--------|
 | `g` | Toggle the **keepers** filter — Red + Yellow + Green in one grid rebuild; press again to clear it |
 | `h` | Clear the colour filter |
-| `F5` | Re-read the day **from disk** and repaint the grid |
+| `F5` | Read the day again, like the **Refresh** button: on a trip day this runs Read & Summarize |
 
 `g` exists because picking the three keeper colours from the toolbar is three
 separate grid rebuilds; `g` is one.

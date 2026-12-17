@@ -1589,7 +1589,8 @@ class MainWindow(QMainWindow):
         runner = ColumnBatchRunner(self, self, "Selected steps", day_steps, lambda: None)
         runner.start()
 
-    def rerun_read_summarize_day(self, day_name, reason="", confirm=True, on_done=None):
+    def rerun_read_summarize_day(self, day_name, reason="", confirm=True, on_done=None,
+                                 parent=None, title=""):
         """Re-run Read & Summarize for ONE day so an edit reaches the reports.
         Used after an edit/delete on a not-yet-frozen day in the image preview:
         the day on disk changed, so it must be re-read and re-summarized. Phase 3
@@ -1599,7 +1600,8 @@ class MainWindow(QMainWindow):
         confirm=True asks first (Yes/No). confirm=False saves silently behind a
         "Saving changes…" spinner that auto-closes when done — the re-read is fast
         enough that a prompt is just friction (the auto-save-on-close path).
-        on_done: called when it has finished, also after a failure."""
+        on_done: called when it has finished, also after a failure.
+        parent: the window the spinner belongs to (this one when not given)."""
         import configparser
         import batch.sv2ReadDirExif
         import batch.sv3WritePictures
@@ -1641,10 +1643,10 @@ class MainWindow(QMainWindow):
             if on_done is not None:
                 on_done()
 
-        runner = ChainedBatchRunner(self, self, steps, module_config, sm,
+        runner = ChainedBatchRunner(parent or self, self, steps, module_config, sm,
                                     day_name, on_complete,
-                                    title=("Please wait…" if confirm
-                                           else "Saving changes…"))
+                                    title=title or ("Please wait…" if confirm
+                                                    else "Saving changes…"))
         runner.start()
 
     def rerun_summary_all_days(self, reason=""):
