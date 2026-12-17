@@ -88,6 +88,7 @@ _EMBED_TAGS = ("JpgFromRaw", "PreviewImage", "OtherImage", "ThumbnailImage")
 # That line is the ONE place a byte count is available for every format.
 _BINARY_LINE = re.compile(r"^(\w+)\s*:\s*\(Binary data (\d+) bytes", re.M)
 _ORIENT_LINE = re.compile(r"^Orientation\s*:\s*(\d+)\s*$", re.M)
+_SONY_LINE = re.compile(r"^CurrentVersion\s*:", re.M)
 _SOFTWARE_LINE = re.compile(r"^Software\s*:\s*(.*?)\s*$", re.M)
 
 # Editors that REPLACE a RAW's embedded JPEG with their own rendering. Capture NX 2
@@ -95,7 +96,12 @@ _SOFTWARE_LINE = re.compile(r"^Software\s*:\s*(.*?)\s*$", re.M)
 # in place of the camera's full-size one — so the "preview" of the RAW showed a
 # small cut-out while the sensor data still holds the whole frame. For these the
 # embed is not the camera's picture; decoding the RAW is.
-_EMBED_REWRITERS = ("Capture NX",)
+#
+# Sony's Edit does the same when you save a crop, but leaves Software as it was, so
+# _embed_info looks for its crop and says _SONY_EDIT itself. Only for a crop we
+# understand on a file this computer can decode; otherwise its JPG is the best there is.
+_SONY_EDIT = "Sony Edit"
+_EMBED_REWRITERS = ("Capture NX", _SONY_EDIT)
 
 
 def _rewritten_by_editor(software: str) -> bool:
@@ -234,6 +240,18 @@ def embed_lengths(src: Path) -> dict:
     return _embed_info(src)[0]
 
 
+def _sony_crop(src: Path, tags_json: str):
+    """The crop Sony's Edit cut the built-in JPG to; None when there is none, or when
+    the full frame cannot be had."""
+    import json
+    from engine.raw_crop import can_decode, crop_from_tags
+    try:
+        found = crop_from_tags(json.loads(tags_json)[0])
+    except (ValueError, IndexError):
+        return None
+    return found.crop if found.state == "crop" and can_decode(src) else None
+
+
 def _embed_info(src: Path) -> tuple[dict, int, str]:
     """({tag: byte length}, orientation, software) in ONE metadata call.
 
@@ -246,7 +264,11 @@ def _embed_info(src: Path) -> tuple[dict, int, str]:
         try:
             et = _get_helper()
             out = et.execute("-a", "-s", "-n", "-preview:all", "-Orientation",
-                             "-IFD0:Software", src_s)
+                             "-IFD0:Software", "-SonyIDC:CurrentVersion", src_s)
+            sony = None
+            if _SONY_LINE.search(out or ""):
+                from engine.raw_crop import SONY_TAGS
+                sony = et.execute("-j", "-n", "-G1", *SONY_TAGS, src_s)
         except Exception as e:
             logger.warning(f"Could not read embed lengths for {src.name}: {e}")
             _drop_helper()
@@ -258,12 +280,15 @@ def _embed_info(src: Path) -> tuple[dict, int, str]:
             lengths[tag] = n
     m = _ORIENT_LINE.search(out or "")
     sw = _SOFTWARE_LINE.search(out or "")
+    if sony and _sony_crop(src, sony) is not None:
+        software = _SONY_EDIT
+    else:
+        software = sw.group(1) if sw else ""
     return ({t: n for t, n in lengths.items() if n > 0},
-            int(m.group(1)) if m else 1,
-            sw.group(1) if sw else "")
+            int(m.group(1)) if m else 1, software)
 
 
-def extract_preview_bytes(src: Path) -> bytes | None:
+def extract_preview_bytes(src: Path, edited: bool = False) -> bytes | None:
     """The LARGEST embedded JPEG in a RAW, as bytes, or None if it has none.
 
     Largest by actual byte length, not by tag order. The order used to decide it,
@@ -281,6 +306,7 @@ def extract_preview_bytes(src: Path) -> bytes | None:
     rotated to how it should be seen (cameras embed the sensor's landscape view and
     record the turn in a tag — see _upright). A landscape photograph, which is nearly
     all of them, is returned byte-for-byte as the camera wrote it.
+    ``edited``: also give a JPEG that an editor put there (see _EMBED_REWRITERS).
     Callers that want a picture regardless should use ``preview_jpeg_bytes``, which
     falls back to decoding the RAW.
 
@@ -289,7 +315,7 @@ def extract_preview_bytes(src: Path) -> bytes | None:
     process)."""
     src_s = str(src)
     lengths, orientation, software = _embed_info(src)
-    if _rewritten_by_editor(software):
+    if not edited and _rewritten_by_editor(software):
         # Not the camera's JPEG but the editor's crop: report none, so every
         # caller decodes the RAW's full frame instead (see _EMBED_REWRITERS).
         logger.debug(f"{src.name}: embedded JPEG was replaced by {software} — "
@@ -534,6 +560,15 @@ def _raw_lane_image(src: Path, crop: dict | None):
     built-in JPEG is used; if there is none either, a LibRaw decode."""
     from io import BytesIO
     from PIL import Image
+    if crop and src.suffix.lower() == ".arw":
+        from engine.raw_crop import read, same_crop
+        found = read([src])[str(src)]
+        if found.state == "crop" and same_crop(found.crop, crop):
+            # Sony's Edit already cut the camera's own JPEG to this very crop, in full
+            # size and the camera's colours: nothing we decode is better.
+            data = extract_preview_bytes(src, edited=True)
+            if data:
+                return Image.open(BytesIO(data)).convert("RGB")
     data = extract_preview_bytes(src)                # LARGEST embed
     full = Image.open(BytesIO(data)).convert("RGB") if data else None
     embed = cut_pil(full, crop) if full is not None else None
@@ -706,7 +741,16 @@ def decode_preview_jpeg(src: Path, max_edge: int, quality: int) -> bytes | None:
                                         raw.sizes.height) >= max_edge * 2
             rgb = raw.postprocess(use_camera_wb=True, half_size=half,
                                   output_color=rawpy.ColorSpace.sRGB)
+            z = raw.sizes
         im = Image.fromarray(rgb)
+        if src.suffix.lower() == ".arw" and z.flip == 0 and z.crop_width:
+            # LibRaw shows a few more pixels at the edges than the camera; a crop
+            # counts in the camera's frame.
+            f = im.width / z.width
+            x, y = z.crop_left_margin - z.left_margin, z.crop_top_margin - z.top_margin
+            if 0 <= x <= z.width - z.crop_width and 0 <= y <= z.height - z.crop_height:
+                im = im.crop(tuple(round(v * f) for v in (
+                    x, y, x + z.crop_width, y + z.crop_height)))
         if max_edge > 0:
             im.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
         out = BytesIO()
@@ -714,7 +758,8 @@ def decode_preview_jpeg(src: Path, max_edge: int, quality: int) -> bytes | None:
         logger.debug(f"{src.name}: decoded the RAW for a preview "
                      f"({im.size[0]}x{im.size[1]}, half_size={half})")
         key = (_camera_label(src), src.suffix.upper().lstrip("."))
-        if key not in _announced_no_embed:
+        if key not in _announced_no_embed and not (       # Edit's crop: it has one
+                src.suffix.lower() == ".arw" and _embed_info(src)[0]):
             _announced_no_embed.add(key)
             body = f"{key[0]} pictures" if key[0] else "Pictures"
             logger.info(f"{body} in {key[1]} format have no embedded JPEG — "

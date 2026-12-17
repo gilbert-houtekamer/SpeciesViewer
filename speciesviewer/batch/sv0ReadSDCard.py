@@ -1936,7 +1936,7 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
             fresh = [t for t in raw_targets if not Path(t).with_suffix(".xmp").exists()]
             summary["sidecars"] = _write_sidecars(raw_targets, log,
                                                    progress_cb=_xmp_progress)
-            # A crop made in Canon's program, for pictures new here. Not for a
+            # A crop made in the camera maker's program, for pictures new here. Not for a
             # camera card: nobody edits there, and it would read every RAW again.
             if not trust_file_dates:
                 from engine.raw_crop import fill_missing

@@ -155,3 +155,65 @@ def test_another_crop_is_replaced_only_when_ticked(tmp_path, monkeypatch):
     assert raw_crop.own_crop(raw) == pytest.approx(box)
     monkeypatch.setattr(QMessageBox, "exec", lambda self: 0)   # now the same crop
     assert d.get_crops(None, col, ["a"], lambda k: None) == 0
+
+
+# ── Sony's Edit ──────────────────────────────────────────────────────────────
+def _sony(area, version=1, full="6000 4000", **extra):
+    return {"SonyIDC:CurrentVersion": version, f"Version{version}:CropArea": area,
+            f"Version{version}:Cropping": 1, "SubIFD:DefaultCropSize": full,
+            "Version0:CropArea": "0 0 0 0", "IFD0:Orientation": 1} | extra
+
+
+def test_sony_edit_crop_of_the_version_that_counts():
+    f = crop_from_tags(_sony("2795 1744 5735 3704"))
+    assert f.state == "crop"
+    assert f.crop == pytest.approx({"left": 2795 / 6000, "top": 1744 / 4000,
+                                    "width": 2940 / 6000, "height": 1960 / 4000})
+    two = _sony("0 0 3000 2000", 2) | {"Version1:CropArea": "1 1 9 9", "Version1:Cropping": 1}
+    assert crop_from_tags(two).crop["width"] == .5
+
+
+def test_sony_what_was_not_measured_is_left_alone():
+    assert crop_from_tags(_sony("0 0 6000 4000")).state == "none"
+    assert crop_from_tags(_sony("0 0 3000 2000") | {"Version1:Cropping": 0}).state == "none"
+    assert crop_from_tags(_sony("0 0 9000 2000")).state == "none"
+    assert crop_from_tags(_sony("0 0 3000 2000") | {"IFD0:Orientation": 8}).state == "rotated"
+    assert crop_from_tags(_sony("0 0 3000 2000")
+                          | {"Version1:InclinationCorrection": 1}).state == "rotated"
+
+
+def test_sony_raw_that_cannot_be_decoded_keeps_its_crop(tmp_path, monkeypatch):
+    import json
+    raw = _raw_with_xmp(tmp_path, "a.ARW")
+    monkeypatch.setattr("engine.exif_writer.run_exiftool_files_parallel",
+                        lambda args, files: [SimpleNamespace(stdout=json.dumps(
+                            [{"SourceFile": raw.as_posix()} | _sony("0 0 3000 2000")]))])
+    monkeypatch.setattr(raw_crop, "can_decode", lambda p: False)
+    assert raw_crop.read([raw])[str(raw)].state == "closed"
+    assert raw_crop.fill_missing([raw]) == 0 and not raw_crop.has_crop(raw)
+    monkeypatch.setattr(raw_crop, "can_decode", lambda p: True)
+    assert raw_crop.fill_missing([raw]) == 1 and raw_crop.has_crop(raw)
+
+
+def test_only_sonys_cropped_jpg_is_passed_over(tmp_path, monkeypatch):
+    import json
+    import gui.preview_extract as pe
+    rows = {"v": _sony("0 0 3000 2000")}
+
+    class Tool:
+        def execute(self, *a, **k):
+            if "-j" in a:
+                return json.dumps([rows["v"]])
+            if "-b" in a:
+                return b"\xff\xd8\xff the jpg"
+            return "JpgFromRaw : (Binary data 99 bytes, x)\nOrientation : 1\nCurrentVersion : 1\n"
+    monkeypatch.setattr(pe, "_get_helper", Tool)
+    monkeypatch.setattr(raw_crop, "can_decode", lambda p: True)
+    src = tmp_path / "a.ARW"
+    assert pe.extract_preview_bytes(src) is None                 # decode the RAW instead
+    assert pe.extract_preview_bytes(src, edited=True)
+    rows["v"] = _sony("0 0 0 0") | {"Version1:Cropping": 0}      # saved without a crop
+    assert pe.extract_preview_bytes(src)
+    rows["v"] = _sony("0 0 3000 2000")
+    monkeypatch.setattr(raw_crop, "can_decode", lambda p: False)
+    assert pe.extract_preview_bytes(src)                         # the best there is

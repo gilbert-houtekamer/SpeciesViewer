@@ -20,8 +20,8 @@ def summary_text(found: dict, same: int = 0, differ: int = 0) -> str:
     count = lambda state: sum(f.state == state for f in found.values())
     lines = []
     if count("crop"):
-        lines.append(_n(count("crop"), "has a crop made in Canon's program.",
-                        "have a crop made in Canon's program."))
+        lines.append(_n(count("crop"), "has a crop made in the camera maker's "
+                        "program.", "have a crop made in the camera maker's program."))
     turned = sum(f.state == "crop" and f.turned for f in found.values())
     if turned:
         lines.append("The horizon was straightened too" + ("" if count("crop") == 1
@@ -40,11 +40,29 @@ def summary_text(found: dict, same: int = 0, differ: int = 0) -> str:
     left = count("rotated") + count("old")
     if left:
         lines.append(_n(left, "has", "have") + " a crop that SpeciesViewer cannot read "
-                     "yet (the picture was rotated by hand in Canon's program, or the "
-                     "crop was made in the old DPP 3).")
+                     "yet (from Canon's DPP: a picture rotated by hand, or a crop made in "
+                     "the old DPP 3; from Sony's Edit: a vertical picture, or one that "
+                     "was straightened).")
+    if count("closed"):
+        lines.append(_n(count("closed"), "has", "have") + " a crop from Sony's Edit, but "
+                     "this computer cannot read that camera's RAW files. You see the "
+                     "picture as Edit cropped it, and the crop stays in the RAW.")
     if count("unread"):
         lines.append(_n(count("unread"), "could not be read.", "could not be read."))
     return "\n\n".join(lines)
+
+
+def _drop_cropped_previews(collection, paths):
+    """Sony's Edit put the cropped picture in the ARW. A preview we took from it before
+    we knew better would be cut a second time: make it again, from the RAW."""
+    from pathlib import Path
+    folder_of = getattr(collection, "_cache_dir_for", None)
+    from utils.preview_cache import cache_dir_for, drop_for_files
+    drop_for_files(paths)
+    for p in map(Path, paths):
+        folder = folder_of(p) if folder_of else None
+        if folder and Path(folder) != cache_dir_for(p.parent):
+            (Path(folder) / (p.stem + ".jpg")).unlink(missing_ok=True)
 
 
 def get_crops(parent, collection, keys, on_written) -> int:
@@ -72,6 +90,9 @@ def get_crops(parent, collection, keys, on_written) -> int:
         return found, same, differ
 
     found, same, differ = run_waiting(parent, "Looking for crops in the RAW files…", look)
+    _drop_cropped_previews(collection, [
+        raws[k] for k in raws if raws[k].lower().endswith(".arw")
+        and (k in differ or k not in found or found[k].state == "crop")])
     crops = {k: f.crop for k, f in found.items() if f.state == "crop"}
     box = QMessageBox(parent)
     box.setWindowTitle("Crops from the RAW files")

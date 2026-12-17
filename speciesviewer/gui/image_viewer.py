@@ -2176,7 +2176,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                 "Write a <name>.jpg next to each RAW from the camera's embedded "
                 "preview, applying the crop — a quick trip-blog picture without "
                 "the full render. Skips a picture that already has a JPG.")
-        # A crop made in the camera maker's program (Canon DPP) sits inside the RAW.
+        # A crop made in the camera maker's program (Canon DPP, Sony Edit) sits inside the RAW.
         act_raw_crop = None
         if getattr(item, "can_set_crop", False):
             from engine.raw_crop import may_hold_crop
@@ -3166,7 +3166,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                                already_jpg)
 
     def _get_raw_crops(self, keys):
-        """Take over the crops Canon's program left inside these RAWs."""
+        """Take over the crops the camera maker's program left inside these RAWs."""
         from gui.raw_crop_dialog import get_crops
 
         def written(key):

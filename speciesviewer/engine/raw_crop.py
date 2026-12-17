@@ -1,4 +1,4 @@
-"""The crop a camera maker's own program kept INSIDE the RAW (Canon DPP).
+"""The crop a camera maker's own program kept INSIDE the RAW (Canon DPP, Sony Edit).
 
 ONE JOB: read that crop and say it the way SpeciesViewer does — fractions
 {left, top, width, height}, with an angle for a turned picture — and hand it to
@@ -23,8 +23,15 @@ Measured 2026-12-16 on DPP 4.22 and its own exported JPGs:
 Not measured, so left alone: a picture rotated by hand in DPP (its Rotation is
 not the camera's) and the recipe of the old DPP 3 (CanonVRD).
 
-Sony's Edit also keeps its crop in the ARW, but replaces the built-in JPG with a
-cropped one. Reading only the crop would cut the picture twice; not done here yet.
+Sony's Edit (Imaging Edge Desktop, measured 2026-12-16 on Edit 4.1, A1 II and A9 III):
+  * Save (not Output) adds a SonyIDC block with one Version per save; CurrentVersion
+    names the one that counts. Its CropArea is left, top, right, bottom in pixels of
+    the full picture (DefaultCropSize).
+  * It also REPLACES the built-in JPG by the cropped picture, so cutting that one
+    would cut twice. gui.preview_extract therefore decodes the RAW for such a file.
+    Where that is impossible (LibRaw does not know the A7 V) the crop is left alone:
+    the picture shows as Edit cropped it, and we have no full frame to place it on.
+Not measured, so left alone: a vertical picture, and Edit's inclination correction.
 """
 
 import json
@@ -37,11 +44,13 @@ from engine.crop_geometry import angle_of, same, with_angle
 logger = logging.getLogger("speciesviewer")
 
 # state: "crop" (crop is set) · "none" · "rotated" · "old" (both: a crop we cannot
-# place yet) · "unread" (no answer for this file)
+# place yet) · "closed" (this computer cannot decode the RAW, see Sony above) ·
+# "unread" (no answer for this file)
 Found = namedtuple("Found", "state crop turned", defaults=(None, False))
 
-_TAGS = ["-CanonDR4:Crop*", "-CanonDR4:Rotation", "-CanonVRD:CropActive",
-         "-IFD0:Orientation"]
+SONY_TAGS = ["-SonyIDC:CurrentVersion", "-Cropping", "-CropArea",
+             "-InclinationCorrection", "-SubIFD:DefaultCropSize", "-IFD0:Orientation"]
+_TAGS = ["-CanonDR4:Crop*", "-CanonDR4:Rotation", "-CanonVRD:CropActive", *SONY_TAGS]
 
 # The camera's Orientation as DPP's Rotation.
 _ROTATION = {1: 0, 3: 180, 6: 90, 8: 270}
@@ -49,11 +58,44 @@ _ROTATION = {1: 0, 3: 180, 6: 90, 8: 270}
 
 def may_hold_crop(path) -> bool:
     """Is this a file whose maker's program keeps its crop inside it?"""
-    return Path(str(path)).suffix.lower().startswith(".cr")
+    ext = Path(str(path)).suffix.lower()
+    return ext.startswith(".cr") or ext == ".arw"
+
+
+def _sony_crop(d: dict) -> Found:
+    g = lambda name: d.get(f"Version{d['SonyIDC:CurrentVersion']}:{name}")
+    try:
+        l, t, r, b = (float(v) for v in str(g("CropArea")).split())
+        w, h = (float(v) for v in str(d["SubIFD:DefaultCropSize"]).split())
+    except (KeyError, ValueError):
+        return Found("none")
+    if not g("Cropping") or not (0 <= l < r <= w + 2 and 0 <= t < b <= h + 2):
+        return Found("none")
+    if d.get("IFD0:Orientation", 1) != 1 or g("InclinationCorrection"):
+        return Found("rotated")
+    r, b = min(r, w), min(b, h)
+    crop = {"left": l / w, "top": t / h, "width": (r - l) / w, "height": (b - t) / h}
+    return Found("crop", crop) if _cuts(crop) else Found("none")
+
+
+def can_decode(path) -> bool:
+    """Can this computer show the full frame of a RAW without its built-in JPG?"""
+    import sys
+    if sys.platform == "darwin":
+        return True
+    try:
+        import rawpy
+        with rawpy.imread(str(path)):
+            return True
+    except Exception as e:
+        logger.debug(f"{Path(str(path)).name} cannot be decoded: {e}")
+        return False
 
 
 def crop_from_tags(d: dict) -> Found:
     """`d`: one ExifTool row read with -n -G1."""
+    if "SonyIDC:CurrentVersion" in d:
+        return _sony_crop(d)
     g = lambda name: d.get(f"CanonDR4:{name}")
     if not g("CropActive"):
         return Found("old" if d.get("CanonVRD:CropActive") else "none")
@@ -124,8 +166,12 @@ def read(paths) -> dict:
                 rows[key(r.get("SourceFile", ""))] = r
         except ValueError:
             logger.warning("Could not read the crops of some RAW files")
-    return {f: crop_from_tags(rows[key(f)]) if key(f) in rows else Found("unread")
-            for f in files}
+    out = {f: crop_from_tags(rows[key(f)]) if key(f) in rows else Found("unread")
+           for f in files}
+    for f, found in out.items():
+        if found.state == "crop" and f.lower().endswith(".arw") and not can_decode(f):
+            out[f] = Found("closed")
+    return out
 
 
 def fill_missing(raw_paths, log=logger) -> int:
@@ -141,9 +187,10 @@ def fill_missing(raw_paths, log=logger) -> int:
             else:
                 log.warning(f"The crop of {Path(path).name} could not be written.")
     if done:
-        log.info(f"Took over the crop made in Canon's program for {done} picture(s).")
-    left = sum(f.state in ("rotated", "old") for f in found.values())
+        log.info(f"Took over the crop made in the camera maker's program for {done} picture(s).")
+    left = sum(f.state in ("rotated", "old", "closed") for f in found.values())
     if left:
-        log.info(f"{left} picture(s) have a crop from Canon's program that "
-                 f"SpeciesViewer cannot read yet (rotated by hand in DPP, or made in DPP 3).")
+        log.info(f"{left} picture(s) have a crop from the camera maker's program that "
+                 f"SpeciesViewer cannot take over. Select them in the culling viewer and "
+                 f"choose Get crop from the RAW file to see why.")
     return done

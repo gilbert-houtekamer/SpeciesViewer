@@ -1941,7 +1941,7 @@ class LargeImageView(QDialog):
             self._embed_base_img = None
             self._view_tabs.setTabText(self._TAB_EMBED, "Camera JPEG")
             self._embed_view.set_message(
-                "This RAW carries no camera JPEG (or an editor such as Capture NX "
+                "This RAW carries no camera JPEG (or an editor such as Capture NX or Sony's Edit "
                 "replaced it with its own crop).")
             return
         w, h = px.width(), px.height()
