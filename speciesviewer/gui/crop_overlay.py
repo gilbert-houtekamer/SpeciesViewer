@@ -9,12 +9,21 @@ sidecars as a suggestion for PL/LR); Esc cancels.
 
 The overlay is a transparent child sized to exactly cover the displayed pixmap,
 so its own width/height ARE the frame — a crop rectangle maps to a normalised
-{left,top,width,height} (0-1) by simple division. Rect only; no straighten.
+{left,top,width,height} (0-1) by simple division.
+
+Horizon correction: the host shows the picture turned, on the canvas that just holds
+it (engine.crop_geometry), and tells the overlay with set_frame(). The rectangle stays
+upright. INVARIANT: it never holds one of the empty corners; every change goes through
+_place / _clamp_move / _rect_from_anchor, which see to that.
 """
+
+import math
 
 from PyQt6.QtCore import Qt, QRectF, QPointF, QTimer, pyqtSignal
 from PyQt6.QtGui import QPainter, QColor, QPen, QFont
 from PyQt6.QtWidgets import QWidget
+
+from engine.crop_geometry import canvas, fit_inside, turn, with_angle
 
 _HANDLE_HIT = 12    # px — how close to a corner counts as grabbing it
 _MIN_FRAC = 0.05    # smallest crop, as a fraction of the frame
@@ -26,6 +35,8 @@ _SIZE_PRESETS = (1000, 1200, 1500, 2000)
 _SNAP_TOL = 1.05
 
 # The hint line before / after a rectangle is drawn, when cropping.
+LEVEL_HINT = ("Draw a line along the horizon, or along something upright  ·  "
+              "Esc to cancel")
 CROP_HINTS = ("Drag to draw a crop  ·  Esc to cancel",
               "Enter to apply  ·  Esc to cancel")
 
@@ -65,6 +76,8 @@ class CropOverlay(QWidget):
     cancelled = pyqtSignal()
     changed = pyqtSignal()         # the rectangle moved, resized or was redrawn
     released = pyqtSignal()        # a drag on the picture ended
+    levelled = pyqtSignal(float)   # a line was drawn: turn this many degrees MORE
+    level_ended = pyqtSignal()     # drawing that line is over (also when cancelled)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -79,10 +92,105 @@ class CropOverlay(QWidget):
         self._mode = None               # 'new'|'move'|'nw'|'ne'|'sw'|'se'
         self._anchor = QPointF()        # fixed point during a drag
         self._move_off = QPointF()      # cursor→rect offset while moving
+        self._angle = 0.0               # degrees the picture shown is turned
+        self._ratio = 0.0               # width / height of the picture before turning
+        self._kept = None               # the crop as you last left it (see set_frame)
+        self._largest = False           # it is still the largest one, untouched
+        self._line = None               # (start, end) while drawing the horizon
         self._flash_msg = ""            # transient note shown in the hint line
         # The hint line before / after a rectangle is drawn (the host may reword
         # it: the large view's "AI: name a part" uses this overlay too).
         self.hints = CROP_HINTS
+
+    # ── the picture under it ─────────────────────────────────────────────────
+    def _picture(self) -> tuple[float, float]:
+        """The unturned picture's size in widget pixels."""
+        w, h = float(self.width()), float(self.height())
+        if not self._angle or not self._ratio:
+            return w, h
+        kw, _ = canvas(self._ratio, 1.0, self._angle)
+        ph = w / kw
+        return ph * self._ratio, ph
+
+    def _to_picture(self, p: QPointF) -> tuple[float, float]:
+        pw, ph = self._picture()
+        dx, dy = turn(p.x() - self.width() / 2, p.y() - self.height() / 2, -self._angle)
+        return pw / 2 + dx, ph / 2 + dy
+
+    def _to_canvas(self, x: float, y: float) -> QPointF:
+        pw, ph = self._picture()
+        dx, dy = turn(x - pw / 2, y - ph / 2, self._angle)
+        return QPointF(self.width() / 2 + dx, self.height() / 2 + dy)
+
+    def angle(self) -> float:
+        return self._angle
+
+    def set_frame(self, x: int, y: int, w: int, h: int, angle: float, ratio: float):
+        """Lie over the shown pixmap: the picture (width/height `ratio`) turned by
+        `angle`. The crop keeps its place in the picture and its size. While you turn,
+        that is each time worked out from the crop as you left it: turning far and back
+        gives it back, instead of the smaller one that fitted on the way."""
+        turned = abs(angle - self._angle) > 1e-6
+        if not turned and not self._angle:
+            prev = self.normalized() if self.has_crop() else None
+            self._ratio = ratio
+            left_as = self._kept, self._largest
+            self.setGeometry(x, y, w, h)
+            if prev is not None:
+                self.set_normalized(prev)
+            self._kept, self._largest = left_as
+            return
+        if self._rect and self._kept is None:
+            pw, _ = self._picture()
+            r = self._rect.normalized()
+            cx, cy = self._to_picture(r.center())
+            if pw > 0:
+                self._kept = (cx / pw, cy / pw, r.width() / pw, r.height() / pw)
+        kept, largest = self._kept, self._largest
+        self._angle, self._ratio = angle, ratio
+        self.setGeometry(x, y, w, h)
+        if largest:
+            self.fill_largest()
+        elif kept is not None:
+            pw, _ = self._picture()
+            cx, cy, cw, ch = (v * pw for v in kept)
+            self._place(self._to_canvas(cx, cy), cw, ch)
+            self._kept = kept
+            self.changed.emit()
+        if turned:
+            self._show_grid()
+        self.update()
+
+    def _show_grid(self):
+        """A finer grid for a moment, to judge the horizon by."""
+        self._grid = True
+        if getattr(self, "_grid_timer", None) is None:
+            self._grid_timer = QTimer(self)
+            self._grid_timer.setSingleShot(True)
+            self._grid_timer.timeout.connect(self._hide_grid)
+        self._grid_timer.start(1500)
+
+    def _hide_grid(self):
+        self._grid = False
+        self.update()
+
+    # ── drawing the horizon ──────────────────────────────────────────────────
+    def start_level(self):
+        """The next drag draws a line; `levelled` tells how far to turn for it."""
+        self._mode = None
+        self._line = (None, None)
+        self.setCursor(Qt.CursorShape.CrossCursor)
+        self.setFocus()
+        self.update()
+
+    def levelling(self) -> bool:
+        return self._line is not None
+
+    def stop_level(self):
+        if self._line is not None:
+            self._line = None
+            self.update()
+            self.level_ended.emit()
 
     # ── configuration ────────────────────────────────────────────────────────
     def set_aspect(self, aspect, reshape: bool = False):
@@ -108,15 +216,19 @@ class CropOverlay(QWidget):
         if self._aspect:
             cw = min(w, h * self._aspect)
             self._place(QPointF(w / 2, h / 2), cw, cw / self._aspect)
+        elif self._angle:
+            pw, ph = self._picture()       # the picture's own shape
+            self._place(QPointF(w / 2, h / 2), pw, ph)
         else:
             self._rect = QRectF(0, 0, w, h)
+        self._largest, self._kept = True, None
         self.changed.emit()
         self.update()
 
     def is_whole_frame(self) -> bool:
         """The crop is (all but) the whole picture: nothing to crop."""
         c = self.normalized()
-        return bool(c) and c["width"] > 0.995 and c["height"] > 0.995
+        return bool(c) and not self._angle and c["width"] > 0.995 and c["height"] > 0.995
 
     def aspect(self):
         return self._aspect
@@ -130,15 +242,19 @@ class CropOverlay(QWidget):
 
     def _place(self, c: QPointF, w: float, h: float) -> None:
         """A w×h rectangle around centre `c`, shrunk to fit and kept inside."""
-        fit = min(1.0, self.width() / w if w else 1.0,
-                  self.height() / h if h else 1.0)
-        w, h = w * fit, h * fit
-        left = min(max(0.0, c.x() - w / 2), max(0.0, self.width() - w))
-        top = min(max(0.0, c.y() - h / 2), max(0.0, self.height() - h))
-        self._rect = QRectF(left, top, w, h)
+        pw, ph = self._picture()
+        cx, cy = self._to_picture(c)
+        cx, cy, w, h = fit_inside(cx, cy, w, h, pw, ph, self._angle)
+        c = self._to_canvas(cx, cy)
+        self._rect = QRectF(c.x() - w / 2, c.y() - h / 2, w, h)
+        self._touched()
+
+    def _touched(self):
+        """The crop was changed by you, not by turning: this is the one to keep."""
+        self._kept, self._largest = None, False
 
     def set_full_size(self, w: int, h: int):
-        """The full-frame pixel dimensions, so the readout can show the crop's
+        """The pixel dimensions of the picture before turning, so the readout can show the crop's
         approximate size in RAW pixels."""
         self._full_w, self._full_h = int(w or 0), int(h or 0)
 
@@ -148,7 +264,7 @@ class CropOverlay(QWidget):
         per-axis ratios differ by ~1px otherwise — which showed as 2000×1499)."""
         if not self._rect or not self._full_w or self.width() <= 0:
             return None
-        scale = self._full_w / self.width()   # same basis snap_to_standard builds with
+        scale = self._full_w / self._picture()[0]   # the basis snap_to_standard uses
         r = self._rect.normalized()
         return (round(r.width() * scale), round(r.height() * scale))
 
@@ -160,6 +276,7 @@ class CropOverlay(QWidget):
                                 crop["width"] * w, crop["height"] * h)
         else:
             self._rect = None
+        self._touched()
         self.changed.emit()
         self.update()
 
@@ -170,12 +287,12 @@ class CropOverlay(QWidget):
         r = self._rect.normalized()
         left = max(0.0, min(1.0, r.left() / w))
         top = max(0.0, min(1.0, r.top() / h))
-        return {
+        return with_angle({
             "left": left,
             "top": top,
             "width": max(0.0, min(1.0 - left, r.width() / w)),
             "height": max(0.0, min(1.0 - top, r.height() / h)),
-        }
+        }, self._angle)
 
     def has_crop(self) -> bool:
         return self._rect is not None
@@ -202,7 +319,7 @@ class CropOverlay(QWidget):
         # Build a rectangle whose FRAME-pixel long side is exactly `target`, at the
         # locked aspect. Uniform scale (KeepAspectRatio) means frame px × s = screen
         # px, so the readout reads back the round target and target/aspect.
-        s = self.width() / self._full_w
+        s = self._picture()[0] / self._full_w
         r0 = self._rect.normalized()
         A = self._aspect or (r0.width() / r0.height() if r0.height() else 1.0)
         if A >= 1:                       # landscape: long side is the width
@@ -210,10 +327,7 @@ class CropOverlay(QWidget):
         else:                            # portrait: long side is the height
             h_frame, w_frame = target, target * A
         w, h = w_frame * s, h_frame * s
-        c = self._rect.center()
-        left = min(max(0.0, c.x() - w / 2), max(0.0, self.width() - w))
-        top = min(max(0.0, c.y() - h / 2), max(0.0, self.height() - h))
-        self._rect = QRectF(left, top, w, h)
+        self._place(self._rect.center(), w, h)
         self.flash(f"Snapped to {target}px")
         self.changed.emit()
         self.update()
@@ -270,6 +384,8 @@ class CropOverlay(QWidget):
     def _rect_from_anchor(self, anchor: QPointF, cur: QPointF) -> QRectF:
         """An aspect-locked rectangle spanning from a fixed anchor corner to the
         cursor, clamped to the frame."""
+        if self._angle:
+            return self._rect_on_turned(anchor, cur)
         if not self._aspect:                 # free: straight to the cursor
             x = min(max(0.0, cur.x()), float(self.width()))
             y = min(max(0.0, cur.y()), float(self.height()))
@@ -296,7 +412,45 @@ class CropOverlay(QWidget):
         top = anchor.y() if sy > 0 else anchor.y() - h
         return QRectF(left, top, w, h)
 
+    def _rect_on_turned(self, anchor: QPointF, cur: QPointF) -> QRectF:
+        """The same on a turned picture: as far towards the cursor as all four
+        corners stay on the picture."""
+        dx, dy = cur.x() - anchor.x(), cur.y() - anchor.y()
+        if self._aspect:
+            w = max(abs(dx), abs(dy) * self._aspect)
+            dx = math.copysign(w, dx)
+            dy = math.copysign(w / self._aspect, dy)
+        pw, ph = self._picture()
+        ax, ay = self._to_picture(anchor)
+
+        def reach(sx, sy):
+            """How far (0-1) the corner at this step may go."""
+            vx, vy = turn(sx, sy, -self._angle)
+            f = 1.0
+            for a, v, size in ((ax, vx, pw), (ay, vy, ph)):
+                if v > 1e-9:
+                    f = min(f, (size - a) / v)
+                elif v < -1e-9:
+                    f = min(f, a / -v)
+            return max(0.0, f)
+        if self._aspect:
+            f = min(reach(dx, dy), reach(dx, 0), reach(0, dy))
+            dx, dy = dx * f, dy * f
+        else:                              # free: each side as far as it can
+            dx *= reach(dx, 0)
+            dy *= min(reach(0, dy), 1.0)
+            f = reach(dx, dy)
+            dx, dy = dx * f, dy * f
+        return QRectF(anchor, QPointF(anchor.x() + dx, anchor.y() + dy)).normalized()
+
     def _clamp_move(self, rect: QRectF) -> QRectF:
+        if self._angle:
+            pw, ph = self._picture()
+            cx, cy = self._to_picture(rect.center())
+            cx, cy, w, h = fit_inside(cx, cy, rect.width(), rect.height(),
+                                      pw, ph, self._angle)
+            c = self._to_canvas(cx, cy)
+            return QRectF(c.x() - w / 2, c.y() - h / 2, w, h)
         x = min(max(0.0, rect.left()), self.width() - rect.width())
         y = min(max(0.0, rect.top()), self.height() - rect.height())
         return QRectF(x, y, rect.width(), rect.height())
@@ -307,6 +461,11 @@ class CropOverlay(QWidget):
             super().mousePressEvent(e)
             return
         pos = e.position()
+        if self._line is not None:
+            self._line = (pos, pos)
+            self.update()
+            return
+        self._touched()
         corner = self._hit_corner(pos)
         if corner:
             self._mode = corner
@@ -317,6 +476,10 @@ class CropOverlay(QWidget):
             self._move_off = pos - self._rect.topLeft()
         else:
             self._mode = "new"
+            if self._angle:                # not from an empty corner
+                pw, ph = self._picture()
+                x, y = self._to_picture(pos)
+                pos = self._to_canvas(min(max(x, 0.0), pw), min(max(y, 0.0), ph))
             self._anchor = pos
             self._rect = QRectF(pos, pos)
         self.setFocus()
@@ -324,6 +487,11 @@ class CropOverlay(QWidget):
 
     def mouseMoveEvent(self, e):
         pos = e.position()
+        if self._line is not None:
+            if self._line[0] is not None:
+                self._line = (self._line[0], pos)
+                self.update()
+            return
         if self._mode in (None,):
             # hover feedback: corner → diagonal resize, inside → move
             c = self._hit_corner(pos)
@@ -347,6 +515,9 @@ class CropOverlay(QWidget):
         if e.button() != Qt.MouseButton.LeftButton:
             super().mouseReleaseEvent(e)
             return
+        if self._line is not None:
+            self._end_line(e.position())
+            return
         # Discard an accidental micro-drag so a stray click doesn't leave a dot.
         if (self._rect and (self._rect.width() < self._MIN_PX()
                             or self._rect.height() < self._MIN_PX())):
@@ -358,8 +529,22 @@ class CropOverlay(QWidget):
         if was is not None:
             self.released.emit()
 
+    def _end_line(self, end: QPointF):
+        start = self._line[0]
+        if start is None:
+            return
+        dx, dy = end.x() - start.x(), end.y() - start.y()
+        if math.hypot(dx, dy) < 20:        # a click, not a line: draw again
+            self._line = (None, None)
+            self.update()
+            return
+        off = math.degrees(math.atan2(dy, dx))
+        off = (off + 45) % 90 - 45         # nearest to level, or to upright
+        self.stop_level()
+        self.levelled.emit(-off)
+
     def mouseDoubleClickEvent(self, e):
-        if self._rect:
+        if self._rect and self._line is None:
             self._emit_commit()
 
     def _MIN_PX(self) -> float:
@@ -369,6 +554,9 @@ class CropOverlay(QWidget):
     def keyPressEvent(self, e):
         if e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self._rect:
             self._emit_commit()
+            e.accept()
+        elif e.key() == Qt.Key.Key_Escape and self._line is not None:
+            self.stop_level()              # only the line; the crop stays
             e.accept()
         elif e.key() == Qt.Key.Key_Escape:
             self.cancelled.emit()
@@ -396,6 +584,15 @@ class CropOverlay(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, False)
         full = QRectF(0, 0, self.width(), self.height())
+        if self._line is not None:         # nothing dimmed: see the whole picture
+            a, b = self._line
+            if a is not None:
+                p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+                for colour, width in ((QColor(0, 0, 0, 160), 4), (QColor(255, 210, 60), 2)):
+                    p.setPen(QPen(colour, width))
+                    p.drawLine(a, b)
+            self._draw_hint(p, LEVEL_HINT)
+            return
         if not self._rect:
             p.fillRect(full, QColor(0, 0, 0, 60))
             self._draw_hint(p, self._flash_msg or self.hints[0])
@@ -416,6 +613,14 @@ class CropOverlay(QWidget):
             y = r.top() + r.height() * i / 3
             p.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
             p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y))
+
+        if getattr(self, "_grid", False):
+            p.setPen(QPen(QColor(255, 255, 255, 70), 1))
+            for i in range(1, 12):
+                x = r.left() + r.width() * i / 12
+                y = r.top() + r.height() * i / 12
+                p.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
+                p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y))
 
         # Crop border + corner handles.
         p.setPen(QPen(QColor(255, 255, 255), 2))

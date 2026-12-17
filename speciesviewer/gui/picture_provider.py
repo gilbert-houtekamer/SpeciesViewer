@@ -63,11 +63,25 @@ PixmapCallback = Callable[[QPixmap], None]
 
 def apply_crop(img, crop):
     """Return the sub-rectangle of a QImage for a normalised crop
-    {left,top,width,height} (fractions 0–1). Rect only — crop straighten (the
-    angle field) is not applied. Shared by every viewer that shows the edit crop."""
+    {left,top,width,height} (fractions 0–1), turned first when the crop has an
+    "angle" (engine.crop_geometry). Shared by every viewer that shows the edit crop."""
     w, h = img.width(), img.height()
     if not w or not h:
         return img
+    from engine.crop_geometry import angle_of, in_picture
+    if angle_of(crop):
+        from PyQt6.QtCore import QPointF
+        from PyQt6.QtGui import QImage, QPainter
+        cx, cy, cw, ch = in_picture(crop, w, h)
+        out = QImage(max(1, round(cw)), max(1, round(ch)), QImage.Format.Format_RGB32)
+        out.fill(0)
+        p = QPainter(out)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        p.translate(out.width() / 2, out.height() / 2)
+        p.rotate(angle_of(crop))
+        p.drawImage(QPointF(-cx, -cy), img)
+        p.end()
+        return out
     x = max(0, min(w - 1, round(crop["left"] * w)))
     y = max(0, min(h - 1, round(crop["top"] * h)))
     cw = max(1, min(w - x, round(crop["width"] * w)))
@@ -82,8 +96,10 @@ def _sidecar_edit(raw_path, xmp_path, field):
     Why the .xmp leads (2026-09-29): while PhotoLab runs, SV holds its .dop
     writes back (sidecarlib._hold_dop_for_photolab), so the .xmp is the only file
     that has the newest crop/exposure — the .dop still has the old one until
-    "Open in PhotoLab" hands it over. PhotoLab writes its own crop into the .xmp
-    too (with XMP sync on), so an edit made there reads the same. The .dop
+    "Open in PhotoLab" hands it over. PhotoLab does NOT write its own crop into
+    the .xmp (seen 2026-12-17: it rewrote the file and left our old crop in it), so a
+    picture cropped here and then again in PhotoLab shows our crop until Sync
+    Sidecars has run. The .dop
     remains the answer for a picture whose .xmp carries no edit at all.
 
     `xmp_path` defaults to the RAW's own `<stem>.xmp` (either spelling). It used
@@ -167,10 +183,12 @@ def jpg_ignores_crop(jpg_path, preview_path, crop) -> bool:
     Cached per (jpg, its mtime, crop): decodes two images, so run it off the GUI
     thread (a provider's produce()). Unreadable input → False (trust the JPG)."""
     from pathlib import Path
+    from engine.crop_geometry import angle_of, cut_pil
     try:
         key = (str(jpg_path), Path(str(jpg_path)).stat().st_mtime_ns,
                str(preview_path),
-               tuple(round(float(crop[k]), 6) for k in ("left", "top", "width", "height")))
+               tuple(round(float(crop[k]), 6) for k in ("left", "top", "width", "height")),
+               round(angle_of(crop), 3))
     except (OSError, KeyError, TypeError, ValueError):
         return False
     hit = _JPG_VERDICTS.get(key)
@@ -185,10 +203,6 @@ def jpg_ignores_crop(jpg_path, preview_path, crop) -> bool:
         pv = Image.open(str(preview_path))
         pv.draft("L", (1200, 1200))
         pv = ImageOps.grayscale(pv)
-        w, h = pv.size
-        box = (round(crop["left"] * w), round(crop["top"] * h),
-               round((crop["left"] + crop["width"]) * w),
-               round((crop["top"] + crop["height"]) * h))
         size = (48, max(8, round(48 * jpg.size[1] / jpg.size[0])))
 
         def vec(im):
@@ -197,7 +211,7 @@ def jpg_ignores_crop(jpg_path, preview_path, crop) -> bool:
             n = np.linalg.norm(v)
             return v / n if n else v
         j = vec(jpg)
-        full, cropped = float(j @ vec(pv)), float(j @ vec(pv.crop(box)))
+        full, cropped = float(j @ vec(pv)), float(j @ vec(cut_pil(pv, crop)))
         verdict = full >= 0.9 and full - cropped >= 0.2
     except Exception as e:
         logger.debug(f"jpg_ignores_crop: could not compare {jpg_path}: {e}")
@@ -245,9 +259,8 @@ def verify_crop_written(raw_path, crop, res=None, who="") -> bool:
         created = " ".join(k for k in ("dop_created", "xmp_created") if res.get(k))
         if created:
             channels += f" (created {created})"
-    ok = bool(got) and all(
-        abs(float(got.get(k, -9)) - float(crop.get(k, -9))) < 1e-6 for k in
-        ("left", "top", "width", "height"))
+    from engine.crop_geometry import same
+    ok = bool(got) and same(got, crop, 1e-5)
     name = Path(str(raw_path)).name
     if ok:
         logger.debug(f"crop written [{who}] {name}: channels={channels}, reads back OK")

@@ -99,6 +99,12 @@ an overlay, and a **CROP** section appears at the top of the panel on the right:
   around its centre. The shape you chose last is the one you start with.
 - **Landscape / Portrait** turns the crop — a horizontal crop from an upright
   picture, or the other way round.
+- **Turn** straightens the horizon: the slider goes to 15° either way, the number
+  box to 45°; above zero is clockwise. Or click **Draw horizon** and draw a line
+  along the horizon, or along something that should stand upright, such as a pole:
+  the picture is turned to fit it. The crop stays on its subject and becomes
+  smaller where it would show an empty corner; turn back and it grows again.
+  **0°** undoes the turning. A fine grid shows while you turn.
 - **Size** — one of three, which exclude each other:
   - **As drawn**: the crop as you draw it.
   - **100 % — snap to 1000–2000 px**: after every drag the long side snaps to

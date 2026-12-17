@@ -1,10 +1,15 @@
 """Transfer crop and exposure between DxO DOP and Lightroom XMP sidecar files."""
 
+import glob
+import json
 import os
 import re
 import xml.etree.ElementTree as ET
 import logging
 from datetime import datetime, timezone
+from pathlib import Path
+
+from engine.crop_geometry import angle_of, from_adobe, same, to_adobe, with_angle
 
 logger = logging.getLogger("speciesviewer")
 
@@ -57,11 +62,12 @@ def _touch_dop_stamps(text):
 
 
 def read_dop_overrides(dop_path):
-    """Read crop and exposure from DOP Overrides section."""
+    """Read crop and exposure from DOP Overrides section. A crop of a turned picture
+    carries its "angle" (engine.crop_geometry)."""
     with open(dop_path, "r", encoding="utf-8") as f:
         text = f.read()
 
-    result = {"exposure": None, "crop": None, "angle": None, "mtime": os.path.getmtime(dop_path)}
+    result = {"exposure": None, "crop": None, "mtime": os.path.getmtime(dop_path)}
 
     # Find Overrides block — find opening brace, then match balanced braces
     start = text.find('Overrides')
@@ -91,11 +97,12 @@ def read_dop_overrides(dop_path):
         left, top, width, height = [float(cm.group(i)) for i in range(1, 5)]
         result["crop"] = {"left": left, "top": top, "width": width, "height": height}
 
-    # Horizon angle (DxO uses positive = clockwise correction)
-    ha = re.search(r'KeystoningHorizonActive\s*=\s*(true|false)', block)
-    hv = re.search(r'KeystoningHorizon\s*=\s*(-?[\d.]+)', block)
-    if ha and ha.group(1) == "true" and hv:
-        result["angle"] = float(hv.group(1))
+        # Horizon correction, clockwise positive: the rectangle lies on the turned
+        # picture. Without a crop of its own (PhotoLab's automatic one) it is not read.
+        ha = re.search(r'KeystoningHorizonActive\s*=\s*(true|false)', block)
+        hv = re.search(r'KeystoningHorizon\s*=\s*(-?[\d.]+)', block)
+        if ha and ha.group(1) == "true" and hv:
+            result["crop"] = with_angle(result["crop"], float(hv.group(1)))
 
     return result
 
@@ -111,21 +118,117 @@ def read_xmp_edits(xmp_path):
     element (PhotoLab writes elements, our own writer writes attributes)."""
     tree = ET.parse(xmp_path)
     return _xmp_edits_from(tree.findall('.//rdf:Description', NS),
-                           os.path.getmtime(xmp_path))
+                           os.path.getmtime(xmp_path), xmp_path)
+
+
+def stands_upright(raw_path) -> bool:
+    """Was the camera held upright? As the .xmp tells; False when nothing does."""
+    xmp = existing_xmp(raw_path)
+    try:
+        descs = ET.parse(xmp).findall('.//rdf:Description', NS) if xmp else []
+    except (OSError, ET.ParseError):
+        return False
+    key = "{http://ns.adobe.com/tiff/1.0/}Orientation"
+    values = [d.get(key) or d.findtext(key) for d in descs]
+    return next((v for v in values if v), "1").strip() in ("5", "6", "7", "8")
+
+
+def _picture_frame(xmp_path, descs):
+    """(width, height, orientation) of the picture an .xmp belongs to, width and
+    height UPRIGHT; None when nothing tells. Only a turned crop needs it: from the
+    .xmp itself, else from the RAW beside it."""
+    def val(ns, name):
+        key = f'{{{ns}}}{name}'
+        for d in descs:
+            v = d.get(key)
+            if v is None:
+                el = d.find(key)
+                v = el.text if el is not None else None
+            if v:
+                try:
+                    return int(float(v))
+                except ValueError:
+                    pass
+        return 0
+    exif, tiff = "http://ns.adobe.com/exif/1.0/", "http://ns.adobe.com/tiff/1.0/"
+    w, h = val(exif, "PixelXDimension"), val(exif, "PixelYDimension")
+    if not (w and h):
+        w, h = val(tiff, "ImageWidth"), val(tiff, "ImageLength")
+    orientation = val(tiff, "Orientation")
+    if not (w and h and orientation):
+        rw, rh, ro = _raw_frame(xmp_path)
+        if not (w and h):
+            w, h = rw, rh
+        orientation = orientation or ro or 1
+    if not (w and h):
+        return None
+    if orientation in (5, 6, 7, 8):
+        w, h = min(w, h), max(w, h)
+    return w, h, orientation
+
+
+def _raw_frame(xmp_path):
+    """(width, height, orientation) as the RAW beside an .xmp says; zeros if not."""
+    from utils.raw_extensions import RAW
+    p = Path(str(xmp_path))
+    raw = next((c for c in p.parent.glob(glob.escape(p.stem) + ".*")
+                if c.suffix.lower() in RAW), None)
+    if raw is None:
+        return 0, 0, 0
+    from engine.exif_writer import run_exiftool_files_parallel
+    try:
+        out = run_exiftool_files_parallel(
+            ["-j", "-n", "-ExifImageWidth", "-ExifImageHeight", "-ImageWidth",
+             "-ImageHeight", "-Orientation"], [str(raw)])
+        d = json.loads(out[0].stdout)[0]
+        w, h = d.get("ExifImageWidth"), d.get("ExifImageHeight")
+        if not (w and h):
+            w, h = d.get("ImageWidth"), d.get("ImageHeight")
+        return int(w or 0), int(h or 0), int(d.get("Orientation") or 1)
+    except Exception as e:
+        logger.warning(f"Could not read the picture size of {raw.name}: {e}")
+        return 0, 0, 0
+
+
+def _turned_crop(x, angle, xmp_path, descs):
+    """A turned crop from the .xmp: `x` = {left, top, width, height} as the numbers
+    stand there, `angle` in Lightroom's sense.
+
+    Lightroom's numbers are corners in the unturned picture. But up to 0.6.4b2
+    SpeciesViewer copied PhotoLab's numbers into the .xmp as they were: when the
+    .dop says the same numbers, they are PhotoLab's and mean what they mean there.
+    The same inside a HEIC or PNG (`xmp_path` None): only we write those."""
+    plain = with_angle(x, -angle)
+    if xmp_path is None:
+        return plain
+    p = Path(str(xmp_path))
+    for dop in p.parent.glob(glob.escape(p.stem) + ".*.dop"):
+        try:
+            if same(read_dop_overrides(str(dop))["crop"], plain):
+                return plain
+        except Exception as e:
+            logger.debug(f"_turned_crop: {dop.name}: {e}")
+    frame = _picture_frame(xmp_path, descs)
+    if frame is None:
+        logger.warning(f"{p.name}: the size of the picture is unknown, so its turned "
+                       f"crop may be a little off.")
+        return plain
+    return from_adobe(x["left"], x["top"], x["left"] + x["width"],
+                      x["top"] + x["height"], angle, *frame) or plain
 
 
 _IN_FILE_EDITS = {}   # (path, mtime_ns, size) -> edits; a file changes -> new key
 
 
 def read_xmp_edits_in_file(path):
-    """crop / exposure / angle from the XMP packet INSIDE a file — a HEIC or PNG,
+    """crop / exposure from the XMP packet INSIDE a file — a HEIC or PNG,
     whose metadata lives in the file itself, not in a .xmp beside it (a .xmp next
     to a HEIC is a stray from an early ingest and is never the truth).
 
     Reads the packet straight out of the bytes rather than spawning exiftool:
     a grid asks for every HEIC card, and one exiftool run per card is seconds.
     Cached per file version, so repaints are free. Nothing readable -> no edits."""
-    empty = {"exposure": None, "crop": None, "angle": None, "mtime": None}
+    empty = {"exposure": None, "crop": None, "mtime": None}
     try:
         st = os.stat(path)
     except OSError:
@@ -150,9 +253,9 @@ def read_xmp_edits_in_file(path):
     return result
 
 
-def _xmp_edits_from(descs, mtime):
-    """The crs: crop/exposure/angle from a list of rdf:Description blocks."""
-    result = {"exposure": None, "crop": None, "angle": None, "mtime": mtime}
+def _xmp_edits_from(descs, mtime, xmp_path=None):
+    """The crs: crop/exposure from a list of rdf:Description blocks."""
+    result = {"exposure": None, "crop": None, "mtime": mtime}
     if not descs:
         return result
 
@@ -192,34 +295,30 @@ def _xmp_edits_from(descs, mtime):
         result["crop"] = {"left": left, "top": top, "width": right - left, "height": bottom - top}
 
         angle_val = _f('CropAngle', None)
-        if angle_val is not None and angle_val != 0.0:
-            result["angle"] = angle_val
+        if angle_val:
+            result["crop"] = _turned_crop(result["crop"], angle_val, xmp_path, descs)
 
     return result
 
 
-def dop_crop_to_xmp(crop):
-    """Convert DOP crop {left,top,width,height} to XMP {Top,Left,Bottom,Right}."""
-    return {
-        "top": crop["top"],
-        "left": crop["left"],
-        "bottom": crop["top"] + crop["height"],
-        "right": crop["left"] + crop["width"],
-    }
+def _adobe_crop(path, crop):
+    """The crop as Lightroom's {left, top, right, bottom, angle}; None when a turned
+    crop cannot be placed (the size of the picture is nowhere to be found)."""
+    if not angle_of(crop) or os.path.splitext(str(path))[1].lower() != ".xmp":
+        # Straight, or kept inside a HEIC / PNG: the numbers as they are.
+        return {"left": crop["left"], "top": crop["top"],
+                "right": crop["left"] + crop["width"],
+                "bottom": crop["top"] + crop["height"], "angle": -angle_of(crop)}
+    try:
+        descs = ET.parse(path).findall('.//rdf:Description', NS)
+    except (OSError, ET.ParseError):
+        descs = []
+    frame = _picture_frame(path, descs)
+    return to_adobe(crop, *frame) if frame else None
 
 
-def xmp_crop_to_dop(crop):
-    """Convert XMP-style crop to DOP {left,top,width,height}. Input already normalized."""
-    return {
-        "left": crop["left"],
-        "top": crop["top"],
-        "width": crop["width"],
-        "height": crop["height"],
-    }
-
-
-def write_xmp_edits(xmp_path, exposure=None, crop=None, angle=None):
-    """Surgically update exposure, crop and/or angle in an XMP sidecar, THROUGH
+def write_xmp_edits(xmp_path, exposure=None, crop=None):
+    """Surgically update exposure and/or crop (with its angle) in an XMP sidecar, THROUGH
     exiftool.
 
     This used to parse the file with ElementTree and write the tree back, which
@@ -241,14 +340,17 @@ def write_xmp_edits(xmp_path, exposure=None, crop=None, angle=None):
         args.append(f"-XMP-crs:Exposure2012={exposure:.2f}")
 
     if crop is not None:
-        xc = dop_crop_to_xmp(crop)
+        xc = _adobe_crop(xmp_path, crop)
+        if xc is None:
+            logger.warning(f"Could not write the turned crop to {xmp_path}: the size "
+                           f"of the picture is unknown")
+            return False
         args += [
             f"-XMP-crs:CropTop={xc['top']}",
             f"-XMP-crs:CropLeft={xc['left']}",
             f"-XMP-crs:CropBottom={xc['bottom']}",
             f"-XMP-crs:CropRight={xc['right']}",
-            # DxO angle is positive clockwise, LR angle is negative clockwise
-            f"-XMP-crs:CropAngle={-angle if angle else 0}",
+            f"-XMP-crs:CropAngle={xc['angle'] or 0}",
             "-XMP-crs:CropConstrainToWarp=0",
             "-XMP-crs:CropConstrainToUnitSquare=1",
             "-XMP-crs:HasCrop=True",
@@ -307,8 +409,12 @@ def _strip_dop_keys(inner, keys):
     return inner
 
 
-def write_dop_edits(dop_path, exposure=None, crop=None, angle=None, denoise=None):
-    """Surgically MERGE exposure / crop / angle / denoise into a DOP's Overrides block.
+def write_dop_edits(dop_path, exposure=None, crop=None, denoise=None):
+    """Surgically MERGE exposure / crop / denoise into a DOP's Overrides block.
+
+    A turned crop writes PhotoLab's own horizon correction with it. A straight one
+    takes a horizon correction out again: its rectangle was drawn on the picture as
+    it is, and would lie elsewhere on a turned one.
 
     `denoise` selects the DxO denoise method (see utils.photolab_denoise):
       None      -> leave denoise untouched;
@@ -349,16 +455,16 @@ def write_dop_edits(dop_path, exposure=None, crop=None, angle=None, denoise=None
     if crop is not None:
         new_entries.append('CropAuto = false,')
         new_entries.append('CropActive = true,')
-        new_entries.append(f'CropRect = {{\n{crop["left"]},\n{crop["top"]},\n{crop["width"]},\n{crop["height"]},\n}}\n,')
-        managed |= {'CropAuto', 'CropActive', 'CropRect'}
-
-    if angle is not None:
-        # LR angle is negative clockwise, DxO is positive clockwise
-        dop_angle = -angle
-        new_entries.append(f'KeystoningHorizon = {dop_angle},')
-        new_entries.append('KeystoningHorizonActive = true,')
-        new_entries.append('KeystoningHorizonAuto = false,')
-        managed |= {'KeystoningHorizon', 'KeystoningHorizonActive', 'KeystoningHorizonAuto'}
+        # Plain decimals: a very small number would otherwise become "5e-05".
+        rect = "".join(f"{max(0.0, float(crop[k])):.12f},\n"
+                       for k in ("left", "top", "width", "height"))
+        new_entries.append(f'CropRect = {{\n{rect}}}\n,')
+        managed |= {'CropAuto', 'CropActive', 'CropRect',
+                    'KeystoningHorizon', 'KeystoningHorizonActive', 'KeystoningHorizonAuto'}
+        if angle_of(crop):
+            new_entries.append(f'KeystoningHorizon = {angle_of(crop):.6f},')
+            new_entries.append('KeystoningHorizonActive = true,')
+            new_entries.append('KeystoningHorizonAuto = false,')
 
     if denoise is not None:
         # Denoise lives in Overrides too: NoiseActive turns it on, and a non-empty
@@ -684,13 +790,12 @@ def _edits_differ(a, b, tol=1e-4):
     if a is None or b is None:
         return (a is None) != (b is None)
     if isinstance(a, dict):
-        return any(abs(float(a[k]) - float(b.get(k, -9))) > tol
-                   for k in ("left", "top", "width", "height"))
+        return not same(a, b, tol)
     return abs(float(a) - float(b)) > tol
 
 
 def handover_to_photolab(raw_paths):
-    """Bring each RAW's .dop up to date with the crop / exposure / angle in its
+    """Bring each RAW's .dop up to date with the crop / exposure in its
     .xmp — the edits held back while PhotoLab was running. One direction only,
     .xmp -> .dop: while SV is the editor the .xmp is the truth for these, and a
     .dop PhotoLab has just rewritten (after reading our colours) looks NEWER, so
@@ -717,8 +822,8 @@ def handover_to_photolab(raw_paths):
             logger.warning(f"handover_to_photolab: cannot read {os.path.basename(xmp)}: {e}")
             continue
         if not os.path.exists(dop):
-            fields = [f for f, v in (("crop", x["crop"]), ("exposure", x["exposure"]),
-                                     ("angle", x["angle"])) if v not in (None, 0.0)]
+            fields = [f for f, v in (("crop", x["crop"]), ("exposure", x["exposure"]))
+                      if v not in (None, 0.0)]
             if fields:
                 waiting.append((raw, fields))
             continue
@@ -730,10 +835,7 @@ def handover_to_photolab(raw_paths):
         crop = x["crop"] if x["crop"] and _edits_differ(x["crop"], d["crop"]) else None
         exposure = (x["exposure"] if x["exposure"] is not None
                     and _edits_differ(x["exposure"], d["exposure"]) else None)
-        # xmp angle is Lightroom's sign, the .dop's is DxO's (negated)
-        angle = (x["angle"] if x["angle"] is not None and _edits_differ(
-                 x["angle"], -d["angle"] if d["angle"] is not None else None) else None)
-        if crop is None and exposure is None and angle is None:
+        if crop is None and exposure is None:
             continue
         try:
             # A crop carries the configured denoise with it, as in suggest_crop.
@@ -742,20 +844,20 @@ def handover_to_photolab(raw_paths):
                 from utils.photolab_denoise import denoise_override_for_crop
                 denoise = denoise_override_for_crop()
             if write_dop_edits(dop, exposure=exposure,
-                               crop=xmp_crop_to_dop(crop) if crop else None,
-                               angle=angle, denoise=denoise):
-                done.append((raw, [f for f, v in (("crop", crop), ("exposure", exposure),
-                                                  ("angle", angle)) if v is not None]))
+                               crop=crop, denoise=denoise):
+                done.append((raw, [f for f, v in (("crop", crop), ("exposure", exposure))
+                                   if v is not None]))
         except Exception as e:
             logger.warning(f"handover_to_photolab: write failed for {dop}: {e}")
     return {"done": done, "waiting": waiting}
 
 
-def suggest_crop(raw_path, crop, angle=None):
+def suggest_crop(raw_path, crop):
     """Write a suggested crop to the DxO .dop (and, for a RAW source, the
     Lightroom .xmp) so the next edit in PhotoLab or Lightroom opens with it.
     Creates a sidecar when it's missing (so a fresh off-the-card RAW still gets
-    the suggestion). `crop` is the normalised {left,top,width,height} (0-1).
+    the suggestion). `crop` is the normalised {left,top,width,height} (0-1),
+    with an "angle" when the picture is turned (engine.crop_geometry).
 
     For a JPG/JPEG source only the .dop is written: PhotoLab reads <jpg>.dop, but
     a `<stem>.xmp` sidecar is not a JPG convention (Lightroom stores JPG metadata
@@ -781,7 +883,7 @@ def suggest_crop(raw_path, crop, angle=None):
                 # the feature is off, so the write is unchanged then.
                 from utils.photolab_denoise import denoise_override_for_crop
                 res["dop"] = write_dop_edits(
-                    dop_path, crop=crop, angle=angle,
+                    dop_path, crop=crop,
                     denoise=denoise_override_for_crop())
             except Exception as e:
                 logger.warning(f"suggest_crop: DOP write failed for {dop_path}: {e}")
@@ -797,7 +899,7 @@ def suggest_crop(raw_path, crop, angle=None):
     res["xmp_created"] = bool(xmp_path) and not xmp_before
     if xmp_path:
         try:
-            res["xmp"] = write_xmp_edits(xmp_path, crop=crop, angle=angle)
+            res["xmp"] = write_xmp_edits(xmp_path, crop=crop)
         except Exception as e:
             logger.warning(f"suggest_crop: XMP write failed for {xmp_path}: {e}")
 
@@ -842,12 +944,10 @@ def suggest_exposure(raw_path, exposure):
 
 
 def _has_edits(data):
-    """True if the sidecar has any non-default crop, exposure, or angle."""
+    """True if the sidecar has any non-default crop or exposure."""
     if data["exposure"] is not None and data["exposure"] != 0.0:
         return True
     if data["crop"] is not None:
-        return True
-    if data["angle"] is not None:
         return True
     return False
 
@@ -903,18 +1003,16 @@ def sync_sidecars(raw_path):
     if direction == "DOP->XMP":
         exposure = dop["exposure"]
         crop = dop["crop"]
-        angle = dop["angle"]
-        write_xmp_edits(xmp_path, exposure=exposure, crop=crop, angle=angle)
+        write_xmp_edits(xmp_path, exposure=exposure, crop=crop)
     else:
         exposure = xmp["exposure"]
-        crop = xmp_crop_to_dop(xmp["crop"]) if xmp["crop"] else None
-        angle = xmp["angle"]
-        write_dop_edits(dop_path, exposure=exposure, crop=crop, angle=angle)
+        crop = xmp["crop"]
+        write_dop_edits(dop_path, exposure=exposure, crop=crop)
 
     parts = []
     if exposure is not None: parts.append(f"exposure={exposure}")
     if crop is not None: parts.append("crop")
-    if angle is not None: parts.append(f"angle={angle}")
+    if angle_of(crop): parts.append(f"angle={angle_of(crop):.2f}")
     return f"{direction}: {', '.join(parts)}"
 
 
@@ -935,14 +1033,14 @@ if __name__ == "__main__":
 
     if os.path.exists(dop_path):
         dop = read_dop_overrides(dop_path)
-        print(f"DOP: exposure={dop['exposure']}, crop={dop['crop']}, angle={dop['angle']}")
+        print(f"DOP: exposure={dop['exposure']}, crop={dop['crop']}")
     else:
         dop = None
         print(f"DOP: not found")
 
     if os.path.exists(xmp_path):
         xmp = read_xmp_edits(xmp_path)
-        print(f"XMP: exposure={xmp['exposure']}, crop={xmp['crop']}, angle={xmp['angle']}")
+        print(f"XMP: exposure={xmp['exposure']}, crop={xmp['crop']}")
     else:
         xmp = None
         print(f"XMP: not found")

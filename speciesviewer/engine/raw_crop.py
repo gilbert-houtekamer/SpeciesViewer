@@ -1,7 +1,7 @@
 """The crop a camera maker's own program kept INSIDE the RAW (Canon DPP).
 
 ONE JOB: read that crop and say it the way SpeciesViewer does — fractions
-{left, top, width, height} of the upright picture — and hand it to
+{left, top, width, height}, with an angle for a turned picture — and hand it to
 sidecarlib.suggest_crop for a picture that has no crop yet.
 
 INVARIANTS
@@ -15,9 +15,8 @@ Measured 2026-12-16 on DPP 4.22 and its own exported JPGs:
     (R7: the file says 2814,934; the JPG lies at 2816,936 +- 8).
   * A turned picture: the rectangle lies on the canvas AFTER turning
     (CropRotatedOriginalWidth/Height); a positive angle is clockwise
-    (7D Mark II, +0.6 degrees, centre within 4 pixels). We place the crop where it
-    was but do not turn it: no viewer here shows a turned crop, and how PhotoLab
-    and Lightroom store one is untested.
+    (7D Mark II, +0.6 degrees, centre within 4 pixels). That is also how we keep
+    a turned crop (engine.crop_geometry), so it is taken over as it is.
   * A vertical picture: the canvas is the UPRIGHT picture, while
     CropOriginalWidth/Height stay the sensor's (R5 Mark II, Orientation 8,
     Rotation 270, turned 27.58 degrees: centre within 2 pixels).
@@ -30,9 +29,10 @@ cropped one. Reading only the crop would cut the picture twice; not done here ye
 
 import json
 import logging
-import math
 from collections import namedtuple
 from pathlib import Path
+
+from engine.crop_geometry import angle_of, same, with_angle
 
 logger = logging.getLogger("speciesviewer")
 
@@ -75,26 +75,21 @@ def crop_from_tags(d: dict) -> Found:
         return Found("none")
     if abs(angle) > 45:             # 9999 = not set
         angle = 0.0
-    # The centre, measured from the middle of the canvas, turned back.
-    dx, dy, a = x + w / 2 - canvas_w / 2, y + h / 2 - canvas_h / 2, -math.radians(angle)
-    cx = full_w / 2 + dx * math.cos(a) - dy * math.sin(a)
-    cy = full_h / 2 + dx * math.sin(a) + dy * math.cos(a)
-    w, h = min(w, full_w), min(h, full_h)
-    left = min(max(cx - w / 2, 0), full_w - w)
-    top = min(max(cy - h / 2, 0), full_h - h)
-    crop = {"left": left / full_w, "top": top / full_h,
-            "width": w / full_w, "height": h / full_h}
-    return Found("crop", crop, bool(angle)) if _cuts(crop) else Found("none")
+    w, h = min(w, canvas_w - x), min(h, canvas_h - y)
+    crop = with_angle({"left": x / canvas_w, "top": y / canvas_h,
+                       "width": w / canvas_w, "height": h / canvas_h}, angle)
+    return Found("crop", crop, bool(angle_of(crop))) if _cuts(crop) else Found("none")
 
 
 def _cuts(crop) -> bool:
     """False for no crop, and for one that holds the whole picture — which is what
     the crop tool leaves behind when you draw it back to the edges."""
-    return bool(crop) and (crop["width"] < 0.995 or crop["height"] < 0.995)
+    return bool(crop) and bool(crop["width"] < 0.995 or crop["height"] < 0.995
+                               or angle_of(crop))
 
 
 def same_crop(a, b) -> bool:
-    return all(abs(a[k] - b[k]) < 0.002 for k in ("left", "top", "width", "height"))
+    return same(a, b, 0.002, 0.05)
 
 
 def own_crop(raw_path):

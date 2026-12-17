@@ -30,6 +30,7 @@ import logging
 import re
 import threading
 from pathlib import Path
+from engine.crop_geometry import cut_pil
 from utils.exiftool_path import exe as exiftool_exe
 
 logger = logging.getLogger("speciesviewer")
@@ -495,18 +496,6 @@ def is_our_bake(jpg) -> bool:
     return not lines              # no Software, no MakerNotes: an older bake
 
 
-def _crop(im, crop: dict | None):
-    """`im` cut to the sidecar crop (fractions of the upright frame); as is if none."""
-    if not crop:
-        return im
-    w, h = im.size
-    x  = max(0, min(w - 1, round(crop.get("left", 0.0)   * w)))
-    y  = max(0, min(h - 1, round(crop.get("top", 0.0)    * h)))
-    cw = max(1, min(w - x, round(crop.get("width", 1.0)  * w)))
-    ch = max(1, min(h - y, round(crop.get("height", 1.0) * h)))
-    return im.crop((x, y, x + cw, y + ch))
-
-
 # The camera's built-in JPEG counts as the full picture at or above this share
 # of the sensor's long side. Measured 2026-12-14 on 24 bodies: Canon, Nikon,
 # Panasonic and Sony 99-100 % (the A7C II 90 %), OM System 61 % (3200 / 5220).
@@ -547,7 +536,7 @@ def _raw_lane_image(src: Path, crop: dict | None):
     from PIL import Image
     data = extract_preview_bytes(src)                # LARGEST embed
     full = Image.open(BytesIO(data)).convert("RGB") if data else None
-    embed = _crop(full, crop) if full is not None else None
+    embed = cut_pil(full, crop) if full is not None else None
     from gui.fullres import decoder, _decode_macos
     if decoder() == "macos":
         small = full is None
@@ -557,7 +546,7 @@ def _raw_lane_image(src: Path, crop: dict | None):
         if small:
             rgb = _decode_macos(src)
             if rgb is not None:
-                im = _crop(Image.fromarray(rgb), crop)
+                im = cut_pil(Image.fromarray(rgb), crop)
                 logger.info(f"Create JPG: {src.name} decoded by macOS "
                             f"({im.size[0]}x{im.size[1]}"
                             + (" after the crop" if crop else "")
@@ -569,7 +558,7 @@ def _raw_lane_image(src: Path, crop: dict | None):
     data = decode_preview_jpeg(src, 0, 95)
     if not data:
         raise ValueError("no preview, and the file could not be decoded")
-    return _crop(Image.open(BytesIO(data)).convert("RGB"), crop)
+    return cut_pil(Image.open(BytesIO(data)).convert("RGB"), crop)
 
 
 def bake_blog_jpg(src: Path, out: Path, crop: dict | None, *,
@@ -611,7 +600,7 @@ def bake_blog_jpg(src: Path, out: Path, crop: dict | None, *,
             im = Image.open(str(src)).convert("RGB")
     above, target = create_jpg_resize_rule()
     if own:
-        im = _crop(im, crop)
+        im = cut_pil(im, crop)
     else:
         im = _raw_lane_image(src, crop)
 

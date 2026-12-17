@@ -36,9 +36,17 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
   Lightroom find the crop too. For pictures you copied earlier: select them in
   the culling viewer and choose **Get crop from the RAW file…** in the
   right-click menu. A picture that has a crop already keeps it, unless you tick
-  the box to replace it, and the RAW is never changed. Not yet: crops from the
-  old DPP 3, and a straightened horizon (the crop comes over, the straightening
-  does not).
+  the box to replace it, and the RAW is never changed. A horizon
+  you straightened in DPP comes over with the crop. Not yet: crops from the old
+  DPP 3.
+- **Straighten the horizon.** The CROP section of the Editor has a **Turn**
+  slider, and **Draw horizon**: draw a line along the horizon, or along something
+  that should stand upright, and the picture is turned to fit it. The crop keeps
+  its place and never shows an empty corner. Make JPG uses it, PhotoLab and
+  Lightroom get it with the crop, and a picture you straightened and cropped in
+  PhotoLab or Lightroom now shows that way here.
+- The size shown for the crop of a vertical picture was wrong, and so was the
+  snap to 100 %. Both count the upright picture now.
 
 ## 0.6.4 — test version, beta 2 (December 2026)
 

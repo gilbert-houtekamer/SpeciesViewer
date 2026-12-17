@@ -24,8 +24,8 @@ def summary_text(found: dict, same: int = 0, differ: int = 0) -> str:
                         "have a crop made in Canon's program."))
     turned = sum(f.state == "crop" and f.turned for f in found.values())
     if turned:
-        lines.append(f"{turned} of these also had the horizon straightened. The crop "
-                     "is taken over, the straightening is not.")
+        lines.append("The horizon was straightened too" + ("" if count("crop") == 1
+                     else f" in {turned} of these") + ". That comes over with the crop.")
     if same:
         lines.append(_n(same, "already has the crop of the RAW file.",
                         "already have the crop of the RAW file."))

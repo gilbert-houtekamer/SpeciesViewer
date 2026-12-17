@@ -1,7 +1,8 @@
 """The CROP section of the large viewer's right-hand panel.
 
 ONE JOB: let you choose the crop's SHAPE (Original, Free, 3:2, your own …),
-landscape or portrait, and snap or apply it — the controls that used to ride
+landscape or portrait, how far the picture is turned to straighten the horizon,
+and snap or apply it — the controls that used to ride
 the toolbar. It draws nothing: the host turns its choices into the overlay's
 aspect (gui.crop_overlay) and does the writing.
 
@@ -21,8 +22,8 @@ exclude each other:
 """
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QComboBox, QHBoxLayout, QInputDialog, QLabel,
-                             QPushButton, QToolButton, QVBoxLayout, QWidget,
+from PyQt6.QtWidgets import (QComboBox, QDoubleSpinBox, QHBoxLayout,
+                             QInputDialog, QLabel, QPushButton, QSlider, QToolButton, QVBoxLayout, QWidget,
                              QButtonGroup)
 
 # The shapes always offered (long:short), after Original and Free.
@@ -136,11 +137,16 @@ def _save(key: str, value: str) -> None:
     update_cache_gui_section("crop", key, value)
 
 
+SLIDER_DEGREES = 15         # the slider's reach; the number box goes to 45
+
+
 class CropPanel(QWidget):
     """Shape · orientation · size · Apply / Cancel."""
     shape_changed = pyqtSignal()            # read .ratio() and .portrait()
     orientation_clicked = pyqtSignal(bool)  # True = portrait
     size_changed = pyqtSignal()             # read .size_mode()
+    angle_changed = pyqtSignal(float)       # degrees, clockwise positive
+    level_clicked = pyqtSignal(bool)        # draw the horizon (False: stop that)
     apply_clicked = pyqtSignal()
     cancel_clicked = pyqtSignal()
 
@@ -201,6 +207,43 @@ class CropPanel(QWidget):
         self.size_lbl.setToolTip("The crop's size in the picture's own pixels.")
         lay.addWidget(self.size_lbl)
 
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Turn"))
+        self.angle_spin = QDoubleSpinBox()
+        self.angle_spin.setRange(-45.0, 45.0)
+        self.angle_spin.setDecimals(1)
+        self.angle_spin.setSingleStep(0.1)
+        self.angle_spin.setSuffix("°")
+        self.angle_spin.setKeyboardTracking(False)
+        self.angle_spin.setToolTip("Straighten the horizon: how far the picture is "
+                                   "turned. Above zero is clockwise.")
+        self.angle_spin.valueChanged.connect(self._on_spin)
+        row.addWidget(self.angle_spin)
+        self.level_btn = QToolButton()
+        self.level_btn.setText("Draw horizon")
+        self.level_btn.setCheckable(True)
+        self.level_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.level_btn.setToolTip("Draw a line along the horizon, or along something "
+                                  "that should stand upright: the picture is turned "
+                                  "to fit it.")
+        self.level_btn.clicked.connect(self.level_clicked)
+        row.addWidget(self.level_btn)
+        self.straight_btn = QToolButton()
+        self.straight_btn.setText("0°")
+        self.straight_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.straight_btn.setToolTip("Do not turn the picture.")
+        self.straight_btn.clicked.connect(lambda: self.angle_spin.setValue(0.0))
+        row.addWidget(self.straight_btn)
+        row.addStretch(1)
+        lay.addLayout(row)
+        self.angle_slider = QSlider(Qt.Orientation.Horizontal)
+        self.angle_slider.setRange(-SLIDER_DEGREES * 10, SLIDER_DEGREES * 10)
+        self.angle_slider.setPageStep(5)
+        self.angle_slider.setToolTip(self.angle_spin.toolTip())
+        self.angle_slider.valueChanged.connect(
+            lambda v: self.angle_spin.setValue(v / 10))
+        lay.addWidget(self.angle_slider)
+
         self.hint_lbl = QLabel("Drag on the picture to draw the crop; drag it to "
                                "move it, or a corner to resize it.")
         self.hint_lbl.setWordWrap(True)
@@ -244,6 +287,22 @@ class CropPanel(QWidget):
             mode = get_cache_gui_section("crop", _SIZE_MODE_KEY) or AS_DRAWN
             self.size_combo.setCurrentIndex(1 if mode == SNAP else 0)
         self._follow_size(portrait)
+
+    def _on_spin(self, value: float) -> None:
+        self._show_slider(value)
+        self.angle_changed.emit(value)
+
+    def _show_slider(self, value: float) -> None:
+        self.angle_slider.blockSignals(True)
+        self.angle_slider.setValue(round(value * 10))
+        self.angle_slider.blockSignals(False)
+
+    def show_angle(self, value: float) -> None:
+        """Show an angle without reporting it as your choice."""
+        self.angle_spin.blockSignals(True)
+        self.angle_spin.setValue(value)
+        self.angle_spin.blockSignals(False)
+        self._show_slider(value)
 
     def ratio(self):
         """The chosen shape, long/short (≥ 1); None for Free."""

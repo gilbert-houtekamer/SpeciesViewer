@@ -317,7 +317,7 @@ class _KVRow(QWidget):
         return self._v.text()
 
 
-def _cropped_size_text(item) -> str:
+def _cropped_size_text(item, raw=None) -> str:
     """Pixel size of the cropped frame, e.g. "3132x2543" — the crop rectangle
     applied to the picture's full dimensions. "" when either is unknown (a baked
     render keeps no readable rectangle), so the crop row falls back to the bare
@@ -330,9 +330,15 @@ def _cropped_size_text(item) -> str:
         w, h = (int(v) for v in dims.lower().split("x")[:2])
     except Exception:
         return ""
-    cw = round(float(rect.get("width", 1.0)) * w)
-    ch = round(float(rect.get("height", 1.0)) * h)
-    return f"{cw}x{ch}" if cw > 0 and ch > 0 else ""
+    from engine.crop_geometry import angle_of, pixel_size
+    from engine.sidecarlib import stands_upright
+    if w > h and raw and stands_upright(raw):
+        w, h = h, w             # the EXIF size is the sensor's, the crop is upright
+    cw, ch = pixel_size(rect, w, h)
+    if cw <= 0 or ch <= 0:
+        return ""
+    a = angle_of(rect)
+    return f"{cw}x{ch}" + (f", turned {a:+.1f}°" if a else "")
 
 
 class _FocusOutTextEdit(QTextEdit):
@@ -1142,6 +1148,8 @@ class LargeImageView(QDialog):
         self._bracket_left, self._bracket_right = initial_brackets if initial_brackets else (None, None)
         self._crop_mode = False
         self._crop_overlay = None
+        self._crop_angle = 0.0          # how far the picture is turned while cropping
+        self._crop_base = None          # (size, pixmap): the unturned picture, fitted
         # The crop rectangle serves two tools: "crop" (a crop for PhotoLab, written
         # to the sidecars) and "ai" (AI: name a part — nothing written).
         self._crop_purpose = "crop"
@@ -1440,6 +1448,8 @@ class LargeImageView(QDialog):
         self._crop_panel.shape_changed.connect(self._on_crop_shape)
         self._crop_panel.orientation_clicked.connect(self._on_crop_orientation)
         self._crop_panel.size_changed.connect(self._on_crop_size)
+        self._crop_panel.angle_changed.connect(self._on_crop_angle)
+        self._crop_panel.level_clicked.connect(self._on_crop_level)
         self._crop_panel.apply_clicked.connect(self._toggle_crop_mode)
         self._crop_panel.cancel_clicked.connect(lambda: self._exit_crop_mode(reload=True))
         pl.addWidget(self._crop_section)
@@ -2222,6 +2232,7 @@ class LargeImageView(QDialog):
                 return
         self._crop_purpose = "ai"
         self._crop_mode = True
+        self._crop_angle = 0.0
         self._ai_part_btn.setChecked(True)
         self._show_crop_overlay()
 
@@ -2314,6 +2325,31 @@ class LargeImageView(QDialog):
         if ov.has_crop():
             self._crop_panel.set_portrait(ov.is_portrait())
 
+    def _on_crop_angle(self, angle: float):
+        """The picture turns under the crop, which keeps its place in it."""
+        if not (self._crop_mode and self._crop_purpose == "crop"
+                and self._crop_overlay is not None) or self._pixmap.isNull():
+            return
+        self._crop_angle = angle
+        self._fit_pixmap()
+        self._on_crop_overlay_changed()
+
+    def _on_crop_level(self, on: bool):
+        if not (self._crop_mode and self._crop_overlay is not None):
+            return
+        if on:
+            self._crop_overlay.start_level()
+        else:
+            self._crop_overlay.stop_level()
+
+    def _on_crop_levelled(self, more: float):
+        """The line you drew asks for `more` degrees on top of what there is."""
+        want = self._crop_angle + more
+        if abs(want) > 45:
+            self._crop_overlay.flash("That line asks for more than 45 degrees")
+            return
+        self._crop_panel.angle_spin.setValue(want)
+
     def _enter_crop_mode(self):
         if self._item is None or not getattr(self._item, "can_set_crop", False):
             logger.info("Crop: not available for this picture (no RAW / read-only).")
@@ -2339,6 +2375,9 @@ class LargeImageView(QDialog):
             self._image_label.setText("(no image)")
             return
         self._image_label.setText("")
+        from engine.crop_geometry import angle_of
+        self._crop_angle = angle_of(self._existing_crop())
+        self._crop_base = None
         self._fit_pixmap()
         self._show_crop_overlay()
 
@@ -2351,6 +2390,10 @@ class LargeImageView(QDialog):
                 lambda: self._exit_crop_mode(reload=True))
             self._crop_overlay.changed.connect(self._on_crop_overlay_changed)
             self._crop_overlay.released.connect(self._snap_if_100)
+            self._crop_overlay.levelled.connect(self._on_crop_levelled)
+            self._crop_overlay.level_ended.connect(
+                lambda: self._crop_panel.level_btn.setChecked(False))
+        self._crop_overlay.stop_level()
         self._sync_crop_overlay_geom()
         self._crop_section.setVisible(self._crop_purpose == "crop")
         if self._crop_purpose == "ai":
@@ -2374,20 +2417,22 @@ class LargeImageView(QDialog):
         from gui.crop_overlay import nominal_aspect
         aspect = nominal_aspect(fw, fh)
         if aspect is None:
-            pm = self._image_label.pixmap()
-            if pm is not None and not pm.isNull() and pm.height() > 0:
-                aspect = pm.width() / pm.height()
+            pm = self._pixmap           # not the label's: that one may be turned
+            if not pm.isNull() and pm.height() > 0:
+                aspect = nominal_aspect(pm.width(), pm.height())
         # The CROP section picks the shape: the existing crop's when it has one
         # that matches a listed shape (else Free), otherwise the one used last.
         existing = self._existing_crop()
         ex_ratio, portrait = None, bool(aspect) and aspect < 1
         if existing and existing.get("height"):
-            ew = existing["width"] * (fw or 1)
-            eh = existing["height"] * (fh or 1)
+            from engine.crop_geometry import pixel_size
+            ew, eh = pixel_size(existing, fw or self._pixmap.width(),
+                                fh or self._pixmap.height())
             if ew > 0 and eh > 0:
                 ex_ratio, portrait = ew / eh, eh > ew
         original = max(aspect, 1.0 / aspect) if aspect else None
         self._crop_panel.start(original, ex_ratio, portrait)
+        self._crop_panel.show_angle(self._crop_angle)
         r = self._crop_panel.ratio()
         self._crop_overlay.set_aspect(None if r is None else (1.0 / r if portrait else r))
         self._crop_overlay.set_full_size(fw, fh)
@@ -2421,20 +2466,21 @@ class LargeImageView(QDialog):
             return
         lw, lh = self._image_label.width(), self._image_label.height()
         pw, ph = pm.width(), pm.height()
-        prev = (self._crop_overlay.normalized()
-                if self._crop_overlay.has_crop() else None)
-        self._crop_overlay.setGeometry(max(0, (lw - pw) // 2),
-                                       max(0, (lh - ph) // 2), pw, ph)
-        if prev is not None:
-            self._crop_overlay.set_normalized(prev)
+        src = self._pixmap
+        self._crop_overlay.set_frame(max(0, (lw - pw) // 2), max(0, (lh - ph) // 2),
+                                     pw, ph, self._crop_angle,
+                                     src.width() / src.height() if src.height() else 1.0)
 
     def _full_frame_size(self):
         """Full-frame pixel dimensions (w, h) from the RAW's EXIF, for the crop
         size readout. (0, 0) when unknown."""
         try:
             dims = (self._item.exif.dimensions or "") if self._item else ""
-            w, h = dims.lower().split("x")
-            return int(w), int(h)
+            w, h = (int(v) for v in dims.lower().split("x"))
+            pm = self._pixmap       # the full frame as it is shown: upright
+            if not pm.isNull() and (pm.width() > pm.height()) != (w > h):
+                w, h = h, w         # EXIF tells the sensor's size, on its side
+            return w, h
         except (ValueError, AttributeError):
             return 0, 0
 
@@ -2713,6 +2759,7 @@ class LargeImageView(QDialog):
         if not self._crop_mode and self._crop_overlay is None:
             return
         self._crop_mode = False
+        self._crop_angle, self._crop_base = 0.0, None
         self._crop_purpose = "crop"
         self._crop_btn.setChecked(False)
         self._ai_part_btn.setChecked(False)
@@ -3350,7 +3397,11 @@ class LargeImageView(QDialog):
         picture's JPG shows the full frame, not the crop (known only once the
         image has loaded — _on_pixmap calls this again)."""
         _crop = getattr(item, "has_crop", False)
-        text = ("⌗ Crop  " + _cropped_size_text(item)).rstrip() if _crop else ""
+        try:
+            raw = self._collection.raw_path(item.key) if _crop else None
+        except Exception:
+            raw = None
+        text = ("⌗ Crop  " + _cropped_size_text(item, raw)).rstrip() if _crop else ""
         stale = getattr(item, "jpg_out_of_date", False)
         if stale:
             from gui.picture_provider import JPG_OUT_OF_DATE_TIP
@@ -4595,6 +4646,8 @@ class LargeImageView(QDialog):
             scaled = self._pixmap.scaled(avail_w, avail_h,
                                          Qt.AspectRatioMode.KeepAspectRatio,
                                          Qt.TransformationMode.SmoothTransformation)
+        if self._crop_mode and self._crop_angle:
+            scaled = self._turned_to_fit(avail_w, avail_h)
         video = getattr(self._item, "is_video", False)
         self._image_label.setCursor(Qt.CursorShape.PointingHandCursor if video
                                     else Qt.CursorShape.ArrowCursor)
@@ -4606,9 +4659,41 @@ class LargeImageView(QDialog):
             # costs one small paint on a pixmap we were about to hand over anyway.
             scaled = stamp_play_marker(scaled)
         self._image_label.setPixmap(scaled)
-        self._image_label.setMaximumSize(scaled.size())
+        if self._crop_mode and self._crop_purpose == "crop":
+            # The label keeps the stage's size: turning changes the picture's, and
+            # the overlay would lag behind the layout at every step.
+            self._image_label.setMaximumSize(16777215, 16777215)
+        else:
+            self._image_label.setMaximumSize(scaled.size())
         if self._crop_mode:
             self._sync_crop_overlay_geom()
+
+    def _turned_to_fit(self, avail_w: int, avail_h: int) -> QPixmap:
+        """The picture turned by the crop's angle, whole, on the canvas that just
+        holds it. Drawn from a copy already scaled to the stage, so it can follow the
+        slider."""
+        from PyQt6.QtCore import QPointF
+        from engine.crop_geometry import canvas
+        src = self._pixmap
+        room = QSize(avail_w, avail_h)
+        if self._crop_base is None or self._crop_base[0] != (room, src.cacheKey()):
+            base = (src if src.width() <= avail_w and src.height() <= avail_h else
+                    src.scaled(room, Qt.AspectRatioMode.KeepAspectRatio,
+                               Qt.TransformationMode.SmoothTransformation))
+            self._crop_base = ((room, src.cacheKey()), base)
+        base = self._crop_base[1]
+        cw, ch = canvas(base.width(), base.height(), self._crop_angle)
+        f = min(1.0, avail_w / cw, avail_h / ch)
+        out = QPixmap(max(1, round(cw * f)), max(1, round(ch * f)))
+        out.fill(Qt.GlobalColor.black)
+        p = QPainter(out)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        p.translate(out.width() / 2, out.height() / 2)
+        p.rotate(self._crop_angle)
+        p.scale(f, f)
+        p.drawPixmap(QPointF(-base.width() / 2, -base.height() / 2), base)
+        p.end()
+        return out
 
     def showEvent(self, event):
         super().showEvent(event)

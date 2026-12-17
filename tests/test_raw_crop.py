@@ -5,6 +5,7 @@ import pytest
 from PyQt6.QtWidgets import QApplication
 
 from engine import raw_crop, sidecarlib
+from engine.crop_geometry import in_picture
 from engine.raw_crop import Found, crop_from_tags
 
 _APP = QApplication.instance() or QApplication([])
@@ -33,19 +34,20 @@ def test_straight_crop_counts_from_the_top_left():
 
 def test_turned_crop_lands_where_dpp_exported_it():
     f = crop_from_tags(_row(1134, 155, 3900, 2600, 5472, 3648, 5474, 3681, 0.6))
-    assert f.turned
+    assert f.turned and f.crop["angle"] == 0.6
     # centre measured by matching DPP's own JPG to the full frame
-    assert (f.crop["left"] + f.crop["width"] / 2) * 5472 == pytest.approx(3082, abs=5)
-    assert (f.crop["top"] + f.crop["height"] / 2) * 3648 == pytest.approx(1432, abs=5)
+    cx, cy, w, h = in_picture(f.crop, 5472, 3648)
+    assert (cx, cy) == pytest.approx((3082, 1432), abs=5)
+    assert (w, h) == pytest.approx((3900, 2600), abs=40)
 
 
 def test_vertical_and_turned_crop_lands_where_dpp_exported_it():
     f = crop_from_tags(_row(2373, 2871, 2956, 4434, 8192, 5464, 8636, 9791, 27.58)
                        | {"IFD0:Orientation": 8, "CanonDR4:Rotation": 270})
     assert f.state == "crop"
-    assert (f.crop["left"] + f.crop["width"] / 2) * 5464 == pytest.approx(2408, abs=3)
-    assert (f.crop["top"] + f.crop["height"] / 2) * 8192 == pytest.approx(4481, abs=3)
-    assert f.crop["width"] * 5464 == pytest.approx(2956)
+    cx, cy, w, h = in_picture(f.crop, 5464, 8192)
+    assert (cx, cy) == pytest.approx((2408, 4481), abs=3)
+    assert (w, h) == pytest.approx((2956, 4434), abs=2)
 
 
 def test_a_crop_drawn_back_to_the_edges_is_no_crop(tmp_path):
