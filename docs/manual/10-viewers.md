@@ -323,7 +323,6 @@ These stack on top of whichever view filter is active, and on each other:
 | **✖B** / **✖P** | Delete all Blue / Purple pictures (to trash). A picture still on its card is never touched: it is simply not copied |
 | **Copy the keepers…** | Only on a day with pictures still on a card (see below): opens [Copy the keepers](04-trips.md#copy-the-keepers) for this day; afterwards the day opens again with the copied pictures |
 | **Per row:** | Cards per row, 1 to 10 |
-| **Cancel** | Stop the scan in progress |
 
 Select cards and **right-click** one to act on the whole selection;
 **Esc** clears it. Right-click ▸ **Add to selection** picks pictures one by one

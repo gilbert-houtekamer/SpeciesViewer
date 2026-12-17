@@ -73,6 +73,12 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
   button (or `F5`) now runs Read & Summarize and shows the result in the same window,
   with your filter and place kept. When the folder holds pictures the window does not
   show yet, the button says how many: **Refresh (3 new)**.
+- **Pictures follow the size of the window.** When you made the Image Viewer or a
+  Species Viewer larger or smaller, or chose another number per row, cards could be cut
+  off or too tall. They now fit at once.
+- **Fewer buttons in the Image Viewer.** **Browse** and **Cancel** at the top did
+  nothing, and the small square beside them only changed the window size, which
+  maximizing the window does as well. The path is still there to copy.
 - **Vertical JPGs stand up.** A JPG from a phone, a camera or Sony's Edit that was
   taken with the camera on its side, or upside down, lay that way in the viewers and
   among the small pictures of the website. RAW files were right already. Small

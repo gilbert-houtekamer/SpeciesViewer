@@ -17,7 +17,7 @@ _ASSETS = Path(__file__).resolve().parent.parent / "assets"
 from PyQt6.QtWidgets import (
     QApplication, QDialog, QVBoxLayout, QHBoxLayout, QWidget, QScrollArea, QGridLayout,
     QLabel, QFrame, QPushButton, QSpinBox, QComboBox, QSizePolicy, QCheckBox,
-    QProgressDialog, QRadioButton, QButtonGroup, QMessageBox, QStyle, QCompleter,
+    QProgressDialog, QRadioButton, QButtonGroup, QMessageBox, QStyle, QCompleter, QLayout,
 )
 from PyQt6.QtGui import (QPixmap, QImage, QGuiApplication, QIcon, QPainter, QColor,
                          QPen, QFont, QPolygon)
@@ -1506,6 +1506,16 @@ class PictureCard(QFrame):
         self._thumb_loaded = False          # the cached pixmap is the wrong width now
         self._thumb.setPixmap(QPixmap())
         self._thumb.setText("…")
+
+    def height_at(self, card_width: int) -> int:
+        """The height this card needs at `card_width` — the row height of a grid
+        that places its cards by hand. After set_card_width the layouts still hold
+        the sizes of BEFORE (Qt updates them later, from an event), so they are
+        emptied first: without that every resize used the previous row height."""
+        self.setFixedWidth(card_width)
+        for lay in [*self.findChildren(QLayout), self.layout()]:
+            lay.invalidate()
+        return max(120, self.sizeHint().height())
 
     def _refresh_location_line(self):
         """Set the location line from the live item; muted grey when there's no
@@ -3343,8 +3353,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
             seed = self._order[min(len(self._pool), len(self._order) - 1)]
             self._pool.append(self._new_pool_card(seed))
         if self._card_h == 0 and self._pool:
-            self._pool[0].adjustSize()
-            self._card_h = max(120, self._pool[0].sizeHint().height())
+            self._card_h = self._pool[0].height_at(cw)
             want = ncols * (self._visible_rows() + 2 * self._POOL_BUFFER_ROWS)
             want = min(want, len(self._order) + ncols)
             while len(self._pool) < want:
@@ -3369,8 +3378,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
             self._pool_w = cw
             self._card_h = 0
         if self._card_h == 0 and self._pool:
-            self._pool[0].adjustSize()
-            self._card_h = max(120, self._pool[0].sizeHint().height())
+            self._card_h = self._pool[0].height_at(cw)
         ch = self._card_h or 300
         total_rows = (len(self._order) + ncols - 1) // ncols
         self._grid_widget.setFixedSize(ncols * cw + (ncols - 1) * gap,
@@ -3396,6 +3404,8 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
                 card.hide()
                 continue
             card.setFixedWidth(cw)
+            # these cards have no fixed text block: a longer one keeps its own height
+            card.resize(cw, max(ch, card.height_at(cw)))
             card.move(col * (cw + gap), row * (ch + gap))
             card.set_selected(key in self._selected_keys)
             card.set_cursor_focus(key == self._last_clicked_key)

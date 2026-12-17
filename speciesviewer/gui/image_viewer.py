@@ -7,7 +7,6 @@ from PyQt6.QtWidgets import (
     QApplication, QButtonGroup, QDialog, QVBoxLayout, QScrollArea, QWidget, QGridLayout, QSpinBox, QPushButton, QSizePolicy,
     QLabel, QMessageBox, QHBoxLayout, QProgressDialog, QStyle, QLineEdit)
 from PyQt6.QtCore import Qt, QTimer
-from widgets.trip_widgets import DirectoryFieldQt
 from engine.filepicture import FilePicture
 from gui.window_title import window_title
 from gui.species_editor import SpeciesInfoDialog
@@ -360,7 +359,6 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         self._card_h = 0                # measured from a pool card; re-measured on a width change
         self._pool_w = 0               # card width the pool cards are currently fitted to
         self._first_row = -1           # first grid row currently bound (scroll cache)
-        self.cancelled = False
         self._active_filter = None
         self.warnings_only = False
         self.no_gps_only = False
@@ -416,15 +414,16 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             layout.addWidget(banner)
 
         dir_layout = QHBoxLayout()
-        self.dir_field = None
         if self._file_list is not None or self._injected_collection is not None:
             path_label = QLabel(source_label or "Album — files from master database")
             path_label.setStyleSheet("color: #444; font-style: italic;")
             dir_layout.addWidget(path_label)
         else:
-            self.dir_field = DirectoryFieldQt("Image Directory", initial_path=image_dir)
-            self.dir_field.field.setReadOnly(True)
-            dir_layout.addWidget(self.dir_field)
+            # To read and copy from; the window stays with the folder it was opened on.
+            dir_layout.addWidget(QLabel("Image Directory"))
+            path_field = QLineEdit(str(image_dir))
+            path_field.setReadOnly(True)
+            dir_layout.addWidget(path_field, 1)
         # Refresh — read the day again (refresh_day; also F5). Only for collections
         # backed by files on disk. The light half, colours and ratings an external
         # tool changed, also runs by itself when the window regains focus.
@@ -434,15 +433,6 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             self.refresh_button.setToolTip(self._refresh_tip())
             self.refresh_button.clicked.connect(lambda: self.refresh_day())
             dir_layout.addWidget(self.refresh_button)
-        self.cancel_button = QPushButton("Cancel")
-        self.cancel_button.setEnabled(False)
-        self.cancel_button.clicked.connect(self.cancel_scan)
-        dir_layout.addWidget(self.cancel_button)
-        self._reset_size_btn = QPushButton("⤢")
-        self._reset_size_btn.setFixedWidth(30)
-        self._reset_size_btn.setToolTip("Reset the window to its default size")
-        self._reset_size_btn.clicked.connect(self._reset_window_size)
-        dir_layout.addWidget(self._reset_size_btn)
         layout.addLayout(dir_layout)
 
         controls_layout = QHBoxLayout()
@@ -1302,18 +1292,6 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         raw = max(160, (usable - spacing * (ncols - 1)) // ncols)
         return max(160, (raw // self._CARD_W_STEP) * self._CARD_W_STEP)
 
-    def _reset_window_size(self):
-        """Snap the window back to ~92% of the screen — the first-open default —
-        for when a stray Windows snap left it stuck small."""
-        scr = self.screen() or QApplication.primaryScreen()
-        if scr is None:
-            return
-        g = scr.availableGeometry()
-        w, h = int(g.width() * 0.92), int(g.height() * 0.88)
-        self.showNormal()
-        self.setGeometry(g.x() + (g.width() - w) // 2,
-                         g.y() + (g.height() - h) // 2, w, h)
-
     def resizeEvent(self, e):
         super().resizeEvent(e)
         t = getattr(self, "_resize_timer", None)
@@ -1557,8 +1535,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             seed = self._order[min(len(self._pool), len(self._order) - 1)]
             self._pool.append(self._new_pool_card(seed))
         if self._card_h == 0 and self._pool:
-            self._pool[0].adjustSize()
-            self._card_h = max(120, self._pool[0].sizeHint().height())
+            self._card_h = self._pool[0].height_at(cw)
             want = ncols * (self._visible_rows() + 2 * self._POOL_BUFFER_ROWS)
             want = min(want, len(self._order) + ncols)
             while len(self._pool) < want:
@@ -1600,8 +1577,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             self._pool_w = cw
             self._card_h = 0
         if self._card_h == 0 and self._pool:
-            self._pool[0].adjustSize()
-            self._card_h = max(120, self._pool[0].sizeHint().height())
+            self._card_h = self._pool[0].height_at(cw)
         ch = self._card_h or 300
         total_rows = (len(self._order) + ncols - 1) // ncols
         self.grid_widget.setFixedSize(ncols * cw + (ncols - 1) * gap,
@@ -1627,6 +1603,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                 card.hide()
                 continue
             card.setFixedWidth(cw)
+            card.resize(cw, ch)
             card.move(col * (cw + gap), row * (ch + gap))
             card.set_selected(key in self._selected_keys)
             card.set_cursor_focus(key == self._last_clicked_key)
@@ -1716,8 +1693,6 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         tc = getattr(self._collection, "_thumb_cache", None)
         if tc is not None:
             tc.reset_stats()
-        self.cancelled = False
-        self.cancel_button.setEnabled(False)
         self.wait_dialog.close()
         self._collection.cancel_pending_loads()
         self._collection.rebuild(list(keys))
@@ -1758,7 +1733,6 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         _relayout, which runs twice per rebuild (once to lay out, once after the
         scroll position is restored) and again on every resize — so the dialog
         came up twice, and a resize behind it could raise another."""
-        self.cancel_button.setEnabled(False)
         self.wait_dialog.close()
         if getattr(self, "_quiet_empty_notice", False):
             return  # emptied by a delete — no popup (see _reapply_filter)
@@ -1790,12 +1764,6 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         self._set_grid_keys(visible_keys, reset_selection=False)
         if getattr(self, "_pending_filter", False):
             self._pending_filter = False
-
-    def cancel_scan(self):
-        # Virtualised grid has no long build to cancel; kept for the toolbar
-        # button's signal.
-        self.cancelled = True
-        self.cancel_button.setEnabled(False)
 
     def on_column_changed(self, value):
         self.columns = value
