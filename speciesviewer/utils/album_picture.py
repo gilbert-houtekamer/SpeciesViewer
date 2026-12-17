@@ -15,7 +15,7 @@ import logging
 import shutil
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 from utils.ini_io import read_ini
 
 logger = logging.getLogger("speciesviewer")
@@ -60,7 +60,7 @@ def render_cover(source, size=ALBUM_PICTURE_SIZE) -> Image.Image:
     slightly tight crop is merely a crop. A 3:2 original loses about 12% off each
     side, which is why the caller shows the result before writing it.
     """
-    img = Image.open(source)
+    img = ImageOps.exif_transpose(Image.open(source))
     img = img.convert("RGB")
     tw, th = size
     want = tw / th

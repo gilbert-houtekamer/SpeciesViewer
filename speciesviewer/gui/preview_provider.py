@@ -23,13 +23,13 @@ import re
 import subprocess
 from pathlib import Path
 
-from PyQt6.QtGui import QImage
 
 from gui.picture_provider import (
     PictureItem, PictureCollection, ExifSummary, PixmapCallback, exif_from_rows,
     sweep_dop, apply_crop, crop_for, exposure_for, jpg_is_crop_by_size,
     jpg_ignores_crop, better_jpg)
 from gui.image_loader import AsyncImageLoader
+from gui.load_image import load_upright
 from gui.rating_editor import _compute_rate
 from engine.exif_writer import exiftool_write
 from engine.sidecarlib import push_metadata_to_dop
@@ -1542,12 +1542,14 @@ class PreviewCollection(PictureCollection):
             elif ext in SELF_DESCRIBING:
                 crop = crop_for(src)   # the crop inside the HEIC/PNG itself
         disk_dir = preview_cache_dir_for(src.parent) if src is not None else None
-        from gui.thumb_cache import cached_thumb_request, stem_for_crop
+        from gui.thumb_cache import cached_thumb_request, stem_for_crop, stem_for_jpg
         # The crop is in the thumbnail's name for a render too: whether it still
         # shows the crop was judged for THIS crop (PhotoLab may change it later).
         base = self._crop_source(upn_key) if is_render else None   # RAW / original JPG
         base_crop = crop_for(base, self._xmp_for(upn_key)) if base else None
         stem = stem_for_crop(src.stem, crop or base_crop) if src is not None else None
+        if src is not None and src.suffix.lower() in JPEG:
+            stem = stem_for_jpg(stem)
         # A disk-cached thumb skips produce(), so the verdict for a stale render
         # is kept as a marker beside it (drop_disk_thumbs removes both together
         # on a re-export or re-crop).
@@ -1578,7 +1580,7 @@ class PreviewCollection(PictureCollection):
                 return None
             p = cached_jpg_for(show, preview_cache_dir_for(show.parent))
             if p and p.exists():
-                img = QImage(str(p))
+                img = load_upright(p)
                 if img.isNull():
                     return None
                 return apply_crop(img, show_crop) if show_crop else img
@@ -1624,7 +1626,7 @@ class PreviewCollection(PictureCollection):
         def produce():
             p = cached_jpg_for(raw, preview_cache_dir_for(raw.parent))
             if p and p.exists():
-                img = QImage(str(p))
+                img = load_upright(p)
                 return img if not img.isNull() else None
             return None
         self._loader.request(produce, on_ready, target_w=None)
@@ -2402,12 +2404,14 @@ class FileListPreviewCollection(PictureCollection):
         def produce():
             p = self.display_path(key)
             if p and p.exists():
-                img = QImage(str(p))
+                img = load_upright(p)
                 return img if not img.isNull() else None
             return None
-        from gui.thumb_cache import cached_thumb_request
+        from gui.thumb_cache import cached_thumb_request, stem_for_jpg
         # A static file list — no per-key image signature to track.
         src = Path(key)
         cached_thumb_request(self._thumb_cache, self._loader, key,
                              target_w, None, produce, on_ready,
-                             disk_dir=self._cache_dir_for(src), stem=src.stem)
+                             disk_dir=self._cache_dir_for(src), stem=(
+                                 stem_for_jpg(src.stem) if src.suffix.lower() in JPEG
+                                 else src.stem))

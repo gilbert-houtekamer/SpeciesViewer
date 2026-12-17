@@ -71,7 +71,8 @@ class _TrashItem:
             from gui.preview_extract import preview_jpeg_bytes
             data = preview_jpeg_bytes(src)
             return QImage.fromData(data) if data else None
-        img = QImage(str(src))
+        from gui.load_image import load_upright
+        img = load_upright(src)
         if img.isNull() and suffix in SELF_DESCRIBING:        # HEIC: Qt can't read it
             import io
             from utils.heic_read import open_upright

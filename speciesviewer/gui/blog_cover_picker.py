@@ -16,6 +16,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QSize, Qt
 from PyQt6.QtGui import QIcon, QPixmap
+from gui.load_image import load_upright
 from PyQt6.QtWidgets import QLabel, QListView, QListWidget, QListWidgetItem, QVBoxLayout, QWidget
 
 from engine.handling import parseListFromCSV
@@ -100,7 +101,7 @@ class BlogCoverPicker(QWidget):
             item.setData(Qt.ItemDataRole.UserRole, name)
             item.setToolTip(name)
             small = folder / f"{Path(name).stem}-small.jpg"
-            pix = QPixmap(str(small if small.exists() else folder / name))
+            pix = QPixmap.fromImage(load_upright(small if small.exists() else folder / name))
             if not pix.isNull():
                 item.setIcon(QIcon(pix.scaled(self._thumb, self._thumb, Qt.AspectRatioMode.KeepAspectRatio,
                                               Qt.TransformationMode.SmoothTransformation)))

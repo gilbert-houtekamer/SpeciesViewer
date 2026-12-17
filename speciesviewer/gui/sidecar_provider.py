@@ -23,13 +23,13 @@ import re
 import time
 from pathlib import Path
 
-from PyQt6.QtGui import QImage
 
 from gui.picture_provider import (PictureItem, PictureCollection, ExifSummary,
                                   PixmapCallback, sweep_dop, apply_crop, crop_for,
                                   exposure_for, jpg_is_crop_by_size,
                                   verify_crop_written, jpg_ignores_crop, better_jpg)
 from gui.image_loader import AsyncImageLoader
+from gui.load_image import load_upright
 from gui.master_ops import MasterCardOpsMixin
 from gui.preview_provider import cached_jpg_for, preview_cache_dir_for
 from engine.exif_writer import exiftool_write
@@ -1819,8 +1819,10 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         # The crop is in the thumbnail's name for a JPG too: whether the JPG still
         # shows the crop was judged for THIS crop, and PhotoLab may change it
         # while we are closed.
-        from gui.thumb_cache import cached_thumb_request, stem_for_crop
+        from gui.thumb_cache import cached_thumb_request, stem_for_crop, stem_for_jpg
         stem_name = stem_for_crop(Path(src).stem, crop or raw_crop) if src else None
+        if src and Path(src).suffix.lower() in _JPG_EXTS:
+            stem_name = stem_for_jpg(stem_name)
         # A disk-cached thumb skips produce(), so a stale verdict is kept as a
         # marker beside it (drop_disk_thumbs removes both on a re-crop / new render).
         marker = disk_dir / f"{stem_name}@stale.jpg" if raw_crop and disk_dir else None
@@ -1848,7 +1850,7 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
                     pass
             p = cached_jpg_for(show, self._cache_dir_for(show))
             if p and p.exists():
-                img = QImage(str(p))
+                img = load_upright(p)
                 if img.isNull():
                     return None
                 return apply_crop(img, show_crop) if show_crop else img

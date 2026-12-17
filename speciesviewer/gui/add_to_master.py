@@ -600,7 +600,8 @@ class AddToMasterDialog(QDialog):
         def producer():
             from gui.preview_provider import cached_jpg_for
             jpg = cached_jpg_for(_P(src), cache_dir)
-            return QImage(str(jpg)) if jpg else QImage()
+            from gui.load_image import load_upright
+            return load_upright(jpg) if jpg else QImage()
 
         def on_ready(px, _item=item):
             if not px.isNull():

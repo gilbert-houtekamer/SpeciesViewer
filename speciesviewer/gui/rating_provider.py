@@ -22,11 +22,11 @@ import os
 import re
 from pathlib import Path
 
-from PyQt6.QtGui import QImage
 
 from gui.picture_provider import (
     PictureItem, PictureCollection, ExifSummary, PixmapCallback, exif_from_rows, sweep_dop)
 from gui.image_loader import AsyncImageLoader
+from gui.load_image import load_upright
 from gui.preview_provider import preview_cache_dir_for, cached_jpg_for
 from gui.rating_editor import _compute_rate, _safe_int
 from engine.exif_writer import exiftool_write
@@ -1659,7 +1659,7 @@ class RatingEditorCollection(PictureCollection):
                 self._jpg_stale_cache[upn_key] = stale
                 if stale:
                     p, jpg = raw_thumb, None
-            img = QImage(str(p))
+            img = load_upright(p)
             if img.isNull():
                 return None
             # When we're showing the RAW's own embedded preview (no JPG render
@@ -1682,7 +1682,7 @@ class RatingEditorCollection(PictureCollection):
         def produce():
             p = self._raw_thumb_path(upn_key)   # may extract RAW — off the GUI thread
             if p and p.exists():
-                img = QImage(str(p))
+                img = load_upright(p)
                 return img if not img.isNull() else None
             return None
         self._loader.request(produce, on_ready, target_w=None)

@@ -200,7 +200,7 @@ def jpg_ignores_crop(jpg_path, preview_path, crop) -> bool:
         jpg = Image.open(str(jpg_path))
         software = jpg.getexif().get(305)
         jpg.draft("L", (400, 400))          # JPEG decode at 1/2..1/8 scale: cheap
-        jpg = ImageOps.grayscale(jpg)
+        jpg = ImageOps.grayscale(ImageOps.exif_transpose(jpg))
         pv = Image.open(str(preview_path))
         pv.draft("L", (1200, 1200))
         pv = ImageOps.grayscale(pv)

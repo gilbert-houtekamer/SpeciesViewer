@@ -31,6 +31,7 @@ from PyQt6.QtGui import QImage, QPixmap
 
 from gui.window_state import restore_window, save_window
 from gui.image_loader import AsyncImageLoader
+from gui.load_image import load_upright
 from gui.master_ops import MasterCardMenuMixin
 from gui.biota_source import RANK_LABEL, RANK_ORDER
 from utils.config import _config
@@ -51,7 +52,7 @@ def _load_qimage(path):
     """Worker-thread producer: decode a cover JPG (or nothing)."""
     if path is None:
         return None
-    img = QImage(str(path))
+    img = load_upright(path)
     return None if img.isNull() else img
 
 
@@ -76,7 +77,7 @@ def _load_cover_spec(spec):
         except Exception:
             return None
     else:
-        img = QImage(str(path))
+        img = load_upright(path)
     return None if img.isNull() else img
 
 

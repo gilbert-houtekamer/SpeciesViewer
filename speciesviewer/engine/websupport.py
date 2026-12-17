@@ -14,7 +14,7 @@ from operator import itemgetter
 from collections import defaultdict
 import logging
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageOps
 
 global config
 
@@ -453,7 +453,8 @@ def jpgResizeCopy(targetstr, horizontalsize = 600):
                 return
         except OSError:
             pass                                 # can't stat — fall through and rebuild
-        image = Image.open(targetstr)
+        # turned by its Orientation tag: the small copy does not carry that tag on
+        image = ImageOps.exif_transpose(Image.open(targetstr))
         if image.size[0] > image.size[1]:
             resized_image = image.resize((600, 450))
         elif image.size[0] == image.size[1]:

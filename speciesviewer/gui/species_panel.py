@@ -86,10 +86,10 @@ def _row_copy_menu(widget, names, pos):
 
 
 def _load_qimage(path):
-    from PyQt6.QtGui import QImage
+    from gui.load_image import load_upright
     if path is None:
         return None
-    img = QImage(str(path))
+    img = load_upright(path)
     return None if img.isNull() else img
 
 

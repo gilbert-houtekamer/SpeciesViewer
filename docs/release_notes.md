@@ -68,6 +68,10 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
 - **Open in PhotoLab** always starts the PhotoLab from **File ▸ Settings**. On
   Windows it opened the program Windows had for that kind of file, which could be
   Photos.
+- **Vertical JPGs stand up.** A JPG from a phone, a camera or Sony's Edit that was
+  taken with the camera on its side, or upside down, lay that way in the viewers and
+  among the small pictures of the website. RAW files were right already. Small
+  pictures already on your website change when they are made again.
 - The size shown for the crop of a vertical picture was wrong, and so was the
   snap to 100 %. Both count the upright picture now.
 

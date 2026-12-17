@@ -107,6 +107,12 @@ def stem_for_crop(stem, crop):
     return f"{stem}@{zlib.crc32(said.encode()):08x}"
 
 
+def stem_for_jpg(stem):
+    """The name a thumbnail goes by when it shows a JPG. Those made before 2026-12-17
+    may lie on their side (gui.load_image): under this name they are made once more."""
+    return f"{stem}@up" if stem else stem
+
+
 def load_disk_thumb(cache_dir, stem, width):
     p = disk_thumb_path(cache_dir, stem, width)
     if not p.exists():

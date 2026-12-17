@@ -216,7 +216,8 @@ class RestoreTrashDialog(QDialog):
         if path is None or not path.exists():
             return None
         if path.suffix.lower() in _JPG_EXTS:
-            pm = QPixmap(str(path))
+            from gui.load_image import load_upright
+            pm = QPixmap.fromImage(load_upright(path))
             return pm if not pm.isNull() else None
         # Embed-or-decode: this thumbnail is how you decide whether to restore a
         # file, so it has to show the picture even when the RAW embeds no JPEG.

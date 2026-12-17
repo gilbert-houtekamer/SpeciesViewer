@@ -62,11 +62,11 @@ def _build_upn_file_map(repo_path, wanted):
 def _make_thumb(src, dest, max_px=1000):
     """Write a downscaled JPEG of `src` to `dest`. RAW sources go through the
     embedded-preview extractor. Returns True on success."""
-    from PIL import Image
+    from PIL import Image, ImageOps
     ext = os.path.splitext(src)[1].lower()
     try:
         if ext in _JPG_EXT or ext == ".png":
-            im = Image.open(src)
+            im = ImageOps.exif_transpose(Image.open(src))
         else:
             # Embed-or-decode: a website thumbnail is "show this picture", so a
             # body that embeds no JPEG (R5 II HDR-PQ CR3) must not leave a hole in
