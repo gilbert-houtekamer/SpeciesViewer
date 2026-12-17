@@ -93,14 +93,10 @@ def same_crop(a, b) -> bool:
 
 
 def own_crop(raw_path):
-    """The crop the picture has now (.xmp first, else the .dop, as the viewers read
-    it), or None."""
-    from engine.sidecarlib import existing_xmp, read_dop_overrides, read_xmp_edits
-    dop = Path(str(raw_path) + ".dop")
-    xmp = existing_xmp(raw_path)
-    crop = read_xmp_edits(xmp)["crop"] if xmp else None
-    if crop is None and dop.exists():
-        crop = read_dop_overrides(str(dop))["crop"]
+    """The crop the picture has now, as the viewers read it, or None. Raises when a
+    sidecar cannot be read."""
+    from engine.sidecarlib import current_edits
+    crop = current_edits(raw_path, strict=True)["crop"]
     return crop if _cuts(crop) else None
 
 

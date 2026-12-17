@@ -1577,11 +1577,11 @@ class PreviewCollection(PictureCollection):
                     return None
                 return apply_crop(img, show_crop) if show_crop else img
             return None
-        from gui.thumb_cache import cached_thumb_request
+        from gui.thumb_cache import cached_thumb_request, stem_for_crop
         sig = self._img_sigs.get(upn_key)   # source + mtimes; changes on re-crop / new render
         cached_thumb_request(self._thumb_cache, self._loader, upn_key,
                              target_w, sig, produce, on_ready,
-                             disk_dir=disk_dir, stem=stem)
+                             disk_dir=disk_dir, stem=stem_for_crop(stem, crop))
 
     def jpg_out_of_date(self, upn_key: str) -> bool:
         """True when this picture's render shows the full frame, not its crop —

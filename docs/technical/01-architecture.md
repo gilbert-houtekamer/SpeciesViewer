@@ -198,6 +198,11 @@ the **end**: frozen CSVs are re-headed by position.
   `.xmp` via the one shared stay-open ExifTool; crop and exposure also to the
   `.dop`, except while PhotoLab is running. The in-memory value and the cache
   entry are updated in the same step. There is no buffer to flush on close.
+- **Two sidecars, one crop.** PhotoLab writes a crop only to the `.dop`, so after a
+  re-crop there the `.xmp` still holds ours. `sidecarlib.current_edits()` is the one
+  place that weighs them: the `.dop` counts, unless our crop is still waiting for
+  PhotoLab (`engine/held_edits.py`) or Lightroom saved the `.xmp` later. Never go by
+  the newer file: a star or colour renews the `.xmp` too.
 
 > **Sidecar vs. cache — the distinction that has bitten us.** The mirror drifted,
 > the edit was never lost: a partial write once re-stamped the cache timestamp as

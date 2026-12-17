@@ -90,21 +90,12 @@ def apply_crop(img, crop):
 
 
 def _sidecar_edit(raw_path, xmp_path, field):
-    """One edit field ("crop" or "exposure") from a RAW's sidecars: the .xmp
-    FIRST, the DxO .dop as fallback, or None.
-
-    Why the .xmp leads (2026-09-29): while PhotoLab runs, SV holds its .dop
-    writes back (sidecarlib._hold_dop_for_photolab), so the .xmp is the only file
-    that has the newest crop/exposure — the .dop still has the old one until
-    "Open in PhotoLab" hands it over. PhotoLab does NOT write its own crop into
-    the .xmp (seen 2026-12-17: it rewrote the file and left our old crop in it), so a
-    picture cropped here and then again in PhotoLab shows our crop until Sync
-    Sidecars has run. The .dop
-    remains the answer for a picture whose .xmp carries no edit at all.
+    """One edit field ("crop" or "exposure") from a RAW's sidecars, or None. Which
+    sidecar counts when they disagree: engine.sidecarlib.current_edits.
 
     `xmp_path` defaults to the RAW's own `<stem>.xmp` (either spelling). It used
     to default to None, which silently made the read .dop-only — that bit both
-    crop_for and exposure_for on 2026-09-25. The default belongs here."""
+    crop_for and exposure_for on 2026-09-25. The default belongs there."""
     from pathlib import Path
     from utils.raw_extensions import SELF_DESCRIBING
     if raw_path and Path(str(raw_path)).suffix.lower() in SELF_DESCRIBING:
@@ -122,39 +113,19 @@ def _sidecar_edit(raw_path, xmp_path, field):
                 except Exception:
                     value = None
         return value
-    if xmp_path is None and raw_path:
-        for cand in (Path(str(raw_path)).with_suffix(".xmp"),
-                     Path(str(raw_path)).with_suffix(".XMP")):
-            if cand.exists():
-                xmp_path = cand
-                break
-    value = None
-    if xmp_path and Path(xmp_path).exists():
-        try:
-            from engine.sidecarlib import read_xmp_edits
-            value = read_xmp_edits(str(xmp_path)).get(field)
-        except Exception:
-            value = None
-    if value is None and raw_path:
-        dop = Path(str(raw_path) + ".dop")     # DxO names the recipe <rawname>.dop
-        if dop.exists():
-            try:
-                from engine.sidecarlib import read_dop_overrides
-                value = read_dop_overrides(str(dop)).get(field)
-            except Exception:
-                value = None
-    return value
+    from engine.sidecarlib import current_edits
+    return current_edits(raw_path, xmp_path)[field]
 
 
 def exposure_for(raw_path, xmp_path=None):
     """Current suggested exposure (EV, Lightroom's Exposure2012 scale) from a
-    RAW's .xmp, else its DxO .dop, or None. See _sidecar_edit for the order."""
+    RAW's sidecars, or None. See _sidecar_edit."""
     return _sidecar_edit(raw_path, xmp_path, "exposure")
 
 
 def crop_for(raw_path, xmp_path=None):
-    """Normalised crop {left,top,width,height} (0–1) from a RAW's .xmp, else its
-    DxO .dop, or None. See _sidecar_edit for the order."""
+    """Normalised crop {left,top,width,height} (0–1) from a RAW's
+    sidecars, or None. See _sidecar_edit."""
     return _sidecar_edit(raw_path, xmp_path, "crop")
 
 
@@ -236,7 +207,7 @@ def verify_crop_written(raw_path, crop, res=None, who="") -> bool:
     """Read the crop straight back out of the files and log what happened.
 
     A crop is written to two channels (.dop when PhotoLab authored one, .xmp
-    always) and read back from whichever answers first — the .dop, else the .xmp.
+    always) and read back from the one that counts (sidecarlib.current_edits).
     Those are enough moving parts that "I wrote it" and "the app sees it" can
     disagree, which is exactly what was reported on 2026-09-25: a crop confirmed
     present in the .xmp, with the viewer still showing the frame uncropped, on a

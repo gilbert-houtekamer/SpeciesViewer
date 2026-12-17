@@ -1,0 +1,151 @@
+"""PhotoLab's .dop and the .xmp hold a different crop: which one counts, what is
+handed over, and what Sync does. Never may our older crop replace PhotoLab's."""
+import os
+
+import pytest
+
+from engine import held_edits, sidecarlib as s
+from engine.crop_geometry import same
+from gui.picture_provider import crop_for, exposure_for
+from test_crop_turned import DOP, XMP
+
+A = {"left": .1, "top": .1, "width": .5, "height": .5}
+B = {"left": .2, "top": .3, "width": .4, "height": .4, "angle": 5.0}
+C = {"left": .3, "top": .2, "width": .3, "height": .3}
+
+
+@pytest.fixture(autouse=True)
+def _close_exiftool():
+    yield
+    from engine.exif_writer import close_persistent_writer
+    close_persistent_writer()
+
+
+@pytest.fixture
+def photolab(monkeypatch):
+    state = {"on": False}
+    monkeypatch.setattr("utils.photolab_process.photolab_running", lambda: state["on"])
+    return state
+
+
+@pytest.fixture
+def raw(tmp_path, monkeypatch):
+    monkeypatch.setattr(held_edits, "_entries", {})
+    monkeypatch.setattr(held_edits, "_file", lambda: tmp_path / "app" / "held.json")
+    day = tmp_path / "day"
+    day.mkdir()
+    p = day / "a.CR2"
+    p.write_bytes(b"raw")
+    p.with_suffix(".xmp").write_text(XMP.format(o=1), encoding="utf-8")
+    (day / "a.CR2.dop").write_text(DOP, encoding="utf-8")
+    return p
+
+
+def _dop(raw):
+    return s.read_dop_overrides(str(raw) + ".dop")
+
+
+def _xmp(raw):
+    return s.read_xmp_edits(str(raw.with_suffix(".xmp")))
+
+
+def _newer(path):
+    t = os.path.getmtime(path) + 100
+    os.utime(path, (t, t))
+
+
+def _crop_in_photolab(raw, crop):
+    s.write_dop_edits(str(raw) + ".dop", crop=crop)
+
+
+def test_a_crop_made_again_in_photolab_counts_even_after_a_star_here(raw, photolab):
+    s.suggest_crop(str(raw), A)
+    _crop_in_photolab(raw, B)
+    _newer(raw.with_suffix(".xmp"))            # a rating or colour renewed the .xmp
+    assert same(crop_for(raw), B)
+    assert s.handover_to_photolab([raw])["done"] == []
+    assert same(_dop(raw)["crop"], B)
+    assert s.sync_sidecars(str(raw)) == "DOP->XMP: crop, angle=5.00"
+    assert same(_xmp(raw)["crop"], B)
+    assert s.sync_sidecars(str(raw)) is None   # and then there is nothing left to do
+
+
+def test_a_held_crop_counts_and_is_handed_over_once(raw, photolab):
+    s.suggest_crop(str(raw), A)
+    photolab["on"] = True
+    assert s.suggest_crop(str(raw), B)["dop_held"]
+    _newer(str(raw) + ".dop")                  # PhotoLab rewrote it after a colour
+    assert same(crop_for(raw), B) and same(_dop(raw)["crop"], A)
+    held_edits._entries = None                 # SpeciesViewer was closed and opened
+    assert same(crop_for(raw), B)
+    assert s.handover_to_photolab([raw])["done"] == [(str(raw), ["crop"])]
+    assert same(_dop(raw)["crop"], B)
+    _crop_in_photolab(raw, A)                  # undone in PhotoLab: that stays
+    assert same(crop_for(raw), A)
+    assert s.handover_to_photolab([raw])["done"] == []
+
+
+def test_photolabs_later_crop_beats_a_held_one(raw, photolab):
+    s.suggest_crop(str(raw), A)
+    photolab["on"] = True
+    s.suggest_crop(str(raw), B)
+    _crop_in_photolab(raw, C)
+    assert same(crop_for(raw), C)
+    assert s.handover_to_photolab([raw])["done"] == []
+    assert same(_dop(raw)["crop"], C)
+
+
+def test_a_held_crop_travels_with_a_copy(raw, photolab, tmp_path):
+    s.suggest_crop(str(raw), A)
+    photolab["on"] = True
+    s.suggest_crop(str(raw), B)
+    master = tmp_path / "master"
+    master.mkdir()
+    for f in raw.parent.iterdir():
+        (master / f.name).write_bytes(f.read_bytes())
+    s.handover_to_photolab([raw])
+    assert same(crop_for(master / raw.name), B)
+    assert len(s.handover_to_photolab([master / raw.name])["done"]) == 1
+
+
+def test_a_recipe_made_after_our_crop_gets_it(raw, photolab):
+    photolab["on"] = True
+    s.suggest_crop(str(raw), B)                # its .dop holds no crop yet
+    assert same(crop_for(raw), B)
+    assert s.handover_to_photolab([raw])["done"] == [(str(raw), ["crop"])]
+
+
+def test_lightrooms_newer_crop_counts_but_not_its_exposure_zero(raw, photolab):
+    s.suggest_crop(str(raw), A)
+    s.write_dop_edits(str(raw) + ".dop", exposure=-.5)
+    x = raw.with_suffix(".xmp")
+    s.write_xmp_edits(str(x), crop=C, exposure=0.0)
+    text = x.read_text(encoding="utf-8")
+    start = text.index("<x:xmpmeta")
+    end = text.index(">", start)
+    x.write_text(text[:start] + "<x:xmpmeta xmlns:x='adobe:ns:meta/' "
+                 "x:xmptk='Adobe XMP Core 7.0'" + text[end:], encoding="utf-8")
+    _newer(x)
+    assert same(crop_for(raw), C)
+    assert exposure_for(raw) == -.5
+    assert s.sync_sidecars(str(raw)) == "DOP->XMP: exposure=-0.5; XMP->DOP: crop"
+
+
+def test_a_held_exposure(raw, photolab):
+    s.suggest_exposure(str(raw), -1.0)
+    photolab["on"] = True
+    s.suggest_exposure(str(raw), .33)
+    assert exposure_for(raw) == pytest.approx(.33)
+    assert s.handover_to_photolab([raw])["done"] == [(str(raw), ["exposure"])]
+    assert _dop(raw)["exposure"] == pytest.approx(.33)
+
+
+def test_a_thumbnail_on_disk_belongs_to_one_crop(tmp_path):
+    from gui.thumb_cache import disk_thumb_path, drop_disk_thumbs, stem_for_crop
+    assert stem_for_crop("a", None) == "a"
+    names = {stem_for_crop("a", c) for c in (A, B, B | {"angle": 4.0})}
+    assert len(names) == 3
+    for n in names:
+        disk_thumb_path(tmp_path, n, 400).write_bytes(b"x")
+    drop_disk_thumbs(tmp_path, "a")
+    assert not list(tmp_path.iterdir())

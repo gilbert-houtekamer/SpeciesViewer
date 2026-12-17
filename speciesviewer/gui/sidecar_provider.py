@@ -1362,9 +1362,8 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         return self._cache_root if self._cache_root else preview_cache_dir_for(src.parent)
 
     def _crop_for(self, stem: str):
-        """Normalised crop {left,top,width,height} (0–1) from the PhotoLab .dop
-        (preferred — it's the cropping tool) or the Lightroom .xmp, else None.
-        Uses engine/sidecarlib (the same reader the DOP↔XMP transfer uses).
+        """Normalised crop {left,top,width,height} (0–1) from the picture's
+        sidecars, else None (engine.sidecarlib.current_edits weighs the two).
         Cached per stem; the cache is cleared on refresh()."""
         if stem in self._crop_cache:
             return self._crop_cache[stem]
@@ -1844,14 +1843,14 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
                     return None
                 return apply_crop(img, show_crop) if show_crop else img
             return None
-        from gui.thumb_cache import cached_thumb_request
+        from gui.thumb_cache import cached_thumb_request, stem_for_crop
         # Uncropped (crop-tool) requests come with target_w=None, so they take
         # the straight-through branch and are never cached alongside the cropped
         # display pixmap.
         sig = self._image_sigs.get(stem)   # source + mtimes; changes on re-crop / new render
         cached_thumb_request(self._thumb_cache, self._loader, stem,
                              target_w, sig, produce, on_ready,
-                             disk_dir=disk_dir, stem=stem_name)
+                             disk_dir=disk_dir, stem=stem_for_crop(stem_name, crop))
 
     def jpg_out_of_date(self, stem: str) -> bool:
         """True when this picture's JPG shows the full frame, not its crop — known

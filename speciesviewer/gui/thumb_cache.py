@@ -95,6 +95,18 @@ def disk_thumb_path(cache_dir: Path, stem: str, width: int) -> Path:
     return Path(cache_dir) / f"{stem}@{int(width)}.jpg"
 
 
+def stem_for_crop(stem, crop):
+    """The name a thumbnail goes by when the crop is cut from it here: another crop is
+    another file, so one made in PhotoLab while we were closed is never shown in its old
+    framing. Still `<stem>@…`, so drop_disk_thumbs finds it."""
+    if not stem or not crop:
+        return stem
+    import zlib
+    from engine.crop_geometry import KEYS, angle_of
+    said = " ".join(f"{float(crop[k]):.4f}" for k in KEYS) + f" {angle_of(crop):.2f}"
+    return f"{stem}@{zlib.crc32(said.encode()):08x}"
+
+
 def load_disk_thumb(cache_dir, stem, width):
     p = disk_thumb_path(cache_dir, stem, width)
     if not p.exists():

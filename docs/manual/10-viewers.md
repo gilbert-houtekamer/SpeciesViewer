@@ -469,6 +469,11 @@ and *Write sidecars*, then press **Open in PhotoLab** again.
 > its recipe and no crop ever has to wait. SpeciesViewer cannot do this step: a
 > recipe must come from PhotoLab itself.
 
+**A crop you change in PhotoLab stays.** When you crop a picture again in PhotoLab,
+SpeciesViewer shows that crop and never puts its own older one back. Only a crop you
+made in SpeciesViewer while PhotoLab was running is handed over, and not when you
+have since cropped the picture in PhotoLab as well: then PhotoLab's counts.
+
 > **Why crops wait.** Handing a crop to a running PhotoLab wakes it, and it then
 > writes its own copy of the colours back. If it has not yet seen a colour you just
 > set, that colour is replaced by its old one. Holding the crop until PhotoLab has

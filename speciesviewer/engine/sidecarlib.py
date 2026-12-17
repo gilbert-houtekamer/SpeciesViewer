@@ -373,6 +373,75 @@ def write_xmp_edits(xmp_path, exposure=None, crop=None):
     return True
 
 
+FIELDS = ("crop", "exposure")
+
+
+def _saved_by_lightroom(xmp_path) -> bool:
+    """Did an Adobe program write this .xmp last? Its first line names the writer
+    (PhotoLab: "XMP Core 5.5.0", ours: "Image::ExifTool")."""
+    try:
+        with open(xmp_path, "rb") as f:
+            return b"Adobe XMP Core" in f.read(400)
+    except OSError:
+        return False
+
+
+def _xmp_counts(field, raw_path, xmp_path, x, d) -> bool:
+    """The two sidecars hold a different crop / exposure: does the .xmp's count?
+
+    The .dop's counts. SpeciesViewer writes both, and PhotoLab writes only the .dop, so
+    a difference means the edit was made there. Checked on 99 pictures with two crops
+    against PhotoLab's own JPGs (2026-12-17): the .dop was right in 97. The newer FILE is no
+    guide, it was wrong in 25 of them: a star or colour renews the .xmp too. Except:
+      * the .dop holds none: PhotoLab made its recipe without knowing our crop;
+      * we held ours back because PhotoLab was running (engine.held_edits);
+      * Lightroom saved the .xmp, after the .dop. Its exposure 0 says nothing: it
+        writes one into every file."""
+    from engine.held_edits import is_held
+    if d[field] is None:
+        return True
+    if x[field] is None:
+        return False
+    return (is_held(raw_path, field, x[field], d[field])
+            or (bool(x[field]) and x["mtime"] > d["mtime"] and _saved_by_lightroom(xmp_path)))
+
+
+def current_edits(raw_path, xmp_path=None, strict=False) -> dict:
+    """{"crop", "exposure"} as they stand for a RAW, from its .xmp and .dop together.
+    THE place where the two are weighed; every viewer reads through here. A sidecar
+    that cannot be read counts as not there; `strict`: it raises."""
+    none = {"crop": None, "exposure": None, "mtime": 0}
+    xmp_path = xmp_path or existing_xmp(raw_path)
+    dop_path = str(raw_path) + ".dop" if raw_path else ""
+
+    def read(path, reader):
+        try:
+            return reader(str(path)) if path and os.path.exists(path) else none
+        except Exception as e:
+            if strict:
+                raise
+            logger.debug(f"current_edits: cannot read {os.path.basename(str(path))}: {e}")
+            return none
+    x, d = read(xmp_path, read_xmp_edits), read(dop_path, read_dop_overrides)
+    return {f: x[f] if not _edits_differ(x[f], d[f])
+            or _xmp_counts(f, raw_path, xmp_path, x, d) else d[f] for f in FIELDS}
+
+
+def _dop_values(raw_path) -> dict:
+    """The .dop's crop / exposure now, for engine.held_edits; {} without a .dop."""
+    try:
+        return read_dop_overrides(str(raw_path) + ".dop")
+    except Exception:
+        return {}
+
+
+def _remember_if_held(raw_path, field, value, before, res) -> None:
+    """The .xmp has the edit and the existing .dop does not: remember that."""
+    if res["xmp"] and not res["dop"] and before:
+        from engine.held_edits import hold
+        hold(raw_path, field, value, before[field])
+
+
 def _dop_block_span(text, start):
     """Return (open_idx, close_idx) of the brace block whose opening '{' is at or
     after `start`, matched with balanced-brace counting. None if unbalanced."""
@@ -797,9 +866,7 @@ def _edits_differ(a, b, tol=1e-4):
 def handover_to_photolab(raw_paths):
     """Bring each RAW's .dop up to date with the crop / exposure in its
     .xmp — the edits held back while PhotoLab was running. One direction only,
-    .xmp -> .dop: while SV is the editor the .xmp is the truth for these, and a
-    .dop PhotoLab has just rewritten (after reading our colours) looks NEWER, so
-    sync_sidecars()'s newest-wins rule would put the old crop back.
+    .xmp -> .dop. A crop or exposure made in PhotoLab itself stays: see _xmp_counts.
 
     Only fields that differ are written. A RAW whose .xmp carries an edit but
     that has NO .dop yet is reported as waiting, not written: PhotoLab creates a
@@ -808,6 +875,7 @@ def handover_to_photolab(raw_paths):
     on a picture PhotoLab had not reached yet looked like a failed handover.
 
     Returns {"done": [(raw, [fields])], "waiting": [(raw, [fields])]}."""
+    from engine.held_edits import given
     done, waiting = [], []
     for raw in raw_paths:
         raw = str(raw)
@@ -832,9 +900,11 @@ def handover_to_photolab(raw_paths):
         except Exception as e:
             logger.warning(f"handover_to_photolab: cannot read {os.path.basename(dop)}: {e}")
             continue
-        crop = x["crop"] if x["crop"] and _edits_differ(x["crop"], d["crop"]) else None
-        exposure = (x["exposure"] if x["exposure"] is not None
-                    and _edits_differ(x["exposure"], d["exposure"]) else None)
+        crop, exposure = (
+            x[f] if x[f] is not None and _edits_differ(x[f], d[f])
+            and _xmp_counts(f, raw, xmp, x, d) else None for f in FIELDS)
+        if exposure == 0.0 and d["exposure"] is None:
+            exposure = None                 # nothing to say
         if crop is None and exposure is None:
             continue
         try:
@@ -845,6 +915,9 @@ def handover_to_photolab(raw_paths):
                 denoise = denoise_override_for_crop()
             if write_dop_edits(dop, exposure=exposure,
                                crop=crop, denoise=denoise):
+                for f, v in (("crop", crop), ("exposure", exposure)):
+                    if v is not None:
+                        given(raw, f)
                 done.append((raw, [f for f, v in (("crop", crop), ("exposure", exposure))
                                    if v is not None]))
         except Exception as e:
@@ -872,6 +945,7 @@ def suggest_crop(raw_path, crop):
     res = {"dop": False, "xmp": False, "dop_created": False, "xmp_created": False,
            "dop_held": False}
 
+    before = _dop_values(raw_path)
     if crop_to_dop_enabled() and not _hold_dop_for_photolab(raw_path, res):
         dop_before = os.path.exists(str(raw_path) + ".dop")
         dop_path = ensure_dop(raw_path)
@@ -902,6 +976,7 @@ def suggest_crop(raw_path, crop):
             res["xmp"] = write_xmp_edits(xmp_path, crop=crop)
         except Exception as e:
             logger.warning(f"suggest_crop: XMP write failed for {xmp_path}: {e}")
+    _remember_if_held(raw_path, "crop", crop, before, res)
 
     return res
 
@@ -917,6 +992,7 @@ def suggest_exposure(raw_path, exposure):
     res = {"dop": False, "xmp": False, "dop_created": False, "xmp_created": False,
            "dop_held": False}
 
+    before = _dop_values(raw_path)
     dop_path = None
     if not _hold_dop_for_photolab(raw_path, res):
         dop_before = os.path.exists(str(raw_path) + ".dop")
@@ -939,6 +1015,7 @@ def suggest_exposure(raw_path, exposure):
             res["xmp"] = write_xmp_edits(xmp_path, exposure=exposure)
         except Exception as e:
             logger.warning(f"suggest_exposure: XMP write failed for {xmp_path}: {e}")
+    _remember_if_held(raw_path, "exposure", exposure, before, res)
 
     return res
 
@@ -952,13 +1029,16 @@ def _has_edits(data):
     return False
 
 
+_SYNC_TOL = {"crop": 1e-4, "exposure": 0.011}     # the .xmp holds two decimals
+
+
 def sync_sidecars(raw_path):
     """Sync crop/exposure between DOP and XMP sidecars.
 
     Logic (crop and exposure only — keywords/GPS are handled by DxO):
-      - Only one has edits  -> sync from that one to the other
-      - Both have edits     -> sync from the newer file (timestamp)
-      - Neither has edits   -> nothing to do
+      - Only one has it     -> copied to the other
+      - Both, and different -> the one that counts (_xmp_counts) to the other
+      - The same, or none   -> nothing to do
 
     Returns a string describing what was done, or None if nothing changed.
     Returns "NO_DOP" if XMP has edits but no DOP file exists.
@@ -981,39 +1061,34 @@ def sync_sidecars(raw_path):
             return "NO_DOP"
         return None
 
-    dop = read_dop_overrides(dop_path)
-    xmp = read_xmp_edits(xmp_path)
-
-    dop_has = _has_edits(dop)
-    xmp_has = _has_edits(xmp)
-
-    if not dop_has and not xmp_has:
-        return None
-
-    # Decide direction: who is the source?
-    if dop_has and not xmp_has:
-        direction = "DOP->XMP"
-    elif xmp_has and not dop_has:
-        direction = "XMP->DOP"
-    elif dop["mtime"] > xmp["mtime"]:
-        direction = "DOP->XMP"
-    else:
-        direction = "XMP->DOP"
-
-    if direction == "DOP->XMP":
-        exposure = dop["exposure"]
-        crop = dop["crop"]
-        write_xmp_edits(xmp_path, exposure=exposure, crop=crop)
-    else:
-        exposure = xmp["exposure"]
-        crop = xmp["crop"]
-        write_dop_edits(dop_path, exposure=exposure, crop=crop)
-
-    parts = []
-    if exposure is not None: parts.append(f"exposure={exposure}")
-    if crop is not None: parts.append("crop")
-    if angle_of(crop): parts.append(f"angle={angle_of(crop):.2f}")
-    return f"{direction}: {', '.join(parts)}"
+    d = read_dop_overrides(dop_path)
+    x = read_xmp_edits(xmp_path)
+    to_xmp, to_dop = {}, {}
+    for f in FIELDS:
+        if not _edits_differ(x[f] if f == "crop" else x[f] or 0.0,
+                             d[f] if f == "crop" else d[f] or 0.0, _SYNC_TOL[f]):
+            continue
+        if _xmp_counts(f, raw_path, xmp_path, x, d):
+            to_dop[f] = x[f]
+        else:
+            to_xmp[f] = d[f]
+    said = []
+    for direction, path, write, edits in (
+            ("DOP->XMP", xmp_path, write_xmp_edits, to_xmp),
+            ("XMP->DOP", dop_path, write_dop_edits, to_dop)):
+        if not edits or not write(path, **edits):
+            continue
+        if write is write_dop_edits:
+            from engine.held_edits import given
+            for f in edits:
+                given(raw_path, f)
+        parts = [f"exposure={edits['exposure']}"] if "exposure" in edits else []
+        if "crop" in edits:
+            parts.append("crop")
+            if angle_of(edits["crop"]):
+                parts.append(f"angle={angle_of(edits['crop']):.2f}")
+        said.append(f"{direction}: {', '.join(parts)}")
+    return "; ".join(said) or None
 
 
 # ---- standalone test ----

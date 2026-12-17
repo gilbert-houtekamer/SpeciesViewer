@@ -45,6 +45,12 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
   its place and never shows an empty corner. Make JPG uses it, PhotoLab and
   Lightroom get it with the crop, and a picture you straightened and cropped in
   PhotoLab or Lightroom now shows that way here.
+- **A crop you change in PhotoLab counts.** When a picture was cropped here first
+  and then again in PhotoLab, SpeciesViewer kept showing its own older crop, and
+  **Open in PhotoLab** could put that one back. Now the crop you made in PhotoLab
+  is shown and stays. Only a crop you made here while PhotoLab was running is
+  handed over. *Sync Lightroom & PhotoLab Metadata* goes by the same rule, instead
+  of by the newer file.
 - The size shown for the crop of a vertical picture was wrong, and so was the
   snap to 100 %. Both count the upright picture now.
 
