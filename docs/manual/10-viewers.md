@@ -38,7 +38,7 @@ caption, and a row of small signals.
 | ❔ | **No species set** — the pipeline will skip this picture |
 | 📍 / ❓ | GPS present / missing |
 | 📝 | Has a headline or description. Where editing is allowed it is a link to the editor; on a read-only card it is just an indicator. |
-| ⌗ Crop | The picture carries a crop, from SpeciesViewer, PhotoLab or Lightroom |
+| ⌗ Crop | The picture carries a crop, from SpeciesViewer, PhotoLab or Lightroom, or [taken over from Canon's or Sony's program](#crops-made-in-canons-or-sonys-program) |
 | 🔒 | On a committed (frozen) day — read-only |
 | + JPG | A fresh DxO/Lightroom render is on disk that the master does not track yet. Click to register it. |
 
@@ -482,6 +482,21 @@ one JPG beside a picture, PhotoLab's `_DxO.jpg` goes before ours.
 > writes its own copy of the colours back. If it has not yet seen a colour you just
 > set, that colour is replaced by its old one. Holding the crop until PhotoLab has
 > read the folder avoids this.
+
+### Crops made in Canon's or Sony's program
+
+Canon's **Digital Photo Professional** and Sony's **Edit** (Imaging Edge Desktop)
+keep a crop inside the RAW file: save the picture there after cropping. SpeciesViewer
+takes such a crop over when it copies the pictures from a folder, including a horizon
+you straightened in Canon's program. The picture then shows as you cropped it, and
+PhotoLab and Lightroom find the crop too. The RAW itself is never changed.
+
+For pictures you copied earlier, select them in the Image Viewer and choose
+**Get crop from the RAW file…** in the right-click menu. A picture that has a crop
+already keeps it, unless you tick the box to replace it.
+
+Not taken over yet: crops made in the old DPP 3, a Canon picture you rotated by hand,
+a horizon straightened in Sony's Edit, and on Windows the Sony A7 V.
 
 **A colour that disappears outside SpeciesViewer is kept.** If a colour is
 removed from a sidecar by another program, the trip viewer keeps it and notes it

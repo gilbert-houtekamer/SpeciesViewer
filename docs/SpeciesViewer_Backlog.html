@@ -326,11 +326,11 @@ reads <em>No current work planned</em>.</p>
         keyed by full path &mdash; not readable, lost when the file moves. Only the saved JPG counts.</li>
       <li>All three save the JPG next to the RAW with the RAW&rsquo;s name; SV already takes it as the picture shown.</li>
     </ul>
-    <em>16 Dec:</em> DPP crops are read (<code>engine/raw_crop.py</code>); open there: DPP 3
-    recipes, the horizon angle. Sony&rsquo;s Edit 4.1 (Save) writes <code>SonyIDC CropArea</code> (left top right
-    bottom, in pixels; <code>CurrentVersion</code> names the valid one) into the ARW, but also replaces the built-in
-    JPGs with cropped ones: the crop tool, the crop on screen and the focus points must know that first.<br>
-    To do: (1) show an NX Studio and a Sony crop like a PhotoLab or Lightroom crop (read only &mdash; SV never writes into a
+    <em>17 Dec, done:</em> crops from DPP (with the horizon) and from Sony&rsquo;s Edit 4.1, vertical pictures too
+    (<code>engine/raw_crop.py</code>). Still open there: DPP 3 recipes, a DPP picture rotated by hand, a horizon
+    straightened in Edit, and the A7 V on Windows (its RAW cannot be decoded there). A vertical picture straight
+    from a Sony camera is still to be checked.<br>
+    To do: (1) show an NX Studio crop like a PhotoLab or Lightroom crop (read only &mdash; SV never writes into a
     RAW); (2) carry <code>NKSC_PARAM</code> along when a day is copied or moved to the master; and (3) name the
     &ldquo;Open in PhotoLab&rdquo; button after the program that will open (Windows: the file&rsquo;s default program;
     DPP does not take a second picture while it is open). First talk with Paul about what he expects.</li>
