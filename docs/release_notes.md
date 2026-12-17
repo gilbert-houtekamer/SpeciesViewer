@@ -58,6 +58,16 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
   is shown and stays. Only a crop you made here while PhotoLab was running is
   handed over. *Sync Lightroom & PhotoLab Metadata* goes by the same rule, instead
   of by the newer file.
+- **You see the crop you made last.** With a JPG from Make JPG beside the picture,
+  the Editor kept showing that JPG after you cropped again, here or in PhotoLab.
+  Now it shows the new crop, and says **JPG out of date** until the JPG is made
+  again: the website uses the JPG. Where PhotoLab's export lies beside ours, the
+  Editor shows PhotoLab's, as the website does.
+- Pressing Enter in the crop tool without changing the crop saves nothing and asks
+  nothing.
+- **Open in PhotoLab** always starts the PhotoLab from **File ▸ Settings**. On
+  Windows it opened the program Windows had for that kind of file, which could be
+  Photos.
 - The size shown for the crop of a vertical picture was wrong, and so was the
   snap to 100 %. Both count the upright picture now.
 

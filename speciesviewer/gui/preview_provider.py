@@ -28,7 +28,7 @@ from PyQt6.QtGui import QImage
 from gui.picture_provider import (
     PictureItem, PictureCollection, ExifSummary, PixmapCallback, exif_from_rows,
     sweep_dop, apply_crop, crop_for, exposure_for, jpg_is_crop_by_size,
-    jpg_ignores_crop)
+    jpg_ignores_crop, better_jpg)
 from gui.image_loader import AsyncImageLoader
 from gui.rating_editor import _compute_rate
 from engine.exif_writer import exiftool_write
@@ -1193,8 +1193,11 @@ class PreviewCollection(PictureCollection):
                 if p.suffix.lower() not in (".jpg", ".jpeg") or p.name.lower().endswith("-small.jpg"):
                     continue
                 key = deriveUniquePictureName(p.name)
-                if (key not in self.fpr.upn.UniquePictureName_dict
-                        or key in self._extra_jpgs):
+                if key not in self.fpr.upn.UniquePictureName_dict:
+                    continue
+                have = self._extra_jpgs.get(key)
+                if (have is not None and have.exists()
+                        and better_jpg(have, p) is have):
                     continue
                 files = self.fpr.upn.UniquePictureName_dict.get(key, {}).get("Files", []) or []
                 if any(str(f).lower() == p.name.lower() for f in files):
@@ -1539,7 +1542,12 @@ class PreviewCollection(PictureCollection):
             elif ext in SELF_DESCRIBING:
                 crop = crop_for(src)   # the crop inside the HEIC/PNG itself
         disk_dir = preview_cache_dir_for(src.parent) if src is not None else None
-        stem = src.stem if src is not None else None
+        from gui.thumb_cache import cached_thumb_request, stem_for_crop
+        # The crop is in the thumbnail's name for a render too: whether it still
+        # shows the crop was judged for THIS crop (PhotoLab may change it later).
+        base = self._crop_source(upn_key) if is_render else None   # RAW / original JPG
+        base_crop = crop_for(base, self._xmp_for(upn_key)) if base else None
+        stem = stem_for_crop(src.stem, crop or base_crop) if src is not None else None
         # A disk-cached thumb skips produce(), so the verdict for a stale render
         # is kept as a marker beside it (drop_disk_thumbs removes both together
         # on a re-export or re-crop).
@@ -1550,8 +1558,6 @@ class PreviewCollection(PictureCollection):
         def produce():
             show, show_crop = src, crop
             if is_render:
-                base = self._crop_source(upn_key)   # RAW / original JPG, never a render
-                base_crop = crop_for(base, self._xmp_for(upn_key)) if base else None
                 stale = False
                 if base_crop:
                     base_pv = cached_jpg_for(base, preview_cache_dir_for(base.parent))
@@ -1577,11 +1583,10 @@ class PreviewCollection(PictureCollection):
                     return None
                 return apply_crop(img, show_crop) if show_crop else img
             return None
-        from gui.thumb_cache import cached_thumb_request, stem_for_crop
         sig = self._img_sigs.get(upn_key)   # source + mtimes; changes on re-crop / new render
         cached_thumb_request(self._thumb_cache, self._loader, upn_key,
                              target_w, sig, produce, on_ready,
-                             disk_dir=disk_dir, stem=stem_for_crop(stem, crop))
+                             disk_dir=disk_dir, stem=stem)
 
     def jpg_out_of_date(self, upn_key: str) -> bool:
         """True when this picture's render shows the full frame, not its crop —

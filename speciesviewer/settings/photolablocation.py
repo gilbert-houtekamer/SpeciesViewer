@@ -24,14 +24,17 @@ _WIN_DEFAULT = r"C:\Program Files\DxO\DxO PhotoLab 9\DxO.PhotoLab.exe"
 
 
 def default_path() -> str:
-    """Where PhotoLab is installed when nothing is set: on Windows the standard
-    install folder; on a Mac the newest PhotoLab app in /Applications (an
+    """Where PhotoLab is installed when nothing is set: on Windows the newest one
+    in the standard install folder; on a Mac the newest PhotoLab app in /Applications (an
     install by dragging is named DXOPhotoLab9.app)."""
     if sys.platform == "darwin":
         apps = Path("/Applications")
         found = sorted(apps.glob("DXOPhotoLab*.app")) + sorted(apps.glob("DxO PhotoLab*.app"))
         return str(found[-1]) if found else "/Applications/DXOPhotoLab9.app"
-    return _WIN_DEFAULT
+    import re
+    found = [p for p in Path(_WIN_DEFAULT).parent.parent.glob("DxO PhotoLab */DxO.PhotoLab.exe")]
+    found.sort(key=lambda p: int((re.findall(r"\d+", p.parent.name) or [0])[-1]))
+    return str(found[-1]) if found else _WIN_DEFAULT
 
 
 def is_program(path) -> bool:

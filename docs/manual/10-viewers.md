@@ -474,6 +474,11 @@ SpeciesViewer shows that crop and never puts its own older one back. Only a crop
 made in SpeciesViewer while PhotoLab was running is handed over, and not when you
 have since cropped the picture in PhotoLab as well: then PhotoLab's counts.
 
+**JPG out of date.** The JPG beside a picture was made with another crop than the
+picture has now. The Editor shows the crop of now; the website still uses the JPG.
+Make it again with **Make JPG**, or export it again from PhotoLab. With more than
+one JPG beside a picture, PhotoLab's `_DxO.jpg` goes before ours.
+
 > **Why crops wait.** Handing a crop to a running PhotoLab wakes it, and it then
 > writes its own copy of the colours back. If it has not yet seen a colour you just
 > set, that colour is replaced by its old one. Holding the crop until PhotoLab has

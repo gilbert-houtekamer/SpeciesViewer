@@ -39,7 +39,7 @@ from gui import theme
 from gui.image_loader import AsyncImageLoader
 from gui.window_state import restore_window, save_window, clamp_to_visible_screen
 from gui.window_title import window_title
-from utils.open_path import open_path, reveal_group, launch_app_with_file
+from utils.open_path import reveal_group, launch_app_with_file
 from utils.raw_extensions import is_heic
 from utils.keynames import key_text
 from utils.config import get_setting, set_setting, get_window_state
@@ -225,9 +225,14 @@ def _dop_mtimes(raws) -> dict:
 
 
 def dxo_executable() -> str:
-    """The configured DxO PhotoLab path, falling back to the default install."""
-    from settings.photolablocation import default_path
-    return (get_setting("Global", "dxo_path", fallback="") or "").strip() or default_path()
+    """The configured DxO PhotoLab; the installed one when nothing is set, or when
+    the one in Settings is gone (a newer version replaced it)."""
+    from settings.photolablocation import default_path, is_program
+    own = (get_setting("Global", "dxo_path", fallback="") or "").strip()
+    if own and (is_program(own) or not is_program(default_path())):
+        return own
+    return default_path()
+
 
 # ── Filmstrip geometry ─────────────────────────────────────────────────────────
 _THUMB_W   = 144   # px — thumbnail width inside a strip cell
@@ -1148,6 +1153,7 @@ class LargeImageView(QDialog):
         self._bracket_left, self._bracket_right = initial_brackets if initial_brackets else (None, None)
         self._crop_mode = False
         self._crop_overlay = None
+        self._crop_start = None         # the crop as the tool showed it at first
         self._crop_angle = 0.0          # how far the picture is turned while cropping
         self._crop_base = None          # (size, pixmap): the unturned picture, fitted
         # The crop rectangle serves two tools: "crop" (a crop for PhotoLab, written
@@ -2437,6 +2443,8 @@ class LargeImageView(QDialog):
         self._crop_overlay.set_aspect(None if r is None else (1.0 / r if portrait else r))
         self._crop_overlay.set_full_size(fw, fh)
         self._crop_overlay.set_normalized(existing)
+        # What an Apply without any change gives back (_on_crop_committed).
+        self._crop_start = self._crop_overlay.normalized() if existing else None
         if not existing:            # the crop shows at once, as in PhotoLab
             self._crop_overlay.fill_largest()
             self._snap_if_100()
@@ -2451,6 +2459,8 @@ class LargeImageView(QDialog):
     def _settle_crop_overlay(self):
         self._sync_crop_overlay_geom()
         ov = self._crop_overlay
+        if self._crop_start and self._crop_mode and ov is not None:
+            self._crop_start = ov.normalized()      # now that it has its place
         if (self._crop_mode and self._crop_purpose == "crop" and ov is not None
                 and not ov.has_crop()):
             ov.fill_largest()       # the overlay had no size yet the first time
@@ -2525,9 +2535,15 @@ class LargeImageView(QDialog):
             self._exit_crop_mode(reload=False)
             self._name_part(crop)
             return
+        from engine.crop_geometry import same
         if (self._crop_overlay is not None and self._crop_overlay.is_whole_frame()
                 and not self._existing_crop()):
             # The default box, applied untouched: there is nothing to crop.
+            self._exit_crop_mode(reload=True)
+            return
+        if self._crop_start and same(crop, self._crop_start):
+            # The crop it already had: nothing to save, and nothing to ask
+            # about the JPG (his report, 2026-12-17).
             self._exit_crop_mode(reload=True)
             return
         key = self._item.key
@@ -2595,14 +2611,17 @@ class LargeImageView(QDialog):
         from gui.preview_extract import is_our_bake
         if not (jpg.exists() and is_our_bake(jpg)):
             return False
+        shown = self._collection.jpg_path(key)
+        if shown is not None and Path(shown).name.lower() != jpg.name.lower():
+            return False        # PhotoLab's export beside it is the one in use
         from PyQt6.QtWidgets import QMessageBox
         box = QMessageBox(QMessageBox.Icon.Question, "Crop saved",
                           "The new crop is saved for PhotoLab and Lightroom.",
                           parent=self)
         box.setInformativeText(
-            f"{jpg.name} was made by Make JPG with the old crop, and that is what "
-            "you see here and on the website. Make it again with the new crop — "
-            "replacing it, or as a new file beside it?")
+            f"{jpg.name} was made by Make JPG with the old crop, and the website "
+            "uses that JPG. Make it again with the new crop — replacing it, or as "
+            "a new file beside it?")
         replace = box.addButton("Replace", QMessageBox.ButtonRole.AcceptRole)
         new = box.addButton("New file name", QMessageBox.ButtonRole.AcceptRole)
         box.addButton(QMessageBox.StandardButton.Cancel)
@@ -4563,15 +4582,10 @@ class LargeImageView(QDialog):
         filmstrip of siblings, and the PhotoLibrary tab lands in the right
         species folder.
 
-        On Windows we dispatch via `os.startfile` (which calls ShellExecuteEx
-        with the file's shell IDList — the same path Explorer takes on a
-        right-click → Open). A plain Popen launch, even with cwd set, gave
-        DxO only the single file and a 'Today' filter, no filmstrip; the
-        IDList seems to be the missing context. Trade-off: this opens
-        whatever the user has registered as the default RAW handler, ignoring
-        the configured [Global] dxo_path. On Mac/Linux we fall through to the
-        configured app path (no equivalent shell-context plumbing needed
-        there as far as we know).
+        Always the PhotoLab from Settings, started the way Explorer starts it
+        (photolab_process.photolab_command). Until 2026-12-17 Windows chose the
+        program by the file type, and CR3 and ARW went to Photos once Windows
+        had taken those over.
         """
         if self._item is None:
             return
@@ -4588,11 +4602,6 @@ class LargeImageView(QDialog):
         self.dxo_launched.emit(str(raw))
         # Hand over the crop/exposure edits held back while PhotoLab ran.
         handover_around_launch(raw, name_for=self._species_for_raw)
-        # A HEIC's default app is Photos, not PhotoLab — always use the configured path.
-        if sys.platform.startswith("win") and not is_heic(raw):
-            if open_path(raw):
-                return
-            # fall through to configured-path attempt if startfile failed
         exe = dxo_executable()
         if not Path(exe).exists():
             QMessageBox.warning(

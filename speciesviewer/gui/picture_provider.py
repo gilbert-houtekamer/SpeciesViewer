@@ -129,9 +129,38 @@ def crop_for(raw_path, xmp_path=None):
     return _sidecar_edit(raw_path, xmp_path, "crop")
 
 
+def better_jpg(a, b):
+    """Which of two JPGs of ONE picture stands for it: the longer name, as the website
+    chooses (projectlib.upnBestJPG) — N123_DxO.jpg over N123.jpg — but never a -small
+    web copy. Either may be None. The day Editor took the first in the folder, so it
+    showed our older Make JPG beside PhotoLab's newer export (2026-12-17)."""
+    from pathlib import Path
+    if a is None or b is None:
+        return a if b is None else b
+
+    def rank(p):
+        stem = Path(p).stem
+        return not stem.lower().endswith("-small"), len(stem)
+    return b if rank(b) > rank(a) else a
+
+
+# Our own Make JPG is cut from the very preview it is compared with, so with the
+# current crop it matches at 0.996 or better; a crop moved by 2 % already gives
+# 0.85-0.98 (20 real ones, 2026-12-17).
+_OWN_JPG_MATCH = 0.97
+
+
+def _made_by_us(jpg_path, software) -> bool:
+    from gui.preview_extract import MAKE_JPG_SOFTWARE, is_our_bake
+    if software:
+        return str(software).strip("\0 ") == MAKE_JPG_SOFTWARE
+    return is_our_bake(jpg_path)          # an older one, from before that mark
+
+
 def jpg_ignores_crop(jpg_path, preview_path, crop) -> bool:
-    """True when the JPG shows the FULL frame, not `crop` — it was made before
-    the crop reached the editor, so it is the old framing.
+    """True when the JPG does not show `crop`: it was made before the crop reached
+    the editor and shows the FULL frame, or it is our own Make JPG with ANOTHER
+    crop (the crop was changed since, here or in PhotoLab).
 
     A JPG beside the RAW (a DxO render, a Make JPG, a camera JPEG) is normally
     shown as-is: it is taken to be the finished, already-cropped picture. On
@@ -169,6 +198,7 @@ def jpg_ignores_crop(jpg_path, preview_path, crop) -> bool:
         from PIL import Image, ImageOps
         import numpy as np
         jpg = Image.open(str(jpg_path))
+        software = jpg.getexif().get(305)
         jpg.draft("L", (400, 400))          # JPEG decode at 1/2..1/8 scale: cheap
         jpg = ImageOps.grayscale(jpg)
         pv = Image.open(str(preview_path))
@@ -184,12 +214,15 @@ def jpg_ignores_crop(jpg_path, preview_path, crop) -> bool:
         j = vec(jpg)
         full, cropped = float(j @ vec(pv)), float(j @ vec(cut_pil(pv, crop)))
         verdict = full >= 0.9 and full - cropped >= 0.2
+        why = "shows the full frame, not the crop"
+        if not verdict and cropped < _OWN_JPG_MATCH and _made_by_us(jpg_path, software):
+            verdict, why = True, "was made by Make JPG with another crop"
     except Exception as e:
         logger.debug(f"jpg_ignores_crop: could not compare {jpg_path}: {e}")
         verdict = False
     if verdict:
-        logger.info(f"{Path(str(jpg_path)).name} shows the full frame, not the "
-                    f"crop (match {full:.2f} vs {cropped:.2f}): showing the crop instead")
+        logger.info(f"{Path(str(jpg_path)).name} {why} "
+                    f"(match {full:.2f} vs {cropped:.2f}): showing the crop instead")
     _JPG_VERDICTS[key] = verdict
     return verdict
 

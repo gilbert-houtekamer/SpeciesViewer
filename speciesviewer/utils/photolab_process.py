@@ -37,3 +37,28 @@ def photolab_running() -> bool:
     except Exception as e:
         logger.warning(f"photolab_running: could not check ({e}); assuming not running")
     return False
+
+
+def photolab_command(exe, picture) -> list[str]:
+    """The command that opens `picture` in THIS PhotoLab. On Windows the one PhotoLab
+    registered for the file type itself ('"…\\DxO.PhotoLab.exe" --mode=openwith "%1"'):
+    that is what Explorer runs, and it brings the filmstrip with the whole folder; the
+    bare program opened the one picture. Asking Windows to open the file is not
+    enough: a Windows update can hand CR3 and ARW to Photos (2026-12-17)."""
+    exe, picture = str(exe), str(picture)
+    if sys.platform.startswith("win"):
+        import os
+        import re
+        import winreg
+        ext = os.path.splitext(picture)[1].lower()
+        for version in range(30, 0, -1):
+            key = rf"DxO.PhotoLab{ext}.{version}\shell\open\command"
+            try:
+                said = winreg.QueryValue(winreg.HKEY_CLASSES_ROOT, key)
+            except OSError:
+                continue
+            m = re.match(r'\s*"([^"]+)"\s*(.*)$', said)
+            if m and os.path.normcase(m[1]) == os.path.normcase(exe):
+                options = [a for a in m[2].split() if "%" not in a]
+                return [exe, *options, picture]
+    return [exe, picture]

@@ -28,7 +28,7 @@ from PyQt6.QtGui import QImage
 from gui.picture_provider import (PictureItem, PictureCollection, ExifSummary,
                                   PixmapCallback, sweep_dop, apply_crop, crop_for,
                                   exposure_for, jpg_is_crop_by_size,
-                                  verify_crop_written, jpg_ignores_crop)
+                                  verify_crop_written, jpg_ignores_crop, better_jpg)
 from gui.image_loader import AsyncImageLoader
 from gui.master_ops import MasterCardOpsMixin
 from gui.preview_provider import cached_jpg_for, preview_cache_dir_for
@@ -647,7 +647,7 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
             if ext in _CARD_SOURCE_EXTS:
                 grp["raw"] = p
             elif ext in _JPG_EXTS:
-                grp.setdefault("jpg", p)
+                grp["jpg"] = better_jpg(grp.get("jpg"), p)
             # Pair each group with its sidecar (stem.xmp beside the source).
             if "xmp" not in grp:
                 xmp = p.with_suffix(".xmp")
@@ -748,7 +748,8 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         _DxO.jpg render, or a Lightroom / v5 export — so the card's file-type note
         shows JPG even when the render only appeared after the folder was first
         listed (e.g. PhotoLab rendered it during a side-by-side session). Attaches
-        to EXISTING groups only (a stray JPG never becomes its own card here);
+        to EXISTING groups only (a stray JPG never becomes its own card here).
+        PhotoLab's export takes over from our own Make JPG (better_jpg);
         returns the stems that gained a JPG."""
         folders = set()
         for g in self._groups.values():
@@ -765,7 +766,12 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
                 if p.suffix.lower() not in _JPG_EXTS or p.name.lower().endswith("-small.jpg"):
                     continue
                 g = self._groups.get(deriveUniquePictureName(p.name))
-                if g is not None and "jpg" not in g:
+                if g is None:
+                    continue
+                have = g.get("jpg")
+                if have is not None and not Path(have).exists():
+                    have = None
+                if better_jpg(have, p) is not have:
                     g["jpg"] = p
                     gained.add(deriveUniquePictureName(p.name))
         return gained
@@ -1810,7 +1816,11 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         crop = (self._crop_for(stem)
                 if crop and src and Path(src).suffix.lower() in _RAW_EXTS else None)
         disk_dir = self._cache_dir_for(Path(src)) if src else None
-        stem_name = Path(src).stem if src else None
+        # The crop is in the thumbnail's name for a JPG too: whether the JPG still
+        # shows the crop was judged for THIS crop, and PhotoLab may change it
+        # while we are closed.
+        from gui.thumb_cache import cached_thumb_request, stem_for_crop
+        stem_name = stem_for_crop(Path(src).stem, crop or raw_crop) if src else None
         # A disk-cached thumb skips produce(), so a stale verdict is kept as a
         # marker beside it (drop_disk_thumbs removes both on a re-crop / new render).
         marker = disk_dir / f"{stem_name}@stale.jpg" if raw_crop and disk_dir else None
@@ -1843,14 +1853,13 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
                     return None
                 return apply_crop(img, show_crop) if show_crop else img
             return None
-        from gui.thumb_cache import cached_thumb_request, stem_for_crop
         # Uncropped (crop-tool) requests come with target_w=None, so they take
         # the straight-through branch and are never cached alongside the cropped
         # display pixmap.
         sig = self._image_sigs.get(stem)   # source + mtimes; changes on re-crop / new render
         cached_thumb_request(self._thumb_cache, self._loader, stem,
                              target_w, sig, produce, on_ready,
-                             disk_dir=disk_dir, stem=stem_for_crop(stem_name, crop))
+                             disk_dir=disk_dir, stem=stem_name)
 
     def jpg_out_of_date(self, stem: str) -> bool:
         """True when this picture's JPG shows the full frame, not its crop — known

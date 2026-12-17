@@ -152,7 +152,10 @@ def launch_app_with_file(app_path, file_path) -> bool:
         if sys.platform == "darwin" and app.endswith(".app"):
             subprocess.Popen(["open", "-a", app, str(target)], cwd=parent)
         else:
-            subprocess.Popen([app, str(target)], cwd=parent)
+            from utils.photolab_process import photolab_command
+            command = (photolab_command(app, target) if "photolab" in app.lower()
+                       else [app, str(target)])
+            subprocess.Popen(command, cwd=parent)
         return True
     except Exception as e:
         logger.warning(f"launch_app_with_file failed ({app} on {target}): {e}")
