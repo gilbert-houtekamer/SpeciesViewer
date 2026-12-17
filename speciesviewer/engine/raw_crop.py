@@ -31,7 +31,9 @@ Sony's Edit (Imaging Edge Desktop, measured 2026-12-16 on Edit 4.1, A1 II and A9
     would cut twice. gui.preview_extract therefore decodes the RAW for such a file.
     Where that is impossible (LibRaw does not know the A7 V) the crop is left alone:
     the picture shows as Edit cropped it, and we have no full frame to place it on.
-Not measured, so left alone: a vertical picture, and Edit's inclination correction.
+  * A vertical picture: the CropArea stays on the sensor's frame, lying on its side
+    (A7 III, Orientation 8, 2026-12-17: matches the rectangle in Edit to 0.1 %).
+Not measured, so left alone: Edit's inclination correction.
 """
 
 import json
@@ -39,7 +41,7 @@ import logging
 from collections import namedtuple
 from pathlib import Path
 
-from engine.crop_geometry import angle_of, same, with_angle
+from engine.crop_geometry import angle_of, from_adobe, same, with_angle
 
 logger = logging.getLogger("speciesviewer")
 
@@ -71,10 +73,11 @@ def _sony_crop(d: dict) -> Found:
         return Found("none")
     if not g("Cropping") or not (0 <= l < r <= w + 2 and 0 <= t < b <= h + 2):
         return Found("none")
-    if d.get("IFD0:Orientation", 1) != 1 or g("InclinationCorrection"):
+    orientation = d.get("IFD0:Orientation", 1)
+    if orientation not in _ROTATION or g("InclinationCorrection"):
         return Found("rotated")
-    r, b = min(r, w), min(b, h)
-    crop = {"left": l / w, "top": t / h, "width": (r - l) / w, "height": (b - t) / h}
+    up_w, up_h = (h, w) if orientation in (6, 8) else (w, h)
+    crop = from_adobe(l / w, t / h, min(r, w) / w, min(b, h) / h, 0, up_w, up_h, orientation)
     return Found("crop", crop) if _cuts(crop) else Found("none")
 
 

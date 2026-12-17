@@ -173,11 +173,21 @@ def test_sony_edit_crop_of_the_version_that_counts():
     assert crop_from_tags(two).crop["width"] == .5
 
 
+def test_sony_edit_crop_of_a_vertical_picture_is_told_upright():
+    f = crop_from_tags(_sony("329 1785 3323 3781") | {"IFD0:Orientation": 8})
+    assert f.state == "crop"                # as the rectangle lay in Edit itself
+    assert f.crop == pytest.approx({"left": .446, "top": .446, "width": .499,
+                                    "height": .499}, abs=.002)
+    # the other way up the same part of the sensor lies in the opposite corner
+    g = crop_from_tags(_sony("329 1785 3323 3781") | {"IFD0:Orientation": 6}).crop
+    assert (g["left"], g["top"]) == pytest.approx((1 - 3781 / 4000, 329 / 6000))
+
+
 def test_sony_what_was_not_measured_is_left_alone():
     assert crop_from_tags(_sony("0 0 6000 4000")).state == "none"
     assert crop_from_tags(_sony("0 0 3000 2000") | {"Version1:Cropping": 0}).state == "none"
     assert crop_from_tags(_sony("0 0 9000 2000")).state == "none"
-    assert crop_from_tags(_sony("0 0 3000 2000") | {"IFD0:Orientation": 8}).state == "rotated"
+    assert crop_from_tags(_sony("0 0 3000 2000") | {"IFD0:Orientation": 5}).state == "rotated"
     assert crop_from_tags(_sony("0 0 3000 2000")
                           | {"Version1:InclinationCorrection": 1}).state == "rotated"
 

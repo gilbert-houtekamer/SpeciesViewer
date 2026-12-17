@@ -41,8 +41,8 @@ def summary_text(found: dict, same: int = 0, differ: int = 0) -> str:
     if left:
         lines.append(_n(left, "has", "have") + " a crop that SpeciesViewer cannot read "
                      "yet (from Canon's DPP: a picture rotated by hand, or a crop made in "
-                     "the old DPP 3; from Sony's Edit: a vertical picture, or one that "
-                     "was straightened).")
+                     "the old DPP 3; from Sony's Edit: a picture that was "
+                     "straightened).")
     if count("closed"):
         lines.append(_n(count("closed"), "has", "have") + " a crop from Sony's Edit, but "
                      "this computer cannot read that camera's RAW files. You see the "

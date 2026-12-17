@@ -49,9 +49,9 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
   Edit and choose **Save**. Edit also replaces the JPG inside the ARW by the cropped
   picture, so SpeciesViewer decodes the RAW of such a picture to show it whole when
   you crop; its colours can differ a little from the camera's. Make JPG still uses
-  the camera's colours as long as the crop is the one from Edit. Not yet: vertical
-  pictures, a horizon straightened in Edit, and on Windows the A7 V, whose RAW files
-  cannot be decoded there.
+  the camera's colours as long as the crop is the one from Edit. Not yet: a horizon
+  straightened in Edit, and on Windows the A7 V, whose RAW files cannot be decoded
+  there.
 - **A crop you change in PhotoLab counts.** When a picture was cropped here first
   and then again in PhotoLab, SpeciesViewer kept showing its own older crop, and
   **Open in PhotoLab** could put that one back. Now the crop you made in PhotoLab
