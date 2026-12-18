@@ -408,6 +408,29 @@ surprising:
   pictures.** You flip only through the live candidates. The Fit tab and the
   grids keep normal navigation, so a reject is still reachable to re-judge.
 
+### AI: name a part
+
+*Shown when the AI models are installed (File ▸ Settings ▸ AI models).*
+
+For a picture with more than one thing in it — a tree in a landscape, a bird in
+a bush — **✦ AI: name a part** above the picture lets the AI name only the part
+you choose:
+
+1. Press **✦ AI: name a part** and draw a square around the part, as for a crop.
+2. Press **Enter**. A small window shows your part and the names the AI gives it,
+   with how sure it is, in up to three groups: the species list of the picture's
+   country, the country's plants and fungi (when you chose them in *AI species
+   lists*), and everything the AI knows. A picture without a known country gets
+   only the last group.
+3. **Click a name.** **Set species** then offers it as the AI's name for this
+   picture, and an open **AI…** window uses it for the other pictures of the
+   same animal.
+
+Nothing is written: no crop, no species. The name reaches the picture only when
+you press **Set species** (or **Accept** in the AI… window). A name with "not in
+your species list yet" in its tooltip is looked up online (GBIF) and added when
+you use it.
+
 ### Right-click: the grid's own menu
 
 The Editor has no menu of its own. Right-click anywhere in it and you get the

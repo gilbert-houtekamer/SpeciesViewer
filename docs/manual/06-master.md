@@ -16,12 +16,14 @@ What remains is what you do *with* and *to* the collection itself.
 | Add Pictures to Master… | A master |
 | Species Viewer | A master |
 | Species Without a Website Picture… | A master |
+| Split a Species… | A master |
 | Undo Last Species Move… | A move to undo |
 | Geotag from Tracklog (GPX/GPS log)… | A master |
 | Add Missing Location Names… | A master |
 | Manage Trip & Album Publication… | A master |
 | Clean Up the Master… | A master |
 | Master Trash… | Deleted master pictures |
+| Get Wikipedia Texts… | A master, and internet |
 | Rebuild Websites… | A master |
 | Check the Master… | A master |
 
@@ -48,6 +50,23 @@ menu bar.
 | Restore Master… | Greyed until a master has been removed. Brings it back from the trash under its old name (or "… (restored)" when that name is taken), never as the main master. The zip is deleted once the master is back. |
 | Create Master Collection… | Greyed while this master already has a collection. Choose an **empty** folder: it becomes a new, empty collection with the starter species list, and this master's database. No website needed. |
 | Repository Settings… | Where the open master's data lives, one tab each: the master, the pictures folder (with the GPS-log folder), the trips folder, the albums folder. The single most consequential settings dialog — most "nothing is enabled" states trace back to a path here being empty. |
+
+### Repository Settings…
+
+Where the open master's data lives on **this** computer, one tab each. Change a
+folder with its **Browse** button; **Save** keeps the changes, **Cancel** drops
+them.
+
+| Tab | Holds |
+|---|---|
+| **Master** | The master's folder (**Database**) and where its website goes (**Web root**). **Master Read-Only** stops this computer from changing master pictures — on by default, and right for a computer that does not hold the complete master. On a computer with a Small Master it is locked on. |
+| **Pictures** | The folder with your own pictures (**CurrentPictures**), on this computer, and the folder with your GPS logs (one per day: `<year>/<yyyymmdd>.log` or `.gpx`). Without GPS-log folder, Read Card does not geotag by itself; Geotag from Tracklog still works. |
+| **Trip** | The active trip's folder and website, and the folder that holds all trips. |
+| **Album** | The active album's folder and website, and the folder that holds all albums. |
+
+Most "everything is grey" moments trace back to an empty field here — the
+[Setup Checklist](01-file.md#start-here-the-setup-checklist) opens this window
+at the right tab.
 
 ---
 
@@ -192,6 +211,27 @@ classified by *why*:
 This is a report with a viewer attached, so you can look at what it found. It is
 the practical answer to "why is this species page empty?"
 
+## Split a Species…
+
+*Needs: a master. Changes nothing on a computer where the master is read-only.*
+
+When the world lists split one species into two or more — mostly by place — this
+moves your pictures to the new species, in six steps listed on the left. **Next
+step ▸** walks through them; every step looks first and asks before it changes
+anything.
+
+| Step | Does |
+|---|---|
+| **1 What is there now** | Choose the species you split, and the species it becomes (they must be in your species list — add them there first). **Look** shows where its pictures are: the master, albums and trips. |
+| **2 Where each picture goes** | Per country, the species its pictures go to. **Stays** keeps them as the old species (the old name often remains a species of its own). **Per picture** lists that country's pictures, to decide one by one; pictures without a country start that way. |
+| **3 Move** | **Move the pictures…** moves every file of each picture (RAW, sidecars, JPGs) to the new species' folder. The master's lists and counts follow, and the keyword in the sidecar and JPGs becomes the new name, keeping its sex and age words. Nothing is deleted or overwritten. **Stop** finishes the picture in hand. |
+| **4 Other names** | Other names that meant the old species (local names, see *Other Species Names…*). A name whose pictures all went to one species can point there; a name that now means more than one species is better removed. |
+| **5 Websites** | **Update the websites for this split…** rebuilds only the pages the split touched. *Rebuild all websites…* is not needed for a split. |
+| **6 Check again** | Step 1's check once more, until it says nothing is left to do. |
+
+All moves of one split are **one action**: *Undo Last Species Move…* (below) puts
+every picture back.
+
 ## Undo Last Species Move…
 
 *Needs: a species move to undo; grey otherwise.*
@@ -279,6 +319,24 @@ shows them, newest first, with a picture of each — the mirror of
   count, size and delete dates — and Cancel is the default.
 
 *Settings ▸ Database* opens the same window.
+
+## Get Wikipedia Texts…
+
+*Needs: a master, and internet.*
+
+Looks up every species of your master on English Wikipedia and keeps, for each:
+the opening paragraph of its article, a link to it, a small range map, its
+conservation status (IUCN) and its number on Observation.org. Each species page of
+the website then shows this under the names, with a credit to Wikipedia. A
+species without an article gets no such part.
+
+It is kept in the master (`metadata/wikipedia`), so it travels with a Small
+Master, and a website is built without internet. **Start** begins; the window
+says how many species are already done. It goes gently, one question a second:
+the first time takes about an hour and a quarter per 2,500 species, later only
+new species are looked up. Tick **Also look up again what was looked up more than
+a year ago** to refresh old texts. After a stop, the next Start continues where it
+stopped.
 
 ## Rebuild Websites…
 

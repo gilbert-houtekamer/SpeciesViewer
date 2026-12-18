@@ -83,8 +83,12 @@ SECTIONS = {
     # 5. To Master
     "TripLifecycleBoard": "05-to-master--trip-to-master-dashboard",
     "RetireTripDialog": "05-to-master--retire-trip-to-album",
+    "MergeTripDialog": "05-to-master--publish-species-names",   # also under Trips
     # 6. Master
     "NewMasterDialog": "06-master--masters",
+    "RepoSettingsDialog": "06-master--repository-settings",
+    "SpeciesSplitWindow": "06-master--split-a-species",
+    "WikipediaDialog": "06-master--get-wikipedia-texts",
     "SpeciesNamesDialog": "06-master--other-species-names",
     "AddToMasterDialog": "06-master--add-pictures-to-master",
     "MicroTripReviewDialog": "06-master--add-pictures-to-master",
@@ -123,7 +127,7 @@ SECTIONS = {
     "CullingSpeciesDialog": "10-viewers--naming-a-picture",
     "LocalNameDialog": "10-viewers--naming-a-picture",
     "QualifierDialog": "10-viewers--naming-a-picture",
-    "PartNamesDialog": "10-viewers--naming-a-picture",
+    "PartNamesDialog": "10-viewers--ai-name-a-part",
     "SpeciesInfoDialog": "10-viewers--naming-a-picture",
     "ImagePreviewDialog": "10-viewers--the-culling-grid",
     "DayAiDialog": "10-viewers--the-rest-of-the-bar",
