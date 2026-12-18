@@ -34,7 +34,7 @@ to understand than it needs to be.
 |---|------|---------|
 | 3.4 | **AVI lists: choose the sheet** of a workbook with several sheets. *Skipped for now (15 Nov).* | 9 |
 | 3.6 | Filter a viewer by camera (wishlist; typing `img` in Find file works today). *Skipped for now (15 Nov).* | 9 |
-| 3.7 | **Accept the AI's name for a species in one step** (8 Dec, from the Quick Start). Now: select the pictures, *Set species…*, click the suggestion, *Commit*. One button or key on the species row in the AI table would do it, without the dialog; Undo puts it back. | 1 |
+| 3.7 | **DONE 18 Dec** (AI…: *Name N* on each species row, or N; names only, also a name not in your list yet, never over a species already set; Undo the last accept puts it back). **Accept the AI's name for a species in one step** (8 Dec, from the Quick Start). Now: select the pictures, *Set species…*, click the suggestion, *Commit*. One button or key on the species row in the AI table would do it, without the dialog; Undo puts it back. | 1 |
 | 3.8 | **Show the AI's English names in lower case** (11 Dec). Your own names are stored in lower case (*pygmy cormorant*); a species not in your list shows the AI's own name, which usually starts with a capital (*Pygmy cormorant*), so one list mixes both. Display only: a click passes only the scientific name, so nothing else changes. | 1 |
 
 ## 4. Bigger features and decisions (L)
