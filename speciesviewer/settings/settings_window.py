@@ -78,6 +78,14 @@ class SettingsWindow(QDialog):
                 page.stop_work()
         super().done(r)
 
+    def help_section(self) -> str | None:
+        """F1 (gui/help_f1.py): the open tab's page, e.g. 'LookFeelDialog'."""
+        w = self.tabs.currentWidget()
+        if isinstance(w, QTabWidget):
+            w = w.currentWidget()
+        cls = getattr(w, "_page_class", None)
+        return cls.__name__ if cls else None
+
     def _placeholder(self, cls) -> QWidget:
         w = QWidget()
         w._page_class = cls

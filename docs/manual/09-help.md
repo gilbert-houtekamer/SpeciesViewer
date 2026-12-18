@@ -14,6 +14,10 @@ and section, and a filter box to find a menu item by name. It comes with the
 program, so it works without internet. To print it or save it as a PDF, use the
 browser's *Print* — each chapter starts on a new page.
 
+**F1 works in every window**, not only here: press it in a dialog, a viewer or
+a Settings tab and the manual opens at the part about that window. A window
+the manual does not describe yet opens it at the start.
+
 ## Setup Checklist…
 
 What SpeciesViewer needs, and what is optional — one row per setting, each with

@@ -293,6 +293,8 @@ def main():
     if not single_instance.claim():
         sys.exit(0)                       # the running one comes to the front
     app.setWindowIcon(_app_icon())        # every window and dialog inherits it
+    from gui import help_f1
+    help_f1.install(app)                  # F1 in any window: its part of the manual
     QToolTip.setFont(QFont("SansSerif", 12))
     from gui import theme
     if theme.is_dark():
