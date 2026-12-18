@@ -162,3 +162,51 @@ def test_menu_f1_uses_the_window_you_are_in(app, monkeypatch):
     monkeypatch.setattr(app, "focusWidget", lambda: dlg)
     help_f1.open_help_here(fallback=None)
     assert got == [dlg]
+
+
+class _Run:
+    """A stand-in for osascript: answers per browser, records the calls."""
+
+    def __init__(self, answers):
+        self.answers, self.calls = answers, []
+
+    def __call__(self, cmd, **kw):
+        from types import SimpleNamespace
+        browser = "Safari" if '"Safari"' in cmd[2] else "Chrome"
+        self.calls.append((browser, cmd[3], cmd[4]))
+        out, code = self.answers.get(browser, ("no", 0))
+        return SimpleNamespace(returncode=code, stdout=out + "\n", stderr="denied")
+
+
+def test_mac_reuses_the_safari_tab(tmp_path):
+    from gui import help_f1
+    copy = tmp_path / "manual help.html"
+    run, opened = _Run({"Safari": ("yes", 0)}), []
+    got = help_f1._open_on_mac(copy, "01-file--cards", run=run, open_new=opened.append)
+    assert got == "Safari" and not opened
+    browser, target, base = run.calls[0]
+    assert base == copy.as_uri() and target == base + "#01-file--cards"
+
+
+def test_mac_tries_chrome_then_opens_a_new_tab(tmp_path):
+    from gui import help_f1
+    copy = tmp_path / "m.html"
+    run, opened = _Run({"Safari": ("", 1)}), []      # e.g. permission refused
+    assert help_f1._open_on_mac(copy, "x", run=run, open_new=opened.append) == "new tab"
+    assert [c[0] for c in run.calls] == ["Safari", "Chrome"]
+    assert opened == [copy]
+
+    run = _Run({"Chrome": ("yes", 0)})
+    assert help_f1._open_on_mac(copy, "x", run=run, open_new=opened.append) == "Chrome"
+
+
+def test_mac_browser_that_hangs_falls_back(tmp_path):
+    import subprocess
+    from gui import help_f1
+
+    def hang(cmd, **kw):
+        raise subprocess.TimeoutExpired(cmd, 60)
+    opened = []
+    assert help_f1._open_on_mac(tmp_path / "m.html", "x", run=hang,
+                                open_new=opened.append) == "new tab"
+    assert len(opened) == 1

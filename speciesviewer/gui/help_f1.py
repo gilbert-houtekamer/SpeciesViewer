@@ -17,8 +17,12 @@ its parents, then the window that opened it):
 
 Nothing found → the manual's first page.
 
-INVARIANT: read-only. It reads the built manual page (for its anchors) and
-starts a browser; it never writes anything. The anchors come from the page
+On a Mac the manual tab already open in Safari or Chrome is reused and brought
+to the front (AppleScript); otherwise, and elsewhere, a new browser tab.
+
+INVARIANT: read-only towards the user's data. It reads the built manual page
+(for its anchors) and starts or steers a browser; the only file it writes is
+its own manual copy in app-data (not on Windows). The anchors come from the page
 itself, so the shipped program and a source checkout behave the same.
 """
 
@@ -26,7 +30,9 @@ import html
 import json
 import logging
 import re
+import subprocess
 import sys
+import threading
 
 from PyQt6.QtCore import QEvent, QObject, Qt
 from PyQt6.QtWidgets import QApplication, QMessageBox, QWidget
@@ -164,6 +170,7 @@ class _Index:
 
     def __init__(self, heads: list[tuple[str, str]]):
         self.anchors = {a for a, _t in heads}
+        self.first = heads[0][0] if heads else ""     # the manual's top
         self.by_title: dict[str, str] = {}
         for anchor, text in heads:
             if anchor.startswith(_NO_TITLE_MATCH):
@@ -253,8 +260,92 @@ def open_help_for(widget: QWidget) -> None:
     anchor = section_for(widget, _index(page))
     logger.info(f"F1 help: {type(widget.window()).__name__} "
                 f"'{widget.window().windowTitle()}' → {anchor or 'manual top'}")
+    if sys.platform == "darwin":
+        go = anchor or _index(page).first
+        copy = _page_at(page, go) if go else page
+        threading.Thread(target=_open_on_mac, args=(copy, go), daemon=True).start()
+        return
     url = page.as_uri() + (f"#{anchor}" if anchor else "")
     open_in_browser(_page_at(page, anchor) if anchor and sys.platform != "win32" else url)
+
+
+# Mac: the manual tab already open in Safari or Chrome goes to the section and
+# comes to the front, instead of a new tab each F1 (a Mac screen has no room
+# for both side by side). AppleScript; the first time macOS asks once whether
+# SpeciesViewer may control the browser. No such tab, a "no", or any error →
+# a new tab, as before. Firefox has no tab commands: always a new tab.
+_SAFARI = """on run argv
+  set target to item 1 of argv
+  set base to item 2 of argv
+  if application "Safari" is not running then return "no"
+  tell application "Safari"
+    repeat with w in windows
+      repeat with t in tabs of w
+        set u to URL of t
+        if u is not missing value and u starts with base then
+          set URL of t to target
+          set current tab of w to t
+          set index of w to 1
+          activate
+          return "yes"
+        end if
+      end repeat
+    end repeat
+  end tell
+  return "no"
+end run"""
+
+_CHROME = """on run argv
+  set target to item 1 of argv
+  set base to item 2 of argv
+  if application "Google Chrome" is not running then return "no"
+  tell application "Google Chrome"
+    repeat with w in windows
+      set i to 0
+      repeat with t in tabs of w
+        set i to i + 1
+        set u to URL of t
+        if u is not missing value and u starts with base then
+          set URL of t to target
+          set active tab index of w to i
+          set index of w to 1
+          activate
+          return "yes"
+        end if
+      end repeat
+    end repeat
+  end tell
+  return "no"
+end run"""
+
+
+def _reuse_tab(script: str, target: str, base: str, run=subprocess.run) -> bool:
+    """True when a browser tab showing `base` was sent to `target` and raised."""
+    try:
+        r = run(["osascript", "-e", script, target, base],
+                capture_output=True, text=True, timeout=60)
+    except Exception as e:                      # timeout, no osascript, …
+        logger.info(f"F1 help: could not reach the browser: {e}")
+        return False
+    if r.returncode != 0:                       # e.g. "not allowed to control"
+        logger.info(f"F1 help: browser said: {r.stderr.strip()[:200]}")
+        return False
+    return r.stdout.strip() == "yes"
+
+
+def _open_on_mac(copy, anchor: str, run=subprocess.run, open_new=None) -> str:
+    """Reuse the manual tab in Safari, else Chrome; else open a new one.
+    Runs on a thread: the one-time permission question must not freeze the app."""
+    base = copy.as_uri()
+    target = base + (f"#{anchor}" if anchor else "")
+    for name, script in (("Safari", _SAFARI), ("Chrome", _CHROME)):
+        if _reuse_tab(script, target, base, run):
+            logger.info(f"F1 help: reused the manual tab in {name}")
+            return name
+    if open_new is None:
+        from utils.open_path import open_in_browser as open_new
+    open_new(copy)
+    return "new tab"
 
 
 def _page_at(page, anchor: str):

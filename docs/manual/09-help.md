@@ -17,6 +17,9 @@ browser's *Print* — each chapter starts on a new page.
 **F1 works in every window**, not only here: press it in a dialog, a viewer or
 a Settings tab and the manual opens at the part about that window. A window
 the manual does not describe yet opens it at the start.
+On a Mac, a manual already open in Safari or Chrome is used again and brought
+to the front, instead of a new tab each time; the first time, macOS asks
+whether SpeciesViewer may control the browser.
 
 ## Setup Checklist…
 
