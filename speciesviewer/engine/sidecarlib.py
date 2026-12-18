@@ -393,13 +393,15 @@ def _xmp_counts(field, raw_path, xmp_path, x, d) -> bool:
     a difference means the edit was made there. Checked on 99 pictures with two crops
     against PhotoLab's own JPGs (2026-12-17): the .dop was right in 97. The newer FILE is no
     guide, it was wrong in 25 of them: a star or colour renews the .xmp too. Except:
-      * the .dop holds none: PhotoLab made its recipe without knowing our crop;
+      * the .dop holds none: PhotoLab made its recipe without knowing our crop —
+        unless ours was in that .dop, then it was taken out there (2026-12-18: a
+        crop removed in PhotoLab kept showing, and Open in PhotoLab put it back);
       * we held ours back because PhotoLab was running (engine.held_edits);
       * Lightroom saved the .xmp, after the .dop. Its exposure 0 says nothing: it
         writes one into every file."""
-    from engine.held_edits import is_held
+    from engine.held_edits import is_held, taken_out
     if d[field] is None:
-        return True
+        return not taken_out(raw_path, field, x[field])
     if x[field] is None:
         return False
     return (is_held(raw_path, field, x[field], d[field])
@@ -875,7 +877,7 @@ def handover_to_photolab(raw_paths):
     on a picture PhotoLab had not reached yet looked like a failed handover.
 
     Returns {"done": [(raw, [fields])], "waiting": [(raw, [fields])]}."""
-    from engine.held_edits import given
+    from engine.held_edits import given, in_dop
     done, waiting = [], []
     for raw in raw_paths:
         raw = str(raw)
@@ -918,6 +920,7 @@ def handover_to_photolab(raw_paths):
                 for f, v in (("crop", crop), ("exposure", exposure)):
                     if v is not None:
                         given(raw, f)
+                        in_dop(raw, f, v)
                 done.append((raw, [f for f, v in (("crop", crop), ("exposure", exposure))
                                    if v is not None]))
         except Exception as e:
@@ -959,6 +962,9 @@ def suggest_crop(raw_path, crop):
                 res["dop"] = write_dop_edits(
                     dop_path, crop=crop,
                     denoise=denoise_override_for_crop())
+                if res["dop"]:
+                    from engine.held_edits import in_dop
+                    in_dop(raw_path, "crop", crop)
             except Exception as e:
                 logger.warning(f"suggest_crop: DOP write failed for {dop_path}: {e}")
 
@@ -1001,6 +1007,9 @@ def suggest_exposure(raw_path, exposure):
     if dop_path:
         try:
             res["dop"] = write_dop_edits(dop_path, exposure=exposure)
+            if res["dop"]:
+                from engine.held_edits import in_dop
+                in_dop(raw_path, "exposure", exposure or None)
         except Exception as e:
             logger.warning(f"suggest_exposure: DOP write failed for {dop_path}: {e}")
 
@@ -1036,7 +1045,8 @@ def sync_sidecars(raw_path):
     """Sync crop/exposure between DOP and XMP sidecars.
 
     Logic (crop and exposure only — keywords/GPS are handled by DxO):
-      - Only one has it     -> copied to the other
+      - Only one has it     -> copied to the other, except a crop / exposure of
+                               ours taken out of the .dop in PhotoLab (_xmp_counts)
       - Both, and different -> the one that counts (_xmp_counts) to the other
       - The same, or none   -> nothing to do
 
@@ -1079,9 +1089,10 @@ def sync_sidecars(raw_path):
         if not edits or not write(path, **edits):
             continue
         if write is write_dop_edits:
-            from engine.held_edits import given
+            from engine.held_edits import given, in_dop
             for f in edits:
                 given(raw_path, f)
+                in_dop(raw_path, f, edits[f])
         parts = [f"exposure={edits['exposure']}"] if "exposure" in edits else []
         if "crop" in edits:
             parts.append("crop")

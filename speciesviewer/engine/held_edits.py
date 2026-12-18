@@ -6,12 +6,18 @@ files disagree, exactly as they do after a re-crop in PhotoLab. Nothing in the f
 tells which of the two it is, and their times do not either: PhotoLab rewrites .dop
 files by itself, and every star or colour renews the .xmp.
 
-ONE JOB: remember what was held back — our value, and the .dop's at that moment.
+ONE JOB: remember what we gave PhotoLab — what was held back (our value, and the
+.dop's at that moment), and what reached the .dop.
 
-INVARIANT: an entry counts only while BOTH values still stand in the files. Once
+INVARIANT: a held entry counts only while BOTH values still stand in the files. Once
 PhotoLab changes the crop, its own counts. Entries go by file name, not folder, so
 they also hold for a copy of the picture in the master. Losing this file is harmless:
 our crop is then not handed over by itself, but it stays in the .xmp.
+
+What reached the .dop answers the one question the files cannot: a .dop without a
+crop next to an .xmp with ours — did PhotoLab never know it, or was it taken out
+there? If ours was in that very .dop, it was taken out (in_dop / taken_out). Losing
+this record brings back the old answer: our crop shows again.
 """
 
 import json
@@ -101,3 +107,39 @@ def given(raw_path, field: str) -> None:
         if e is not None and _folder(raw_path) not in e["given"]:
             e["given"].append(_folder(raw_path))
             _save()
+
+
+def _dop_key(raw_path, field: str) -> str:
+    return _key(raw_path, field) + "|in_dop"
+
+
+def in_dop(raw_path, field: str, value) -> None:
+    """We wrote `value` into this RAW's .dop (a crop or an exposure)."""
+    with _lock:
+        entries = _load()
+        k, folder = _dop_key(raw_path, field), _folder(raw_path)
+        e = entries.get(k)
+        if value is None:
+            if e is not None:
+                del entries[k]
+                _save()
+            return
+        if e is not None and equal(e["value"], value):
+            if folder in e["folders"]:
+                return
+            e["folders"].append(folder)
+        else:
+            entries.pop(k, None)
+            entries[k] = {"value": value, "folders": [folder]}
+        _save()
+
+
+def taken_out(raw_path, field: str, xmp_value) -> bool:
+    """The .dop has no `field` now, and `xmp_value` was in that same .dop: it was
+    taken out in PhotoLab, not unknown to it."""
+    if xmp_value is None:
+        return False
+    with _lock:
+        e = _load().get(_dop_key(raw_path, field))
+        return (e is not None and equal(e["value"], xmp_value)
+                and _folder(raw_path) in e["folders"])

@@ -149,3 +149,48 @@ def test_a_thumbnail_on_disk_belongs_to_one_crop(tmp_path):
         disk_thumb_path(tmp_path, n, 400).write_bytes(b"x")
     drop_disk_thumbs(tmp_path, "a")
     assert not list(tmp_path.iterdir())
+
+
+def _crop_removed_in_photolab(raw):
+    dop = str(raw) + ".dop"
+    with open(dop, encoding="utf-8", newline="") as f:
+        text = f.read()
+    with open(dop, "w", encoding="utf-8", newline="") as f:
+        f.write(text.replace("CropActive = true", "CropActive = false"))
+
+
+def test_a_crop_removed_in_photolab_stays_removed(raw, photolab):
+    s.suggest_crop(str(raw), A)                # .dop and .xmp both get ours
+    _crop_removed_in_photolab(raw)
+    assert _dop(raw)["crop"] is None and same(_xmp(raw)["crop"], A)
+    assert crop_for(raw) is None
+    held_edits._entries = None                 # also after a restart
+    assert crop_for(raw) is None
+    assert s.handover_to_photolab([raw])["done"] == []   # not put back
+    s.sync_sidecars(str(raw))
+    assert _dop(raw)["crop"] is None
+
+
+def test_a_handed_over_crop_removed_in_photolab_stays_removed(raw, photolab):
+    photolab["on"] = True
+    s.suggest_crop(str(raw), B)                # held: .xmp only
+    assert s.handover_to_photolab([raw])["done"] == [(str(raw), ["crop"])]
+    _crop_removed_in_photolab(raw)
+    assert crop_for(raw) is None
+    assert s.handover_to_photolab([raw])["done"] == []
+
+
+def test_a_crop_the_dop_never_had_still_counts(raw, photolab):
+    s.write_xmp_edits(str(raw.with_suffix(".xmp")), crop=C)   # e.g. Lightroom / camera
+    assert _dop(raw)["crop"] is None
+    assert same(crop_for(raw), C)
+    assert s.handover_to_photolab([raw])["done"] == [(str(raw), ["crop"])]
+
+
+def test_a_new_crop_after_a_removal_counts_again(raw, photolab):
+    s.suggest_crop(str(raw), A)
+    _crop_removed_in_photolab(raw)
+    photolab["on"] = True
+    s.suggest_crop(str(raw), C)                # held: a new crop of ours
+    assert same(crop_for(raw), C)
+    assert s.handover_to_photolab([raw])["done"] == [(str(raw), ["crop"])]
