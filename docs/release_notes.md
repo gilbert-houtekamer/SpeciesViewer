@@ -85,6 +85,21 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
   pictures already on your website change when they are made again.
 - The size shown for the crop of a vertical picture was wrong, and so was the
   snap to 100 %. Both count the upright picture now.
+- **Read & Summarize and the culling viewer are much faster.** Reading a day
+  again took about 8 seconds even when little had changed; the reading part now
+  takes a fraction of a second. Reopening a day in the culling viewer took 3½ to
+  5½ seconds and now takes ½ to 1 second. The first time a day is opened it still
+  takes as long as before.
+- **A crop you remove in PhotoLab stays removed.** SpeciesViewer kept showing its
+  own crop after you took the crop away in PhotoLab.
+- **Name a species' pictures in one step.** In the **AI…** window, **Name** on a
+  species row (or **N** for the selected row) gives all its pictures the AI's
+  name at once. It never replaces a species you set yourself, and **Undo the last
+  accept** puts it back.
+- **F1 in every window.** Press F1 in a dialog, a viewer or a Settings tab, and the
+  manual opens at the part about that window. On a Mac the manual tab already open
+  in Safari or Chrome is used again and comes to the front; the first time, macOS
+  asks whether SpeciesViewer may control the browser.
 
 ## 0.6.4 — test version, beta 2 (December 2026)
 
