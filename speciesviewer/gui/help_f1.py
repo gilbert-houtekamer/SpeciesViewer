@@ -254,29 +254,31 @@ def open_help_for(widget: QWidget) -> None:
     logger.info(f"F1 help: {type(widget.window()).__name__} "
                 f"'{widget.window().windowTitle()}' → {anchor or 'manual top'}")
     url = page.as_uri() + (f"#{anchor}" if anchor else "")
-    open_in_browser(_jump_page(url) if anchor and sys.platform != "win32" else url)
+    open_in_browser(_page_at(page, anchor) if anchor and sys.platform != "win32" else url)
 
 
-def _jump_page(url: str):
-    """A one-line page that forwards to `url`. macOS `open` (and xdg-open) drop
-    the '#section' of a file address, so the manual opened at its top; a page
-    without a '#' arrives whole, and its script then goes to the section.
-    Written to app-data (a cache file, rewritten each time), never next to the
-    manual. Any failure → the plain address: the manual's top is better than none."""
+def _page_at(page, anchor: str):
+    """The manual, as a copy that goes to `anchor` by itself. macOS `open` (and
+    xdg-open) drop the '#section' of a file address, and Safari will not follow
+    a page in one folder to a file in another ("outside the sandbox"), so a
+    forwarding page does not work either. The manual is one self-contained
+    page: a copy in app-data with the section written in needs no second file.
+    Rewritten on each F1 (a few MB); a cache file, never next to the manual.
+    Any failure → the manual itself: its top is better than nothing."""
     try:
         from utils.cache_paths import app_data_dir
-        jump = app_data_dir() / "manual_jump.html"
-        jump.parent.mkdir(parents=True, exist_ok=True)
-        target = json.dumps(url)
-        jump.write_text(
-            "<!DOCTYPE html><meta charset=\"utf-8\"><title>Reference Manual</title>"
-            f"<script>location.replace({target});</script>"
-            f'<a href="{html.escape(url)}">Reference Manual</a>\n',
-            encoding="utf-8")
-        return jump
+        text = page.read_text(encoding="utf-8")
+        go = (f"<script>if(!location.hash)location.replace("
+              f"{json.dumps('#' + anchor)});</script>")
+        i = text.rfind("</body>")
+        text = text[:i] + go + text[i:] if i >= 0 else text + go
+        copy = app_data_dir() / "manual_help.html"
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        copy.write_text(text, encoding="utf-8")
+        return copy
     except OSError as e:
-        logger.warning(f"F1 help: could not write the jump page: {e}")
-        return url
+        logger.warning(f"F1 help: could not write the manual copy: {e}")
+        return page
 
 
 def open_help_here(fallback: QWidget | None = None) -> None:

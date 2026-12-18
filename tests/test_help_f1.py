@@ -136,15 +136,20 @@ def test_f1_key_opens_the_section(app, monkeypatch):
     assert edit.text() == "a"
 
 
-def test_jump_page_forwards_to_the_section(monkeypatch, tmp_path):
-    """macOS `open` drops '#section' from a file address: a jump page carries it."""
+def test_mac_copy_goes_to_the_section_itself(monkeypatch, tmp_path):
+    """macOS drops '#section' from a file address and Safari will not follow a
+    page to a file in another folder: the copy carries the section inside."""
     from gui import help_f1
     import utils.cache_paths as cp
-    monkeypatch.setattr(cp, "app_data_dir", lambda: tmp_path)
-    url = "file:///Users/x/manual.html#01-file--cards"
-    jump = help_f1._jump_page(url)
-    assert "#" not in str(jump)
-    assert f'location.replace("{url}")' in jump.read_text(encoding="utf-8")
+    monkeypatch.setattr(cp, "app_data_dir", lambda: tmp_path / "appdata")
+    page = tmp_path / "manual.html"
+    page.write_text("<html><body><h2 id='x'>X</h2></body></html>", encoding="utf-8")
+    copy = help_f1._page_at(page, "01-file--cards")
+    text = copy.read_text(encoding="utf-8")
+    assert copy.parent == tmp_path / "appdata"
+    assert 'location.replace("#01-file--cards")' in text
+    assert text.index("location.replace") < text.index("</body>")
+    assert "file:" not in text                  # no second file to go to
 
 
 def test_menu_f1_uses_the_window_you_are_in(app, monkeypatch):
