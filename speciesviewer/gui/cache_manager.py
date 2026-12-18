@@ -541,16 +541,22 @@ class ManageCachesDialog(QDialog):
         return len(rep["files"]), rep["bytes"]
 
     def _exif_file(self) -> str:
-        """Live path to exif_cache.json (recomputed so it tracks relocations)."""
+        """Live path to the EXIF cache file (recomputed so it tracks relocations)."""
         from engine import exifcache
         return str(exifcache.exif_cache_path(None))
 
     def _exif_files_for(self, base: str) -> list[str]:
-        """A cache file plus its whole .bak ring. Clearing must take all of them
-        or load_cache just recovers from a backup (the .bak fall-through)."""
+        """A cache file with its SQLite companions (-wal, -shm), and for the
+        day/trip cache also the JSON file it was kept in before 2026-12 with
+        that file's .bak ring, so Clear takes whatever is still on disk."""
         from engine import exifcache
-        return [base] + [f"{base}.bak{i}"
-                         for i in range(1, exifcache.CACHE_BACKUPS + 1)]
+        files = [base]
+        if base.endswith(".sqlite"):
+            files += [base + "-wal", base + "-shm"]
+            base = exifcache.legacy_json_path(base)
+            files.append(base)
+        return files + [f"{base}.bak{i}"
+                        for i in range(1, exifcache.CACHE_BACKUPS + 1)]
 
     def _exif_daytrip_files(self) -> list[str]:
         from engine import exifcache

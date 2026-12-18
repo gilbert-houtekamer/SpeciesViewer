@@ -148,7 +148,8 @@ def _gps_from_row(row) -> tuple | None:
     return (lat, lon) if (lat is not None and lon is not None) else None
 
 
-def _read_sidecar_rows(xmp_paths: list, *, quiet_stats: dict | None = None) -> tuple[dict, dict]:
+def _read_sidecar_rows(xmp_paths: list, *, quiet_stats: dict | None = None,
+                       caches: dict | None = None) -> tuple[dict, dict]:
     """Cache-first metadata load.
 
     Returns (rows, caches):
@@ -164,6 +165,10 @@ def _read_sidecar_rows(xmp_paths: list, *, quiet_stats: dict | None = None) -> t
     logging this call on its own — for a caller looping over many folders
     (e.g. one call per trip day) that wants a single combined summary rather
     than one "Sidecar cache: ..." line per folder.
+
+    caches: a collection's own {folder: SidecarCache}, to read through and add
+    to. Two SidecarCache objects for one folder would each save their own copy,
+    and the later save would drop what the other one added.
     """
     from engine.sidecar_cache import SidecarCache, read_xmp_rows
 
@@ -172,7 +177,8 @@ def _read_sidecar_rows(xmp_paths: list, *, quiet_stats: dict | None = None) -> t
 
     paths = [Path(p) for p in xmp_paths]
     rows: dict[str, dict] = {}
-    caches: dict[Path, SidecarCache] = {}
+    if caches is None:
+        caches = {}
     stale_by_folder: dict[Path, list[Path]] = {}
 
     for p in paths:
@@ -233,17 +239,6 @@ class SidecarItem(PictureItem):
     def __init__(self, collection: "SidecarCollection", stem: str):
         self._c = collection
         self._stem = stem
-        # Crop suggestion applies to RAW pictures only (a JPG-only group has no
-        # RAW to re-develop, and its preview is already the crop). Allowed on an
-        # otherwise read-only viewer when allow_crop is set — the same carve-out as
-        # geotag: a suggested crop is written to the master RAW's .dop/.xmp, which
-        # PhotoLab reads on its next open, so it is a real, useful write even though
-        # the viewer changes nothing itself (the virtual-trip case).
-        self.can_set_crop = ((not collection.readonly or collection.allow_crop)
-                             and bool(collection.raw_path(stem)))
-        # Same carve-out as crop — a suggestion written to the RAW's sidecars,
-        # not a pixel edit this app develops itself.
-        self.can_set_exposure = self.can_set_crop
         if collection.readonly:
             # allow_edit is the rating/colour/description carve-out (see collection):
             # these write to the master's sidecars, which is exactly what an album
@@ -256,6 +251,26 @@ class SidecarItem(PictureItem):
             self.can_edit_description = edit
             self.can_edit_headline = edit
             self.can_edit_species = False
+
+    # Asked only by the crop / exposure tools, so worked out when asked: every
+    # SidecarItem is a throw-away view (a colour count makes one per picture per
+    # colour), and doing it here cost a disk check each time.
+    @property
+    def can_set_crop(self) -> bool:
+        """Crop suggestion applies to RAW pictures only (a JPG-only group has no
+        RAW to re-develop, and its preview is already the crop). Allowed on an
+        otherwise read-only viewer when allow_crop is set — the same carve-out as
+        geotag: a suggested crop is written to the master RAW's .dop/.xmp, which
+        PhotoLab reads on its next open, so it is a real, useful write even though
+        the viewer changes nothing itself (the virtual-trip case)."""
+        c = self._c
+        return bool((not c.readonly or c.allow_crop) and c.raw_path(self._stem))
+
+    @property
+    def can_set_exposure(self) -> bool:
+        """Same carve-out as crop — a suggestion written to the RAW's sidecars,
+        not a pixel edit this app develops itself."""
+        return self.can_set_crop
 
     @property
     def _grp(self) -> dict:
@@ -814,6 +829,7 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         """
         out: dict[str, tuple] = {}
         need_read: dict[str, Path] = {}
+        jpg_only: dict[str, Path] = {}
         for s, g in self._groups.items():
             xmp = g.get("meta")
             if xmp:
@@ -822,10 +838,19 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
                     out[s] = ll
                 # xmp present, no GPS in it → "no GPS" at the culling stage,
                 # exactly what the old exiftool read of that same .xmp returned.
-            else:
-                src = g.get("jpg") or g.get("raw")
-                if src:
-                    need_read[s] = Path(src)
+            elif g.get("jpg"):
+                jpg_only[s] = Path(g["jpg"])
+            elif g.get("raw"):
+                need_read[s] = Path(g["raw"])
+        # A JPG without a sidecar is read through the folder's sidecar cache, the
+        # same tags as an .xmp: a re-open costs a stat instead of an exiftool start
+        # (0.5 s on a day with 31 such JPGs, every time the window opened).
+        if jpg_only:
+            rows = self._source_rows(jpg_only.values())
+            for s, p in jpg_only.items():
+                ll = _gps_from_row(rows.get(_norm(p)))
+                if ll:
+                    out[s] = ll
         if need_read:
             from gui.geolocate import batch_gps
             res = batch_gps([str(p) for p in need_read.values()])
@@ -846,28 +871,38 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
 
         Skips stems with no coordinate: the location line pairs a place name WITH
         the coords, so a name on a GPS-less picture never shows anyway — and a
-        fresh un-geocoded day is otherwise ~1800 fruitless RAW reads."""
-        from gui.geolocate import read_location_fields_batch
+        fresh un-geocoded day is otherwise ~1800 fruitless RAW reads.
+
+        Only a JPG is asked, through the folder's sidecar cache (a re-open costs a
+        stat). Never the RAW: a camera writes no place name, and nothing here
+        writes into a RAW — 82 RAW reads on a 2016 day found nothing, every open.
+        Nor the .xmp again: its row is the one just found without a name."""
         need = {}
         for s, g in self._groups.items():
-            if s not in self._gps_by_stem:
+            if s not in self._gps_by_stem or not g.get("jpg"):
                 continue
             xmp = g.get("meta")
             row = self._rows.get(_norm(xmp), {}) if xmp else {}
             if not any(str(row.get(k, "") or "").strip() for k in self._PLACE_FALLBACK_KEYS):
-                src = g.get("jpg") or g.get("raw") or xmp
-                if src:
-                    need[s] = src
+                need[s] = Path(g["jpg"])
         if not need:
             return {}
-        read = read_location_fields_batch([str(p) for p in need.values()])
+        rows = self._source_rows(need.values())
         out = {}
         for s, p in need.items():
-            d = read.get(os.path.normcase(os.path.normpath(str(p))), {})
-            loc = {k: (d.get(k, "") or "") for k in self._PLACE_FALLBACK_KEYS}
+            d = rows.get(_norm(p), {})
+            loc = {k: str(d.get(k, "") or "") for k in self._PLACE_FALLBACK_KEYS}
             if any(loc.values()):
                 out[s] = loc
         return out
+
+    def _source_rows(self, paths) -> dict:
+        """{normalised path: row} for picture files read like sidecars — through,
+        and into, this collection's own folder caches."""
+        if not hasattr(self, "_caches"):
+            self._caches = {}
+        rows, _ = _read_sidecar_rows(list(paths), quiet_stats={}, caches=self._caches)
+        return rows
 
     # ── ordering ──────────────────────────────────────────────────────────
     def rebuild(self, keys: list[str] | None = None) -> None:

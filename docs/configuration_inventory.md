@@ -163,7 +163,7 @@ there once, renaming the old copy `<name>.moved-to-appdata`.
 | `metadata/active/speciescollection.csv` | csv | Taxonomy with parent/child links and vernacular names. | 🔴 canonical |
 | `metadata/active/backup/<date>/*.csv.gz` | csv.gz | Daily snapshot of the three master CSVs (154 MB raw → ~7.3 MB, ~1 s), taken silently at startup and pruned to the newest 14; `manifest.json` records the row counts and the consistency verdict at the time. **A backup is REFUSED when the master fails its check** — a snapshot of a broken master would eventually push the last good one out of the rotation. | 🔴 never by hand — it prunes itself; Database Settings ▸ Restore… puts one back |
 | `metadata/active/backup/pre-restore-*/` | csv.gz | The CSVs a Restore replaced, so a restore is itself reversible. | 🟡 only once you are certain the restore was right |
-| `metadata/cache/exif_cache.json` (an old `exif_cache_master.json` is unused; clear it in Manage Caches) | json | EXIF cache, immutable (RAW by name+size) and mutable (XMP/JPG by path+mtime) buckets, three rotating `.bak`s. | 🟡 full re-scan |
+| `exif_cache/exif_cache.sqlite` (+ `-wal`, `-shm`; before 2026-12 `exif_cache.json` with three `.bak`s, moved in and removed on first use; an old `exif_cache_master.json` is unused, clear it in Manage Caches) | sqlite | EXIF cache, immutable (RAW by name+size) and mutable (XMP/JPG by path+mtime) tables; entries unused for 90 days are dropped. | 🟡 full re-scan |
 | `admin/trip_admin.csv` | csv | Every trip **and** album listed on the public Trips page. **A mirror** — the live copy on the website is authoritative. See [manual/howto_trip_index_publication.md](manual/howto_trip_index_publication.md). | 🟡 restored from the live site |
 | `admin/blog_admin.csv` | csv | Merged blog metadata across trips. | 🔴 |
 | `admin/TransCache.csv` | csv | Translation cache (NL↔EN), master-wide. A trip carries its own; they are never merged across repositories. | 🟢 re-translated |
@@ -262,8 +262,8 @@ source, not a suspicion.
 
 ## Deletion cheat sheet
 
-| 🟢 Safe to delete | `speciesviewer.log`, `sv_gui_cache.json`, `svconfig.ini`, `fullres_cache/`, `preview_cache/`, `runtime/*.txt`, `FTPcache.json`, `speclist.*`, `TransCache.csv`, `display_status.csv`, `.sv_sidecar_cache.json`, `.sv_ingest_cache.json`, `exif_cache*.bak*`, `master.db-wal`, `master.db-shm`, `metadata/reports/*` |
-| 🟡 Caution | `sv_config_<host>.ini` (paths + password), `days_<host>.json`, `master.db` (slow rebuild), `exif_cache*.json` (slow re-scan), `statemachine.ini` (re-runs every step), `metadata/frozen/`, `metadata/backup/`, `admin/trip_admin.csv`, `admin/survivors.json`, `master_species_baseline.csv` |
+| 🟢 Safe to delete | `speciesviewer.log`, `sv_gui_cache.json`, `svconfig.ini`, `fullres_cache/`, `preview_cache/`, `runtime/*.txt`, `FTPcache.json`, `speclist.*`, `TransCache.csv`, `display_status.csv`, `.sv_sidecar_cache.json`, `.sv_ingest_cache.json`, `exif_cache*.bak*`, `exif_cache.sqlite-wal`, `exif_cache.sqlite-shm`, `master.db-wal`, `master.db-shm`, `metadata/reports/*` |
+| 🟡 Caution | `sv_config_<host>.ini` (paths + password), `days_<host>.json`, `master.db` (slow rebuild), `exif_cache.sqlite` (slow re-scan), `statemachine.ini` (re-runs every step), `metadata/frozen/`, `metadata/backup/`, `admin/trip_admin.csv`, `admin/survivors.json`, `master_species_baseline.csv` |
 | 🔴 Never delete | `data_pictures.csv`, `data_files.csv`, `species.csv`, `speciescollection.csv`, `trip.ini`, `virttrip.ini`, `blog.ini`, `blog_admin.csv`, `master.wal.jsonl`, `.trash/**`, `admin/trip_species_summary.csv`, `admin/trip_reports/**`, `*.xmp`, `*.dop` |
 
 ## Rules for adding one

@@ -196,7 +196,8 @@ def main(args, config):
             cache, persist = exifcache.new_cache(), False
         elif getattr(args, "rebuild_cache", False):
             logger.info("EXIF cache: --rebuild-cache, re-reading all files.")
-            cache, persist = exifcache.new_cache(), True
+            cache, persist = exifcache.load_cache(cache_path), True
+            cache.clear()
         else:
             cache, persist = exifcache.load_cache(cache_path), True
 
@@ -236,9 +237,10 @@ def main(args, config):
             # Log and continue; the next scan re-reads the un-cached files.
             try:
                 exifcache.save_cache(cache_path, cache)
-            except OSError as e:
+            except (OSError, exifcache.sqlite3.Error) as e:
                 logger.warning(f"EXIF cache not saved ({e}); the next scan will "
                                f"re-read those files. Read continues.")
+        cache.close()
 
         datafilelocation = MyProject.getMetaDirReview()
         os.makedirs(datafilelocation, exist_ok=True)

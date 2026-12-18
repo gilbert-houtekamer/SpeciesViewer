@@ -1303,6 +1303,11 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         Also settles the first-open case where the viewport wasn't final yet."""
         if not self._order:
             return
+        # The timer also fires for the window's first show, when the grid was just
+        # laid out for this very size: nothing to do then.
+        if getattr(self, "_laid_out_for", None) == (
+                self._grid_card_width(), self.scroll_area.viewport().size()):
+            return
         self._card_h = 0          # width changed → card height may have too
         self._first_row = -1      # force a full re-bind
         self._rebuild_pool_if_needed()
@@ -1576,6 +1581,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                 c.set_card_width(cw)
             self._pool_w = cw
             self._card_h = 0
+            force = True          # every card moves: same first row is no reason to stop
         if self._card_h == 0 and self._pool:
             self._card_h = self._pool[0].height_at(cw)
         ch = self._card_h or 300
@@ -1613,6 +1619,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             card.show()
             new_bound[key] = card
         self._bound = new_bound
+        self._laid_out_for = (cw, self.scroll_area.viewport().size())
         self._request_visible_thumbs()
 
     def _request_visible_thumbs(self):
@@ -1713,7 +1720,10 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         self._relayout(force=True)
         sb = self.scroll_area.verticalScrollBar()
         sb.setValue(min(keep, sb.maximum()))
-        self._relayout(force=True)
+        # Again only if restoring the scroll position moved the first row (or the
+        # card width changed, which _relayout treats as a reason of its own). On a
+        # fresh open nothing moved, and a forced pass re-bound every card for nothing.
+        self._relayout()
         self._update_selection_display()
         if not self._order:
             # Once per REBUILD, not once per layout pass — see _relayout. The

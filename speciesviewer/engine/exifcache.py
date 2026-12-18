@@ -18,18 +18,16 @@
 # single source of truth and runs fresh every time. On a hit the current file's
 # path keys are injected before processing.
 #
-# NOTE: stored as one JSON file under the master repo. If the global cache ever
-# grows large enough that the per-run load/save dominates a small day scan,
-# migrate the storage backend (load_cache/save_cache + the two dict lookups) to
-# sqlite — the partition/update API here is written to make that swap local.
+# Stored in SQLite under the per-machine cache dir (see "storage" below): a
+# day's read costs its own files, never the size of everything read before.
 
 import configparser
 import hashlib
 import json
 import os
-import shutil
-import tempfile
+import sqlite3
 import time
+import zlib
 import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from utils.exiftool_path import exe as exiftool_exe
@@ -37,7 +35,7 @@ from utils.exiftool_path import exe as exiftool_exe
 logger = logging.getLogger("speciesviewer")
 
 CACHE_VERSION = 1
-CACHE_BACKUPS = 3
+CACHE_BACKUPS = 3     # only to find and remove the old JSON cache's .bak ring
 
 # LRU retention for the day/trip cache: an entry not seen (hit OR re-written)
 # within this many days is evicted on the next scan. Because the mutable bucket
@@ -117,14 +115,19 @@ def field_fingerprint(selected_fields):
 
 
 def exif_cache_path(config):
-    """exif_cache.json in the local EXIF cache dir (per-machine SSD by default;
-    relocatable via Manage Caches). Used by day/trip Read Directory; stays small.
+    """exif_cache.sqlite in the local EXIF cache dir (per-machine SSD by default;
+    relocatable via Manage Caches). Used by day/trip Read Directory.
 
     Historically lived under <master>/metadata/cache (Dropbox, shared across
     machines); it is now per-machine so master scans no longer churn Dropbox.
     `config` is kept in the signature for callers but no longer used here."""
     from utils.cache_paths import cache_root
-    return str(cache_root("exif") / "exif_cache.json")
+    return str(cache_root("exif") / "exif_cache.sqlite")
+
+
+def legacy_json_path(path):
+    """The JSON file the cache was kept in until 2026-12, next to `path`."""
+    return os.path.join(os.path.dirname(path), "exif_cache.json")
 
 
 def master_cache_path(config):
@@ -135,62 +138,227 @@ def master_cache_path(config):
     return str(cache_root("exif") / "exif_cache_master.json")
 
 
+# ── storage ──────────────────────────────────────────────────────────────────
+#
+# One SQLite file, one row per cached file. Until 2026-12 the cache was ONE JSON
+# file loaded and rewritten whole on every Read Directory: at 232 MB (195k
+# files, every trip read in the last 90 days) that was ~5 s of a 7-file day's
+# 8 s. Here a day costs what its own files cost — a lookup per file and a write
+# per changed file (measured 0.13 s for 900 files) — however big the history.
+#
+# The exif dict is stored as zlib-compressed JSON: 141 MB instead of 726 MB as
+# plain text for the same 195k entries, and a few µs per row to unpack.
+#
+# Changes are held in one transaction until save_cache() commits it. A run that
+# fails, or a --no-cache run (persist=False, never saved), therefore leaves the
+# file exactly as it was.
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS immutable (
+    k TEXT PRIMARY KEY, fp TEXT, seen INTEGER, exif BLOB);
+CREATE TABLE IF NOT EXISTS mutable (
+    k TEXT PRIMARY KEY, fp TEXT, size INTEGER, mtime INTEGER, seen INTEGER,
+    exif BLOB);
+CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+"""
+
+
+def _pack(exif):
+    return zlib.compress(
+        json.dumps(exif, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 1)
+
+
+def _unpack(blob):
+    return json.loads(zlib.decompress(blob).decode("utf-8"))
+
+
+class ExifCache:
+    """The cache behind partition()/update()/prune_expired()/save_cache().
+    Open with load_cache(path) (the file) or new_cache() (in memory, nothing
+    kept). One thread: the batch step that opened it."""
+
+    def __init__(self, path=":memory:"):
+        self.path = path
+        if path != ":memory:":
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+        self.dirty = False
+        self.db = sqlite3.connect(path, timeout=30)
+        try:
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.db.execute("PRAGMA synchronous=NORMAL")
+            self.db.executescript(_SCHEMA)
+            self.db.commit()
+        except sqlite3.Error:
+            self.db.close()          # let go of the file, so it can be set aside
+            raise
+
+    # -- lookups / writes (inside the open transaction) --
+    def get_immutable(self, key):
+        r = self.db.execute(
+            "SELECT fp, seen, exif FROM immutable WHERE k=?", (key,)).fetchone()
+        return None if r is None else {"fp": r[0], "seen": r[1], "exif": r[2]}
+
+    def get_mutable(self, key):
+        r = self.db.execute(
+            "SELECT fp, size, mtime, seen, exif FROM mutable WHERE k=?",
+            (key,)).fetchone()
+        return None if r is None else {"fp": r[0], "size": r[1], "mtime": r[2],
+                                       "seen": r[3], "exif": r[4]}
+
+    def touch(self, bucket, key, day):
+        self.db.execute(f"UPDATE {bucket} SET seen=? WHERE k=?", (day, key))
+        self.dirty = True
+
+    def put_immutable(self, key, fp, exif, day):
+        self.db.execute("INSERT OR REPLACE INTO immutable VALUES (?,?,?,?)",
+                        (key, fp, day, _pack(exif)))
+        self.dirty = True
+
+    def put_mutable(self, key, fp, size, mtime, exif, day):
+        self.db.execute("INSERT OR REPLACE INTO mutable VALUES (?,?,?,?,?,?)",
+                        (key, fp, size, mtime, day, _pack(exif)))
+        self.dirty = True
+
+    def delete_older_than(self, cutoff):
+        """At most once a day: the sweep reads the whole table, and a day's
+        repeated re-reads would each pay for it."""
+        today = str(_epoch_day())
+        r = self.db.execute("SELECT v FROM meta WHERE k='pruned'").fetchone()
+        if r and r[0] == today:
+            return 0
+        self.db.execute("INSERT OR REPLACE INTO meta VALUES ('pruned', ?)", (today,))
+        self.dirty = True
+        n = 0
+        for bucket in ("immutable", "mutable"):
+            n += self.db.execute(
+                f"DELETE FROM {bucket} WHERE seen < ?", (cutoff,)).rowcount
+        return n
+
+    def clear(self):
+        self.db.execute("DELETE FROM immutable")
+        self.db.execute("DELETE FROM mutable")
+        self.dirty = True
+
+    def count(self):
+        return sum(self.db.execute(f"SELECT COUNT(*) FROM {b}").fetchone()[0]
+                   for b in ("immutable", "mutable"))
+
+    # -- end of the run --
+    def commit(self):
+        if self.dirty:
+            self.db.execute("INSERT OR REPLACE INTO meta VALUES ('updated', ?)",
+                            (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),))
+            self.db.commit()
+        was = self.dirty
+        self.dirty = False
+        return was
+
+    def close(self):
+        try:
+            self.db.rollback()          # anything not saved is not kept
+            self.db.close()
+        except sqlite3.Error:
+            pass
+
+    def __del__(self):
+        self.close()
+
+
 def new_cache():
-    return {"cache_version": CACHE_VERSION, "immutable": {}, "mutable": {}}
+    """An empty cache that lives in memory only: --no-cache reads through it
+    and nothing is kept."""
+    return ExifCache(":memory:")
 
 
 def load_cache(path):
-    """Return the cache, falling back through .bak1..N on corruption."""
-    candidates = [path] + [f"{path}.bak{i}" for i in range(1, CACHE_BACKUPS + 1)]
-    for p in candidates:
-        if not os.path.exists(p):
-            continue
+    """Open the cache file. The first time, the JSON cache of before 2026-12 is
+    moved in (once, ~10 s for a large one) and then removed, with its old .bak
+    ring and any temp files an interrupted save left. A file that cannot be
+    opened is set aside and started empty: the cache is rebuildable, a lost one
+    costs one re-read of the files it held."""
+    fresh = not os.path.exists(path)
+    try:
+        cache = ExifCache(path)
+    except sqlite3.DatabaseError as e:
+        logger.warning(f"EXIF cache: {path} unreadable ({e}); starting empty.")
+        for suffix in ("", "-wal", "-shm"):
+            try:
+                os.replace(path + suffix, path + suffix + ".broken")
+            except OSError:
+                pass
+        cache, fresh = ExifCache(path), True
+    if fresh:
+        _import_legacy_json(cache, legacy_json_path(path))
+    return cache
+
+
+def _import_legacy_json(cache, json_path):
+    if not os.path.exists(json_path):
+        return
+    logger.info("Moving the EXIF cache to a faster format (once, a few seconds)…")
+    t0 = time.time()
+    try:
+        with open(json_path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (json.JSONDecodeError, OSError) as e:
+        logger.warning(f"EXIF cache: old cache {json_path} unreadable ({e}); "
+                       f"starting empty.")
+        data = {}
+    today = _epoch_day()
+    if data.get("cache_version") == 1:
+        cache.db.executemany(
+            "INSERT OR REPLACE INTO immutable VALUES (?,?,?,?)",
+            ((k, e.get("fp"), e.get("seen", today), _pack(e.get("exif", {})))
+             for k, e in data.get("immutable", {}).items()))
+        cache.db.executemany(
+            "INSERT OR REPLACE INTO mutable VALUES (?,?,?,?,?,?)",
+            ((k, e.get("fp"), e.get("size"), e.get("mtime"), e.get("seen", today),
+              _pack(e.get("exif", {})))
+             for k, e in data.get("mutable", {}).items()))
+        cache.dirty = True
+        cache.commit()
+    n = cache.count()
+    del data
+    _remove_legacy_files(json_path)
+    logger.info(f"EXIF cache moved: {n:,} files in {time.time() - t0:.0f} s; "
+                f"the old cache file was removed.")
+
+
+def _remove_legacy_files(json_path):
+    """The old JSON cache, its .bak ring (3 full copies, rewritten on every
+    save) and temp files an interrupted save left behind. Temp files only when
+    older than an hour, so a save running in parallel is never hit."""
+    for p in [json_path] + [f"{json_path}.bak{i}" for i in range(1, CACHE_BACKUPS + 1)]:
         try:
-            with open(p, encoding="utf-8") as f:
-                data = json.load(f)
-            if data.get("cache_version") == CACHE_VERSION:
-                data.setdefault("immutable", {})
-                data.setdefault("mutable", {})
-                if p != path:
-                    logger.warning(f"EXIF cache: recovered from backup {p}")
-                return data
-        except (json.JSONDecodeError, OSError) as e:
-            logger.warning(f"EXIF cache: {p} unreadable ({e}); trying backup")
-    return new_cache()
+            os.remove(p)
+        except OSError:
+            pass
+    folder = os.path.dirname(json_path)
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return
+    cutoff = time.time() - 3600
+    for name in names:
+        if name.startswith("tmp") and name.endswith(".tmp"):
+            p = os.path.join(folder, name)
+            try:
+                if os.path.getmtime(p) < cutoff:
+                    os.remove(p)
+            except OSError:
+                pass
 
 
-# The cache lives under the master repo (Dropbox) — see utils/atomic_replace.
-from utils.atomic_replace import replace_with_retry as _replace_with_retry  # noqa: E402
+# Shared with db.master_db, which imports it from here.
+from utils.atomic_replace import replace_with_retry as _replace_with_retry  # noqa: E402,F401
 
 
 def save_cache(path, cache):
-    """Atomic write (temp + fsync + os.replace) and rotate .bak1..N so a crash
-    never loses the prior good copy. Backups share the cache's volume, so the
-    replace stays atomic. os.replace is retried because a Dropbox/AV lock on the
-    destination is transient (see _replace_with_retry); backup rotation is
-    best-effort — a locked .bak must not cost us the save of fresh data."""
-    cache["updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    # rotate: .bak{N-1} -> .bak{N}, ..., current -> .bak1 (best-effort)
-    try:
-        for i in range(CACHE_BACKUPS, 1, -1):
-            src = f"{path}.bak{i - 1}"
-            if os.path.exists(src):
-                shutil.copy2(src, f"{path}.bak{i}")
-        if os.path.exists(path):
-            shutil.copy2(path, f"{path}.bak1")
-    except OSError as e:
-        logger.warning(f"EXIF cache: backup rotation skipped ({e}).")
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(cache, f, ensure_ascii=False)
-            f.flush()
-            os.fsync(f.fileno())
-        _replace_with_retry(tmp, path)
-    finally:
-        if os.path.exists(tmp):
-            os.remove(tmp)
+    """Keep this run's changes: one commit, and only when something changed —
+    a re-read that found every file in the cache writes nothing. Returns True
+    when something was written. `path` is kept for callers; the cache knows
+    its own file."""
+    return cache.commit()
 
 
 def _imm_key(name, size):
@@ -202,9 +370,9 @@ def _mut_key(path):
 
 
 def _inject_paths(exif, full, dirpath, name):
-    """Return a copy of a cached exif dict with the path keys of the file
-    actually on disk now — so a master file's entry serves its trip copy."""
-    e = dict(exif)
+    """Return the cached exif dict with the path keys of the file actually on
+    disk now — so a master file's entry serves its trip copy."""
+    e = _unpack(exif) if isinstance(exif, (bytes, bytearray)) else dict(exif)
     e["SourceFile"] = full.replace("\\", "/")
     e["File:Directory"] = dirpath.replace("\\", "/")
     e["File:FileName"] = name
@@ -220,7 +388,6 @@ def partition(root, cache, fingerprint, recurse=True):
     the Add-to-Master micro-trip so a folder with nested trips/exports counts
     just its own pictures.
     """
-    imm, mut = cache["immutable"], cache["mutable"]
     hits, misses = [], []
     stats = {"imm_hit": 0, "imm_miss": 0, "mut_hit": 0, "mut_miss": 0,
              "skipped": 0}
@@ -251,20 +418,24 @@ def partition(root, cache, fingerprint, recurse=True):
             except OSError:
                 continue
             if ext in IMMUTABLE_EXTENSIONS:
-                ent = imm.get(_imm_key(name, st.st_size))
-                if ent and ent.get("fp") == fingerprint:
-                    ent["seen"] = now_day
+                key = _imm_key(name, st.st_size)
+                ent = cache.get_immutable(key)
+                if ent and ent["fp"] == fingerprint:
+                    if ent["seen"] != now_day:
+                        cache.touch("immutable", key, now_day)
                     hits.append(_inject_paths(ent["exif"], full, dirpath, name))
                     stats["imm_hit"] += 1
                 else:
                     misses.append(full)
                     stats["imm_miss"] += 1
             else:
-                ent = mut.get(_mut_key(full))
-                if (ent and ent.get("fp") == fingerprint
-                        and ent.get("size") == st.st_size
-                        and ent.get("mtime") == int(st.st_mtime)):
-                    ent["seen"] = now_day
+                key = _mut_key(full)
+                ent = cache.get_mutable(key)
+                if (ent and ent["fp"] == fingerprint
+                        and ent["size"] == st.st_size
+                        and ent["mtime"] == int(st.st_mtime)):
+                    if ent["seen"] != now_day:
+                        cache.touch("mutable", key, now_day)
                     hits.append(_inject_paths(ent["exif"], full, dirpath, name))
                     stats["mut_hit"] += 1
                 else:
@@ -277,7 +448,6 @@ def update(cache, fresh, fingerprint):
     """Fold freshly-read exiftool dicts into the cache (immutable by name+size,
     mutable by path+size+mtime). Volatile path/time keys are stripped before
     storing; they're re-injected on the next hit."""
-    imm, mut = cache["immutable"], cache["mutable"]
     now_day = _epoch_day()
     for d in fresh:
         src = d.get("SourceFile") or ""
@@ -291,39 +461,19 @@ def update(cache, fresh, fingerprint):
             continue
         slim = {k: v for k, v in d.items() if k not in _VOLATILE_EXIF_KEYS}
         if ext in IMMUTABLE_EXTENSIONS:
-            imm[_imm_key(name, st.st_size)] = {
-                "fp": fingerprint, "exif": slim, "seen": now_day}
+            cache.put_immutable(_imm_key(name, st.st_size), fingerprint, slim, now_day)
         else:
-            mut[_mut_key(src)] = {
-                "fp": fingerprint, "size": st.st_size,
-                "mtime": int(st.st_mtime), "exif": slim, "seen": now_day,
-            }
+            cache.put_mutable(_mut_key(src), fingerprint, st.st_size,
+                              int(st.st_mtime), slim, now_day)
 
 
 def prune_expired(cache, ttl_days=CACHE_TTL_DAYS):
     """LRU sweep for the DAY/TRIP cache: drop entries not seen (hit or written)
     within `ttl_days`. partition() stamps `seen` on every hit and update() on
     every write, so an actively-scanned path never ages out — only paths you have
-    stopped touching (old trips, deleted files) expire. Legacy entries predating
-    the `seen` field are stamped now (a full-TTL grace) rather than dropped, so an
-    upgrade never evicts en masse. Returns the number removed.
-
-    Cheap (a dict walk, no I/O) — call right before save_cache on the day/trip
-    scan. Do NOT call it on the master cache: that one is rebuilt wholesale by
-    Rescan, and a 90-day gap between rescans must not trigger a full re-read."""
-    today = _epoch_day()
-    cutoff = today - ttl_days
-    removed = 0
-    for bucket in ("immutable", "mutable"):
-        d = cache.get(bucket, {})
-        for k in list(d.keys()):
-            seen = d[k].get("seen")
-            if seen is None:
-                d[k]["seen"] = today          # migrate legacy entry: grant grace
-            elif seen < cutoff:
-                del d[k]
-                removed += 1
-    return removed
+    stopped touching (old trips, deleted files) expire. Returns the number
+    removed. Runs once a day (see ExifCache.delete_older_than)."""
+    return cache.delete_older_than(_epoch_day() - ttl_days)
 
 
 def auto_worker_count(n_files, configured="auto", *, cap=16, per_worker=24):
