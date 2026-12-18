@@ -942,15 +942,8 @@ def build_menu_spec(main_window):
     )
 
     def _open_reference_manual():
-        from utils.manual_path import manual_html
-        from utils.open_path import open_in_browser
-        page = manual_html()
-        if page is None:
-            QMessageBox.information(
-                main_window, "Reference Manual",
-                "The manual is not included in this copy of SpeciesViewer.")
-            return
-        open_in_browser(page)
+        from gui.help_f1 import open_help_here
+        open_help_here(main_window)     # the window you are in: its part
 
     def _open_quick_start():
         from utils.manual_path import quickstart_html

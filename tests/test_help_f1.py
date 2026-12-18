@@ -134,3 +134,26 @@ def test_f1_key_opens_the_section(app, monkeypatch):
     QTest.keyClick(edit, Qt.Key.Key_A)
     assert opened == [edit]
     assert edit.text() == "a"
+
+
+def test_jump_page_forwards_to_the_section(monkeypatch, tmp_path):
+    """macOS `open` drops '#section' from a file address: a jump page carries it."""
+    from gui import help_f1
+    import utils.cache_paths as cp
+    monkeypatch.setattr(cp, "app_data_dir", lambda: tmp_path)
+    url = "file:///Users/x/manual.html#01-file--cards"
+    jump = help_f1._jump_page(url)
+    assert "#" not in str(jump)
+    assert f'location.replace("{url}")' in jump.read_text(encoding="utf-8")
+
+
+def test_menu_f1_uses_the_window_you_are_in(app, monkeypatch):
+    """On a Mac the menu bar's F1 fires in every window: it must not mean 'top'."""
+    from PyQt6.QtWidgets import QDialog
+    from gui import help_f1
+    got = []
+    monkeypatch.setattr(help_f1, "open_help_for", lambda w: got.append(w))
+    dlg = QDialog()
+    monkeypatch.setattr(app, "focusWidget", lambda: dlg)
+    help_f1.open_help_here(fallback=None)
+    assert got == [dlg]

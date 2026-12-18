@@ -23,8 +23,10 @@ itself, so the shipped program and a source checkout behave the same.
 """
 
 import html
+import json
 import logging
 import re
+import sys
 
 from PyQt6.QtCore import QEvent, QObject, Qt
 from PyQt6.QtWidgets import QApplication, QMessageBox, QWidget
@@ -252,7 +254,38 @@ def open_help_for(widget: QWidget) -> None:
     logger.info(f"F1 help: {type(widget.window()).__name__} "
                 f"'{widget.window().windowTitle()}' → {anchor or 'manual top'}")
     url = page.as_uri() + (f"#{anchor}" if anchor else "")
-    open_in_browser(url)
+    open_in_browser(_jump_page(url) if anchor and sys.platform != "win32" else url)
+
+
+def _jump_page(url: str):
+    """A one-line page that forwards to `url`. macOS `open` (and xdg-open) drop
+    the '#section' of a file address, so the manual opened at its top; a page
+    without a '#' arrives whole, and its script then goes to the section.
+    Written to app-data (a cache file, rewritten each time), never next to the
+    manual. Any failure → the plain address: the manual's top is better than none."""
+    try:
+        from utils.cache_paths import app_data_dir
+        jump = app_data_dir() / "manual_jump.html"
+        jump.parent.mkdir(parents=True, exist_ok=True)
+        target = json.dumps(url)
+        jump.write_text(
+            "<!DOCTYPE html><meta charset=\"utf-8\"><title>Reference Manual</title>"
+            f"<script>location.replace({target});</script>"
+            f'<a href="{html.escape(url)}">Reference Manual</a>\n',
+            encoding="utf-8")
+        return jump
+    except OSError as e:
+        logger.warning(f"F1 help: could not write the jump page: {e}")
+        return url
+
+
+def open_help_here(fallback: QWidget | None = None) -> None:
+    """Help ▸ Reference Manual: on a Mac the menu bar is shared by every window,
+    so its F1 arrives here whatever window you are in — open THAT window's part
+    (the main window still gets the manual's top)."""
+    app = QApplication.instance()
+    w = (app.focusWidget() or app.activeWindow()) if app else None
+    open_help_for(w or fallback)
 
 
 class _F1Filter(QObject):
