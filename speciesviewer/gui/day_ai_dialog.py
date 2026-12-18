@@ -9,7 +9,10 @@ you can change — the view follows at once.
 
 INVARIANTS
 - Nothing is written until you press Accept… and say what (step 4 of
-  docs/plans/ai_day_plan.md) — also when a card read opened it. Names not in
+  docs/plans/ai_day_plan.md) — also when a card read opened it — or "Name"
+  (N) on a species row: the AI's name on that species' pictures in one step,
+  names only, also a name not in your list yet (looked up and added, as the
+  tick in Accept… does), never over a species already set. Names not in
   your list yet only when ticked (they are added to your list first): names (only from your own species list, at or
   above the threshold, only on pictures without a species), Purple on what
   could go, Green on what stays (off unless ticked). Only candidates change
@@ -400,8 +403,12 @@ class DayAiDialog(QDialog):
         hh.setSortIndicator(*self._sort)
         hh.sectionClicked.connect(self._on_header)
         self._table.setToolTip("Click a species to show only its pictures on the grid; "
-                               "click it again to show all. Click a column title to sort.")
+                               "click it again to show all. Name (or N) gives its pictures "
+                               "the AI's name. Click a column title to sort.")
         self._table.cellClicked.connect(self._on_row)
+        from PyQt6.QtGui import QKeySequence, QShortcut
+        self._name_key = QShortcut(QKeySequence("N"), self)    # kept: PyQt GC
+        self._name_key.activated.connect(self._on_name_key)
         lay.addWidget(self._table, 1)
 
         lay.addWidget(wrapped(
@@ -699,12 +706,14 @@ class DayAiDialog(QDialog):
                     it.setData(Qt.ItemDataRole.UserRole, name)   # the species' group key
                 self._table.setItem(r, c, it)
             self._table.setCellWidget(r, self._COPY_COL, self._copy_button(sci))
+            self._table.setCellWidget(r, self._NAME_COL, self._name_button(name, en))
         self._table.sortItems(*self._sort)
         self._show_on_grid()
 
     _COLUMNS = ["English name", "Dutch name", "", "Poses", "Pictures", "Best",
-                "Days in master", "Kept"]
+                "Days in master", "Kept", ""]
     _COPY_COL = 2                       # ⎘: copy the scientific name, as Edit Species List
+    _NAME_COL = 8                       # Name N: the AI's name on that species' pictures
 
     def _copy_button(self, sci: str):
         """⎘ — the scientific name onto the clipboard, as plain text."""
@@ -720,9 +729,98 @@ class DayAiDialog(QDialog):
         b.clicked.connect(copy)
         return b
 
+    # ── one step: the AI's name on one species' pictures ────────────────────
+
+    def _row_plan(self, row_key: str):
+        """What "Name" on this species' row writes: ({key: ["", name]} from your
+        list, {key: scientific name} not in your list yet, how many of its
+        pictures have a species already). Only pictures the AI named THIS species
+        (at or above the threshold — below it a picture has no name) and only
+        where no species is set: yours is never overwritten."""
+        names, new, taken = {}, {}, 0
+        keys = set(self._groups_keys.get(f"sp:{row_key}", []))
+        can_name = self._grid.ai_can_write_species()
+        for p in self._pics:
+            k, n = p["key"], p.get("name")
+            if k not in keys or n is None or (n.get("name") or n.get("sci")) != row_key:
+                continue
+            if self._grid.ai_species_of(k):
+                taken += 1
+                continue
+            if not can_name:
+                continue
+            if n.get("how") in ("exact", "renamed") and n.get("name"):
+                names[k] = ["", n["name"]]
+            elif not n.get("how") and not n.get("outside") and n.get("sci"):
+                new[k] = n["sci"]
+        return names, new, taken
+
+    def _name_button(self, row_key: str, shown: str):
+        names, new, taken = self._row_plan(row_key)
+        todo = len(names) + len(new)
+        b = QPushButton(f"Name {todo}" if todo else ("✓ named" if taken else "—"))
+        b.setEnabled(bool(todo) and not getattr(self, "_writing", False))
+        if todo:
+            tip = (f"Give these {todo} pictures the AI's name, {shown} (also N). "
+                   "Only pictures without a species; \"Undo the last accept\" puts it back.")
+            if new:
+                tip += " Not in your list yet: it is looked up online and added to your list first."
+            if taken:
+                tip += f" {taken} already have a species and keep it."
+        elif taken:
+            tip = "Every picture the AI gave this name has a species."
+        elif not self._grid.ai_can_write_species():
+            tip = "Names are given on a culling day only; this day has its own species step."
+        else:
+            tip = "Nothing to name."
+        b.setToolTip(tip)
+        b.clicked.connect(lambda _c=False, k=row_key: self._name_species(k))
+        return b
+
+    def _on_name_key(self):
+        """N: "Name" on the selected species row."""
+        row = self._table.currentRow()
+        it = self._table.item(row, 0) if row >= 0 else None
+        key = it.data(Qt.ItemDataRole.UserRole) if it is not None else None
+        if not key:
+            self._note.setText("Select a species first, then press N to give its "
+                               "pictures the AI's name.")
+            return
+        self._name_species(key)
+
+    def _name_species(self, row_key: str):
+        """Write the AI's name on this species' pictures — one Accept, names only,
+        recorded first so "Undo the last accept" puts it back."""
+        if getattr(self, "_writing", False) or not self._pics:
+            return
+        names, new, taken = self._row_plan(row_key)
+        if not names and not new:
+            self._note.setText("Nothing to name: " + (
+                f"all {taken} pictures already have a species." if taken
+                else "no picture of it without a species."))
+            return
+        self._writing = True              # also greys the Name buttons
+        try:
+            if new:
+                subject = self._grid.ai_learn_species(new.values(),
+                                                      progress=self._bar_text.setText)
+                names.update({k: ["", subject.get(s.lower(), s.lower())]
+                              for k, s in new.items()})
+            text, failed = self._write_accept(names, {}, self._bar, self._bar_text)
+        finally:
+            self._writing = False
+            self._bar.hide()
+        shown = next(iter({v[1] for v in names.values()}), row_key)
+        text = (f"Named {len(names) - len(failed)} pictures {shown}."
+                + (f" {len(failed)} could not be changed (see the log)." if failed else "")
+                + (f" {taken} already had a species and kept it." if taken else "")
+                + " \"Undo the last accept\" puts it back.")
+        self._bar_text.setText("")
+        self._after_write(text, failed, warn=True)
+
     def _on_header(self, col: int):
         """Names A-Z first, numbers high to low first; again = the other way."""
-        if col == self._COPY_COL:
+        if col in (self._COPY_COL, self._NAME_COL):
             self._table.horizontalHeader().setSortIndicator(*self._sort)
             return
         if self._sort[0] == col:
