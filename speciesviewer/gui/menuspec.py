@@ -18,7 +18,7 @@ from gui.trip_process import (ReadDirDialog, ReadSummarizeDialog, TripCreationDi
 from gui.virttrip_process import (VirtualTripCreationDialog,
                                    VirttripWriteBlogDialog, VirttripRedoBlogDialog,
                                    VirttripBuildWebsiteDialog,
-                                   VirttripAddToMasterDialog, retire_trip_to_virttrip,
+                                   retire_trip_to_virttrip,
                                    ExportVirtualTripDialog, ImportVirtualTripDialog,
                                    require_full_master)
 from utils.config import _config, debug_enabled
