@@ -725,6 +725,7 @@ class VirtualTripCreationDialog(QDialog):
 
         self.topbar_img_field = ImageFileFieldQt("Web banner", (2000, 270), self.root_field)
         self.topbar_img_field.field.setText(trip_data.get("trip_banner", ""))
+        self.topbar_img_field.pick_override = self._pick_album_banner
         layout2.addWidget(image_field_row(HTMLLabel(
             "<p><b>Web banner</b><br>"
             "This banner runs across the top of every blog and species page of this album.<br>"
@@ -936,13 +937,10 @@ class VirtualTripCreationDialog(QDialog):
         if p.get("note"):
             self.status_label.setText(p["note"])
 
-    def _pick_album_picture(self):
-        """Browse for the album picture: choose from the album's own pictures
-        (its date range in the master), see the 600x450 crop, then save. While
-        creating, the folder does not exist yet, so the choice is kept and the
-        picture made together with the folder."""
-        from PyQt6.QtWidgets import QMessageBox
-        from gui.album_picture_picker import AlbumPicturePicker, range_pictures
+    def _album_items(self):
+        """(the album's pictures for the grid, from, to): the best picture of
+        each species in its date range in the master."""
+        from gui.album_picture_picker import range_pictures
         start, end = self.date_field.get_dates()
         master = (_config.get("master", "masterbiotadatabase", fallback="")
                   or "").strip().strip("\"'")
@@ -955,25 +953,28 @@ class VirtualTripCreationDialog(QDialog):
                 items = range_pictures(master, db.pictures_in_daterange(start, end))
             except Exception as e:
                 self.logger.warning(f"Album picture: could not read the master: {e}")
-        if not items:
-            QMessageBox.information(
-                self, "Album picture",
-                f"There are no pictures with a JPG between {start} and {end}. "
-                f"Check the album's dates first.")
-            return
+        return items, start, end
+
+    def _pick_album_picture(self):
+        """Browse for the album picture: choose from the album's own pictures
+        (its date range in the master), choose the 600x450 crop, then save.
+        While creating, the folder does not exist yet, so the choice is kept
+        and the picture made together with the folder."""
+        from PyQt6.QtWidgets import QMessageBox
+        from gui.album_picture_picker import AlbumPicturePicker
+        items, start, end = self._album_items()
         root = self.root_field.get_text()
         if self.mode != "create" and root and os.path.isdir(root):
             from gui.album_picture_picker import pick_cover
             written = pick_cover(self, items, start, end, root, kind="album",
                                  owner_name=self.title_nl_field.get_text())
-            if written is not None:
-                self.trip_img_field._preview_src = None   # re-read the new file
-                self.trip_img_field.field.setText(written.name)
-                self.trip_img_field.validate()
-                from gui.cover_publish_run import publish_cover_in_background
-                publish_cover_in_background(
-                    self, root, kind="album",
-                    names=[written.name], report=self.status_label.setText)
+            self._cover_written(root, written, self.trip_img_field)
+            return
+        if not items:
+            QMessageBox.information(
+                self, "Album picture",
+                f"There are no pictures with a JPG between {start} and {end}. "
+                f"Check the album's dates first.")
             return
         picker = AlbumPicturePicker(self, items, start, end)
         if picker.exec() != QDialog.DialogCode.Accepted or picker.chosen is None:
@@ -994,6 +995,36 @@ class VirtualTripCreationDialog(QDialog):
             Qt.TransformationMode.SmoothTransformation))
         self.trip_img_field.show_hint(
             f"{picker.chosen.name} — made when the album is created.", error=False)
+
+    def _pick_album_banner(self):
+        """Browse for the banner: the album's pictures (or any file), then the
+        banner window. Needs the album's folder."""
+        from PyQt6.QtWidgets import QMessageBox
+        from gui.album_picture_picker import pick_banner
+        root = self.root_field.get_text()
+        if self.mode == "create" or not root or not os.path.isdir(root):
+            QMessageBox.information(
+                self, "Banner",
+                "The album's folder does not exist yet. Create the album first; "
+                "then choose its banner here.")
+            return
+        items, start, end = self._album_items()
+        written = pick_banner(self, items, start, end, root, kind="album",
+                              owner_name=self.title_nl_field.get_text())
+        self._cover_written(root, written, self.topbar_img_field)
+
+    def _cover_written(self, root, written, field):
+        """A new picture or banner was written: show it, and put it on the
+        website when the album is there."""
+        if written is None:
+            return
+        field._preview_src = None                     # re-read the new file
+        field.field.setText(written.name)
+        field.validate()
+        from gui.cover_publish_run import publish_cover_in_background
+        publish_cover_in_background(
+            self, root, kind="album",
+            names=[written.name], report=self.status_label.setText)
 
     def _make_album_folder(self) -> bool:
         """Create mode: check the name panel, make the album's folder, and fill

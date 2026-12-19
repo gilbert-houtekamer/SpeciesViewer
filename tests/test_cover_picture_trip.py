@@ -172,3 +172,12 @@ def test_listing_again_works_without_the_dialog(monkeypatch):
     import batch.svv5AddToMaster
     assert seen["module"] is batch.svv5AddToMaster.main
     assert seen["gui"].passed_parent is main
+
+
+def test_banner_uses_the_raw_beside_the_jpg(tmp_path):
+    from gui.album_picture_picker import raw_beside
+    (tmp_path / "trip-N123.ORF").write_bytes(b"r")
+    (tmp_path / "trip-N123_DxO.jpg").write_bytes(b"j")
+    (tmp_path / "trip-N9.jpg").write_bytes(b"j")
+    assert raw_beside(tmp_path / "trip-N123_DxO.jpg").name == "trip-N123.ORF"
+    assert raw_beside(tmp_path / "trip-N9.jpg") is None

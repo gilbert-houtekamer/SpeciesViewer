@@ -98,9 +98,9 @@ class AlbumPicturePicker(QDialog):
     """Grid of the range's pictures; double-click or Choose returns one."""
 
     def __init__(self, parent, items: list, fromdate: str, todate: str,
-                 kind: str = "album", start_dir: str = ""):
+                 kind: str = "album", start_dir: str = "", what: str = "picture"):
         super().__init__(parent)
-        self.setWindowTitle(f"Choose the {kind} picture")
+        self.setWindowTitle(f"Choose the {kind} {what}")
         self._start_dir = start_dir
         self.resize(900, 640)
         self.chosen: Path | None = None
@@ -108,7 +108,8 @@ class AlbumPicturePicker(QDialog):
         lay = QVBoxLayout(self)
         note = QLabel(
             f"The best picture of each species between {fromdate} and {todate}, "
-            f"best rated first. Choose one; the next window shows the 600×450 crop "
+            f"best rated first. Choose one; the next window shows the "
+            f"{'2000×270 banner' if what == 'banner' else '600×450 crop'} "
             f"before anything is saved. Another picture on this computer: "
             f"Choose a file…")
         note.setWordWrap(True)
@@ -223,3 +224,56 @@ def _is_ready_cover(path: Path, root) -> bool:
             return img.size == (600, 450)
     except OSError:
         return False
+
+
+def pick_banner(parent, items: list, fromdate: str, todate: str, root,
+                kind: str = "album", owner_name: str = ""):
+    """Choose a picture (grid or any file), cut the 2000x270 banner out of it
+    in the banner window, write it. Returns the Path written, or None."""
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
+    picker = AlbumPicturePicker(parent, items, fromdate, todate, kind=kind,
+                                start_dir=str(root), what="banner")
+    if picker.exec() != QDialog.DialogCode.Accepted or picker.chosen is None:
+        return None
+    chosen = raw_beside(Path(picker.chosen)) or Path(picker.chosen)
+    from utils.album_banner import load_source
+    from gui.banner_crop_dialog import BannerCropDialog
+    QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+    try:
+        img = load_source(chosen)
+    except Exception as e:
+        QApplication.restoreOverrideCursor()
+        QMessageBox.warning(parent, "Banner", f"Could not read that picture:\n\n{e}")
+        return None
+    QApplication.restoreOverrideCursor()
+    ini = "virttrip.ini" if kind == "album" else "trip.ini"
+    dlg = BannerCropDialog(parent, img, chosen, root, kind=kind,
+                           owner=owner_name, ini_name=ini)
+    if dlg.exec() != QDialog.DialogCode.Accepted or not dlg.written:
+        return None
+    return Path(dlg.written)
+
+
+_JPG_TAILS = ("_dxo", "-small", "_small")
+
+
+def raw_beside(jpg: Path):
+    """The RAW this JPG was made from, when it sits in the same folder:
+    'x_DxO.jpg' / 'x-small.jpg' / 'x.jpg' -> 'x.NEF'. None otherwise.
+
+    A banner is wide: the RAW gives the camera's full-size picture and often
+    a wider framing, where the JPG is cropped on the bird and may be small."""
+    from utils.raw_extensions import is_raw
+    stem = jpg.stem.lower()
+    for tail in _JPG_TAILS:
+        if stem.endswith(tail):
+            stem = stem[: -len(tail)]
+            break
+    try:
+        for f in jpg.parent.iterdir():
+            if f.stem.lower() == stem and is_raw(f):
+                return f
+    except OSError:
+        pass
+    return None

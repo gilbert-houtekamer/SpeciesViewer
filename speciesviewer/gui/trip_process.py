@@ -266,6 +266,7 @@ class TripCreationDialog(QDialog):
         self.topbar_img_field = ImageFileFieldQt("Top Web Bar", (2000, 270), self.root_field,
                                                  default_file=DEFAULT_TRIP_BANNER)
         self.topbar_img_field.field.setText(trip_data.get("trip_banner", ""))
+        self.topbar_img_field.pick_override = self._pick_trip_banner
         layout2.addWidget(image_field_row(info_label22, self.topbar_img_field))
         layout2.addWidget(self.topbar_img_field)
 
@@ -498,20 +499,18 @@ class TripCreationDialog(QDialog):
         else:
             self.logger.debug(f"No trip.ini at {new_path} — all tabs must be filled in.")
 
-    def _pick_trip_picture(self):
-        """Browse for the trip picture: the best picture of each species in
-        this trip (grid), or any picture on this computer; the crop is shown
-        before anything is written. Then the website gets the new picture,
-        when the trip is on it."""
+    def _trip_cover_sources(self):
+        """(trip folder, its pictures for the grid, from, to), or None when
+        the trip's folder does not exist yet (said to the person)."""
         from PyQt6.QtWidgets import QMessageBox
-        from gui.album_picture_picker import pick_cover, trip_pictures
+        from gui.album_picture_picker import trip_pictures
         root = self.root_field.get_text()
         if not root or not os.path.isdir(root):
             QMessageBox.information(
                 self, "Trip picture",
                 "The trip's folder does not exist yet. Create the trip first; "
-                "then choose its picture here.")
-            return
+                "then choose its picture and banner here.")
+            return None
         master = (_config.get("master", "masterbiotadatabase", fallback="")
                   or "").strip().strip("\"'")
         try:
@@ -525,13 +524,39 @@ class TripCreationDialog(QDialog):
             self.logger.warning(f"Trip picture: could not read the trip's pictures: {e}")
             items = []
         start, end = self.date_field.get_dates()
+        return root, items, start, end
+
+    def _pick_trip_picture(self):
+        """Browse for the trip picture: the best picture of each species in
+        this trip (grid), or any picture on this computer; the crop is chosen
+        before anything is written. Then the website gets the new picture,
+        when the trip is on it."""
+        from gui.album_picture_picker import pick_cover
+        src = self._trip_cover_sources()
+        if src is None:
+            return
+        root, items, start, end = src
         written = pick_cover(self, items, start, end, root, kind="trip",
                              owner_name=self.title_nl_field.get_text())
+        self._cover_written(root, written, self.trip_img_field)
+
+    def _pick_trip_banner(self):
+        """Browse for the banner: the same grid, then the banner window."""
+        from gui.album_picture_picker import pick_banner
+        src = self._trip_cover_sources()
+        if src is None:
+            return
+        root, items, start, end = src
+        written = pick_banner(self, items, start, end, root, kind="trip",
+                              owner_name=self.title_nl_field.get_text())
+        self._cover_written(root, written, self.topbar_img_field)
+
+    def _cover_written(self, root, written, field):
         if written is None:
             return
-        self.trip_img_field._preview_src = None       # re-read the new file
-        self.trip_img_field.field.setText(written.name)
-        self.trip_img_field.validate()
+        field._preview_src = None                     # re-read the new file
+        field.field.setText(written.name)
+        field.validate()
         from gui.cover_publish_run import publish_cover_in_background
         publish_cover_in_background(
             self, root, kind="trip",
