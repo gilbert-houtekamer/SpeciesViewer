@@ -1,7 +1,10 @@
 # Plan: the master's file paths relative, so a master can move
 
-*19 Dec 2026. Status: step 1 (readers) DONE, 67ba793. Step 2 (writers) DONE, not committed —
-`tests/test_master_relative_writers.py`. Closes item E / item 5 of [mac_port.md](mac_port.md).*
+*19 Dec 2026. Status: step 1 (readers) DONE, 67ba793. Step 2 (writers) DONE, 172ca8d.
+Step 3 (conversion tool) DONE, not committed: `tools/svr_relativize_master_paths.py`; dry run on
+the real master 19 Dec: 171,150 rows, all convertible, 0 outside it, 10 already-dead
+`-small.jpg` rows (left as they are). Next: step 4, the demo end-to-end.
+Closes item E / item 5 of [mac_port.md](mac_port.md).*
 
 **Added in step 2 — the writers' rule: write a file list in the form it is already in.**
 Full stays full, relative stays relative, a new empty list starts relative

@@ -35,6 +35,31 @@ WEEKS = {
 }
 
 
+# Where each day's blog text lives: the day folder's blog.ini, or — for a trip whose
+# pictures folder is flat (Sri Lanka 2018) — the album's blog_<day>.ini (same format).
+BLOGS = {
+    "2025 Gambia":     lambda day: Path("//HoutekamerNAS/Photo/2025/gambia") / day / "blog.ini",
+    "2026 Brazil":     lambda day: Path("D:/CurrentPictures/2026/2026 Brazil") / day / "blog.ini",
+    "2024 Costa Rica": lambda day: Path("//HoutekamerNAS/Photo/2024/2024 Costa Rica") / day / "blog.ini",
+    "2018 Sri Lanka":  lambda day: Path("E:/Dropbox/virttrips/srilanka/metadata/blog") / f"blog_{day}.ini",
+}
+
+
+def copy_blogs(target: Path, trip: str, days, dry: bool) -> None:
+    """Each day's blog text as <day>/blog.ini; one already there is never replaced."""
+    for day in sorted(days):
+        src, dst = BLOGS[trip](day), target / trip / day / "blog.ini"
+        if dst.exists():
+            continue
+        if not src.is_file():
+            print(f"  ! no blog text for {day}: {src}")
+            continue
+        if not dry:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+        print(f"  blog {day} <- {src}")
+
+
 def week_rows(master_files: Path) -> dict:
     """{trip: [(day, source Path, file name)]} for every master file in a demo week."""
     out = defaultdict(list)
@@ -113,6 +138,7 @@ def main():
                       f"{time.time() - t0:.0f} s", flush=True)
         print(f"  done: {n} files, {done / 1e9:.1f} GB copied, "
               f"{no_dop} without a .dop  ({time.time() - t0:.0f} s)", flush=True)
+        copy_blogs(a.target, trip, {day for day, _, _ in items}, a.dry_run)
     print("DRY RUN — nothing copied" if a.dry_run else f"Finished in {time.time() - t0:.0f} s")
 
 
