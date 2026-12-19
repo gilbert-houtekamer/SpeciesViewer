@@ -46,14 +46,16 @@ def load_source(path) -> Image.Image:
     return img.convert("RGB")
 
 
-def banner_box(w: int, h: int, cx: float, cy: float, size: float) -> tuple:
+def banner_box(w: int, h: int, cx: float, cy: float, size: float,
+               ratio: float = RATIO) -> tuple:
     """The crop box (left, top, right, bottom) in pixels of a w×h picture.
 
     size: the band's width as a share of the picture's width (0.2–1.0); the band
     is narrowed further when it would be taller than the picture. cx, cy: the
-    band's centre as shares of width/height; the band is kept inside."""
-    bw = max(1.0, min(w * max(0.05, min(1.0, size)), h * RATIO))
-    bh = bw / RATIO
+    band's centre as shares of width/height; the band is kept inside. ratio:
+    width/height of the band (the banner's by default; 4:3 for a cover)."""
+    bw = max(1.0, min(w * max(0.05, min(1.0, size)), h * ratio))
+    bh = bw / ratio
     left = min(max(cx * w - bw / 2, 0), w - bw)
     top = min(max(cy * h - bh / 2, 0), h - bh)
     return (int(round(left)), int(round(top)),

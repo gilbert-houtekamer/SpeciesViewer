@@ -35,17 +35,19 @@ def _to_pixmap(img) -> QPixmap:
 class _BandView(QWidget):
     """The picture with the band on it; the outside is dimmed."""
 
-    def __init__(self, img, on_change):
+    def __init__(self, img, on_change, ratio=RATIO, height_share=0.5):
         super().__init__()
         self._img = img
         self._on_change = on_change
+        self._ratio = ratio
         w, h = img.size
         vw, vh = VIEW_W, VIEW_H
         from PyQt6.QtGui import QGuiApplication
         screen = QGuiApplication.primaryScreen()
         if screen is not None:          # leave room for the strip and buttons
             g = screen.availableGeometry()
-            vw, vh = min(vw, int(g.width() * 0.85)), min(vh, int(g.height() * 0.5))
+            vw, vh = (min(vw, int(g.width() * 0.85)),
+                      min(vh, int(g.height() * height_share)))
         scale = min(vw / w, vh / h, 1.0)
         self._pix = _to_pixmap(img.resize((max(1, int(w * scale)),
                                            max(1, int(h * scale)))))
@@ -57,7 +59,7 @@ class _BandView(QWidget):
 
     def box(self):
         w, h = self._img.size
-        return banner_box(w, h, self.cx, self.cy, self.size_share)
+        return banner_box(w, h, self.cx, self.cy, self.size_share, self._ratio)
 
     def _view_rect(self) -> QRect:
         l, t, r, b = self.box()
@@ -170,8 +172,8 @@ class BannerCropDialog(QDialog):
         lay.addWidget(self._preview)
 
         self._kind = kind
-        when = ("The next Publish Day puts it on the site." if kind == "trip" else
-                "The next Write All Blogs or Rebuild website puts it on the site.")
+        when = (f"When the {kind} is on the website, the new banner goes there "
+                f"straight away.")
         note = QLabel(
             f"Saved as {BANNER_NAME} in the {kind} folder; the banner it replaces is "
             f"kept as a dated copy. {when}")

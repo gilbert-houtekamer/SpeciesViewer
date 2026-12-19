@@ -139,7 +139,7 @@ class ImageFileFieldQt(QWidget):
 
         full_path = os.path.join(root_path, relative_path)
 
-        if not os.path.isfile(full_path) or not full_path.lower().endswith(".jpg"):
+        if not os.path.isfile(full_path) or not full_path.lower().endswith((".jpg", ".jpeg")):
             return self._invalidate(f"'{os.path.basename(full_path)}' is not a valid .JPG file")
 
         try:

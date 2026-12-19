@@ -37,9 +37,17 @@ def advertised_names(base_url: str, master_web: str = "/nature/", timeout: int =
 
     A website on THIS computer is read straight from its folder: it has no
     base_url, and its local server may not be running."""
+    rows = advertised_rows(base_url, master_web, timeout)
+    return None if rows is None else set(rows)
+
+
+def advertised_rows(base_url: str, master_web: str = "/nature/", timeout: int = 10):
+    """{trip_name: row} of the site's trip index (trip_admin.csv), or None if
+    it could not be read. The row says which picture and banner the index
+    page names for each trip."""
     from utils import site_config
     if site_config.is_local():
-        return _local_advertised_names(site_config.local_root(), master_web)
+        return _local_advertised_rows(site_config.local_root(), master_web)
     base = (base_url or "").rstrip("/")
     if not base:
         return None
@@ -49,27 +57,33 @@ def advertised_names(base_url: str, master_web: str = "/nature/", timeout: int =
         r = requests.get(url, timeout=timeout)
         r.raise_for_status()
         r.encoding = "utf-8"          # server sends no charset; the file is UTF-8
-        reader = csv.DictReader(io.StringIO(r.text), delimiter=";")
-        return {(row.get("trip_name") or "").strip()
-                for row in reader if (row.get("trip_name") or "").strip()}
+        return _rows(csv.DictReader(io.StringIO(r.text), delimiter=";"))
     except Exception as e:
         logger.info(f"publish_index: could not read web trip admin: {e}")
         return None
 
 
+def _rows(reader) -> dict:
+    return {(row.get("trip_name") or "").strip(): row
+            for row in reader if (row.get("trip_name") or "").strip()}
+
+
 def _local_advertised_names(site_root, master_web: str = "/nature/"):
-    """advertised_names for the local website: the same trip_admin.csv, read
-    from the local site folder. No file yet = nothing listed (empty set)."""
+    rows = _local_advertised_rows(site_root, master_web)
+    return None if rows is None else set(rows)
+
+
+def _local_advertised_rows(site_root, master_web: str = "/nature/"):
+    """advertised_rows for the local website: the same trip_admin.csv, read
+    from the local site folder. No file yet = nothing listed (empty)."""
     from pathlib import Path
     path = (Path(site_root) / (master_web or "/nature/").strip("/")
             / "includes web" / "trip_admin.csv")
     if not path.exists():
-        return set()
+        return {}
     try:
         with open(path, "r", encoding="utf-8", newline="") as f:
-            reader = csv.DictReader(f, delimiter=";")
-            return {(row.get("trip_name") or "").strip()
-                    for row in reader if (row.get("trip_name") or "").strip()}
+            return _rows(csv.DictReader(f, delimiter=";"))
     except Exception as e:
         logger.info(f"publish_index: could not read local trip admin {path}: {e}")
         return None

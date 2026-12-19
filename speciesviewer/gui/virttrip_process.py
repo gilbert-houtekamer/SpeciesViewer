@@ -961,38 +961,39 @@ class VirtualTripCreationDialog(QDialog):
                 f"There are no pictures with a JPG between {start} and {end}. "
                 f"Check the album's dates first.")
             return
+        root = self.root_field.get_text()
+        if self.mode != "create" and root and os.path.isdir(root):
+            from gui.album_picture_picker import pick_cover
+            written = pick_cover(self, items, start, end, root, kind="album",
+                                 owner_name=self.title_nl_field.get_text())
+            if written is not None:
+                self.trip_img_field._preview_src = None   # re-read the new file
+                self.trip_img_field.field.setText(written.name)
+                self.trip_img_field.validate()
+                from gui.cover_publish_run import publish_cover_in_background
+                publish_cover_in_background(
+                    self, root, kind="album",
+                    names=[written.name], report=self.status_label.setText)
+            return
         picker = AlbumPicturePicker(self, items, start, end)
         if picker.exec() != QDialog.DialogCode.Accepted or picker.chosen is None:
             return
-        root = self.root_field.get_text()
-        if self.mode == "create" or not root or not os.path.isdir(root):
-            from gui.album_picture_dialog import _pil_to_pixmap
-            from utils.album_picture import render_cover
-            try:
-                pix = _pil_to_pixmap(render_cover(picker.chosen))
-            except Exception as e:
-                QMessageBox.warning(self, "Album picture",
-                                    f"Could not read that picture:\n\n{e}")
-                return
-            self._pending_album_picture = picker.chosen
-            self.trip_img_field.preview.setPixmap(pix.scaled(
-                self.trip_img_field.preview.size(),
-                Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation))
-            self.trip_img_field.show_hint(
-                f"{picker.chosen.name} — made when the album is created.", error=False)
+        # Creating: the folder does not exist yet, so keep the choice.
+        from gui.album_picture_dialog import _pil_to_pixmap
+        from utils.album_picture import render_cover
+        try:
+            pix = _pil_to_pixmap(render_cover(picker.chosen))
+        except Exception as e:
+            QMessageBox.warning(self, "Album picture",
+                                f"Could not read that picture:\n\n{e}")
             return
-        from gui.album_picture_dialog import AlbumPictureDialog
-        dlg = AlbumPictureDialog(self, picker.chosen, root,
-                                 album_name=self.title_nl_field.get_text())
-        if getattr(dlg, "_failed", False):
-            return
-        if dlg.exec() == QDialog.DialogCode.Accepted:
-            written = getattr(dlg, "written", None)
-            if written is not None:
-                self.trip_img_field._preview_src = None   # re-read the new file
-                self.trip_img_field.field.setText(Path(written).name)
-                self.trip_img_field.validate()
+        self._pending_album_picture = picker.chosen
+        self.trip_img_field.preview.setPixmap(pix.scaled(
+            self.trip_img_field.preview.size(),
+            Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.SmoothTransformation))
+        self.trip_img_field.show_hint(
+            f"{picker.chosen.name} — made when the album is created.", error=False)
 
     def _make_album_folder(self) -> bool:
         """Create mode: check the name panel, make the album's folder, and fill
@@ -1072,8 +1073,10 @@ class VirtualTripCreationDialog(QDialog):
         self.message_en_field.field.setText(trip_data["message_en"])
 
     def on_write_ini_clicked(self):
-        self._write_virttrip_ini()
+        if not self._write_virttrip_ini():
+            return
         self.passed_parent.status_bar.showMessage("Album settings updated.")
+        self._update_album_on_site()
 
     def on_create_clicked(self):
         """Create the album AND take it all the way to a published website in one
@@ -1163,7 +1166,7 @@ class VirtualTripCreationDialog(QDialog):
         trip_root = self.root_field.get_text()
         if not trip_root or not os.path.isdir(trip_root):
             self.root_field.show_hint("Please select a valid trip folder.")
-            return
+            return False
         self.root_field.clear_hint()
         from_date, to_date = self.date_field.get_dates()
         generate_virttrip_ini(
@@ -1179,6 +1182,36 @@ class VirtualTripCreationDialog(QDialog):
             self.message_en_field.get_text(),
             self.logger,
         )
+        return True
+
+    def _update_album_on_site(self):
+        """Bring the website's trip list (title, text, picture, banner) in line
+        with the virttrip.ini just saved — only for an album that is ALREADY
+        listed: saving settings must never publish an album still in draft.
+        The same step as Manage Album Publication ▸ List on the site."""
+        from engine.cover_publish import is_active
+        from engine.publish_index import advertised_names
+        root = self.root_field.get_text()
+        if not is_active(root, "album"):
+            self.logger.info("Website not updated: this is not the selected album. "
+                             "Select it, then Update Album Settings again.")
+            return
+        trip_name = (read_virttrip_ini(root) or {}).get("trip_name", "")
+        names = advertised_names(_config.get("websettings", "base_url", fallback=""),
+                                 _config.get("master", "masterbiotawebroot",
+                                             fallback="/nature/"))
+        if names is None:
+            self.logger.warning("Website not updated: the site could not be reached.")
+            return
+        if trip_name not in names:
+            self.logger.info("This album is not on the website's trip list, so only "
+                             "its settings were saved. Albums ▸ Manage Album "
+                             "Publication puts it on the site.")
+            return
+        import batch.svv5AddToMaster
+        BatchModuleRunner(self, self.passed_parent).run(_virttrip_spec(
+            batch.svv5AddToMaster.main, "Updating the album on the website…",
+            "✅ Album settings saved and the website updated."))
 
 
 def _virttrip_spec(module_fn, before_msg, after_msg, wait_picture=None):

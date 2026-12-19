@@ -250,6 +250,9 @@ class TripCreationDialog(QDialog):
         self.trip_img_field = ImageFileFieldQt("Trip Image", (600, 450), self.root_field,
                                                default_file=DEFAULT_TRIP_PICTURE)
         self.trip_img_field.field.setText(trip_data.get("trip_picture", ""))
+        # Browse = choose from the trip's own pictures (or any file), see the
+        # 600x450 crop, save — the same window as an album's picture.
+        self.trip_img_field.pick_override = self._pick_trip_picture
         layout2.addWidget(image_field_row(info_label21, self.trip_img_field))
         layout2.addWidget(self.trip_img_field)
 
@@ -494,6 +497,45 @@ class TripCreationDialog(QDialog):
                 self.project_path.field.setText(pictdir)
         else:
             self.logger.debug(f"No trip.ini at {new_path} — all tabs must be filled in.")
+
+    def _pick_trip_picture(self):
+        """Browse for the trip picture: the best picture of each species in
+        this trip (grid), or any picture on this computer; the crop is shown
+        before anything is written. Then the website gets the new picture,
+        when the trip is on it."""
+        from PyQt6.QtWidgets import QMessageBox
+        from gui.album_picture_picker import pick_cover, trip_pictures
+        root = self.root_field.get_text()
+        if not root or not os.path.isdir(root):
+            QMessageBox.information(
+                self, "Trip picture",
+                "The trip's folder does not exist yet. Create the trip first; "
+                "then choose its picture here.")
+            return
+        master = (_config.get("master", "masterbiotadatabase", fallback="")
+                  or "").strip().strip("\"'")
+        try:
+            from utils.trip_identity import resolve_trip_picture_root
+            pics = resolve_trip_picture_root(root, kind="trip") or ""
+        except Exception:
+            pics = ""
+        try:
+            items = trip_pictures(root, pics, master)
+        except Exception as e:
+            self.logger.warning(f"Trip picture: could not read the trip's pictures: {e}")
+            items = []
+        start, end = self.date_field.get_dates()
+        written = pick_cover(self, items, start, end, root, kind="trip",
+                             owner_name=self.title_nl_field.get_text())
+        if written is None:
+            return
+        self.trip_img_field._preview_src = None       # re-read the new file
+        self.trip_img_field.field.setText(written.name)
+        self.trip_img_field.validate()
+        from gui.cover_publish_run import publish_cover_in_background
+        publish_cover_in_background(
+            self, root, kind="trip",
+            names=[written.name], report=self.status_label.setText)
 
     def on_write_tripini_clicked(self):
         if not self.create_trip_ini():

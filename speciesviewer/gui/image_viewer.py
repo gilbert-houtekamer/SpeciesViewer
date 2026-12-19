@@ -2403,6 +2403,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                     f"Album picture set from {Path(jpg).name}.")
             except Exception:
                 pass
+            self._cover_to_website(root, kind, getattr(dlg, "written", None))
 
     def _banner_source(self, key: str):
         """The file to cut a banner from: the RAW if there is one (wider framing,
@@ -2441,6 +2442,20 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                 self.status_label.setText(f"Banner made from {src.name}.")
             except Exception:
                 pass
+            self._cover_to_website(root, kind, dlg.written)
+
+    def _cover_to_website(self, root, kind, written):
+        """A new picture or banner goes to the website straight away, when the
+        trip or album is on it (in the background; the status bar says how it
+        went)."""
+        if not written:
+            return
+        try:
+            from gui.cover_publish_run import publish_cover_in_background
+            publish_cover_in_background(self, root, kind=kind,
+                                        names=[Path(str(written)).name])
+        except Exception as e:
+            logger.warning(f"Website not updated with the new picture: {e}")
 
     # ── shared master card menu (MasterCardMenuMixin hooks) ───────────────────
     def enable_master_ops(self, db, master_root, pic_rows, file_rows) -> None:

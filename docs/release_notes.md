@@ -123,6 +123,15 @@ New since beta 2:
   full-size JPEG the camera stored inside the RAW. The tab then reads
   **RAW: camera JPEG**, and a note in the corner says so. When a later version
   can read the RAW itself, the tab shows the RAW again.
+- **A trip's picture is chosen like an album's, and you decide the crop.**
+  Browse beside the trip or album picture shows the best picture of each
+  species; *Choose a file…* takes any other picture, of any size. The next
+  window has a 4:3 frame to move and size — the whole picture or just the bird
+  — with the 600×450 result beside it.
+- **A new trip or album picture goes to the website straight away** when the
+  trip or album is on it; the trip list is written again when it still named
+  an older picture. *Update Album Settings* now also updates the website of a
+  published album, as *Update Trip Settings* already did.
 
 ## 0.6.4 — test version, beta 2 (December 2026)
 

@@ -34,6 +34,42 @@ def range_pictures(master_root, by_day: dict) -> list:
     per species the best-rated picture with a JPG on disk, best first (ties:
     earliest). A picture without a species name stands for itself."""
     root = Path(master_root)
+    return _best_per_species(by_day, lambda _day, rel, jpg: [root / rel / jpg])
+
+
+def trip_pictures(trip_root, picture_root="", master_root="") -> list:
+    """The same list for a TRIP, from its day lists (metadata/review/<day>/
+    data_pictures.csv). A trip's JPG sits in the trip folder until it is
+    committed, then in the master; the picture folder's day folder is the last
+    place to look (a JPG-only trip)."""
+    import csv
+    trip = Path(trip_root)
+    review = trip / "metadata" / "review"
+    by_day: dict = {}
+    if review.is_dir():
+        for day_dir in sorted(review.iterdir()):
+            csv_path = day_dir / "data_pictures.csv"
+            if not csv_path.is_file():
+                continue
+            try:
+                with open(csv_path, encoding="utf-8-sig", newline="") as f:
+                    by_day[day_dir.name] = list(csv.DictReader(f, delimiter=";"))
+            except (OSError, UnicodeDecodeError, csv.Error) as e:
+                logger.info(f"Trip picture: could not read {csv_path}: {e}")
+    places = [trip] + ([Path(master_root)] if master_root else [])
+    pics = Path(picture_root) if picture_root else None
+
+    def locate(day, rel, jpg):
+        out = [p / rel / jpg for p in places]
+        if pics is not None:
+            out.append(pics / day / jpg)
+        return out
+    return _best_per_species(by_day, locate)
+
+
+def _best_per_species(by_day: dict, locate) -> list:
+    """Per species the best-rated row whose JPG exists at one of
+    locate(day, rel, jpg)'s paths; best first, ties earliest."""
     best: dict = {}
     for day, rows in sorted(by_day.items()):
         for r in rows:
@@ -45,20 +81,27 @@ def range_pictures(master_root, by_day: dict) -> list:
                   or r.get("UniquePictureName", ""))
             name = (r.get("EngSoortNaam") or r.get("NLSoortNaam")
                     or r.get("WetSoortNaam") or Path(jpg).stem).strip()
-            cand = (_rate(r), day, root / rel / jpg, name[:1].upper() + name[1:])
+            cand = (_rate(r), day, (day, rel, jpg), name[:1].upper() + name[1:])
             have = best.get(sp)
             if have is None or cand[0] > have[0]:
                 best[sp] = cand
     ranked = sorted(best.values(), key=lambda c: (-c[0], c[1]))
-    return [(p, cap, day) for _r, day, p, cap in ranked if p.is_file()]
+    out = []
+    for _r, day, where, cap in ranked:
+        path = next((p for p in locate(*where) if p.is_file()), None)
+        if path is not None:
+            out.append((path, cap, day))
+    return out
 
 
 class AlbumPicturePicker(QDialog):
     """Grid of the range's pictures; double-click or Choose returns one."""
 
-    def __init__(self, parent, items: list, fromdate: str, todate: str):
+    def __init__(self, parent, items: list, fromdate: str, todate: str,
+                 kind: str = "album", start_dir: str = ""):
         super().__init__(parent)
-        self.setWindowTitle("Choose the album picture")
+        self.setWindowTitle(f"Choose the {kind} picture")
+        self._start_dir = start_dir
         self.resize(900, 640)
         self.chosen: Path | None = None
         self._items = items
@@ -66,7 +109,8 @@ class AlbumPicturePicker(QDialog):
         note = QLabel(
             f"The best picture of each species between {fromdate} and {todate}, "
             f"best rated first. Choose one; the next window shows the 600×450 crop "
-            f"before anything is saved.")
+            f"before anything is saved. Another picture on this computer: "
+            f"Choose a file…")
         note.setWordWrap(True)
         lay.addWidget(note)
         self._list = QListWidget()
@@ -94,6 +138,9 @@ class AlbumPicturePicker(QDialog):
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                    | QDialogButtonBox.StandardButton.Cancel)
         buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Choose")
+        file_btn = buttons.addButton("Choose a file…",
+                                     QDialogButtonBox.ButtonRole.ActionRole)
+        file_btn.clicked.connect(self._choose_file)
         buttons.accepted.connect(self._choose)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
@@ -126,3 +173,53 @@ class AlbumPicturePicker(QDialog):
             return
         self.chosen = Path(it.data(Qt.ItemDataRole.UserRole))
         self.accept()
+
+    def _choose_file(self):
+        """Any JPG on this computer, of any size: the next window crops it."""
+        from PyQt6.QtWidgets import QFileDialog
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Choose a picture", self._start_dir,
+            "JPEG pictures (*.jpg *.jpeg *.JPG *.JPEG)")
+        if path:
+            self.chosen = Path(path)
+            self.accept()
+
+
+def pick_cover(parent, items: list, fromdate: str, todate: str, root,
+               kind: str = "album", owner_name: str = ""):
+    """Choose a picture (grid or any file), show the 600x450 crop, write it as
+    the collection's cover. Returns the Path written, or None (cancelled or
+    failed; a failure has been shown).
+
+    A 600x450 JPG that already sits in the collection's folder (a dated copy
+    of an earlier picture) is taken as it is: restoring it needs no new crop."""
+    from PyQt6.QtWidgets import QDialog
+    picker = AlbumPicturePicker(parent, items, fromdate, todate, kind=kind,
+                                start_dir=str(root))
+    if picker.exec() != QDialog.DialogCode.Accepted or picker.chosen is None:
+        return None
+    chosen = Path(picker.chosen)
+    if _is_ready_cover(chosen, root):
+        return chosen
+    from gui.album_picture_dialog import AlbumPictureDialog
+    dlg = AlbumPictureDialog(parent, chosen, root, album_name=owner_name, kind=kind)
+    if getattr(dlg, "_failed", False):
+        return None
+    if dlg.exec() != QDialog.DialogCode.Accepted:
+        return None
+    written = getattr(dlg, "written", None)
+    return Path(written) if written is not None else None
+
+
+def _is_ready_cover(path: Path, root) -> bool:
+    """True for a 600x450 JPG directly inside root."""
+    try:
+        if path.parent.resolve() != Path(root).resolve():
+            return False
+        if path.suffix.lower() not in (".jpg", ".jpeg"):
+            return False
+        from PIL import Image
+        with Image.open(path) as img:
+            return img.size == (600, 450)
+    except OSError:
+        return False

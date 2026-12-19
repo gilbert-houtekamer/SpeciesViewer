@@ -53,15 +53,21 @@ def target_path(album_root, name=None) -> Path:
     return Path(album_root) / (name or cover_name_for(album_root))
 
 
-def render_cover(source, size=ALBUM_PICTURE_SIZE) -> Image.Image:
+def render_cover(source, size=ALBUM_PICTURE_SIZE, box=None) -> Image.Image:
     """Centre-crop `source` to the target aspect, then resize to exactly `size`.
 
     Centre-crop, not squash: a stretched bird is instantly wrong, whereas a
     slightly tight crop is merely a crop. A 3:2 original loses about 12% off each
     side, which is why the caller shows the result before writing it.
     """
-    img = ImageOps.exif_transpose(Image.open(source))
-    img = img.convert("RGB")
+    if isinstance(source, Image.Image):
+        img = source.convert("RGB")             # already upright
+    else:
+        img = ImageOps.exif_transpose(Image.open(source))
+        img = img.convert("RGB")
+    if box is not None:
+        # Chosen by the person (the crop window): that part, at the right size.
+        return img.crop(tuple(box)).resize(size, Image.LANCZOS)
     tw, th = size
     want = tw / th
     w, h = img.size
@@ -99,8 +105,12 @@ def is_seeded_default(album_root, dist_dir=None, name=None) -> bool:
         return False
 
 
-def set_album_picture(source, album_root, *, backup: bool = True, name=None) -> Path:
+def set_album_picture(source, album_root, *, backup: bool = True, name=None,
+                      image=None, box=None) -> Path:
     """Write `source` as the collection's cover. Returns the path written.
+
+    image/box: the upright picture already loaded and the part of it the
+    person chose (the crop window); without them the centre is cut out.
 
     Raises ValueError if the source IS the target — the rule that came out of the
     incident where 142 master JPGs were destroyed by their own thumbnail: a
@@ -135,7 +145,8 @@ def set_album_picture(source, album_root, *, backup: bool = True, name=None) -> 
     # folder so the replace stays on one filesystem.
     tmp = target.with_name(f".{target.stem}.new{target.suffix}")
     try:
-        render_cover(src).save(tmp, "JPEG", quality=90)
+        render_cover(image if image is not None else src,
+                     box=box).save(tmp, "JPEG", quality=90)
     except Exception as e:
         tmp.unlink(missing_ok=True)
         raise OSError(f"could not render the cover from {src.name}: {e}") from e
