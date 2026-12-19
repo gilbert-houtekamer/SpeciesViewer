@@ -63,6 +63,11 @@ to understand than it needs to be.
 
 - **Manual v2** — your review (chapters 5–10 never reviewed); `GH:` notes, then `tools/svr_manual_build.py --feedback`.
 - **Capabilities Added**: still no write-up for ch. 17–22.
+- **DONE 19 Dec: Release checklist** — technical manual chapter 5 (`docs/technical/05-release-checklist.md`).
+  Before every test version or release: check rawpy (LibRaw), ExifTool and pillow-heif for camera
+  support, rerun the camera checklist (Appendix B), then tests, notes, builds, publish. Known gaps
+  today: Nikon High Efficiency NEF and the Sony A7 V do not decode on Windows (the RAW tab shows the
+  camera's JPEG instead); rawpy 0.28 did not help.
 
 ## 7. Species names that went out of date (collected 29 Nov)
 
