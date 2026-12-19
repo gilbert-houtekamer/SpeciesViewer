@@ -128,6 +128,10 @@ New since beta 2:
   species; *Choose a file…* takes any other picture, of any size. The next
   window has a 4:3 frame to move and size — the whole picture or just the bird
   — with the 600×450 result beside it.
+- **The web banner is chosen the same way.** Browse beside the banner opens the
+  same pictures, then the banner window: drag the band, see the 2000×270
+  strip. When the RAW sits beside the picture, the banner is cut from the
+  camera's full-size picture, so a small JPG does not give a small banner.
 - **A new trip or album picture goes to the website straight away** when the
   trip or album is on it; the trip list is written again when it still named
   an older picture. *Update Album Settings* now also updates the website of a
