@@ -13,6 +13,7 @@ pictures, read its section *What you must never break*.
 | 2 | [Data structures — the four CSVs](02-data-structures.md) | The four CSVs, the dictionaries they map to, and how they reference each other. |
 | 3 | [Menu items and their batch modules](03-batch-modules.md) | Which `sv*` module each menu item runs — for reading the log. |
 | 4 | [Page freshness](04-page-freshness.md) | What a published page is built from, and the Brazil case that taught it. |
+| 5 | [Release checklist](05-release-checklist.md) | The steps for a test version or a release, starting with camera support in our libraries. |
 
 Build it into one browsable page (offline, printable to PDF) with
 `python tools/svr_manual_build.py --technical --open`.
