@@ -2873,9 +2873,18 @@ class MasterDB:
 
     def _rewrite_files_csv(self, con: sqlite3.Connection, target: Path) -> None:
         from engine.filecsv import Files
+        from engine.handling import file_list_is_relative
+        from utils.paths import relative_to_root
+        # The cache holds full paths (resolved on load). Write them back in the
+        # form the file is in — relative stays relative (it used to come back
+        # full after any master edit), full stays full until the conversion tool.
+        relative = file_list_is_relative(target, self.master_root)
         f = Files(None)
         for r in con.execute("SELECT * FROM files ORDER BY rowid"):
             d = {k: r[k] for k in r.keys()}
+            if relative:
+                for col in ("WindowsFileName", "File:Directory"):
+                    d[col] = relative_to_root(d.get(col) or "", self.master_root)
             f.files_dict[d["File:FileName"]] = d
         _guard_not_emptying(target, len(f.files_dict), "file")
         tmp = target.with_suffix(target.suffix + ".tmp")

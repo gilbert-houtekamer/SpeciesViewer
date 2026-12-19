@@ -57,6 +57,26 @@ def to_fs_path(stored: str, root: str | None = None) -> Path:
     return (Path(root) / rel) if root else Path(rel)
 
 
+def relative_to_root(path: str, root) -> str:
+    """`path` as stored relative to `root` ("/biota/aves/…"), when it is `root` or
+    inside it; otherwise `path` unchanged (a value outside the root, or already
+    relative). Works on Windows and on the Mac alike — `handling.relativize_path`
+    only knows drive letters, so a Mac master's "/Users/…" paths stayed full.
+    Compared without regard to case: a master folder spelled with another capital
+    (E:/Dropbox vs e:/dropbox) is the same folder."""
+    if not path:
+        return path
+    s = to_stored(path).rstrip("/")
+    low = s.casefold()
+    for r in _root_forms(str(root)):
+        rl = r.casefold()
+        if low == rl:
+            return "/"
+        if low.startswith(rl + "/"):
+            return "/" + s[len(r) + 1:]
+    return path
+
+
 def _already_under(stored: str, root) -> bool:
     """True if `stored` is an absolute path that already starts with `root`.
 

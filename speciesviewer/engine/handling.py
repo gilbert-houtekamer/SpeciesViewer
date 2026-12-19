@@ -3,7 +3,7 @@ import csv
 import logging
 from pathlib import Path, PureWindowsPath
 import engine
-from utils.paths import is_windows_absolute, to_fs_path
+from utils.paths import is_windows_absolute, to_fs_path, relative_to_root
 
 logger = logging.getLogger("speciesviewer")
 
@@ -53,6 +53,34 @@ def repository_root_of(csv_path):
     if p.parent.name.lower() == "active" and p.parent.parent.name.lower() == "metadata":
         return p.parent.parent.parent
     return None
+
+
+def file_list_is_relative(csv_path, repo_root) -> bool:
+    """Does this repository file list store its paths relative to `repo_root`?
+
+    THE RULE for every writer: write a file list in the form it is already in.
+    Full stays full, relative stays relative, and a new or empty list is
+    relative. Only the conversion tool (tools/svr_relativize_master_paths.py)
+    turns a full list into a relative one — the master lives in Dropbox, and an
+    older SpeciesViewer on another machine read relative master rows against
+    its pictures folder, so they must never appear in a master by surprise.
+
+    Decided on the first row with a path: relative when it is neither a drive
+    path nor a full path inside `repo_root`, and its top folder ("/biota/…")
+    is a folder of the repository."""
+    try:
+        with open(csv_path, "r", newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh, delimiter=";"):
+                v = (row.get("WindowsFileName") or row.get("File:Directory") or "").strip()
+                if not v:
+                    continue
+                if is_windows_absolute(v) or relative_to_root(v, repo_root) != v:
+                    return False
+                top = v.replace("\\", "/").lstrip("/").split("/")[0]
+                return bool(top) and (Path(repo_root) / top).is_dir()
+    except FileNotFoundError:
+        return True
+    return True       # no rows yet: a new list starts relative
 
 
 # strip all suffixes for files from Lightroom, DxO PureRaw, DxO Photolab, Capture etc

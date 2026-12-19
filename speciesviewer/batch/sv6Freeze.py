@@ -214,11 +214,31 @@ def AppendChangedFileData(MyProject, firstNewFile):
     SC = engine.speciesclassification.SpeciesClassification
     all_files = list(MyProject.files_dict.values())
     written = 0
+    # Write in the form the repository's own file list is in (engine.handling.
+    # file_list_is_relative): relative stays relative — paths inside the
+    # repository stored as "/biota/…" — full stays full. A file outside the
+    # repository (an un-gated one still in the pictures folder) stays full.
+    from engine.handling import file_list_is_relative
+    from utils.paths import relative_to_root
+    active_files = os.path.join(MyProject.getMetaDir(), "active", "data_files.csv")
+    relative = file_list_is_relative(active_files, targetpathbase)
     with open(datafilename, 'w', newline='', encoding='utf-8') as frozencsv:
-        writer = csv.DictWriter(frozencsv, fieldnames=list(COLUMN_NAMES.values()),
-                                restval='', extrasaction='ignore',
-                                quoting=csv.QUOTE_MINIMAL, delimiter=';')
-        writer.writeheader()
+        csv_writer = csv.DictWriter(frozencsv, fieldnames=list(COLUMN_NAMES.values()),
+                                    restval='', extrasaction='ignore',
+                                    quoting=csv.QUOTE_MINIMAL, delimiter=';')
+
+        class _Writer:
+            """csv_writer, storing the two path columns in the list's form."""
+            @staticmethod
+            def writerow(spec):
+                if relative:
+                    spec = dict(spec)
+                    for col in ("WindowsFileName", "File:Directory"):
+                        spec[col] = relative_to_root(spec.get(col) or "", targetpathbase)
+                csv_writer.writerow(spec)
+
+        writer = _Writer()
+        csv_writer.writeheader()
         for idx, filespec in enumerate(all_files):
             upn = filespec['UniquePictureName']
             # Blog extras (landscape/context photos) that COULD be routed into

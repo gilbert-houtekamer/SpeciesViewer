@@ -46,7 +46,7 @@ def _recorded_path(row_wfn, row_dir, fn, master_repo):
 def _index_disk(master_repo):
     """Walk the canonical picture tree (<master>/biota) once. Returns
       paths   : set of normalised absolute paths present,
-      byname  : {lowercased filename: normalised path} (last wins; names are
+      byname  : {lowercased filename: path as spelled on disk} (last wins; names are
                 effectively unique here),
       species : {UPN: parent-folder-name} for image files (the folder a picture
                 sits in = its species).
@@ -65,7 +65,9 @@ def _index_disk(master_repo):
         for f in files:
             full = os.path.join(dirpath, f)
             paths.add(_norm(full))
-            byname[f.lower()] = _norm(full)
+            # The REAL spelling: it is written into the master as a repoint
+            # target, and a lower-cased path is wrong on a case-sensitive disk.
+            byname[f.lower()] = full.replace("\\", "/")
             ext = os.path.splitext(f)[1].lower()
             if ext in _IMG_EXTS and not f.lower().endswith("-small.jpg"):
                 # First image wins per UPN (any file in the group shares folder).
@@ -304,6 +306,15 @@ def execute_heal(master_repo, do_remove=True, do_repoint=True, do_species=True,
         shutil.copy2(pics_csv, os.path.join(backup_dir, f"data_pictures.{ts}.csv"))
 
     # --- data_files.csv: remove + repoint ---
+    # A repointed path is stored in the form the list is in (relative stays
+    # relative: engine.handling.file_list_is_relative).
+    from engine.handling import file_list_is_relative
+    from utils.paths import relative_to_root
+    relative = file_list_is_relative(files_csv, master_repo)
+
+    def _stored(p):
+        return relative_to_root(p, master_repo) if relative else p
+
     removed = repointed = 0
     with open(files_csv, "r", encoding="utf-8", errors="replace", newline="") as fh:
         reader = csv.reader(fh, delimiter=";")
@@ -323,9 +334,9 @@ def execute_heal(master_repo, do_remove=True, do_repoint=True, do_species=True,
             new = repoint_map.get(key)
             if new:
                 if wi is not None and wi < len(row):
-                    row[wi] = new
+                    row[wi] = _stored(new)
                 if di is not None and di < len(row):
-                    row[di] = os.path.dirname(new)
+                    row[di] = _stored(os.path.dirname(new))
                 repointed += 1
             out_files.append(row)
     _atomic_write_csv(files_out, header, out_files)

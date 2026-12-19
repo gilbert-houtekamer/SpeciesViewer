@@ -1,11 +1,20 @@
 # Plan: the master's file paths relative, so a master can move
 
-*19 Dec 2026. Status: step 1 (readers) DONE, not committed — `tests/test_master_relative_paths.py`.
-Closes item E / item 5 of [mac_port.md](mac_port.md).*
+*19 Dec 2026. Status: step 1 (readers) DONE, 67ba793. Step 2 (writers) DONE, not committed —
+`tests/test_master_relative_writers.py`. Closes item E / item 5 of [mac_port.md](mac_port.md).*
 
-**Step 2 note:** `engine/topics_scan.py` reads the trip's FROZEN `data_files.csv` raw
-(`WindowsFileName`); once Freeze writes relative rows it must resolve them against the
-repository too.
+**Added in step 2 — the writers' rule: write a file list in the form it is already in.**
+Full stays full, relative stays relative, a new empty list starts relative
+(`engine.handling.file_list_is_relative`). Only the conversion tool (step 3) switches an
+existing master. Why: the master is in Dropbox, and an older SpeciesViewer on another machine
+resolves relative master rows against its pictures folder — relative rows must never appear
+in the real master by surprise. Writers: the master cache's write-back
+(`master_db._rewrite_files_csv`, which every re-file / add / delete / restore goes through —
+it used to turn a relative Small Master full after any edit), Freeze
+(`sv6Freeze.AppendChangedFileData`), and Refresh Master Database's repoint. Helper:
+`utils.paths.relative_to_root` (Windows and Mac). Found on the way: the repoint wrote the
+path lower-cased (`admin_rebuild._index_disk`), wrong on a case-sensitive disk — fixed.
+(`topics_scan` reads the day lists, not the frozen one: nothing to do there.)
 
 ## The problem
 
