@@ -332,6 +332,20 @@ class _DayBlock(QFrame):
             self.width_changed.emit()
 
 
+def _trip_span(start: str, end: str) -> str:
+    """'17 March 2016 – 30 March 2016' for two YYYY-MM-DD days."""
+    from datetime import date
+    a, b = date.fromisoformat(start), date.fromisoformat(end)
+    return f"{a.day} {a:%B %Y} – {b.day} {b:%B %Y}"
+
+
+def _copied_count(text: str) -> int:
+    """Pictures on disk, read from a Copied cell: '104 ✓', '3 of 10',
+    '5 ✓ · 1 failed' → 104, 3, 5; '' or '1 failed' → 0."""
+    m = re.match(r"(\d+) (?:✓|of )", text or "")
+    return int(m.group(1)) if m else 0
+
+
 class ReadSDCardDialog(QDialog):
     """Front-stage ingest (M0): copy pictures from a folder (e.g. a mounted
     SD-card) into the project pictures directory. No rename, no date-bucketing,
@@ -1722,9 +1736,7 @@ class ReadSDCardDialog(QDialog):
         outside = [(r, it) for r, it in days if not (start <= it.text() <= end)]
         if not outside:
             return ""
-        from datetime import date
-        a, b = date.fromisoformat(start), date.fromisoformat(end)
-        span = f"{a.day} {a:%B %Y} – {b.day} {b:%B %Y}"   # 17 March 2016 – 30 March 2016
+        span = _trip_span(start, end)
         if len(outside) == rows:
             return (f"⚠ None of these days lie within the trip's dates ({span}); "
                     f"all are left ticked — check the dates of the trip.")
@@ -1734,8 +1746,31 @@ class ReadSDCardDialog(QDialog):
             it.setCheckState(Qt.CheckState.Unchecked)
             it.setForeground(grey)
             it.setToolTip(f"Outside the trip's dates ({span}) — tick it to copy it all the same")
+        self._show_copied_outside_trip()
         return (f"{len(outside)} day(s) outside the trip's dates ({span}) are "
                 f"not ticked.")
+
+    def _show_copied_outside_trip(self):
+        """A day outside the trip's dates that already has pictures copied is
+        shown in normal colour again: grey said "left out", and it was not.
+        Run after the scan fills the Copied column and again after a read.
+        The tick is left alone."""
+        rng = self._trip_range()
+        table = getattr(self, "days_table", None)
+        if not rng or table is None:
+            return
+        start, end = rng
+        span = _trip_span(start, end)
+        from PyQt6.QtGui import QPalette
+        normal = table.palette().color(QPalette.ColorRole.Text)
+        for r in range(table.rowCount()):
+            it = table.item(r, DAY_COL)
+            if it is None or start <= it.text() <= end:
+                continue
+            cell = table.item(r, COPIED_COL)
+            if _copied_count(cell.text() if cell else "") > 0:
+                it.setForeground(normal)
+                it.setToolTip(f"Copied, but outside the trip's dates ({span})")
 
     def _fit_to_content(self, grow_only=False):
         """Grow the dialog to fit whatever is currently visible, but stop at a
@@ -1939,6 +1974,7 @@ class ReadSDCardDialog(QDialog):
             table.setColumnHidden(COPIED_COL, False)
         finally:
             table.blockSignals(False)
+        self._show_copied_outside_trip()
         self._size_days_table()
 
     def _show_cull_columns(self):
