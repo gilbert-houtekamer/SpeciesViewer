@@ -37,6 +37,26 @@ def test_the_other_decoder_is_the_fallback(monkeypatch, tmp_path):
     assert out is not None and out.exists()
 
 
+def test_camera_jpeg_when_no_decoder_reads_it(monkeypatch, tmp_path):
+    """A RAW no decoder here reads (a High Efficiency NEF on Windows, a camera
+    newer than LibRaw): the RAW tab gets the camera's own JPEG — and nothing is
+    cached under the decode's name, so the real decode takes over later."""
+    from gui import preview_extract
+    raw = tmp_path / "Z70_HE.NEF"
+    raw.write_bytes(b"x")
+    monkeypatch.setattr(fullres, "decoder", lambda: "libraw")
+    monkeypatch.setattr(fullres, "_decode_libraw",
+                        lambda p: (_ for _ in ()).throw(RuntimeError("unsupported")))
+    monkeypatch.setattr(fullres, "_decode_macos", lambda p: None)
+    monkeypatch.setattr(preview_extract, "extract_preview_bytes",
+                        lambda p, edited=False: b"\xff\xd8camera")
+    cache = tmp_path / "cache"
+    assert fullres.ensure_fullres_jpeg(raw, cache) is None
+    assert fullres.camera_jpeg_instead(raw) == b"\xff\xd8camera"
+    assert not fullres.fullres_cache_path(raw, cache).exists()
+    assert fullres.camera_jpeg_instead(tmp_path / "gone.NEF") is None
+
+
 def test_macos_greys_libraws_settings_only(monkeypatch):
     app = QApplication.instance() or QApplication([])
     monkeypatch.setattr(sys, "platform", "darwin")

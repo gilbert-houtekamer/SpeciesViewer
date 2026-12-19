@@ -377,3 +377,26 @@ def ensure_fullres_jpeg(raw_path, cache_root, quality=90):
         logger.info(f"Full resolution: {raw_path.name} decoded by "
                     f"{'macOS' if how == 'macos' else 'LibRaw'} (the other could not)")
     return out
+
+
+def camera_jpeg_instead(raw_path) -> bytes | None:
+    """The camera's own JPEG from inside the RAW, for the RAW tab when no decoder
+    on this computer reads the file; None when the RAW carries none.
+
+    Who needs it: a Nikon High Efficiency NEF on Windows (LibRaw cannot read
+    TicoRAW: Z 8, Z 9, Z50II), and any camera newer than the LibRaw that ships
+    with the program — for months after a body comes out, LibRaw does not know
+    it. Nikon, Canon, Sony and Panasonic embed a full-size JPEG, so the sharpness
+    can still be judged; the caller says it is the camera's picture, not a decode.
+
+    Nothing is cached: the extract is ~40 ms, and a cached copy would hide the
+    real decode once LibRaw learns the camera."""
+    from gui.preview_extract import extract_preview_bytes
+    raw_path = Path(raw_path)
+    if not raw_path.exists():
+        return None
+    data = extract_preview_bytes(raw_path)
+    if data:
+        logger.info(f"Full resolution: {raw_path.name} could not be decoded on this "
+                    f"computer — showing the camera's own JPEG instead")
+    return data

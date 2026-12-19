@@ -897,13 +897,14 @@ class _FullResView(QScrollArea):
         self._fit = False          # currently fit-to-window (track window resizes)
         self._zoom_locked = False  # user zoomed past fit → carry that zoom to the
                                    # next picture (culling a burst at 1:1)
-        self._overlay = None       # bottom-left: source + size
+        # Bottom-left: source + size. Both modes: the RAW tab uses it to say when
+        # it shows the camera's JPEG because the RAW could not be decoded.
+        self._overlay = QLabel(self.viewport())
+        self._overlay.setStyleSheet(BADGE_CSS)
+        self._overlay.hide()
         self._hint = None          # top-left: how to zoom/pan
         if self._zoomable:
             self._label.mouseDoubleClickEvent = self._on_double_click
-            self._overlay = QLabel(self.viewport())
-            self._overlay.setStyleSheet(BADGE_CSS)
-            self._overlay.hide()
             self._hint = QLabel(self.viewport())
             self._hint.setStyleSheet(BADGE_CSS)
             self._hint.setText("Scroll to zoom · double-click for 1:1 · drag to pan")
@@ -941,19 +942,18 @@ class _FullResView(QScrollArea):
                 self._hint.adjustSize()
                 self._hint.show()
                 self._hint.raise_()
-            if self._overlay is not None:
-                if overlay:
-                    self._overlay.setText(overlay)
-                    self._overlay.adjustSize()
-                    self._overlay.show()
-                    self._overlay.raise_()
-                else:
-                    self._overlay.hide()
-            self._position_overlay()
         else:
             self._label.setPixmap(pixmap)
             self._label.resize(pixmap.size())
             self._center_on(point)
+        if overlay:
+            self._overlay.setText(overlay)
+            self._overlay.adjustSize()
+            self._overlay.show()
+            self._overlay.raise_()
+        else:
+            self._overlay.hide()
+        self._position_overlay()
 
     # ── zoom (zoomable mode only) ──────────────────────────────────────────
     def _fit_scale(self) -> float:
@@ -2099,22 +2099,41 @@ class LargeImageView(QDialog):
         cache_root = str(self._fullres_cache_dir())
         raw_s = str(raw)
         self._fr_loader.cancel_all()  # drop a decode still running for a previous picture
+        source = {"camera_jpeg": False}   # filled on the worker, read in the callback
 
         def produce():
-            from gui.fullres import ensure_fullres_jpeg
+            from gui.fullres import ensure_fullres_jpeg, camera_jpeg_instead
             p = ensure_fullres_jpeg(raw_s, cache_root)
-            if not p:
+            if p:
+                img = QImage(str(p))
+                return img if not img.isNull() else None
+            # No decoder here reads this RAW (a High Efficiency NEF on Windows, or
+            # a camera newer than LibRaw): the camera's own JPEG, said so.
+            data = camera_jpeg_instead(raw_s)
+            if not data:
                 return None
-            img = QImage(str(p))
-            return img if not img.isNull() else None
+            img = QImage.fromData(data)
+            if img.isNull():
+                return None
+            source["camera_jpeg"] = True
+            return img
 
-        self._fr_loader.request(produce, self._on_fullres_pixmap)
+        self._fr_loader.request(
+            produce, lambda px, s=source: self._on_fullres_pixmap(px, s["camera_jpeg"]))
 
-    def _on_fullres_pixmap(self, px):
+    def _on_fullres_pixmap(self, px, camera_jpeg: bool = False):
         if px is None or px.isNull():
             self._fullres_base_img = None
             self._fullres_view.set_message("Could not decode full resolution.")
             return
+        if camera_jpeg:
+            w, h = px.width(), px.height()
+            self._view_tabs.setTabText(self._TAB_FULLRES, "RAW: camera JPEG")
+            self._fullres_overlay = (
+                f"Camera JPEG {w}×{h}  ·  this RAW cannot be decoded on this computer, "
+                f"so this is the camera's own picture")
+        else:
+            self._fullres_overlay = ""
         # Kept UNADJUSTED — same reasoning as _embed_base_img: re-applying the
         # LUT on an exposure-slider tick is cheap regardless of image size, but
         # re-running the RAW decode per tick would not be.
@@ -2128,7 +2147,8 @@ class LargeImageView(QDialog):
         if img is None or img.isNull():
             return
         from gui.exposure_render import apply_exposure_to_pixmap
-        self._fullres_view.set_image(apply_exposure_to_pixmap(img, ev), self._fullres_point)
+        self._fullres_view.set_image(apply_exposure_to_pixmap(img, ev), self._fullres_point,
+                                     overlay=getattr(self, "_fullres_overlay", ""))
 
     # ── Exposure suggestion ──────────────────────────────────────────────────
     def _on_exposure_live(self, ev: float):
