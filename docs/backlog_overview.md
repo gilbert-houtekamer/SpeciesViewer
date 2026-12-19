@@ -88,6 +88,13 @@ together in one sweep later.
 | 7.8 | **Brazil's house wrens filed as *Troglodytes aedon*** (northern house wren) — South American birds are now *T. musculus* (southern house wren). Seen 29 Nov on the published Brazil 2026 page (Aymara, Poconé). | S |
 | 7.9 | **One species, two spellings in the AI's names** (observation, 11 Dec — leave it). BioCLIP's list holds *Microcarbo pygmaeus* (eBird's spelling) and *M. pygmeus* (IOC/BirdLife), both "Pygmy cormorant"; in *AI: name a part* ▸ *Among everything the AI knows* the AI split its answer 69 % / 31 % over the two. The country lists hold one spelling, so only the open list shows it. Merging by English name is not safe (~2,800 groups of different species share an English name within a genus, e.g. "leech"). | — |
 
+## 8. Found while building the demo master (19 Dec)
+
+| # | What | Size |
+|---|------|------|
+| 8.1 | **Days without a blog are only reported at the last moment.** The demo trips' days had no `blog.ini`; the bulk run (all steps) went through without a word, and the problem surfaced only when the trip was moved into an album (*nothing to carry over*), when the trip's blog could no longer be recreated. Warn in the bulk run, and in the trip's readiness check, when a day has no blog text or only the placeholder ("Nederlandse Titel" / "English title"). | S |
+| 8.2 | **Changing an album's cover picture does not update its website.** The change itself is smooth, but the published site keeps the old picture until the site is rebuilt by hand, which is easy to forget. Either rebuild the affected page(s) after the change, or mark the site as out of date and say so. Wider question: which album edits leave the website stale, and should each say "website needs updating"? | S–M |
+
 ---
 
 *Done and removed 19 Nov: 1.1–1.5 (wrong coordinates, trip dates vs days, Read-Card
