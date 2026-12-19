@@ -100,6 +100,20 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
   manual opens at the part about that window. On a Mac the manual tab already open
   in Safari or Chrome is used again and comes to the front; the first time, macOS
   asks whether SpeciesViewer may control the browser.
+- **Your name and copyright in your pictures.** **File ▸ Settings ▸ Author &
+  rights** holds your name, a copyright line (`{year}` becomes the year the
+  picture was taken), the licence in words and a link to it. Tick **Add these to
+  new pictures when reading a card or folder** and each RAW you read gets them in
+  its sidecar; a name or copyright your camera wrote is kept. For older pictures,
+  open **AUTHOR & RIGHTS** at the bottom of the Editor and choose **Fill empty
+  from my defaults**. PhotoLab shows them as *Author* and *Copyright*; Lightroom
+  and Photo Mechanic read all four. Make JPG carries them into the JPG.
+- **A day you already copied is no longer grey.** When you read a card into a
+  trip, days outside the trip's dates are grey and not ticked. A day among them
+  that already has pictures copied is now shown normally, and says *Copied, but
+  outside the trip's dates*.
+- The camera's model is recorded for every picture again. For a RAW without a
+  sidecar, Read & Summarize left it empty.
 
 ## 0.6.4 — test version, beta 2 (December 2026)
 

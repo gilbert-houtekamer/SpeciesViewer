@@ -1,6 +1,6 @@
 # Author & rights — plan
 
-*19 Dec 2026. Status: built, waiting for a live test (backlog 2.2).*
+*19 Dec 2026. Status: built and tested by hand, also in PhotoLab (backlog 2.2, done).*
 
 ## Why
 

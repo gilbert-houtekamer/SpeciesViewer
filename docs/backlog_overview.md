@@ -27,7 +27,7 @@ to understand than it needs to be.
 | # | What | Size |
 |---|------|------|
 | 2.1 | **DONE 29 Nov** (4b9e889: import now also merges names into the master). **Local names** — the laptop → BigBoy round trip (ch. 6). | S |
-| 2.2 | **Author & rights** (built 19 Dec, `docs/plans/author_rights_plan.md`). Settings ▸ Author & rights (author, copyright with `{year}`, usage terms, licence URL; fill new pictures on card read) and the Editor's folded AUTHOR & RIGHTS section with *Fill empty from my defaults*. Test: a card read with the box ticked, then PhotoLab shows Author/Copyright after *import sidecars*. | S |
+| 2.2 | **DONE 19 Dec** (tested by hand, also in PhotoLab). **Author & rights** (`docs/plans/author_rights_plan.md`). Settings ▸ Author & rights (author, copyright with `{year}`, usage terms, licence URL; fill new pictures on card read) and the Editor's folded AUTHOR & RIGHTS section with *Fill empty from my defaults*. Test: a card read with the box ticked, then PhotoLab shows Author/Copyright after *import sidecars*. | S |
 
 ## 3. Small features (S–M)
 
