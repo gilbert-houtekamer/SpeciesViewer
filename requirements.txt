@@ -9,7 +9,8 @@ Pillow
 pillow-heif
 # rawpy (libraw, LGPL-2.1/CDDL-1.0) — full-resolution RAW decode for the 100% view.
 # Keep the packaged build one-FOLDER so raw_r.dll stays a replaceable file — see NOTICE.md.
-rawpy
+# >=0.28.0 (LibRaw 0.22.2), measured 2026-12-19; new cameras need a newer LibRaw (Appendix B).
+rawpy>=0.28.0
 # numpy and opencv are imported directly by gui/fullres.py (not just transitively).
 numpy
 opencv-python

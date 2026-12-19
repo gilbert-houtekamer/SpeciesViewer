@@ -62,6 +62,26 @@ DECODED = "decoded"    # Preview only: no embedded JPEG, the card's picture is d
 # the table on Windows keeps the Mac's numbers instead of dropping the column.
 MAC_RESULTS = REPO / "docs" / "manual" / "appendix-b-macos.json"
 
+# Files beta testers sent for testing only: listed in the corpus by pattern, one
+# per line (paths relative to the corpus, * allowed, # starts a comment). They are
+# measured like any other file, but the published table names them "beta tester
+# file", never by their file name.
+BETA_TESTERS = "beta_testers.txt"
+
+
+def beta_tester_patterns(corpus: Path) -> list:
+    """The patterns in the corpus's beta_testers.txt; [] when there is none."""
+    f = corpus / BETA_TESTERS
+    if not f.is_file():
+        return []
+    lines = (l.split("#", 1)[0].strip() for l in f.read_text(encoding="utf-8").splitlines())
+    return [l for l in lines if l]
+
+
+def is_beta_tester_file(rel: str, patterns: list) -> bool:
+    from fnmatch import fnmatchcase
+    return any(fnmatchcase(rel, p) for p in patterns)
+
 
 # ── measuring one file ────────────────────────────────────────────────────────
 
@@ -237,15 +257,18 @@ def measure(corpus: Path, scratch: Path) -> list:
     print("  focus distance checked through the master scan's own field list",
           flush=True)
 
+    beta = beta_tester_patterns(corpus)
     rows = []
     for i, p in enumerate(raws, 1):
         m = meta.get(p, {})
         written, has_date = sidecars.get(p, (False, False))
         prev, dec, mac = check_preview(p), check_decode(p), check_decode_macos(p)
         vertical, upright = check_orientation(p)
+        rel = p.relative_to(corpus).as_posix()
         rows.append({
             "file": p.name,
-            "rel": p.relative_to(corpus).as_posix(),
+            "rel": rel,
+            "beta": is_beta_tester_file(rel, beta),
             "body": _label(m),
             "format": p.suffix.upper().lstrip("."),
             # The per-body discriminator, and it differs by maker: Nikon's
@@ -561,7 +584,8 @@ def render(bodies: list, rows: list, v: dict, mac_from: dict | None = None) -> s
         dec = r["decode_size"] if r["decode_ok"] else f"❌ {r['decode_note']}"
         md = ("—" if r["macos_ok"] is None else r["macos_size"] if r["macos_ok"]
               else f"❌ {r['macos_note']}") if mac else ""
-        add(f"| `{r['file']}` | {r['body']} | {r['format']} | {r['mode']} | "
+        name = "beta tester file" if r.get("beta") else f"`{r['file']}`"
+        add(f"| {name} | {r['body']} | {r['format']} | {r['mode']} | "
             f"{prev} | {dec} |" + (f" {md} |" if mac else ""))
     add("")
     add("---")
@@ -572,7 +596,9 @@ def render(bodies: list, rows: list, v: dict, mac_from: dict | None = None) -> s
         "`download.py` that lives beside it. A few files come from manufacturer "
         "review galleries instead, for behaviour pixls cannot cover (it has no "
         "vertically-shot frame at all); those are evaluation samples, are not "
-        "redistributable, and are listed in the corpus README.*")
+        "redistributable, and are listed in the corpus README. Files marked *beta "
+        "tester file* are pictures our beta testers sent for testing only; they are "
+        "not named and not shared.*")
     return "\n".join(L) + "\n"
 
 
