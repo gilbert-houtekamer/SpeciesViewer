@@ -27,6 +27,7 @@ to understand than it needs to be.
 | # | What | Size |
 |---|------|------|
 | 2.1 | **DONE 29 Nov** (4b9e889: import now also merges names into the master). **Local names** — the laptop → BigBoy round trip (ch. 6). | S |
+| 2.2 | **Author & rights** (built 19 Dec, `docs/plans/author_rights_plan.md`). Settings ▸ Author & rights (author, copyright with `{year}`, usage terms, licence URL; fill new pictures on card read) and the Editor's folded AUTHOR & RIGHTS section with *Fill empty from my defaults*. Test: a card read with the box ticked, then PhotoLab shows Author/Copyright after *import sidecars*. | S |
 
 ## 3. Small features (S–M)
 
@@ -36,6 +37,8 @@ to understand than it needs to be.
 | 3.6 | Filter a viewer by camera (wishlist; typing `img` in Find file works today). *Skipped for now (15 Nov).* | 9 |
 | 3.7 | **DONE 18 Dec** (AI…: *Name N* on each species row, or N; names only, also a name not in your list yet, never over a species already set; Undo the last accept puts it back). **Accept the AI's name for a species in one step** (8 Dec, from the Quick Start). Now: select the pictures, *Set species…*, click the suggestion, *Commit*. One button or key on the species row in the AI table would do it, without the dialog; Undo puts it back. | 1 |
 | 3.8 | **Show the AI's English names in lower case** (11 Dec). Your own names are stored in lower case (*pygmy cormorant*); a species not in your list shows the AI's own name, which usually starts with a capital (*Pygmy cormorant*), so one list mixes both. Display only: a click passes only the scientific name, so nothing else changes. | 1 |
+| 3.9 | **Fill author & rights in pictures already in the master** (19 Dec, idea only). Not in the program: a `tools/` utility with a dry run first, the same fill-only rule as a card read (never replaces a value, also not one the camera wrote). Only when the need is real. | 3 |
+| 3.10 | **Copyright on the website** (19 Dec, idea only). If ever: one line in the site footer (not per picture), possibly a link to a page with the usage terms. | 7 |
 
 ## 4. Bigger features and decisions (L)
 

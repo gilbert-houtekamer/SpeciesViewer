@@ -113,6 +113,7 @@ this section: [Where your settings and data are kept](#where-your-settings-and-d
 | **Decode quality** | How a RAW is turned into the picture you look at |
 | **Location** | How a GPS position becomes a place name |
 | **Cards** | Choosing before copying: the preview size, the blue and purple pictures left on a card, and every card kept for choosing — see [Cards](#cards) |
+| **Author & rights** | Your name, copyright and licence, and whether new pictures get them — see [Author & rights](#author-rights) |
 | **Lightroom & PhotoLab** | Three sub-tabs: PhotoLab location, PhotoLab denoise, Sidecar behaviour |
 | **AI models** | Download the optional AI models — see [AI Models](#ai-models) |
 | **AI species lists** | Per country, what the AI names there — see [AI species lists](#ai-species-lists) |
@@ -234,6 +235,28 @@ A choice here is saved the moment you make it.
   of their own and can be released too. **Look again** counts again and looks
   which cards are in. The line below the table gives the total and where the
   previews are kept.
+
+### Author & rights
+
+Who made your pictures and how others may use them. Four standard fields, so
+PhotoLab shows the first two as *Author* and *Copyright*, and Lightroom and
+Photo Mechanic read all four. A field is saved the moment you leave it.
+
+| Field | What to put in it | Example |
+|---|---|---|
+| **Author** | Your name | Jan Jansen |
+| **Copyright** | The copyright line. `{year}` becomes the year the picture was taken, `{author}` the picture's author (the name the camera wrote, else yours). Tick **Automatic: “© year author”** for the usual line. | © {year} {author} → © 2016 Jan Jansen |
+| **Usage terms** | The licence in words | All rights reserved · CC BY-NC 4.0 |
+| **Licence URL** | A link to the licence's full text, or to your own terms | https://creativecommons.org/licenses/by-nc/4.0/ |
+
+**Add these to new pictures when reading a card or folder** (off until you
+tick it): [Read Card or Folder](04-trips.md) puts your defaults into the
+sidecar of each RAW it reads — the one it makes, or the one that came with the
+picture from the card. Only empty fields are filled — a name or copyright your
+camera already wrote is kept. The RAW itself is not changed, and neither is a
+JPG, HEIC or PNG copied from the card (changing those would make the next read
+of the card copy them again). For those, and for older pictures, open
+the Editor's **AUTHOR & RIGHTS** section — see [The Editor](10-viewers.md#the-editor).
 
 ### Lightroom & PhotoLab
 

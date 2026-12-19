@@ -51,6 +51,7 @@ SECTIONS = {
     "RawProcessingDialog": "01-file--decode-quality",
     "LocationSettingsDialog": "01-file--location",
     "CardSettingsDialog": "01-file--cards",
+    "AuthorRightsDialog": "01-file--author-rights",
     "PhotoLabLocationDialog": "01-file--lightroom-photolab",
     "PhotoLabDenoiseDialog": "01-file--lightroom-photolab",
     "SidecarSettingsDialog": "01-file--lightroom-photolab",

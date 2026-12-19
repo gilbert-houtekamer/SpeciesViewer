@@ -1110,6 +1110,27 @@ def _write_sidecars(raw_paths, log, progress_cb=None) -> int:
     return created
 
 
+def _fill_author_rights(raws, log, progress=None, total=0) -> int:
+    """Author/copyright/licence defaults into the empty fields of the sidecars of `raws` —
+    only when Settings ▸ Author & rights asks for it. Returns files filled.
+    A failure is logged and never costs the card read."""
+    try:
+        from engine import picture_rights
+        if not raws or not picture_rights.fill_on_card_read():
+            return 0
+        xmps = [Path(p).with_suffix(".xmp") for p in raws]
+        xmps = [x for x in xmps if x.exists()]
+        if not xmps:
+            return 0
+        if progress:
+            progress(total, total, f"Adding author and rights… {len(xmps)} sidecar(s)")
+        filled, failed = picture_rights.fill_missing(xmps, log)
+        return filled
+    except Exception as e:
+        log.warning(f"Could not add the author and rights defaults: {e}")
+        return 0
+
+
 # ── Naming helpers ────────────────────────────────────────────────────────────
 
 # The one naming convention: "<prefix> - <original camera name>". The separator
@@ -1945,6 +1966,16 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
                 except Exception as e:
                     log.warning(f"Could not take over the crops in the RAW files: {e}")
 
+            # Author & rights (Settings ▸ Author & rights): the defaults go into
+            # the EMPTY fields of each RAW's sidecar — made just now OR carried
+            # across from the card (2026-12-19: a card that already had its .xmp
+            # files got nothing when only new sidecars were filled). A camera's
+            # own Artist/Copyright counts as filled. Sidecars only: a copied
+            # picture must stay byte-identical to the card, or the next read
+            # copies it again. Before the cache below, so the cache sees it.
+            summary["rights_filled"] = _fill_author_rights(raw_targets, log,
+                                                           progress, total)
+
             # Build per-folder sidecar cache so the culling viewer opens
             # without re-running exiftool.  Incremental: only new/changed XMPs
             # are re-read, so a card top-up on a second machine is fast.
@@ -1958,6 +1989,12 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
                 if progress:
                     progress(total, total, f"Caching XMP metadata… {folder.name}")
                 build_cache_for_folder(folder, xmps)
+
+    # Sidecars not written this time (box unticked): still fill the ones that
+    # came with the pictures. No sidecar cache is built on that path.
+    if (summary.get("rights_filled") is None and raw_targets and not summary["error"]
+            and not (should_cancel and should_cancel())):
+        summary["rights_filled"] = _fill_author_rights(raw_targets, log, progress, total)
 
     # ── Metadata cache for pictures that ARE their own sidecar ────────────
     # A HEIC/PNG keeps its annotations inside the file, so there is no sidecar to

@@ -669,6 +669,7 @@ _FROM_PICTURE = (            # EXIF of the RAW / HEIC itself
 _FROM_SIDECAR = (            # what SpeciesViewer and PhotoLab keep in the .xmp
     "XMP-dc:Subject", "XMP-lr:HierarchicalSubject", "XMP-dc:Title",
     "XMP-dc:Description", "XMP-dc:Creator", "XMP-dc:Rights",
+    "XMP-xmpRights:UsageTerms", "XMP-xmpRights:WebStatement",   # licence
     "XMP-photoshop:City", "XMP-photoshop:State", "XMP-photoshop:Country",
     "XMP-iptcCore:Location", "XMP-iptcCore:CountryCode",
     "XMP-xmp:Rating", "XMP-xmp:Label")

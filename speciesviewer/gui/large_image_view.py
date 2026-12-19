@@ -374,6 +374,7 @@ class _CollapsibleSection(QWidget):
                 "large_viewer", f"collapsed_{setting_key}",
                 fallback="yes" if start_collapsed else "no").strip().lower() == "yes"
         self._collapsed = start_collapsed
+        self.on_toggle = None          # callable(collapsed: bool), e.g. read on open
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -430,6 +431,11 @@ class _CollapsibleSection(QWidget):
         if self._setting_key is not None:
             set_setting("large_viewer", f"collapsed_{self._setting_key}",
                         "yes" if yes else "no")
+        if self.on_toggle is not None:
+            self.on_toggle(yes)
+
+    def is_collapsed(self) -> bool:
+        return self._collapsed
 
     def _apply_state(self):
         self._tri.setText("▶" if self._collapsed else "▼")
@@ -1590,6 +1596,7 @@ class LargeImageView(QDialog):
         add_link_editing(self._desc_edit)   # Ctrl+K / right-click → <a href>
         sec_desc.add_widget(self._desc_edit)
         pl.addWidget(sec_desc)
+        pl.addWidget(self._build_rights_section())
         pl.addStretch(1)
 
         sep = QFrame()
@@ -1654,6 +1661,7 @@ class LargeImageView(QDialog):
 
         QShortcut(QKeySequence("Ctrl+S"), self).activated.connect(self._save_description)
         QShortcut(QKeySequence("Ctrl+S"), self).activated.connect(self._save_headline)
+        QShortcut(QKeySequence("Ctrl+S"), self).activated.connect(self._save_rights)
 
         self._apply_default_or_remembered_geometry()
         # Loaded BEFORE show(), on purpose: deferring it to after show() put an
@@ -2797,6 +2805,7 @@ class LargeImageView(QDialog):
             # to skip it, and a colour key wiped text that was never written.
             self._save_description()
             self._save_headline()
+            self._save_rights()
             self._index = self._keys.index(key)
             self._load_current()
 
@@ -3225,6 +3234,7 @@ class LargeImageView(QDialog):
         if self._item is not None and self._item.key == key:
             self._save_description()
             self._save_headline()
+            self._save_rights()
         try:
             item = self._collection.item_for_key(key)
         except (ValueError, KeyError):
@@ -3395,6 +3405,8 @@ class LargeImageView(QDialog):
         self._desc_edit.setToolTip("" if item.can_edit_description
                                    else "Descriptions can't be saved for this picture.")
         self._desc_edit.blockSignals(False)
+
+        self._load_rights()
 
         # Async full-size image — drop deliveries from any previous picture.
         self._load_token += 1
@@ -3806,6 +3818,7 @@ class LargeImageView(QDialog):
             return
         self._save_description()
         self._save_headline()
+        self._save_rights()
         current = self._keys[self._index]
         self._keys = list(keys)
         self._index = 0 if from_start else self._keys.index(current)
@@ -3820,6 +3833,7 @@ class LargeImageView(QDialog):
             self._exit_crop_mode(reload=False)  # _load_current below restores the view
         self._save_description()
         self._save_headline()
+        self._save_rights()
         n = len(self._keys)
         step = 1 if delta >= 0 else -1
         # In the 100% tab, Blue/Purple are rejects and aren't even decoded, so
@@ -3857,6 +3871,7 @@ class LargeImageView(QDialog):
             self._exit_crop_mode(reload=False)
         self._save_description()
         self._save_headline()
+        self._save_rights()
         self._index = new
         self._load_current()
         self.picture_navigated.emit(key)
@@ -4006,6 +4021,7 @@ class LargeImageView(QDialog):
             return False
         self._save_description()
         self._save_headline()
+        self._save_rights()
         # Nothing of the Editor's own is added: the menu is the grid's, exactly
         # (his call, 2026-09-30). Sex / age / plumage for the picture on screen
         # stays on the side panel's button.
@@ -4547,6 +4563,128 @@ class LargeImageView(QDialog):
         except Exception as e:
             logger.warning(f"LargeImageView: headline save failed: {e}")
 
+    # ── AUTHOR & RIGHTS (engine.picture_rights) ──────────────────────────────
+    # Four standard fields, written to the picture's sidecar and JPG(s) — the
+    # same files a place name goes to (location_targets), never in a view-only
+    # window. Folded by default, and read from the files only while unfolded,
+    # so stepping through pictures costs nothing when nobody looks at it.
+
+    def _build_rights_section(self):
+        from engine.picture_rights import FIELDS
+        sec = _CollapsibleSection("AUTHOR & RIGHTS", setting_key="rights",
+                                  start_collapsed=True)
+        self._rights_sec = sec
+        self._rights_edits: dict[str, QLineEdit] = {}
+        self._rights_original: dict[str, str] = {}
+        self._rights_files: list[str] = []
+        for key, label, _tag, _cam in FIELDS:
+            sec.add_widget(_small_lbl(label))
+            e = QLineEdit()
+            e.editingFinished.connect(lambda k=key: self._save_rights(k))
+            sec.add_widget(e)
+            self._rights_edits[key] = e
+        self._rights_note = _small_lbl("")
+        self._rights_note.setVisible(False)
+        sec.add_widget(self._rights_note)
+        self._rights_fill_btn = QPushButton("Fill empty from my defaults")
+        self._rights_fill_btn.setFlat(True)
+        self._rights_fill_btn.setStyleSheet(
+            f"font-size: 10px; color: {theme.INK_SOFT}; padding: 1px 4px; margin-top: 2px;")
+        self._rights_fill_btn.setToolTip(
+            "Put the defaults from Settings ▸ Author & rights into the fields of "
+            "this picture that are still empty. Nothing filled in is replaced.")
+        self._rights_fill_btn.clicked.connect(self._fill_rights_from_defaults)
+        sec.add_widget(self._rights_fill_btn)
+        sec.on_toggle = lambda collapsed: (None if collapsed else self._load_rights())
+        return sec
+
+    def _rights_note_text(self, text: str = "", error: bool = False):
+        self._rights_note.setText(text)
+        self._rights_note.setStyleSheet(
+            f"font-family:{_MONO}; font-size:10.5px; "
+            f"color:{'#b00020' if error else theme.INK_SOFT};")
+        self._rights_note.setVisible(bool(text))
+
+    def _rights_read_only_sources(self, key) -> list:
+        """Files to SHOW the fields from when nothing may be written: the
+        picture's sidecar, else the picture itself."""
+        from engine.sidecarlib import existing_xmp
+        src = self._collection.photolab_path(key) or self._collection.raw_path(key)
+        if not src:
+            return []
+        xmp = existing_xmp(src)
+        return [p for p in (xmp, str(src)) if p]
+
+    def _load_rights(self):
+        """Fill the four fields from the picture on screen (only when unfolded)."""
+        self._rights_files = []
+        if self._item is None or self._rights_sec.is_collapsed():
+            return
+        from engine import picture_rights as pr
+        key = self._item.key
+        targets = []
+        if not getattr(self._collection, "read_only", False):
+            try:
+                targets = pr.writable(self._collection.location_targets(key) or [])
+            except Exception:
+                targets = []
+        try:
+            values = pr.read(targets or self._rights_read_only_sources(key))
+        except Exception as e:
+            logger.warning(f"Author/rights: could not read {key}: {e}")
+            values = {k: ("", False) for k in pr.KEYS}
+        self._rights_files = targets
+        for k, e in self._rights_edits.items():
+            val, from_camera = values.get(k, ("", False))
+            e.blockSignals(True)
+            e.setText("" if from_camera else val)
+            e.setPlaceholderText(f"{val}  (from the camera)" if from_camera else "(not set)")
+            e.setReadOnly(not targets)
+            e.blockSignals(False)
+            self._rights_original[k] = e.text()
+        self._rights_fill_btn.setEnabled(bool(targets))
+        self._rights_note_text("" if targets else "These can't be changed for this picture here.")
+
+    def _save_rights(self, only: str | None = None):
+        """Write the field(s) that changed. A failed write is said, not swallowed."""
+        if not self._rights_files:
+            return
+        from engine import picture_rights as pr
+        failed = []
+        for k, e in self._rights_edits.items():
+            if only is not None and k != only:
+                continue
+            text = e.text().strip()
+            if text == self._rights_original.get(k, ""):
+                continue
+            _n, bad = pr.write(self._rights_files, k, text)
+            if bad:
+                failed += bad
+            else:
+                self._rights_original[k] = text
+        if failed:
+            self._rights_note_text(
+                f"❌ Not saved in {', '.join(sorted(set(failed)))} — see the log.", error=True)
+
+    def _fill_rights_from_defaults(self):
+        from engine import picture_rights as pr
+        if not self._rights_files:
+            return
+        if not any(pr.defaults().values()):
+            self._rights_note_text(
+                "No defaults yet: set them in Settings ▸ Author & rights.")
+            return
+        self._save_rights()
+        filled, failed = pr.fill_missing(self._rights_files)
+        self._load_rights()
+        if failed:
+            self._rights_note_text(
+                f"❌ {failed} file(s) could not be filled — see the log.", error=True)
+        elif filled:
+            self._rights_note_text("Filled from your defaults.")
+        else:
+            self._rights_note_text("Nothing to fill: every field already has a value.")
+
     # ── External tools (Explorer / DxO PhotoLab) ───────────────────────────────
 
     def _open_in_explorer(self):
@@ -4757,6 +4895,7 @@ class LargeImageView(QDialog):
             self._sharp_view.stop()
         self._save_description()
         self._save_headline()
+        self._save_rights()
         # Species named through the inline species panel were buffered, not
         # written per species; this is the end of that session.
         try:

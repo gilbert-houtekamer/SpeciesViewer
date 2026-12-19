@@ -27,6 +27,7 @@ def _pages():
     from settings.photolabdenoise import PhotoLabDenoiseDialog
     from settings.sidecarsettings import SidecarSettingsDialog
     from settings.cardsettings import CardSettingsDialog
+    from settings.rightssettings import AuthorRightsDialog
     from gui.ai_models_dialog import AiModelsDialog
     from gui.ai_countries_dialog import AiCountriesDialog
     return [
@@ -36,6 +37,7 @@ def _pages():
         ("Decode quality", RawProcessingDialog),
         ("Location", LocationSettingsDialog),
         ("Cards", CardSettingsDialog),
+        ("Author && rights", AuthorRightsDialog),
         ("Lightroom && PhotoLab", [
             ("PhotoLab location", PhotoLabLocationDialog),
             ("PhotoLab denoise", PhotoLabDenoiseDialog),

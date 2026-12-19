@@ -399,6 +399,14 @@ detail in [Appendix D — Keys](appendix-d-keys.md); in summary:
 | Navigation | `←` / `→` / `Space` / mouse wheel |
 | **Right-click** | On the image, the panel or a filmstrip picture: **the same menu as the grid you opened the Editor from**, acting on the selection (or on that one picture). See below. |
 
+**AUTHOR & RIGHTS**, folded at the bottom of the right-hand panel: the
+picture's author, copyright, usage terms and licence URL (see
+[Author & rights](01-file.md#author-rights)). Change a field and it is written
+to the picture's sidecar and JPG when you leave it. A grey value marked *(from
+the camera)* is what the camera wrote into the RAW; type over it to set your
+own. **Fill empty from my defaults** fills only the empty fields. In an Album
+these are shown, not changed.
+
 Two behaviours worth knowing because they are deliberate and initially
 surprising:
 
