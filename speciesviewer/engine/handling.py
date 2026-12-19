@@ -36,6 +36,25 @@ def resolve_path(stored_path, root):
     return str(to_fs_path(stored_path, root))
 
 
+def repository_root_of(csv_path):
+    """The repository folder whose OWN file list this is, or None.
+
+    A repository's `metadata/active/data_files.csv` stores its paths relative to
+    the repository folder ("/biota/aves/…"), which is always three levels up — so
+    no setting is needed to find it, and a master read from another drive or from
+    the Mac resolves against wherever it is now. Any other file list (a day's
+    `metadata/review/<day>/data_files.csv`) is relative to the pictures folder:
+    None here, and the caller keeps that rule.
+
+    ⚠ Resolving a master row against the pictures folder instead turned
+    "/biota/aves/…" into "<pictures>/biota/aves/…" in memory, and Freeze writes
+    every master row back from memory (docs/plans/master_relative_paths_plan.md)."""
+    p = Path(csv_path)
+    if p.parent.name.lower() == "active" and p.parent.parent.name.lower() == "metadata":
+        return p.parent.parent.parent
+    return None
+
+
 # strip all suffixes for files from Lightroom, DxO PureRaw, DxO Photolab, Capture etc
 def deriveUniquePictureName(windows_filename):
     """The picture a file belongs to: its name, lower-cased, with the extension
@@ -67,6 +86,8 @@ def read_file(MyProject, filename, silent=False):
     last_time = ""
     filecount = len(MyProject.files_dict)
     pictures_root = Path(MyProject.getProjectPath()).parent if MyProject is not None else None
+    # A repository's own file list is relative to the repository, not the pictures.
+    pictures_root = repository_root_of(filename) or pictures_root
     duplicates = []
     with open(filename, "r", newline="", encoding='utf-8') as csvfile:
         reader = csv.DictReader(csvfile, delimiter=';')

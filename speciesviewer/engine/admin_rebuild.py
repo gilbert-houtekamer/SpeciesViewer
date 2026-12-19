@@ -31,6 +31,18 @@ def _norm(p):
     return p.replace("\\", "/").lower()
 
 
+def _recorded_path(row_wfn, row_dir, fn, master_repo):
+    """Where a data_files row says its file is, as a full path on this machine.
+    Stored relative to the master ("/biota/…") or full (older rows); ONE answer
+    for the plan and the apply, so their keys match."""
+    from utils.paths import to_fs_path
+    wfn = (row_wfn or "").strip()
+    if not wfn:
+        d = (row_dir or "").strip()
+        wfn = os.path.join(d, fn) if d else ""
+    return str(to_fs_path(wfn, master_repo)) if wfn else ""
+
+
 def _index_disk(master_repo):
     """Walk the canonical picture tree (<master>/biota) once. Returns
       paths   : set of normalised absolute paths present,
@@ -124,10 +136,8 @@ def plan_rebuild(master_repo, out_dir=None):
             if not fn or fn.lower().endswith("-small.jpg"):
                 continue
             admin_names.add(fn.lower())
-            wfn = (row.get("WindowsFileName") or "").strip()
-            if not wfn:
-                d = (row.get("File:Directory") or "").strip()
-                wfn = os.path.join(d, fn) if d else ""
+            wfn = _recorded_path(row.get("WindowsFileName"), row.get("File:Directory"),
+                                 fn, master_repo)
             if not wfn:
                 continue
             if _norm(wfn) in disk_paths:
@@ -303,8 +313,9 @@ def execute_heal(master_repo, do_remove=True, do_repoint=True, do_species=True,
         out_files = []
         for row in reader:
             fn = row[fi].strip() if fi is not None and fi < len(row) else ""
-            rec = (row[wi].strip() if wi is not None and wi < len(row) and row[wi].strip()
-                   else (os.path.join(row[di].strip(), fn) if di is not None and di < len(row) and row[di].strip() else ""))
+            rec = _recorded_path(row[wi] if wi is not None and wi < len(row) else "",
+                                 row[di] if di is not None and di < len(row) else "",
+                                 fn, master_repo)
             key = (fn.lower(), _norm(rec))
             if key in remove_key:
                 removed += 1

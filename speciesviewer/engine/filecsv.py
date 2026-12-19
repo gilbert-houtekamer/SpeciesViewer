@@ -44,6 +44,10 @@ class Files:
                 pictures_root = Path(pic_dir).parent
         except Exception:
             pass
+        # A repository's own file list is relative to the repository, not the
+        # pictures (engine.handling.repository_root_of).
+        from engine.handling import repository_root_of
+        pictures_root = repository_root_of(filename) or pictures_root
         duplicates = []
         with open(filename, "r", newline="", encoding='utf-8') as csvfile:
             reader = csv.DictReader(csvfile, delimiter=';')

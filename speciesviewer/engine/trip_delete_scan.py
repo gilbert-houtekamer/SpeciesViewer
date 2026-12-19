@@ -34,6 +34,7 @@ import logging
 from utils.ini_io import read_ini
 from utils.runtime_files import svconfig_path
 from utils.raw_extensions import PICTURE, SIDECAR
+from utils.paths import to_fs_path
 
 logger = logging.getLogger("speciesviewer")
 
@@ -84,6 +85,8 @@ def load_master_inventory(master_root):
                 filenames.add(fn_key)
                 path = (row.get("WindowsFileName") or "").strip()
                 if path:
+                    # Stored relative to the master ("/biota/…") or full (older rows).
+                    path = str(to_fs_path(path, master_root))
                     master_index["by_name"][fn_key] = path
                     u = (row.get("UniquePictureName") or "").strip().lower()
                     if u:

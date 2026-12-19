@@ -80,7 +80,9 @@ def _abs_path(master_root: Path, picture: dict, file_row: dict) -> Path | None:
         if p.exists():
             return p
     win = file_row.get("WindowsFileName", "")
-    win_path = to_fs_path(win) if win else None   # host-independent (Win-authored ok on macOS)
+    # host-independent (Win-authored ok on macOS); a relative row ("/biota/…")
+    # is relative to the master, a full one (older rows) is kept as it is.
+    win_path = to_fs_path(win, master_root) if win else None
     if win_path and win_path.exists():
         return win_path
     # Return the relative-derived path even if missing, so callers can log it.
