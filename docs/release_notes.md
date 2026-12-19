@@ -116,6 +116,13 @@ New since beta 2:
   outside the trip's dates*.
 - The camera's model is recorded for every picture again. For a RAW without a
   sidecar, Read & Summarize left it empty.
+- **The RAW tab shows the camera's own picture when the RAW cannot be read.**
+  On Windows a Nikon *High Efficiency* NEF (Z 8, Z 9, Z50II), or a RAW from a
+  camera that came out after this version, cannot be decoded. Instead of
+  *Could not decode full resolution*, the large viewer's RAW tab now shows the
+  full-size JPEG the camera stored inside the RAW. The tab then reads
+  **RAW: camera JPEG**, and a note in the corner says so. When a later version
+  can read the RAW itself, the tab shows the RAW again.
 
 ## 0.6.4 — test version, beta 2 (December 2026)
 
