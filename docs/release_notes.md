@@ -22,7 +22,9 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
    `%LOCALAPPDATA%\SpeciesViewer\logs\speciesviewer.log`
    (on a Mac: `~/Library/Application Support/SpeciesViewer/logs/speciesviewer.log`).
 
-## Since beta 2 (not released yet)
+## 0.6.4 — test version, beta 3 (December 2026)
+
+New since beta 2:
 
 - **The focus distance, for Canon, Sony and Nikon too.** The Editor shows how
   far away the camera focused, next to the focal length, as it did for Olympus.
