@@ -36,13 +36,68 @@ logger = logging.getLogger("speciesviewer")
 global starttime  # global
 
 # For both languages
+# The group pages a new repository gets as stand-ins ("No photos of this group
+# yet", a copy of intro-link) until it has pictures of that group: sv1MakeReposity.
+STANDIN_PAGES = ("biota", "biota/animalia", "biota/animalia/chordata/mammalia",
+                 "biota/animalia/chordata/aves", "biota/animalia/arthropoda/insecta",
+                 "biota/plantae", "biota/fungi", "summaries/all biota species")
+STANDIN_ORDERS = ("odonata", "lepidoptera")
+STANDIN_TITLES = {"nl": "<title>Onbekende groep</title>",
+                  "en": "<title>Unknown group</title>"}
+
+
+def refreshStandinPages(MyProject, language):
+    """Give every stand-in page still in place the fresh intro-link page. A
+    stand-in is never rewritten otherwise: the demo master kept its fungi,
+    plants and dragonflies pages linking to /nature/ after its web folder had
+    become /demo-nature/. A page that is no longer a stand-in (the group has
+    pictures now) is left alone. Returns the number refreshed."""
+    web = MyProject.getBiotaDir()
+    fresh = os.path.join(web, f"intro-link-{language}.html")
+    try:
+        with open(fresh, encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError:
+        return 0
+    n = 0
+    for rel in standinPages(MyProject, language):
+        page = os.path.join(web, rel)
+        with open(page, encoding="utf-8") as fh:
+            old = fh.read()
+        if old != text:
+            with open(page, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            n += 1
+    return n
+
+
+def standinPages(MyProject, language):
+    """Site-relative paths ('biota/fungi/fungi-en.html') of the stand-in pages
+    in this repository's web/ folder that are still stand-ins."""
+    web = MyProject.getBiotaDir()
+    folders = list(STANDIN_PAGES) + [
+        "biota/animalia/arthropoda/insecta/" + MyProject.introTaxonName(b) for b in STANDIN_ORDERS]
+    out = []
+    for folder in folders:
+        rel = f"{folder}/{os.path.basename(folder)}-{language}.html"
+        try:
+            with open(os.path.join(web, rel), encoding="utf-8") as fh:
+                if STANDIN_TITLES[language] in fh.read():
+                    out.append(rel)
+        except OSError:
+            continue
+    return out
+
+
 def makeIntroPages(MyProject):
-    MyProject.setLanguage('nl')
-    MyProject.makeIntro('intro','nl')
-    MyProject.makeIntro('intro-link','nl')
-    MyProject.setLanguage('en')
-    MyProject.makeIntro('intro','en')
-    MyProject.makeIntro('intro-link','en')
+    for language in ('nl', 'en'):
+        MyProject.setLanguage(language)
+        MyProject.makeIntro('intro', language)
+        MyProject.makeIntro('intro-link', language)
+        try:
+            refreshStandinPages(MyProject, language)
+        except Exception as e:                  # a stand-in is cosmetic: never stop a build
+            logger.warning(f"Could not refresh the 'no photos yet' pages: {e}")
     return
 
 def main(args, config):

@@ -175,6 +175,24 @@ def putTripImages(MyProject, sftp, cached=True):
             logger.info(f"Uploaded trip image {name}.")
 
 
+def putStandinPages(MyProject, sftp, fromdisk, toweb):
+    """Send the "no photos of this group yet" pages, so they follow the intro
+    page (its links, the master's web folder). Only where the build made no
+    real page for that group: a real page is never replaced by a stand-in."""
+    from batch.sv5BuildWebsite import standinPages
+    web = MyProject.getBiotaDir()
+    for language in ('nl', 'en'):
+        try:
+            pages = standinPages(MyProject, language)
+        except Exception as e:
+            logger.warning(f"'No photos yet' pages not sent: {e}")
+            return
+        for rel in pages:
+            if os.path.isfile(os.path.join(fromdisk, rel)):
+                continue                    # the group has a real page now
+            sftp.cachedUpload(os.path.join(web, rel), toweb + rel, preserve_mtime=True)
+
+
 def putRecursiveTreeWeb(MyProject, config):
     password = config.get("websettings","Sftppwd").strip("'")
     sftp = engine.sftplib.open_site(password=password)
@@ -205,6 +223,7 @@ def putRecursiveTreeWeb(MyProject, config):
     sftp.cachedUpload(os.path.join(fromintro, 'intro-en.html'),                          tointro + 'intro-en.html', preserve_mtime=True)
     sftp.cachedUpload(os.path.join(fromintro, 'summaries', 'all biota species-nl.html'), tointro + 'summaries/all biota species-nl.html', preserve_mtime=True)
     sftp.cachedUpload(os.path.join(fromintro, 'summaries', 'all biota species-en.html'), tointro + 'summaries/all biota species-en.html', preserve_mtime=True)
+    putStandinPages(MyProject, sftp, fromdisk, tointro)
     # send small pictures voor all species
     with open(os.path.join(MyProject.ReviewFrozen(), "allspecies.csv"), mode="r", newline="", encoding='utf-8') as csvfile:
         csvreader = csv.reader(csvfile)
