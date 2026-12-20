@@ -105,7 +105,8 @@ def year_of_day(day_name: str):
 def count_pictures(folder) -> int:
     try:
         return sum(1 for f in os.scandir(folder)
-                   if f.is_file() and os.path.splitext(f.name)[1].lower() in PICTURE_EXTS)
+                   if f.is_file() and not f.name.startswith("._")   # a Mac's shadow file
+                   and os.path.splitext(f.name)[1].lower() in PICTURE_EXTS)
     except OSError:
         return 0
 

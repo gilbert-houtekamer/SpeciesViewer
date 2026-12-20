@@ -45,7 +45,8 @@ def _active_trip():
 def _count_pictures(folder: Path) -> int:
     try:
         return sum(1 for p in folder.iterdir()
-                   if p.is_file() and p.suffix.lower() in wb.SOURCE_EXTS)
+                   if p.is_file() and not wb.is_mac_shadow(p.name)
+                   and p.suffix.lower() in wb.SOURCE_EXTS)
     except OSError:
         return 0
 

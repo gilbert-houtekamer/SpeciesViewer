@@ -317,9 +317,12 @@ def _count_pictures(day_path, files=None):
     # and the Pictures column read 342 for a day the pipeline had just written
     # 377 rows for. Same table as everyone else now. A movie is a picture of
     # the day too: without VIDEO a reset day counted 9 of its 10.
+    from utils.mac_files import is_mac_shadow
     primary = PICTURE | VIDEO
     upns = set()
     for f in (files if files is not None else day_path.glob("*")):
+        if is_mac_shadow(f):
+            continue                    # '._X.jpg' would count as picture '._x'
         if f.is_file() and f.suffix.lower() in primary:
             u = (deriveUniquePictureName(f.name) or "").strip()
             if u:
@@ -690,7 +693,9 @@ def count_files(path, files=None):
 
     `files` lets a caller that already listed the folder pass it in — see
     _count_pictures."""
-    all_files = files if files is not None else list(path.glob("*"))
+    from utils.mac_files import is_mac_shadow
+    all_files = [f for f in (files if files is not None else path.glob("*"))
+                 if not is_mac_shadow(f)]      # a Mac's '._' file is not a picture
     jpg_files = [f for f in all_files if f.suffix.lower() == ".jpg"]
     return len(all_files), len(jpg_files)
 

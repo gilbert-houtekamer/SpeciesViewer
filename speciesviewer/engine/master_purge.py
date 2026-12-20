@@ -163,7 +163,8 @@ def picture_count(folder) -> int:
     biota = Path(folder) / "biota"
     if not biota.is_dir():
         return 0
-    return sum(1 for p in biota.rglob("*") if p.is_file() and p.suffix.lower() in PICTURE)
+    return sum(1 for p in biota.rglob("*") if p.is_file() and p.suffix.lower() in PICTURE
+               and not p.name.startswith("._"))      # a Mac's shadow file
 
 
 def delete(p: dict) -> list[str]:
