@@ -5,17 +5,22 @@ ONE JOB: for the same demo weeks as svr_demo_extract.py, choose per day at most
 --per-day pictures and copy them into <target>/<trip>/<YYYY-MM-DD>/:
   * the trip's FIRST day: the RAW, its .XMP, its PhotoLab .dop and its JPGs — so a
     reader sees RAW + sidecar + PhotoLab working;
-  * every later day: the full-size JPGs only. A JPG carries its species name,
-    colour, stars and GPS inside itself (DxO writes them in), so no sidecar is
-    needed or made.
-Each day's blog.ini comes along. Small enough to carry around and to build a
+  * every later day: the full-size JPGs, each with its picture's .xmp from the
+    master beside it (the RAW's own sidecar, under its own name: the day's
+    picture grid reads name, colour and stars from a sidecar only, never from
+    inside a JPG — see backlog).
+Each day's blog.ini comes along. Then (--fill, on by default) every copied JPG gets
+the species name, colour, stars, place names and GPS of its picture as the
+master's sidecar has them: the JPGs were often exported before the picture was
+named or placed (Brazil: 17 of 114 had GPS). Only the COPIES are written. Small enough to carry around and to build a
 master from on another computer (the master-move test of a Mac-made master).
 
 Choice per day: pictures that have a JPG first (they show on the website and in
 the blogs), one per species before a second of the same species, best rated first.
 
 INVARIANT: the master and the original folders are only READ. Nothing is written
-outside <target>; nothing is invented (no .dop, no .xmp that the master lacks).
+outside <target>; nothing is invented (no .dop, no .xmp that the master lacks; a JPG-only day
+gets the master's own .xmp of the picture, under its own name).
 A file already there with the same size is skipped, so a re-run carries on.
 
     python tools/svr_demo_small.py --target D:/demo-small [--per-day 20] [--dry-run]
@@ -24,7 +29,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import subprocess
 import sys
+import tempfile
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -92,6 +99,80 @@ def choose(pictures: dict, n: int, need_jpg: bool) -> list:
     return chosen
 
 
+# What a finished JPG should carry, from the master's sidecar of its picture.
+FILL_TAGS = ["-XMP-dc:Subject", "-XMP-lr:HierarchicalSubject", "-XMP-xmp:Label",
+             "-XMP-xmp:Rating", "-XMP-photoshop:Headline", "-XMP-photoshop:City",
+             "-XMP-photoshop:State", "-XMP-photoshop:Country",
+             "-XMP-iptcCore:Location", "-XMP-iptcCore:CountryCode",
+             "-XMP-exif:GPS*",
+             # the JPG's own GPS block, WITH its hemisphere: "-gps:all<xmp-exif:all"
+             # left GPSLatitudeRef/GPSLongitudeRef out, so Brazil read as north/east
+             "-GPS:GPSLatitude<XMP-exif:GPSLatitude", "-GPS:GPSLatitudeRef<XMP-exif:GPSLatitude",
+             "-GPS:GPSLongitude<XMP-exif:GPSLongitude", "-GPS:GPSLongitudeRef<XMP-exif:GPSLongitude",
+             "-GPS:GPSAltitude<XMP-exif:GPSAltitude", "-GPS:GPSAltitudeRef<XMP-exif:GPSAltitudeRef"]
+
+
+def picture_sidecar(pic) -> Path | None:
+    """The master's .xmp of this picture (beside its RAW), if it has one."""
+    for src, name in pic["files"]:
+        if not name.lower().endswith((".jpg", ".jpeg")):
+            found = big.sidecars(src)
+            if found:
+                return found[0]
+    return None
+
+
+def fill_jpgs(target: Path, weeks: dict, only_trip: str | None, dry: bool) -> None:
+    """Write each copied JPG's name/colour/stars/place/GPS from the master's sidecar,
+    in one ExifTool run; then read back and report what the JPGs carry."""
+    jobs, no_sidecar = [], 0
+    for trip, days in weeks.items():
+        if only_trip and only_trip.lower() not in trip.lower():
+            continue
+        for day, pics in days.items():
+            for pic in pics.values():
+                jpgs = [target / trip / day / n for _, n in pic["files"]
+                        if n.lower().endswith((".jpg", ".jpeg"))]
+                jpgs = [j for j in jpgs if j.is_file()]
+                if not jpgs:
+                    continue
+                xmp = picture_sidecar(pic)
+                if xmp is None:
+                    no_sidecar += len(jpgs)
+                    continue
+                jobs += [(xmp, j) for j in jpgs]
+    print(f"Filling {len(jobs)} JPG(s) from the master's sidecars"
+          + (f"; {no_sidecar} JPG(s) have no sidecar and keep what they have" if no_sidecar else ""))
+    if dry or not jobs:
+        return
+    with tempfile.NamedTemporaryFile("w", suffix=".args", delete=False, encoding="utf-8") as fh:
+        for xmp, jpg in jobs:
+            fh.write("\n".join(["-charset", "filename=utf8", "-overwrite_original",
+                                "-tagsFromFile", str(xmp), *FILL_TAGS, str(jpg), "-execute", ""]))
+        argfile = fh.name
+    r = subprocess.run(["exiftool", "-q", "-q", "-charset", "filename=utf8", "-@", argfile],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    Path(argfile).unlink(missing_ok=True)
+    if r.stderr.strip():
+        print("ExifTool said:\n" + r.stderr.strip()[:2000])
+    report(target, only_trip)
+
+
+def report(target: Path, only_trip: str | None) -> None:
+    """Per trip: JPGs, with a name, with GPS (counted only with its hemisphere) —
+    read back from the files themselves."""
+    for trip_dir in sorted(p for p in target.iterdir() if p.is_dir()):
+        if only_trip and only_trip.lower() not in trip_dir.name.lower():
+            continue
+        r = subprocess.run(["exiftool", "-q", "-r", "-ext", "jpg", "-T", "-charset",
+                            "filename=utf8", "-XMP:Subject", "-GPS:GPSLatitudeRef", str(trip_dir)],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        lines = [l.split("\t") for l in r.stdout.splitlines() if l.strip()]
+        named = sum(1 for l in lines if l[0] != "-")
+        gps = sum(1 for l in lines if len(l) > 1 and l[1] != "-")
+        print(f"  {trip_dir.name}: {len(lines)} JPGs, {named} with a name, {gps} with GPS")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--target", type=Path, required=True)
@@ -100,10 +181,18 @@ def main():
     ap.add_argument("--master-pictures", type=Path, default=MASTER_PICTURES)
     ap.add_argument("--trip", help="only this trip (part of its name)")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--no-fill", action="store_true",
+                    help="leave the copied JPGs as they are")
+    ap.add_argument("--fill-only", action="store_true",
+                    help="copy nothing; only fill the JPGs already in --target")
     a = ap.parse_args()
 
     t0 = time.time()
     weeks = week_pictures(a.master_files, a.master_pictures)
+    if a.fill_only:
+        fill_jpgs(a.target, weeks, a.trip, a.dry_run)
+        print(f"({time.time() - t0:.0f} s)")
+        return
     total = 0
     for trip, days in weeks.items():
         if a.trip and a.trip.lower() not in trip.lower():
@@ -121,6 +210,11 @@ def main():
                     is_jpg = name.lower().endswith((".jpg", ".jpeg"))
                     if not raw_day and not is_jpg:
                         continue
+                    if not raw_day:             # the JPG's names for the picture grid
+                        sc = picture_sidecar(days[day][k])
+                        if sc is not None:
+                            nbytes += big.copy(sc, dst_dir / sc.name, a.dry_run)
+                            nfiles += 1
                     nbytes += big.copy(src, dst_dir / name, a.dry_run)
                     nfiles += 1
                     if is_jpg:
@@ -141,6 +235,8 @@ def main():
                   + (f", {no_dop} RAW(s) without a .dop" if no_dop else ""), flush=True)
             total += nbytes
         big.copy_blogs(a.target, trip, set(days), a.dry_run)
+    if not a.no_fill:
+        fill_jpgs(a.target, weeks, a.trip, a.dry_run)
     print(("DRY RUN — nothing copied" if a.dry_run else f"{total / 1e6:.0f} MB copied")
           + f"  ({time.time() - t0:.0f} s)")
 
