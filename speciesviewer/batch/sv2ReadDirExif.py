@@ -78,6 +78,8 @@ def _append_dop_rows(all_rows, root, recurse):
         for fn in files:
             if not fn.lower().endswith(".dop") or (directory, fn) in seen:
                 continue
+            if fn.startswith("._"):
+                continue        # a Mac's shadow file ('._X.ORF.dop'), not a recipe
             all_rows.append({
                 "File:FileName": fn,
                 "File:Directory": directory,
