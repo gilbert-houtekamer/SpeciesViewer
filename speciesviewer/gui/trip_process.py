@@ -3114,12 +3114,6 @@ class MasterPipelineDialog(QDialog):
             not any(r['state'] == 'running' for r in self.rows))
 
     # ── Marker-file plumbing ────────────────────────────────────────────
-    def _master_commits_path(self):
-        master = _config.get("master", "masterbiotadatabase", fallback="")
-        if not master:
-            return None
-        return os.path.join(master, "admin", "master_commits.csv")
-
     def _picture_dir(self):
         # Use the trip root for marker keying — same scope sv2 actually
         # ingests in master mode. Keeps the warning meaningful even if
@@ -3129,25 +3123,14 @@ class MasterPipelineDialog(QDialog):
             return ""
         return str(Path(configured).parent)
 
-    def _read_commit_records(self):
-        import csv as _csv
-        path = self._master_commits_path()
-        if not path or not os.path.isfile(path):
-            return []
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                return list(_csv.DictReader(f, delimiter=";"))
-        except OSError:
-            return []
-
     def _committed_at(self):
-        target = self._picture_dir().lower()
-        if not target:
+        from engine.master_commits import committed_at
+        from utils.config import get_currentpictures_root
+        master = _config.get("master", "masterbiotadatabase", fallback="")
+        pic_dir = self._picture_dir()
+        if not (master and pic_dir):
             return None
-        for r in self._read_commit_records():
-            if (r.get("picture_directory") or "").strip().lower() == target:
-                return r.get("committed_at", "")
-        return None
+        return committed_at(master, pic_dir, get_currentpictures_root())
 
     def _refresh_warning(self):
         """Say that these pictures are already in the master — but not right
@@ -3162,29 +3145,17 @@ class MasterPipelineDialog(QDialog):
             self.warning_label.setText("")
 
     def _record_commit(self):
-        import csv as _csv
-        path = self._master_commits_path()
+        from engine.master_commits import record
+        from utils.config import get_currentpictures_root
+        master = _config.get("master", "masterbiotadatabase", fallback="")
         pic_dir = self._picture_dir()
-        if not (path and pic_dir):
+        if not (master and pic_dir):
             return
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        records = [r for r in self._read_commit_records()
-                   if (r.get("picture_directory") or "").strip().lower()
-                   != pic_dir.lower()]
         self._committed_here = True
-        records.append({
-            "picture_directory": pic_dir,
-            "committed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        })
-        try:
-            with open(path, "w", encoding="utf-8", newline="") as f:
-                writer = _csv.DictWriter(
-                    f, fieldnames=["picture_directory", "committed_at"],
-                    delimiter=";")
-                writer.writeheader()
-                writer.writerows(records)
-        except OSError as exc:
-            self.logger.warning(f"Could not write master commit marker: {exc}")
+        if not record(master, pic_dir, get_currentpictures_root(),
+                      datetime.now().strftime("%Y-%m-%d %H:%M:%S")):
+            self.logger.warning("Could not write the master's record of this merge "
+                                "(admin/master_commits.csv) — see the log.")
 
     # ── Step execution ──────────────────────────────────────────────────
     def _run_all(self):

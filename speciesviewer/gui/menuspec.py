@@ -134,22 +134,15 @@ def build_menu_spec(main_window):
         return os.path.normpath(p).lower() if p else ""
 
     def has_merged():
+        # The record Merge writes (engine.master_commits): relative to this
+        # machine's CurrentPictures folder, so it still matches on another drive.
         master = _cfg("master", "masterbiotadatabase")
-        target = _norm(_active_picture_root())
+        target = _active_picture_root()
         if not master or not target:
             return False
-        path = os.path.join(master, "admin", "master_commits.csv")
-        if not os.path.isfile(path):
-            return False
-        try:
-            import csv as _csv
-            with open(path, "r", encoding="utf-8") as f:
-                for r in _csv.DictReader(f, delimiter=";"):
-                    if _norm((r.get("picture_directory") or "").strip()) == target:
-                        return True
-        except OSError:
-            return False
-        return False
+        from engine.master_commits import committed_at
+        from utils.config import get_currentpictures_root
+        return committed_at(master, target, get_currentpictures_root()) is not None
 
     def has_retired():
         trip_db = _cfg("trip", "tripbiotadatabase")

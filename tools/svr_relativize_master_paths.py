@@ -5,6 +5,9 @@ ONE JOB: rewrite the two path columns of metadata/active/data_files.csv
 (WindowsFileName, File:Directory) from a full path inside this master
 ("E:/Dropbox/naturedb/biota/aves/…") to the same path relative to it
 ("/biota/aves/…"). Nothing else in the file changes, and no picture is touched.
+Also admin/master_commits.csv (which trips were merged): each trip's picture
+folder relative to the CurrentPictures folder ("2026/Brazil"), so the menu still
+knows a trip was merged once the master and its pictures sit on another drive.
 
     python tools/svr_relativize_master_paths.py [master_folder]           # dry run
     python tools/svr_relativize_master_paths.py [master_folder] --apply
@@ -44,13 +47,21 @@ COLUMNS = ("WindowsFileName", "File:Directory")
 EXAMPLES = 3
 
 
-def master_from_settings() -> Path:
+def _settings():
     from configparser import ConfigParser
     from utils import ini_io
     from utils.runtime_files import svconfig_path
     cfg = ConfigParser(interpolation=None)
     ini_io.read_ini(cfg, svconfig_path())
-    return Path(cfg.get("master", "masterbiotadatabase"))
+    return cfg
+
+
+def master_from_settings() -> Path:
+    return Path(_settings().get("master", "masterbiotadatabase"))
+
+
+def pictures_from_settings() -> str:
+    return _settings().get("currentpictures", "rootdirectory", fallback="").strip()
 
 
 def kind(value: str, root: Path) -> str:
@@ -156,13 +167,7 @@ def verify(root: Path, src: Path, backup: Path) -> list:
     return problems
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("master", nargs="?", type=Path, help="master folder (default: settings)")
-    ap.add_argument("--apply", action="store_true", help="write (default: dry run)")
-    a = ap.parse_args()
-    root = (a.master or master_from_settings()).resolve()
-
+def data_files_step(root: Path, do_apply: bool) -> None:
     src, header, rows, counts, examples, converted, missing = plan(root)
     report(src, rows, counts, examples, converted, missing)
     elsewhere = sum(counts[c]["elsewhere"] for c in counts)
@@ -172,7 +177,7 @@ def main():
     if not converted:
         print("\nNothing to do: every path is relative already.")
         return
-    if not a.apply:
+    if not do_apply:
         print("\nDRY RUN — nothing was changed. Close SpeciesViewer, then add --apply.")
         return
     backup = apply(root, src, header, rows)
@@ -182,6 +187,45 @@ def main():
         raise SystemExit("Read-back found differences; the original was put back:\n  "
                          + "\n  ".join(problems))
     print(f"\nDone: {len(converted)} rows made relative. Backup: {backup.name}")
+
+
+def commits_step(root: Path, pictures: str, do_apply: bool) -> None:
+    from engine import master_commits
+    path = Path(master_commits.commits_path(str(root)))
+    print(f"\n{path}")
+    if not path.is_file():
+        print("No merged trips recorded: nothing to do.")
+        return
+    if not pictures:
+        print("No CurrentPictures folder in the settings (give --pictures): skipped.")
+        return
+    changed, total = master_commits.relativize(str(root), pictures, apply=False)
+    for r in master_commits.read_rows(str(root)):
+        old = (r.get("picture_directory") or "").strip()
+        new = master_commits.stored_form(old, pictures)
+        print(f"  {old}" + (f"  ->  {new}" if new != old else "  (stays)"))
+    print(f"{changed} of {total} merged trips would be made relative "
+          f"to {pictures}.")
+    if not changed:
+        return
+    if not do_apply:
+        print("DRY RUN — nothing was changed.")
+        return
+    backup = path.with_name(f"master_commits_{datetime.now():%Y%m%d_%H%M%S}_pre-relative.csv")
+    shutil.copy2(path, backup)
+    master_commits.relativize(str(root), pictures, apply=True)
+    print(f"Done. Backup: {backup.name}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("master", nargs="?", type=Path, help="master folder (default: settings)")
+    ap.add_argument("--pictures", help="CurrentPictures folder (default: settings)")
+    ap.add_argument("--apply", action="store_true", help="write (default: dry run)")
+    a = ap.parse_args()
+    root = (a.master or master_from_settings()).resolve()
+    data_files_step(root, a.apply)
+    commits_step(root, a.pictures or pictures_from_settings(), a.apply)
 
 
 if __name__ == "__main__":
