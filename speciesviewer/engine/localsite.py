@@ -69,6 +69,9 @@ class LocalSite:
 
     # ── writing ────────────────────────────────────────────────────────────
     def upload(self, source_local_path, remote_path, preserve_mtime=True):
+        from utils.mac_files import is_mac_shadow
+        if is_mac_shadow(source_local_path):
+            return                          # a Mac's '._' file is never a web file
         try:
             dest = self._p(remote_path)
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -80,6 +83,9 @@ class LocalSite:
     def cachedUpload(self, source_local_path, remote_path, preserve_mtime=True):
         """Copy only when the file differs (size or time) — True = skipped,
         False = copied, exactly as Sftp.cachedUpload."""
+        from utils.mac_files import is_mac_shadow
+        if is_mac_shadow(source_local_path):
+            return True                     # a Mac's '._' file is never a web file
         if not os.path.isfile(source_local_path):
             logger.warning(f"Local website: source missing: {source_local_path}")
             return True

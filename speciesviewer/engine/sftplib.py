@@ -173,6 +173,9 @@ class Sftp:
 
     # Uploads the source files from local to the sftp server.
     def upload(self, source_local_path, remote_path, preserve_mtime=True):
+        from utils.mac_files import is_mac_shadow
+        if is_mac_shadow(source_local_path):
+            return                          # a Mac's '._' file is never a web file
         try:
             # logger.info(
             #      f"uploading to {self.hostname} as {self.username} [(remote path: {remote_path});(source local path: {source_local_path})]"
@@ -266,6 +269,9 @@ class Sftp:
     
     # cache, uniquenes is size for JPG, CRC fo other files
     def cachedUpload(self, source_local_path, remote_path, preserve_mtime=True):
+        from utils.mac_files import is_mac_shadow
+        if is_mac_shadow(source_local_path):
+            return True                     # a Mac's '._' file is never a web file
         # Skip (don't crash the whole upload) when the source is missing — e.g. a
         # species whose master best-JPG path is broken/unregistered. One bad file
         # must not abort building a virtual trip.

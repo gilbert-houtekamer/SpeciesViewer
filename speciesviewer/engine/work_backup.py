@@ -78,12 +78,10 @@ SOURCE_EXTS = RAW_OR_HEIC  # canonical table — see utils/raw_extensions.py
 PREFIX_SEPS = " -"
 
 
-def is_mac_shadow(name) -> bool:
-    """A macOS shadow file: '._<name>', written by the Mac beside every file it
-    writes on a card or a Windows-formatted drive (the T7). Not a backup, not a
-    tracklog: '._2026 najaar - 2026-09-27.zip' was taken for the trip ZIP
-    (2026-12-03), because it sorts first and has no day manifest."""
-    return str(name).startswith("._")
+# A macOS shadow file ('._<name>') is not a backup, not a tracklog:
+# '._2026 najaar - 2026-09-27.zip' was taken for the trip ZIP (2026-12-03),
+# because it sorts first and has no day manifest. Shared: utils/mac_files.py.
+from utils.mac_files import is_mac_shadow  # noqa: E402  (re-exported)
 
 
 def observed_prefix(names) -> str:

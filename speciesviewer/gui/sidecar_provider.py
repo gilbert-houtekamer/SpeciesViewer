@@ -737,8 +737,11 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
 
     def _group_files(self, paths) -> None:
         """Put each file in the group of its picture, with its sidecar."""
+        from utils.mac_files import is_mac_shadow
         for p in paths:
             p = Path(p)
+            if is_mac_shadow(p):
+                continue                    # a Mac's '._' file, never a picture
             ext = p.suffix.lower()
             grp = self._groups.setdefault(deriveUniquePictureName(p.name), {})
             if ext in _CARD_SOURCE_EXTS:

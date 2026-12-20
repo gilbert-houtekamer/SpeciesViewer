@@ -827,12 +827,14 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             return (f.suffix.lower() in (".jpg", ".jpeg")
                     and not f.name.lower().endswith("-small.jpg"))
 
+        from utils.mac_files import is_mac_shadow
+        entries = [f for f in path.iterdir() if not is_mac_shadow(f)]
         if self.mode == "jpg":
-            files = [f for f in path.iterdir() if is_jpg(f)]
+            files = [f for f in entries if is_jpg(f)]
         elif self.mode == "raw":
-            files = [f for f in path.iterdir() if f.suffix.lower() in raw_exts]
+            files = [f for f in entries if f.suffix.lower() in raw_exts]
         elif self.mode == "all":
-            files = [f for f in path.iterdir()
+            files = [f for f in entries
                      if f.suffix.lower() in raw_exts or is_jpg(f)]
         else:
             return []
