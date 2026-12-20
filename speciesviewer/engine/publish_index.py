@@ -108,10 +108,18 @@ def load_admin_base(trip, config) -> str:
     base_url = config.get("websettings", "base_url", fallback="").rstrip("/")
     read_from_local = config.getboolean("virttrip_addtomaster", "read_from_local",
                                         fallback=False)
+    # A website on THIS computer: the local trip_admin.csv is the index. Never
+    # ask the real site (base_url may still name it, e.g. on a master opened
+    # from another computer's folder) — it is not the site being written.
+    from utils import site_config
+    local_site = site_config.is_local()
     if read_from_local:
         logger.info("Reading trip admin from local file (cleanup mode).")
         trip.read_TripAdmin()
         source = "local (cleanup mode)"
+    elif local_site:
+        trip.read_TripAdmin()
+        source = "local (website on this computer)"
     elif base_url:
         url = base_url + master_web.rstrip("/") + "/includes%20web/trip_admin.csv"
         logger.info(f"Fetching trip admin from web: {url}")
@@ -131,10 +139,7 @@ def load_admin_base(trip, config) -> str:
     else:
         # A website on this computer has no base_url by design: the local
         # trip_admin.csv IS the index, nothing to warn about.
-        from utils import site_config
-        local_site = site_config.publish_target() == site_config.LOCAL
-        (logger.debug if local_site else logger.warning)(
-            "base_url not configured — falling back to local trip_admin.csv.")
+        logger.warning("base_url not configured — falling back to local trip_admin.csv.")
         trip.read_TripAdmin()
         source = "local (no base_url)"
     logger.debug(f"  {len(trip.trip_dict)} existing trip(s) loaded from {source}.")
