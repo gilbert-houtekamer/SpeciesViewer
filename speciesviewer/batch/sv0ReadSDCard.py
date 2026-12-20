@@ -196,7 +196,7 @@ def scan_source(source, should_cancel=None, skip=()):
             ext = Path(name).suffix.lower()
             if ext in PICTURE_EXTENSIONS:
                 pictures.append(Path(dirpath) / name)
-            elif ext not in SIDECAR_SUFFIXES:
+            elif ext not in SIDECAR_SUFFIXES and name.lower() != "blog.ini":
                 ignored[ext or "(no extension)"] = ignored.get(ext or "(no extension)", 0) + 1
     return sorted(pictures), ignored
 
@@ -1217,30 +1217,48 @@ class _SidecarIndex:
 
     def __init__(self):
         self._dirs: dict[str, dict[str, Path]] = {}
+        # {dir: UPNs of the pictures there that are not a finished JPG (a RAW,
+        # a HEIC, a movie)} — they carry their own .xmp.
+        self._sources: dict[str, set] = {}
 
     def _names(self, directory: Path) -> dict:
         key = str(directory).lower()
         cached = self._dirs.get(key)
         if cached is None:
-            cached = {}
+            cached, sources = {}, set()
             try:
                 for p in directory.iterdir():
+                    if p.name.startswith("._"):
+                        continue           # a Mac's shadow file, never a sidecar
                     # Suffix FIRST: it is a free string test, while is_file() is a
                     # stat. On a real SD card nothing matches, so a card read pays
                     # one listing and zero stats instead of one per picture — over
                     # USB, on a 2000-file card, that ordering is the difference
                     # between free and a few seconds.
-                    if p.suffix.lower() in SIDECAR_SUFFIXES and p.is_file():
+                    ext = p.suffix.lower()
+                    if ext in SIDECAR_SUFFIXES and p.is_file():
                         cached[p.name.lower()] = p
+                    elif ext in PICTURE_EXTENSIONS and ext not in (".jpg", ".jpeg"):
+                        sources.add(deriveUniquePictureName(p.name))
             except OSError:
                 pass                       # unreadable dir → no sidecars, not a crash
             self._dirs[key] = cached
+            self._sources[key] = sources
         return cached
 
     def for_picture(self, src: Path) -> list:
         names = self._names(src.parent)
         found = [names.get(f"{src.stem}.xmp".lower()),
                  names.get(f"{src.name}.dop".lower())]
+        if found[0] is None and src.suffix.lower() in (".jpg", ".jpeg"):
+            # A finished JPG ('X_DxO.jpg') whose picture's .xmp is named after
+            # the RAW ('X.xmp'): a folder of exports with the RAW left at home
+            # (the small demo set, 2026-12-20). Copied, the JPG lost its name,
+            # colour and stars. It takes that .xmp along — only when no RAW of
+            # the picture is in the folder: then the RAW carries it.
+            upn = deriveUniquePictureName(src.name)
+            if upn not in self._sources.get(str(src.parent).lower(), set()):
+                found[0] = names.get(f"{upn}.xmp")
         return [p for p in found if p is not None]
 
 
@@ -1622,7 +1640,26 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
         day_targets.setdefault(buckets.get(_norm(src_path), UNKNOWN_DATE_DIR),
                                []).append(str(target))
 
+    blog_planned: set[Path] = set()
+
+    def _plan_blog_text(src_picture: Path, picture_target: Path) -> None:
+        """A day's blog text travels with its day: the source folder is a day
+        folder and its pictures land in the day folder of that SAME day. Only
+        when the destination day has no blog text yet — never overwritten. A
+        folder of several days, or a day moved by the clock, takes none: whose
+        text would it be? (the small demo set, 2026-12-20)."""
+        src_dir, dst_dir = src_picture.parent, Path(picture_target).parent
+        if dst_dir in blog_planned:
+            return
+        blog_planned.add(dst_dir)
+        src_blog, dst_blog = src_dir / "blog.ini", dst_dir / "blog.ini"
+        from utils.day_folders import day_of as folder_day   # copy_card has a local day_of
+        day = folder_day(src_dir)
+        if day and day == dst_dir.name and src_blog.is_file() and not dst_blog.exists():
+            sidecar_plan.append((src_blog, dst_blog))
+
     def _plan_sidecars(src_picture: Path, picture_target: Path) -> None:
+        _plan_blog_text(src_picture, picture_target)
         for sc in sidecar_index.for_picture(src_picture):
             target_sc = sidecar_target(Path(picture_target), sc)
             # NEVER overwrite a sidecar already at the destination. It may hold
