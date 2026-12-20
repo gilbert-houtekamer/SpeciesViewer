@@ -270,6 +270,7 @@ def main(args, config):
     # === PASS 2: re-render with the full nav known, upload (HTML only where
     # the website already has the day's pictures) ===
     recreated = 0
+    with_pictures_days = 0
     for label in published:
         if not _load_day(project, sp, master_species_csv, db, label, blog,
                          collection_counts):
@@ -286,6 +287,7 @@ def main(args, config):
             continue
         blog.blog_dict[day]["BestJPGs"] = list(blog.BestJPGs)
         blog.uploadBlog(sftp, sftpPictures=with_pictures)
+        with_pictures_days += with_pictures
         logger.info(f"  {label}: recreated ({len(blog.BestJPGs)} pictures, "
                     + ("pictures sent too — the website lacked them)" if with_pictures
                        else "HTML only)"))
@@ -314,7 +316,9 @@ def main(args, config):
     with open(runtime_path(LAST_BLOG_URL), "w") as f:
         f.write(blog_index_url)
 
-    logger.info(f"✅ RedoBlog complete: {recreated} blog(s) recreated (HTML only).")
+    logger.info(f"✅ RedoBlog complete: {recreated} blog(s) recreated "
+                + (f"({with_pictures_days} with their pictures, the rest HTML only)."
+                   if with_pictures_days else "(HTML only)."))
 
 
 if __name__ == "__main__":

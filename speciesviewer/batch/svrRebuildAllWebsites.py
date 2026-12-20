@@ -240,6 +240,20 @@ def main(args, config):
 
     started = time.time()
     ok, failed = [], []
+    # The trip list first: a website that started empty (a master opened on
+    # another computer) had none, and the album covers below are only sent for
+    # albums the site lists. Re-sends the list as it is — adds or drops nothing.
+    if albums:
+        print("\n=== trip list ===")
+        try:
+            import batch.svrRepublishTripList as tl
+            first = albums[0]
+            tl.main(_Args(), _config_for(first, _album_web_root(first, trips_folder), config))
+            print("  sent")
+        except Exception as e:
+            logger.warning(f"trip list: {e}", exc_info=True)
+            print(f"  FAILED: {e}")
+            failed.append("(trip list)")
     for album_dir in albums:
         name = Path(album_dir).name
         web_root = _album_web_root(album_dir, trips_folder)
