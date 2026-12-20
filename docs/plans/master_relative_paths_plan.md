@@ -4,6 +4,9 @@
 Step 3 (conversion tool) DONE, not committed: `tools/svr_relativize_master_paths.py`; dry run on
 the real master 19 Dec: 171,150 rows, all convertible, 0 outside it, 10 already-dead
 `-small.jpg` rows (left as they are). Next: step 4, the demo end-to-end.
+20 Dec: demo master built from four trips, all 19,461 rows relative. Step 6 below (moving a
+whole master: master, trips, albums, pictures, settings) added; 6a (merge record relative)
+built.
 Closes item E / item 5 of [mac_port.md](mac_port.md).*
 
 **Added in step 2 — the writers' rule: write a file list in the form it is already in.**
@@ -91,3 +94,64 @@ outside it, refuses to write fewer rows than it read. Then the SQLite cache rebu
 M–L, in this order, each step tested before the next: (1) readers, (2) writers,
 (3) conversion tool, (4) demo end-to-end, (5) real master. Nothing is deleted anywhere; the
 only file replaced is `data_files.csv`, after a backup.
+
+## Step 6 — moving a whole master, not only its file list
+
+*Added 20 Dec 2026, after the demo master was complete.* Relative rows in `data_files.csv`
+let the master folder move. But a master in use is more than that folder: it has trips,
+albums and the pictures in CurrentPictures beside it, and settings on this computer. The test
+(item E) is: plug the T7 (`H:`, **exFAT**, so the Mac can write to it) into the MacBook and
+work with the demo master there. **Windows → Mac first**; Mac → Windows later.
+
+### What still holds a full path (inventory of `H:\demo`, 20 Dec)
+
+| Where | What | Matters because |
+|---|---|---|
+| This computer's settings for the master (app-data, not on the drive) | master, Trips, albums, CurrentPictures, GPS-log folders | the Mac needs its own settings |
+| `master/admin/master_commits.csv` | `H:\demo\CurrentPictures\2026\Brazil` | "merge done" is looked up by it: every trip would look unmerged → **6a** |
+| `master/admin/trip_admin.csv`, each album's `virttrip.ini` | `master_repository_disk = h:\Demo\master` | which master a trip or album belongs to; does not block opening (only a master that exists on this computer counts), but stale |
+| albums' `metadata/review/frozen/allspecies.csv` | full paths | generated, rebuilt by the next build |
+| the local website | lives in app-data, not on the drive | rebuilt on the other computer |
+| API keys, SFTP password | this computer's settings | entered again; secrets do not travel on a drive |
+
+No ZIP: the folder tree on the drive is the transport.
+
+### 6a. Merge record relative to CurrentPictures — BUILT 20 Dec, awaiting test
+
+`engine/master_commits.py` is the one home of `admin/master_commits.csv` (the menu's
+`has_merged` and the merge dialog both use it). A trip's picture folder is stored relative to
+this computer's CurrentPictures folder (`2026/Brazil`); a trip outside it keeps its full
+path. Old full-path rows still match and turn relative on the next merge.
+`tools/svr_relativize_master_paths.py` converts the file too (dry run, then `--apply`; a
+backup beside it); `--pictures` names the CurrentPictures folder when the settings don't.
+Test: `tests/test_master_commits.py`.
+
+### 6b. Export Master
+
+Writes one small file at the top of the folder that holds `master/`, `Trips/`, `albums/`,
+`CurrentPictures/`: where those folders are relative to each other, and the settings that
+should travel (web folder names, names profile, publish target) — no secrets. Makes the
+remaining full paths relative (the owner path in `trip_admin.csv` / `virttrip.ini`). Copies
+nothing: copy the tree, or plug in the drive.
+
+### 6c. Master ▸ Masters ▸ Open Master from Folder…
+
+Reads that file and adds the master to this computer, with this computer's paths. Rebuilds
+the master's cache and the local website. Says what is still to be filled in (API keys,
+publishing). The same drive used by turns on both computers is ONE master opened in two
+places, not a copy: SpeciesViewer is never open on both at once (the drive is plugged into
+one at a time).
+
+### 6d. `._` files (Mac → Windows)
+
+macOS writes a `._name` file beside every file it touches on exFAT. Today only the work
+backup skips them; day scans, the biota tree and sidecar lookups would take `._DSC_1234.ORF`
+for a picture. Fix: skip them in every folder walk (not a clean-up at import). Tested only
+when going Mac → Windows: on the Mac, build a small demo database (20 pictures a day, RAWs
+only on the first day), bring it to Windows, open it there.
+
+### Order
+
+6a → the move test Windows → Mac by hand (settings filled in by hand on the Mac) → 6b + 6c,
+from what that test shows → 6d with the Mac-made demo database.
+
