@@ -69,7 +69,7 @@ def trip_day_progress():
         if not image_root or not os.path.isdir(image_root):
             return None
         review_root = os.path.join(trip_db, "metadata", "review")
-        total = total_jpg = rs = blog = pub = 0
+        total = total_jpg = rs = blog = pub = pub_jpg = 0
         from utils.day_folders import day_folders, day_of
         for day_path in day_folders(image_root):
             day_dir, day = str(day_path), day_of(day_path)
@@ -90,9 +90,14 @@ def trip_day_progress():
                 blog += 1
             if ts.get("WriteCommit", [False])[0]:
                 pub += 1
+                if has_jpg:
+                    pub_jpg += 1
         if total == 0:
             return None
-        return {"read": (rs, total), "blog": (blog, total), "publish": (pub, total_jpg or total)}
+        # Publish counts only the days that have something to publish (JPGs) —
+        # the same rule Merge uses; counting every published day showed "7 / 5".
+        publish = (pub_jpg, total_jpg) if total_jpg else (pub, total)
+        return {"read": (rs, total), "blog": (blog, total), "publish": publish}
     except Exception as e:
         logger.info(f"lifecycle board: day progress skipped: {e}")
         return None
@@ -107,7 +112,8 @@ class BlockCard(QFrame):
         super().__init__()
         self.setObjectName("card")
         self._state = state
-        warn = block.get("warn", False)
+        # Amber marks a destructive step still to come; once done it is just done.
+        warn = block.get("warn", False) and state != "done"
         accent = _WARN if warn else (
             _DONE_FG if state == "done" else _RDY_FG if state == "enabled" else _LCK_BD)
         bg = _DONE_BG if state == "done" else _RDY_BG if state == "enabled" else _LCK_BG
@@ -180,6 +186,15 @@ class TripLifecycleBoard(QDialog):
         self.setWindowTitle("Trip to Master — lifecycle board")
         self.resize(1080, 640)
         self.setStyleSheet(f"QDialog {{ background:{theme.BG}; }}")
+        # Set after a card's action ran: some actions (Retire Trip to Album) run
+        # on in the background, so the board refreshes again when it becomes the
+        # active window once more — after their wait box and result message close.
+        self._refresh_on_activate = False
+        # True while a card's action runs. The action runs INSIDE that card's
+        # click and opens its own dialogs; when one closes the board turns
+        # active again — a rebuild then would delete the card whose click is
+        # still running (access violation, Delete Local Files, 20 Dec).
+        self._busy = False
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(18, 16, 18, 14)
@@ -208,12 +223,19 @@ class TripLifecycleBoard(QDialog):
         self._rebuild()
 
     # ── state ────────────────────────────────────────────────────────────
-    def _state(self, b):
+    def _state(self, b, prog=None):
+        # Computed fresh on every rebuild — a pipeline step is Done while all
+        # days have it (8 / 8) and turns back to Enabled when a day is added.
         try:
             if b.get("done") and b["done"]():
                 return "done"
         except Exception:
             pass
+        pkey = b.get("prog")
+        if pkey and prog and pkey in prog:
+            n, tot = prog[pkey]
+            if tot and n >= tot:
+                return "done"
         spec = b.get("spec")
         try:
             if spec is not None and spec.is_enabled():
@@ -233,10 +255,13 @@ class TripLifecycleBoard(QDialog):
         cb = (b["spec"].callback if b.get("spec") else b.get("on_click"))
         if cb is None:
             return
+        self._busy = True
         try:
             cb()
         except Exception as e:
             logger.warning(f"lifecycle board: '{b['title']}' failed: {e}")
+        finally:
+            self._busy = False
         # The action may have changed trip state and the menu's gating; refresh
         # both so the board and the menu stay in step. Defer the board rebuild to
         # the next event-loop tick: rebuilding here would delete the card that is
@@ -251,8 +276,21 @@ class TripLifecycleBoard(QDialog):
         if b.get("close_after"):
             self.close()
             return
+        self._refresh_on_activate = True
         from PyQt6.QtCore import QTimer
         QTimer.singleShot(0, self._rebuild)
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        from PyQt6.QtCore import QEvent, QTimer
+        from PyQt6.QtWidgets import QApplication
+        # Not while a mouse button is down: activated by a click on a card, a
+        # rebuild would delete that card before its release arrives.
+        if (event.type() == QEvent.Type.ActivationChange and self.isActiveWindow()
+                and self._refresh_on_activate and not self._busy
+                and QApplication.mouseButtons() == Qt.MouseButton.NoButton):
+            # Deferred, like _fire: never delete cards inside an event handler.
+            QTimer.singleShot(0, self._rebuild)
 
     # ── render ───────────────────────────────────────────────────────────
     def _rebuild(self):
@@ -288,7 +326,7 @@ class TripLifecycleBoard(QDialog):
                 cl.addWidget(gl)
                 cl.addSpacing(4)
                 for b in g["blocks"]:
-                    st = self._state(b)
+                    st = self._state(b, prog)
                     card = BlockCard(b, st, prog)
                     card.clicked.connect(lambda _b=b, _s=st: self._fire(_b, _s))
                     cl.addWidget(card)

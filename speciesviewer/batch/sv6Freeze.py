@@ -32,6 +32,21 @@ from utils.runtime_files import svconfig_path
 
 logger = logging.getLogger("speciesviewer")
 
+# Copy progress for the wait box: the box shows the latest log line, and during a
+# master freeze the last one was "Species pages updated in 0.3 seconds" for minutes.
+_copy_total = 0          # files the plan says will be copied (set by _check_room_for_copy)
+_copied = 0              # files actually copied so far
+_COPY_EVERY = 100        # one progress line per this many copies
+
+
+def _report_copy():
+    global _copied
+    _copied += 1
+    if _copied % _COPY_EVERY == 0 or _copied == _copy_total:
+        elapsed = time.time() - starttime
+        of = f" of {_copy_total}" if _copy_total else ""
+        logger.info(f"Copying pictures: {_copied}{of} files ({elapsed:.0f} s)")
+
 def getTemplateFileAsString():
     global soort_template_lines                     # will be re-read
     fileasstring = ""
@@ -107,6 +122,7 @@ def makeSpeciesDirectory(MyProject, leaf, planner=None):
                         # guarantees the destination folder exists before the copy.
                         os.makedirs(os.path.dirname(targetfile), exist_ok=True)
                         shutil.copy(sourcefile, targetfile)
+                        _report_copy()
                     # Verify the master now physically holds a byte-for-byte copy.
                     # A CSV row must NEVER be published for a file that did not
                     # actually land (the ghost-row incident). A size mismatch means
@@ -191,6 +207,8 @@ def _check_room_for_copy(MyProject):
         except OSError:
             pass                        # new file: counts in full
         need += max(size, 0)
+    global _copy_total
+    _copy_total = len(plan)
     where = "the master" if MyProject.isMasterRepository() else "the trip"
     problem = check_free_space(MyProject.getRepositoryPath(), need,
                                what=f"Copying {len(plan)} file(s) into {where}")
@@ -499,9 +517,10 @@ def AppendChangedPictureData(MyProject, firstNewPicture):
     return
 
 def main(args, config):
-    global starttime, species_dict, debugfile, count, copy_failures
+    global starttime, species_dict, debugfile, count, copy_failures, _copied, _copy_total
     starttime = time.time()
     copy_failures = []
+    _copied = _copy_total = 0
 
     MyProject = engine.projectlib.Project(config.get("repository","BiotaDatabase"), 
                                           config.get("project","PictureDirectory"),
@@ -522,6 +541,7 @@ def main(args, config):
     
     logger.debug(f"Freeze: Freeze data for project {MyProject.ProjectName()} on local copy on Windows")
 
+    logger.info("Freezing: reading the pictures and their files…")
     RepositoryFileCount, RepositoryPictureCount, from_time, last_time = MyProject.readProject()
     species_count = mergeCurrentTripTotals(MyProject)
 
@@ -561,11 +581,21 @@ def main(args, config):
     # the master, so a wrong order still can't lose a picture. See docs/DataFlow.
     MyProject.setLanguage('en')
     biota_gate = "pictures" if MyProject.isMasterRepository() else "jpg"
+    if _copy_total:
+        logger.info(f"Copying {_copy_total} files into "
+                    f"{'the master' if MyProject.isMasterRepository() else 'the trip'}…")
     makeDirectories(MyProject, 'biota', 'New', copy_gate=biota_gate)
-    MyProject.makeWebDirectories('biota', 'New')
+    pages = {"n": 0}
+
+    def _page_done():
+        pages["n"] += 1
+        if pages["n"] % 50 == 0:
+            logger.info(f"Making species pages: {pages['n']} ({time.time() - starttime:.0f} s)")
+    logger.info("Making the species pages…")
+    MyProject.makeWebDirectories('biota', 'New', progress_cb=_page_done)
     # web in both language
     MyProject.setLanguage('nl')
-    MyProject.makeWebDirectories('biota', 'New')
+    MyProject.makeWebDirectories('biota', 'New', progress_cb=_page_done)
 
     # Build the all-species index (writes frozen/allspecies.csv, which sv7
     # WriteCommit reads) + the intro pages — the work the retired "Build Website"
@@ -610,6 +640,7 @@ def main(args, config):
             f"{len(copy_failures)} file(s) could not be copied into the master (see log). "
             f"Commit aborted so no CSV row is published for a file that isn't there.")
     # simply append new files and pictures, based on the new files.
+    logger.info("Writing the frozen species lists…")
     sp.writeSpeciesInfo(os.path.join(MyProject.ReviewFrozen(), "species.csv"), commit_counters=True)
     sc.updateSpeciesCollection(os.path.join(MyProject.ReviewFrozen(),"speciescollection.csv")) 
 

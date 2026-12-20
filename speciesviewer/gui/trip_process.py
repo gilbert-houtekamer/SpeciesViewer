@@ -3151,7 +3151,7 @@ class MasterPipelineDialog(QDialog):
 
     def _refresh_warning(self):
         """Say that these pictures are already in the master — but not right
-        after committing them here: the green "Master commit complete" says
+        after committing them here: the green "Done: … in the master" says
         that, and a second line read as "you did something wrong"."""
         when = self._committed_at()
         if when and not self._committed_here:
@@ -3272,6 +3272,9 @@ class MasterPipelineDialog(QDialog):
 
         self._set_pip(idx, 'running')
         self.run_all_btn.setEnabled(False)
+        # Say which step runs NOW: the previous step's green line stayed here
+        # through the whole next step and read as "all done" (demo master, 20 Dec).
+        self.status_label.setText(f"⏳ {self.step_specs[idx][0]} — running…")
 
         spec = self.step_specs[idx][1]
         is_last_step = idx == len(self.rows) - 1

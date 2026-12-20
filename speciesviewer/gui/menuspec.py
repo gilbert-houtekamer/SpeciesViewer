@@ -231,6 +231,36 @@ def build_menu_spec(main_window):
     def delete_trip_ready():
         return has_merged() and has_retired()
 
+    def has_deleted_local():
+        # Milestone stamped by Delete Local Files after it removed files.
+        trip_db = _cfg("trip", "tripbiotadatabase")
+        if not trip_db:
+            return False
+        try:
+            return bool((read_trip_ini(trip_db) or {}).get("local_files_deleted", ""))
+        except Exception:
+            return False
+
+    def species_names_published():
+        # Every name in the trip's species list is also in the master's: nothing
+        # left to push. Read fresh each time — a day can add a species later.
+        trip_db = _cfg("trip", "tripbiotadatabase")
+        master = _cfg("master", "masterbiotadatabase")
+        if not (trip_db and master):
+            return False
+
+        def names(root):
+            import csv as _csv
+            path = os.path.join(root, "metadata", "active", "speciescollection.csv")
+            with open(path, "r", encoding="utf-8", newline="") as f:
+                return {(r.get("ScientificName") or "").strip().lower()
+                        for r in _csv.DictReader(f, delimiter=";")} - {""}
+        try:
+            trip_names = names(trip_db)
+            return bool(trip_names) and trip_names <= names(master)
+        except (OSError, UnicodeDecodeError):
+            return False
+
     # ── Read SD-cards: the front-stage ingest (M0). Copies pictures from a
     # folder (e.g. a mounted card) into the project pictures dir. Runs the copy
     # directly on a worker thread — no statemachine, no svconfig plumbing —
@@ -720,7 +750,7 @@ def build_menu_spec(main_window):
             'statusname':     "",
             'module_called':  _master_ingest,
             'before_msg':     "Reading picture directory and writing summary into master...",
-            'after_msg':      "✅ Master ingest complete.",
+            'after_msg':      "✅ Step 2 of 4 done: pictures read and species identified.",
             'master_mode':    True,
             'wait_picture':   "chameleon",  # a long wait: something to look at
         },
@@ -733,7 +763,7 @@ def build_menu_spec(main_window):
             'statusname':     "",
             'module_called':  _master_build,
             'before_msg':     "Building master species pages and freezing...",
-            'after_msg':      "✅ Master pages built and frozen.",
+            'after_msg':      "✅ Step 3 of 4 done: species pages built, pictures copied into the master.",
             'master_mode':    True,
             'wait_picture':   "chameleon",
         },
@@ -746,7 +776,7 @@ def build_menu_spec(main_window):
             'statusname':     "",
             'module_called':  batch.sv7WriteCommit.main,
             'before_msg':     "Committing frozen artifact to master active CSVs...",
-            'after_msg':      "✅ Master commit complete.",
+            'after_msg':      "✅ Done: the trip's pictures are in the master.",
             'master_mode':    True,
             'wait_picture':   "chameleon",
         },
@@ -768,7 +798,7 @@ def build_menu_spec(main_window):
             'statusname':     "",
             'module_called':  _count_and_archive,
             'before_msg':     "Counting species and archiving the trip's verdict...",
-            'after_msg':      "✅ Species verdict archived in the master.",
+            'after_msg':      "✅ Step 1 of 4 done: the trip's species counted and stored in the master.",
         },
     )
     master_pipeline_steps = [
@@ -854,7 +884,7 @@ def build_menu_spec(main_window):
              "gate": ("no more changes", has_merged),
              "groups": [{"label": "Merge", "blocks": [
                  {"title": "Publish Species Names", "desc": "Push new species names to the master site",
-                  "spec": merge_trip_species},
+                  "spec": merge_trip_species, "done": species_names_published},
                  {"title": "Merge Pictures into Master", "desc": "Copy the trip's pictures into the master",
                   "spec": add_trip_pictures, "done": has_merged},
              ]}]},
@@ -871,7 +901,7 @@ def build_menu_spec(main_window):
              "gate": None,
              "groups": [{"label": "Delete", "blocks": [
                  {"title": "Delete Local Files", "desc": "Remove local originals already in the master",
-                  "spec": delete_trip_item, "warn": True},
+                  "spec": delete_trip_item, "warn": True, "done": has_deleted_local},
                  {"title": "Delete Trip", "desc": "Permanently delete the trip repository",
                   "spec": delete_trip_repo_item, "warn": True},
              ]}]},
@@ -1200,14 +1230,16 @@ def build_menu_spec(main_window):
             QMessageBox.warning(main_window, "Delete Trip Files",
                                 "Select an active trip and a master first.")
             return
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            report = tds.scan_trip(picture_root, master, trip_db)
-            detail = tds.write_detail_csv(
-                report, os.path.join(trip_db, "metadata", "trip_delete_dryrun.csv")) \
-                if report.get("ok") else None
-        finally:
-            QApplication.restoreOverrideCursor()
+        from gui.wait_picture import run_waiting
+
+        def _scan():
+            rep = tds.scan_trip(picture_root, master, trip_db)
+            det = tds.write_detail_csv(
+                rep, os.path.join(trip_db, "metadata", "trip_delete_dryrun.csv")) \
+                if rep.get("ok") else None
+            return rep, det
+        report, detail = run_waiting(
+            main_window, "Comparing the trip's files with the master…", _scan)
         if not report.get("ok"):
             QMessageBox.warning(main_window, "Delete Trip Files", report.get("error", "Failed."))
             return
@@ -1252,13 +1284,21 @@ def build_menu_spec(main_window):
         if dlg.exec() != QDialog.DialogCode.Accepted or not _count():
             return
 
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            nf, npx, errs = tds.execute_scan_delete(report, keep_land.isChecked())
-        finally:
-            QApplication.restoreOverrideCursor()
+        keep = keep_land.isChecked()
+        nf, npx, errs = run_waiting(
+            main_window, "Deleting the local files that are in the master…",
+            lambda: tds.execute_scan_delete(report, keep))
         for e in errs[:20]:
             main_window.logger.warning(f"delete: {e}")
+        if nf:
+            # The milestone the lifecycle board shows as Done.
+            try:
+                from utils.trip_config import set_trip_flag
+                import datetime as _dt
+                set_trip_flag(trip_db, "local_files_deleted",
+                              _dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
+            except Exception as e:
+                main_window.logger.warning(f"Could not record that local files were deleted: {e}")
         extra = f"\n{len(errs)} files could not be deleted (see log)." if errs else ""
         kept_id = t.get('keep_with_species', 0)
         id_note = (f" ({kept_id} have a species — rescue via Add Pictures to Master "
