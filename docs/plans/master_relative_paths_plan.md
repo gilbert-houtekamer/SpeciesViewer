@@ -126,7 +126,14 @@ path. Old full-path rows still match and turn relative on the next merge.
 backup beside it); `--pictures` names the CurrentPictures folder when the settings don't.
 Test: `tests/test_master_commits.py`.
 
-### 6b. Export Master
+### 6b. Export Master — BUILT 20 Dec, awaiting test
+
+`engine/master_transfer.py` (export_plan / write_export) + `gui/master_transfer_dialog.py`,
+Master ▸ Masters ▸ Export Master…. Writes `speciesviewer-master.ini` into the collection
+folder; folders relative to it (`../Trips`); the merge record relative (backup
+`_pre-export.csv`). The owner path in `trip_admin.csv` / `virttrip.ini` is left as it is: it
+blocks nothing (only a master that exists on this computer counts).
+
 
 Writes one small file at the top of the folder that holds `master/`, `Trips/`, `albums/`,
 `CurrentPictures/`: where those folders are relative to each other, and the settings that
@@ -134,7 +141,17 @@ should travel (web folder names, names profile, publish target) — no secrets. 
 remaining full paths relative (the owner path in `trip_admin.csv` / `virttrip.ini`). Copies
 nothing: copy the tree, or plug in the drive.
 
-### 6c. Master ▸ Masters ▸ Open Master from Folder…
+### 6c. Master ▸ Masters ▸ Open Master from Folder… — BUILT 20 Dec, awaiting test
+
+open_plan / settings_for / already_open_as. Choose the master folder or the one above it;
+without a description file the usual layout (trips/albums/CurrentPictures beside it) is
+assumed. Writes only the new master's settings (publish_target = local, no secrets), refuses a
+folder already open here as another master, then offers the restart. The local website is then
+made by Rebuild Websites, which now also sends the trip list (svrRepublishTripList), blog
+pictures the site lacks and each album's cover — tested 20 Dec from an EMPTY site in a sandbox:
+trip list + 4 albums (7 blog days each, with pictures, species pages) + master site complete.
+Tests: tests/test_master_transfer.py.
+
 
 Reads that file and adds the master to this computer, with this computer's paths. Rebuilds
 the master's cache and the local website. Says what is still to be filled in (API keys,
@@ -166,6 +183,6 @@ that holds a master), then the four folders typed in Repository Settings.
 
 ### Order
 
-6a → the move test Windows → Mac by hand (settings filled in by hand on the Mac) → 6b + 6c,
-from what that test shows → 6d with the Mac-made demo database.
+6a → the move test Windows → Mac by hand (done, findings above) → 6b + 6c (built) → test
+them Windows → Mac → 6d with the Mac-made demo database.
 

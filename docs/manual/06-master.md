@@ -48,6 +48,8 @@ menu bar.
 | Rename Master… | The name only; nothing on disk moves. |
 | Remove Master… | Not for the main or the open master. You choose with the buttons: **Remove settings only** zips its settings, remembered state and local website to the trash and leaves its data on disk; **Remove with SpeciesViewer's files — <size>** (for a test master) also deletes what SpeciesViewer made for it — its collection and the trips and albums that belong to it: lists, blog texts, web pages and the pictures it copied into them — permanently and without a backup, listed with their sizes and picture counts first and confirmed once more. Your pictures folder, with the ratings, species names and landscape codes stored with the pictures, is never touched. But a master's collection is the backup of what you added to it: if you cleared those pictures from your pictures folder afterwards, the collection holds the only copies — the confirmation says so when it holds pictures. Cancel is the default. Never deleted: its pictures, trips or albums of another master in the same folders, and any folder another master still uses. |
 | Restore Master… | Greyed until a master has been removed. Brings it back from the trash under its old name (or "… (restored)" when that name is taken), never as the main master. The zip is deleted once the master is back. |
+| Export Master… | Greyed while this master has no collection. Prepares the master to be opened on **another computer**: it writes a small description file (`speciesviewer-master.ini`) into the master's folder, saying where its trips, albums and pictures are, relative to that folder, plus its website folder and names profile. Nothing is copied: take the whole folder tree along — the drive it is on, or a copy. A folder on another drive than the master is named as not travelling; fill it in by hand there. Passwords and API keys never travel. |
+| Open Master from Folder… | Adds a master that came from another computer. Choose its folder (or the folder just above it): the window shows what it found, and the master is added under a name you choose, with this computer's paths. Nothing in the folder is changed. Publishing starts as **this computer** (a local website), never the real website; run **Master ▸ Rebuild Websites…** after the restart to make that website. Works without Export too, when trips, albums and CurrentPictures sit beside the master's folder. |
 | Create Master Collection… | Greyed while this master already has a collection. Choose an **empty** folder: it becomes a new, empty collection with the starter species list, and this master's database. No website needed. |
 | Repository Settings… | Where the open master's data lives, one tab each: the master, the pictures folder (with the GPS-log folder), the trips folder, the albums folder. The single most consequential settings dialog — most "nothing is enabled" states trace back to a path here being empty. |
 
@@ -352,6 +354,13 @@ only what changed) and/or their blogs (text only).
 confirmation. Which album is active does not change, and an album that fails is
 reported while the sweep carries on. HTML and pictures only — no master data is
 changed.
+
+With the albums ticked, it first sends the **trip list** again (as it is: no trip
+is added or removed), and after each album its picture and banner. A blog day
+whose pictures the website does not have gets them sent too; the other days stay
+text only. That is what makes a website that starts **empty** complete — this
+computer's local website after **Open Master from Folder**. **Open the Website**
+shows the master's front page in your browser.
 
 Reach for it after a SpeciesViewer update that changed how pages look. A single
 album is rebuilt with [Albums ▸ Build Album Website](07-albums.md).

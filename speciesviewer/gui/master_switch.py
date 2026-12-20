@@ -469,6 +469,17 @@ def masters_menu(main_window) -> dict:
         callback=lambda *_: _restore(main_window),
         enabled=lambda: bool(masters.trashed_masters()),
         tooltip="Bring back a removed master from the trash")
+    menu[f"{MenuSpec.separator()}_masters_transfer"] = None
+    # Another computer: the folder tree travels, these two describe and open it.
+    menu["Export Master…"] = MenuSpec(
+        callback=lambda *_: __import__("gui.master_transfer_dialog",
+                                       fromlist=["x"]).export_master(main_window),
+        enabled=_has_collection,
+        tooltip="Prepare this master to be opened on another computer")
+    menu["Open Master from Folder…"] = MenuSpec(
+        callback=lambda *_: __import__("gui.master_transfer_dialog",
+                                       fromlist=["x"]).open_master_from_folder(main_window),
+        tooltip="Add a master that came from another computer (a drive or a copy)")
     menu[f"{MenuSpec.separator()}_masters_1"] = None
     # One master, one collection: offered only while this master has none.
     menu["Create Master Collection…"] = MenuSpec(

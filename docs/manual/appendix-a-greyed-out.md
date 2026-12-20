@@ -117,6 +117,8 @@ the work was done on another machine.
 | Masters ▸ *the list*, New Master…, Rename Master… | — |
 | Masters ▸ Restore Master… | a master that was removed |
 | Masters ▸ Create Master Collection… | a master without a collection |
+| Masters ▸ Export Master… | a master with a collection |
+| Masters ▸ Open Master from Folder… | — |
 | Edit Species List | a master |
 | Other Species Names… | a master |
 | Add Pictures to Master… | a master |

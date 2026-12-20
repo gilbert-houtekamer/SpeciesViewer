@@ -865,9 +865,10 @@ class MainWindow(QMainWindow):
         """Title (and the strip, when shown) name the open master — again
         after Master ▸ Masters ▸ Rename renamed it."""
         from utils import masters
-        banner = masters.banner_text()
+        banner = masters.banner_text()          # the strip: not-main only
+        name = masters.title_name()             # the title: any of several
         self.setWindowTitle(f"{APP_NAME} {__version__}"
-                            + (f" — {banner}" if banner else ""))
+                            + (f" — {name}" if name else ""))
         if self._master_strip_label is not None and banner:
             self._master_strip_label.setText(f"Master: {banner} — not your main master")
 

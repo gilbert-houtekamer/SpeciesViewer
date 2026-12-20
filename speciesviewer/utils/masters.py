@@ -318,6 +318,19 @@ def banner_text() -> str:
     return "" if IS_MAIN else ACTIVE["name"]
 
 
+def title_name() -> str:
+    """The master's name for the window title: shown whenever this computer
+    has more than one master — also for the main one (on the Mac the Demo
+    master was the main master, and the title gave no hint which was open).
+    "" with a single master: its title looks exactly as before."""
+    if not IS_MAIN:
+        return ACTIVE["name"]
+    try:
+        return ACTIVE["name"] if len(load()["masters"]) > 1 else ""
+    except Exception:
+        return ""
+
+
 def first_start() -> bool:
     """True exactly once per master: on the first start in which this asks.
     Records the start in masters.json, so the next start answers False. For
