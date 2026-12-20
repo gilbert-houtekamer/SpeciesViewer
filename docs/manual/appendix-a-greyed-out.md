@@ -19,7 +19,7 @@ true — no restart needed.
 
 ## The lifecycle milestones
 
-These four are checked against real evidence on disk, not a remembered flag in
+These are checked against real evidence on disk, not a remembered flag in
 the GUI. That is why they survive a restart, and why they are correct even when
 the work was done on another machine.
 
@@ -29,6 +29,7 @@ the work was done on another machine.
 | **merge ready** | At least one day published **and** every day holding JPGs published |
 | **merge done** | A row for this trip's picture root in `<master>\admin\master_commits.csv` |
 | **trip retired** | The `retired_to_album` flag in the trip's `trip.ini` |
+| **local files deleted** | The `local_files_deleted` flag in the trip's `trip.ini` (only colours the dashboard card; it locks nothing) |
 
 > Only folders named `YYYY-MM-DD` count as trip days. Auxiliary folders such as
 > `iphone` carry JPGs but are not part of the day pipeline — counting them would

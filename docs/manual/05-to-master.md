@@ -49,6 +49,30 @@ gating rules apply, and clicking a card does what the menu item does. Each colum
 carries a gate line telling you what becomes impossible once you pass it —
 "no edits possible", "no more changes", "changes now happen in the album".
 
+Each card shows its state in its colour and in the word at its top right:
+
+| State | Looks like | Means |
+|---|---|---|
+| **Done** | green, with a ✓ | This step has been done for this trip. |
+| **Enabled** | white with a blue edge | You can run it now. Click the card. |
+| **Enabled** (a delete) | white with an amber edge | You can run it now, and it deletes something. |
+| **Locked** | grey | Not yet: an earlier step has to happen first. |
+
+The states are worked out again each time the dashboard opens, from what is on
+disk. So a card is never stuck on Done: add a day to the trip and Read &
+Summarize goes back from *8 / 8 days* (Done) to *8 / 9 days* (Enabled). When a
+step finishes, its card turns green straight away, also for Retire Trip to
+Album, which runs on in the background.
+
+| Card | Done when |
+|---|---|
+| Read & Summarize, Write Blog | every day of the trip has the step |
+| Publish Day | every day with JPGs is published |
+| Publish Species Names | the master knows every species name of the trip |
+| Merge Pictures into Master | the trip's pictures are in the master |
+| Retire Trip to Album | the album has been made |
+| Delete Local Files | the trip's local files that are in the master are deleted, or there were none left to delete |
+
 The first column, **Trip**, shows how far the trip's days are: Read & Summarize,
 Write Blog, Publish Day. These cards do not run a step; they take you to the
 [Trip panel](04-trips.md#the-trip-panel), where you choose the day. Their
@@ -77,7 +101,9 @@ before it receives pictures of it.
 
 **The real merge.** It copies every picture of the trip that has a species
 name into the master — RAW, JPG and sidecars alike. Opens a four-step dialog. **Run** takes the steps in order
-and stops at a step that fails; the next Run continues there.
+and stops at a step that fails; the next Run continues there. The line under
+the steps says which step is running; while it runs, the wait box shows how far
+it is (for step 3, the number of files copied so far).
 
 | Step | Does |
 |---|---|
@@ -173,6 +199,10 @@ landscapes, and the button counts what goes with your choice.
 You get the full report first, and a per-file detail CSV at
 `<trip>\metadata\trip_delete_dryrun.csv`. The red **"Delete N files"** button is
 the confirmation; there is no other.
+
+Comparing with the master and deleting can take a while on a big trip; a wait box
+stays up meanwhile. Afterwards the trip remembers that this step is done (in its
+`trip.ini`), and the dashboard shows the card green.
 
 > **Why it looks at the disk, not the lists.** A row in the master's lists says a
 > file *should* be there; only the disk says it *is*. So the merge checks every
