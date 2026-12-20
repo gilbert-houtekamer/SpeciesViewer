@@ -840,7 +840,9 @@ class DayAiDialog(QDialog):
             said = said_instead(p)
             if n is not None:
                 names[p["key"]] = dict(n, ai_said=said)
-                tag = (f"{n.get('name') or n.get('sci')} · yours" if said else
+                # Your name, and what the AI said instead: "· yours" alone read
+                # as "your name was not recognised" (2026-12-20).
+                tag = (f"{n.get('name') or n.get('sci')} · AI: {said}" if said else
                        f"{n.get('name') or n.get('sci')} {n['prob'] * 100:.0f}%")
                 sure = True
             elif p.get("small_pose"):
