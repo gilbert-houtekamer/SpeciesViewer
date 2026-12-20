@@ -298,7 +298,8 @@ def getAllProjectStatus(MyProject, directory, silent=False):
             # requiring statemachine.ini: a day with some other .ini but no
             # state file still gets a default (all-False) entry, so readProject
             # keeps treating it as uncommitted and reads its CSVs.
-            if not any(f.endswith('.ini') for f in os.listdir(entry.path)):
+            if not any(f.endswith('.ini') and not f.startswith('._')
+                       for f in os.listdir(entry.path)):
                 continue
         except OSError:
             continue

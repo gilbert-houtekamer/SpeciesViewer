@@ -105,7 +105,7 @@ def scan_files(directory, search_string, report, sc=None):
         headers.append(name)
         # Only the day's own summary — never descend into frozen/.
         txt_files = sorted(f for f in os.listdir(day_dir)
-                           if f.endswith('.txt')
+                           if f.endswith('.txt') and not f.startswith('._')   # a Mac's shadow file
                            and os.path.isfile(os.path.join(day_dir, f)))
         summarized = False
         for file in txt_files:
