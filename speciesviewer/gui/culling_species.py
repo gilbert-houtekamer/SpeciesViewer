@@ -968,8 +968,9 @@ def ai_name_button(ai: dict, use, set_word: str) -> QPushButton:
     """"AI: <name> · <scientific name>  52 %  (4 of 6 pictures)" — the AI…
     window's name for the selected pictures ("— yours (the AI said …)" when
     you named that animal otherwise on another frame), offered in both Set species
-    panels. A click calls use(sci, known); known = already in your species
-    list. Nothing is written until you press <set_word>."""
+    panels. A click calls use(value, known): the common name when the species
+    is in your list (known), else the scientific name. Nothing is written until
+    you press <set_word>."""
     said = (ai.get("ai_said") or "").strip()
     own = ai.get("ai_own") or {}
     yours = ""
@@ -999,7 +1000,11 @@ def ai_name_button(ai: dict, use, set_word: str) -> QPushButton:
                  + ("It is in your species list." if known else
                     "It is not in your species list yet: it is looked up "
                     f"online (GBIF) and added. Press {set_word} to use it."))
-    b.clicked.connect(lambda: use(sci, known))
+    # Your list's common name when the species is in it (what you would type —
+    # "kwak", not "Nycticorax nycticorax"); the scientific name only for a new
+    # one, which is looked up online by it (2026-12-20).
+    value = name if known and name else sci
+    b.clicked.connect(lambda: use(value, known))
     return b
 
 
@@ -1186,8 +1191,8 @@ class CullingSpeciesWidget(QWidget):
         return ai_name_button(ai, lambda sci, known: self._use_ai_name(sci, look_up=not known),
                               "Set species")
 
-    def _use_ai_name(self, sci: str, look_up: bool):
-        self.field.setText(sci.lower())
+    def _use_ai_name(self, value: str, look_up: bool):
+        self.field.setText(value.lower())
         if look_up:
             self._resolve(use_gbif=True)
         self.field.setFocus()

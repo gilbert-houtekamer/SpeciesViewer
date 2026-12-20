@@ -1,5 +1,5 @@
 """Set species offers the AI's name (AI… on the grid): a button that puts the
-scientific name in the field; a species not in your list is looked up online
+name in the field (your list's name when the species is in it); a species not in your list is looked up online
 first. Headless; GBIF and the recents are stubbed."""
 
 import pytest
@@ -16,8 +16,11 @@ def app():
 class _SC:
     sc_dict = {"oplurus cuvieri": {"DutchName": "madagaskarleguaan", "EnglishName": "Cuvier's Madagascar Swift"}}
 
-    def getKnownSpecies(self, text, *a, **k):
-        return text if text in self.sc_dict else ""
+    def getKnownSpecies(self, text, *a, **k):      # like the real list: any of its names
+        for sci, row in self.sc_dict.items():
+            if text.lower() in (sci, row["DutchName"].lower(), row["EnglishName"].lower()):
+                return sci
+        return ""
 
 
 def _widget(monkeypatch, ai):
@@ -40,7 +43,7 @@ def test_known_species_fills_field_without_going_online(app, monkeypatch):
     b = _ai_button(w)
     assert b.text() == "AI: madagaskarleguaan · Oplurus cuvieri  98 %  (4 of 6 pictures)"
     b.click()
-    assert w.field.text() == "oplurus cuvieri"
+    assert w.field.text() == "madagaskarleguaan"   # your list's name, as shown
     assert w._is_known and looked_up == []
 
 

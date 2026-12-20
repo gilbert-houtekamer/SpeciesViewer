@@ -537,10 +537,11 @@ class SpeciesInfoPanel(QWidget):
 
     # ── Validate ──────────────────────────────────────────────────────────────
 
-    def _use_ai_name(self, sci: str, known: bool):
-        """The AI button: its scientific name in the field, then Validate —
-        which looks a new name up in GBIF and adds it to your species list."""
-        self.subject_field.field.setText(sci.lower())
+    def _use_ai_name(self, value: str, known: bool):
+        """The AI button: its name in the field (the common name of a species in
+        your list, the scientific name of a new one), then Validate — which looks
+        a new name up in GBIF and adds it to your species list."""
+        self.subject_field.field.setText(value.lower())
         self._on_validate_clicked()
         self.subject_field.field.setFocus()
 

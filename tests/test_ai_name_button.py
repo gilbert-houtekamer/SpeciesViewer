@@ -15,7 +15,7 @@ def test_button_offers_the_ais_name_when_it_disagrees():
     assert b.text().startswith("AI: Cape Parrot · Poicephalus robustus  71 %")
     assert "yours: Brown-necked Parrot" in b.text()
     b.click()
-    assert used == [("Poicephalus robustus", True)]
+    assert used == [("Cape Parrot", True)]       # your list's common name
 
 
 def test_button_unchanged_when_the_ai_agrees():
@@ -25,4 +25,13 @@ def test_button_unchanged_when_the_ai_agrees():
     b = ai_name_button(n, lambda sci, known: used.append(sci), "Set")
     assert b.text() == "AI: Little Greenbul · Eurillas virens  98 %"
     b.click()
-    assert used == ["Eurillas virens"]
+    assert used == ["Little Greenbul"]
+
+
+def test_button_gives_the_scientific_name_of_a_new_species():
+    QApplication.instance() or QApplication([])
+    used = []
+    n = {"name": "Brown Babbler", "sci": "Turdoides plebejus", "how": "", "prob": 0.8}
+    b = ai_name_button(n, lambda value, known: used.append((value, known)), "Set")
+    b.click()
+    assert used == [("Turdoides plebejus", False)]      # looked up online by it
