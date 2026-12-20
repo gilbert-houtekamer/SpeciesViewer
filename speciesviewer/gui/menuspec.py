@@ -1281,7 +1281,23 @@ def build_menu_spec(main_window):
         bb.rejected.connect(dlg.reject)
         bb.accepted.connect(dlg.accept)
         lay.addWidget(bb)
-        if dlg.exec() != QDialog.DialogCode.Accepted or not _count():
+
+        def _stamp_done():
+            # The milestone the lifecycle board shows as Done.
+            try:
+                from utils.trip_config import set_trip_flag
+                import datetime as _dt
+                set_trip_flag(trip_db, "local_files_deleted",
+                              _dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
+            except Exception as e:
+                main_window.logger.warning(f"Could not record that local files were deleted: {e}")
+        accepted = dlg.exec() == QDialog.DialogCode.Accepted
+        if not _count():
+            # Nothing (left) to delete — e.g. a trip cleaned up before the
+            # milestone existed: that is done too.
+            _stamp_done()
+            return
+        if not accepted:
             return
 
         keep = keep_land.isChecked()
@@ -1291,14 +1307,7 @@ def build_menu_spec(main_window):
         for e in errs[:20]:
             main_window.logger.warning(f"delete: {e}")
         if nf:
-            # The milestone the lifecycle board shows as Done.
-            try:
-                from utils.trip_config import set_trip_flag
-                import datetime as _dt
-                set_trip_flag(trip_db, "local_files_deleted",
-                              _dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
-            except Exception as e:
-                main_window.logger.warning(f"Could not record that local files were deleted: {e}")
+            _stamp_done()
         extra = f"\n{len(errs)} files could not be deleted (see log)." if errs else ""
         kept_id = t.get('keep_with_species', 0)
         id_note = (f" ({kept_id} have a species — rescue via Add Pictures to Master "
