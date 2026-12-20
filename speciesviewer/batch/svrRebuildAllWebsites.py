@@ -232,7 +232,10 @@ def main(args, config):
               f"overviews and the stylesheet.")
 
     if not apply_it:
-        print("\nDRY RUN — nothing was rebuilt. Re-run with --apply.")
+        # The window says it in its own words; the script names its flag.
+        print("\nNothing was rebuilt yet: press Rebuild… to do it."
+              if getattr(args, "from_window", False)
+              else "\nDRY RUN — nothing was rebuilt. Re-run with --apply.")
         return 0
 
     started = time.time()

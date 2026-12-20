@@ -150,6 +150,15 @@ for a picture. Fix: skip them in every folder walk (not a clean-up at import). T
 when going Mac → Windows: on the Mac, build a small demo database (20 pictures a day, RAWs
 only on the first day), bring it to Windows, open it there.
 
+### Manual test Windows → Mac, 20 Dec (findings feed 6b/6c)
+
+New Master on the Mac with the collection box UNticked (ticked, it rightly refuses a folder
+that holds a master), then the four folders typed in Repository Settings.
+- Biota Browser and albums: work.
+- Publishing defaulted to the real website: changed to a local website by hand. → Import must
+  carry the publish target (local) across, never default to the real site.
+- Rebuild Websites: the listing works; "Rebuild…" seemed to do nothing — under investigation.
+
 ### Order
 
 6a → the move test Windows → Mac by hand (settings filled in by hand on the Mac) → 6b + 6c,

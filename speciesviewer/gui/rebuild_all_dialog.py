@@ -74,6 +74,7 @@ class _Worker(QObject):
             albums = self._albums
             website = self._website
             only = ""
+            from_window = True
 
         err = ""
         stream = _LineStream(self.line.emit)
@@ -146,6 +147,13 @@ class RebuildAllWebsitesDialog(QDialog):
         lay.addWidget(self.status)
 
         row = QHBoxLayout()
+        # The master site's front page in the browser — where it is (this
+        # computer's local server, or the real site) is not something to remember.
+        self.open_btn = QPushButton("Open the Website")
+        self.open_btn.setToolTip(self._site_url() or "No website set up yet")
+        self.open_btn.setEnabled(bool(self._site_url()))
+        self.open_btn.clicked.connect(self._open_site)
+        row.addWidget(self.open_btn)
         row.addStretch(1)
         self.dry_btn = QPushButton("Show what would be rebuilt")
         self.run_btn = QPushButton("Rebuild…")
@@ -159,6 +167,22 @@ class RebuildAllWebsitesDialog(QDialog):
         self.dry_btn.clicked.connect(lambda: self._start(False))
         self.run_btn.clicked.connect(self._confirm_and_run)
         self.close_btn.clicked.connect(self.close)
+
+    @staticmethod
+    def _site_url():
+        from utils import site_config
+        from utils.config import _config
+        base = site_config.site_base()
+        if not base:
+            return ""
+        web = _config.get("master", "masterbiotawebroot", fallback="/nature/").strip() or "/nature/"
+        return base + "/" + web.strip("/") + "/intro-en.html"
+
+    def _open_site(self):
+        import webbrowser
+        url = self._site_url()
+        if url:
+            webbrowser.open(url)
 
     def _confirm_and_run(self):
         parts = []
@@ -225,6 +249,9 @@ class RebuildAllWebsitesDialog(QDialog):
         elif applied:
             self.status.setText(
                 f"✅ Rebuild finished in {took} — check the log above for any failures.")
+            # The next thing to do is look at it.
+            self.open_btn.setDefault(True)
+            self.open_btn.setFocus()
         else:
             self.status.setText(f"Nothing was rebuilt — this was only a listing ({took}).")
 
