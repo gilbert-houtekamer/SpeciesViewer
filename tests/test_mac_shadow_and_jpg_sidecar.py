@@ -38,3 +38,38 @@ def test_grid_leaves_out_mac_shadow_files(tmp_path):
     _touch(tmp_path, "X_DxO.jpg", "._X_DxO.jpg")
     c = SidecarCollection([tmp_path / "X_DxO.jpg", tmp_path / "._X_DxO.jpg"], readonly=True)
     assert [k for k in c.all_keys() if k.startswith("._")] == []
+
+
+def test_rmtree_survives_the_mac_removing_shadow_files(tmp_path, monkeypatch):
+    """Deleting 'X' on an exFAT drive makes macOS delete '._X' too: a file the
+    delete has listed is gone when it gets to it."""
+    import os
+    import shutil
+    from utils.mac_files import rmtree
+
+    def make_day():
+        day = tmp_path / "2018-11-20"
+        day.mkdir()
+        for n in ("a.csv", "._a.csv"):
+            (day / n).write_text("x")
+        return day
+
+    real_unlink = os.unlink
+
+    def mac_unlink(path, *a, **k):          # one delete takes the pair
+        real_unlink(path, *a, **k)
+        d, n = os.path.split(str(path))
+        partner = os.path.join(d, n[2:] if n.startswith("._") else "._" + n)
+        if os.path.exists(partner):
+            real_unlink(partner)
+
+    monkeypatch.setattr(os, "unlink", mac_unlink)
+    day = make_day()
+    try:                                    # the plain delete stops: the test bites
+        shutil.rmtree(day)
+        bites = False
+    except FileNotFoundError:
+        bites = True
+    assert bites
+    rmtree(day)
+    assert not day.exists()

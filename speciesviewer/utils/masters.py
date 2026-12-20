@@ -33,6 +33,7 @@ import re
 from pathlib import Path
 
 from utils.cache_paths import app_data_dir
+from utils.mac_files import rmtree as mac_rmtree  # tolerates the Mac's ._ files
 
 ENV_VAR = "SV_MASTER"
 MASTERS_FILE = app_data_dir() / "masters.json"
@@ -234,7 +235,7 @@ def remove(name: str) -> Path:
     data["masters"].remove(entry)
     save(data)
     if folder.exists():
-        shutil.rmtree(folder)
+        mac_rmtree(folder)
     return zip_path
 
 

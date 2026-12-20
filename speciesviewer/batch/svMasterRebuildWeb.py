@@ -57,6 +57,7 @@ import batch.sv7WriteCommit as sv7WriteCommit
 from batch.sv5BuildWebsite import makeIntroPages
 from utils.ini_io import read_ini
 from utils.runtime_files import svconfig_path
+from utils.mac_files import rmtree as mac_rmtree  # tolerates the Mac's ._ files
 
 logger = logging.getLogger("speciesviewer")
 
@@ -102,7 +103,7 @@ def _clear_partial_stage(MyProject):
     import shutil
     frozen = MyProject.ReviewFrozen()
     if os.path.basename(os.path.dirname(frozen)) == PARTIAL and os.path.isdir(frozen):
-        shutil.rmtree(frozen)
+        mac_rmtree(frozen)
 
 
 def _render_partial(MyProject, only):

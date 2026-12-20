@@ -218,6 +218,8 @@ def execute_retire(trip_db, attempts=10):
     def _onerror(func, path, _exc_info):
         # Clear a read-only flag and retry; if it's still locked, record it and
         # keep going so this pass removes everything that CAN be removed.
+        if not os.path.lexists(path):
+            return      # gone already: a Mac's '._' file goes with its file
         try:
             os.chmod(path, stat.S_IWRITE)
             func(path)

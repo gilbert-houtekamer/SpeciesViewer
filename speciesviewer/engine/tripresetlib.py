@@ -5,6 +5,7 @@ import shutil
 import logging
 import time
 from pathlib import Path
+from utils.mac_files import rmtree as mac_rmtree  # tolerates the Mac's ._ files
 
 logger = logging.getLogger("speciesviewer")
 
@@ -40,7 +41,7 @@ def clear_review_directories(repo_path):
         if os.path.isdir(item_path):
             for attempt in range(10):
                 try:
-                    shutil.rmtree(item_path)
+                    mac_rmtree(item_path)
                     removed += 1
                     break
                 except OSError:

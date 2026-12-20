@@ -22,6 +22,7 @@ from gui.trip_overview import populate_trip_overview
 from gui.link_insert import add_link_editing
 from utils.day_folders import (day_of, day_or_name, is_day, strip_to_project_root,
                                first_day_under)
+from utils.mac_files import rmtree as mac_rmtree  # tolerates the Mac's ._ files
 
 def generate_trip_ini(
     trip_root: str,
@@ -2880,7 +2881,7 @@ class BlogAdminDialog(QDialog):
         folder = os.path.join(self.biotablog_dir, blog_key)
         if os.path.isdir(folder):
             try:
-                shutil.rmtree(folder)
+                mac_rmtree(folder)
                 count += 1
             except OSError as e:
                 self.logger.warning(f"Could not remove folder {folder}: {e}")

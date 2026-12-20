@@ -23,6 +23,7 @@ import logging
 import shutil
 from datetime import datetime
 from pathlib import Path
+from utils.mac_files import rmtree as mac_rmtree  # tolerates the Mac's ._ files
 
 logger = logging.getLogger("speciesviewer")
 
@@ -103,7 +104,7 @@ def _rmtree_retry(path, attempts: int = 10) -> bool:
     path = Path(path)
     for i in range(attempts):
         try:
-            shutil.rmtree(path)
+            mac_rmtree(path)
             return True
         except OSError as e:
             if i == attempts - 1:

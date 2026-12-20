@@ -33,6 +33,7 @@ import shutil
 import time
 from datetime import datetime
 from pathlib import Path
+from utils.mac_files import rmtree as mac_rmtree  # tolerates the Mac's ._ files
 
 logger = logging.getLogger("speciesviewer")
 
@@ -188,5 +189,5 @@ def empty(master_root) -> int:
     if not root.is_dir():
         return 0
     _n, size, _t = _folder_size(root)
-    shutil.rmtree(root)
+    mac_rmtree(root)
     return size

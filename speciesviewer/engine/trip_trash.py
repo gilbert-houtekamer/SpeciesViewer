@@ -37,6 +37,7 @@ def legacy_day_trash_dir(trip_root, day_name: str) -> Path:
 # folder; it NEVER overwrites a file already there. Discarding deletes for good.
 
 from utils.day_folders import day_or_name, is_day   # the trash is ours: always YYYY-MM-DD
+from utils.mac_files import rmtree as mac_rmtree  # tolerates the Mac's ._ files
 
 
 def trash_root(pictures_root) -> Path:
@@ -142,7 +143,7 @@ def discard_day(pictures_root, day: str, progress_cb=None) -> int:
     folders = [Path(p.path) for p in os.scandir(day_dir) if p.is_dir()]
     done = 0
     for i, pic in enumerate(folders):
-        shutil.rmtree(pic)
+        mac_rmtree(pic)
         done += 1
         if progress_cb and progress_cb(i + 1, len(folders)) is False:
             break
@@ -198,7 +199,7 @@ def discard_own_trash(day_folder, progress_cb=None) -> int:
     pics = [p for p, _f in own_trash_pictures(day_folder)]
     done = 0
     for i, pic in enumerate(pics):
-        shutil.rmtree(pic)
+        mac_rmtree(pic)
         done += 1
         if progress_cb and progress_cb(i + 1, len(pics)) is False:
             break
