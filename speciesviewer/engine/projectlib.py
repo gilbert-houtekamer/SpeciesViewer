@@ -208,6 +208,17 @@ class Project:
         return self.BiotaWebRoot
     def getBiotaBlogWeb(self):
         return self.BiotaWebRoot + 'biotablog/'
+    def masterWebRoot(self):
+        """The master's web folder, e.g. '/nature/' or '/demo-nature/' — for the
+        "Nature" / "Trips" / "All species" links. Never a fixed '/nature/': on
+        another site, or a second master, that pointed into someone else's pages."""
+        root = ""
+        if getattr(self, "Trip", None):
+            root = (self.Trip.getMasterBiotaWebRoot() or "").strip()
+        if not root:
+            from engine.weburl import web_root
+            return web_root()
+        return "/" + root.strip("/") + "/" if root.strip("/") else "/"
     # reference to installed software
     def HTMLDirectory(self):
         return os.path.join(self.modpath, "HTMLtemplates/")
@@ -464,23 +475,23 @@ class Project:
             # breadcrumb for the group pages, from kingdom to family
             self.breadcrumb.clearBreadCrumb()
             if language == 'nl':
-                self.breadcrumb.addBCsimple("/nature/intro-nl.html", "Natuur")
+                self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-nl.html", "Natuur")
                 if self.Trip:
-                    self.breadcrumb.addBCsimple("/nature/tripindex-nl.html", "Trips")
+                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-nl.html", "Trips")
                     self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-nl.html", "Trip soorten")
                 else:
-                    self.breadcrumb.addBCsimple("/nature/summaries/all biota species-nl.html", "Alle soorten")
+                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-nl.html", "Alle soorten")
             else:
-                self.breadcrumb.addBCsimple("/nature/intro-en.html", "Nature")
+                self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-en.html", "Nature")
                 if self.Trip:
-                    self.breadcrumb.addBCsimple("/nature/tripindex-en.html", "Trips")
+                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-en.html", "Trips")
                     self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-en.html", "Trip species")
                 else:
-                    self.breadcrumb.addBCsimple("/nature/summaries/all biota species-en.html", "All species")
+                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-en.html", "All species")
             if self.Trip:
                 self.breadcrumb.appendLevelBC(species, self.Trip.web_prefix + self.Trip.tripname + "/")
             else:
-                self.breadcrumb.appendLevelBC(species,"/nature/")
+                self.breadcrumb.appendLevelBC(species, self.masterWebRoot())
 
             templatefile = self.getTemplateLines("vogelordepage-" + language + ".html")
             with open((directoryname + species['ScientificName'] + '-' + language + '.html').lower(), "w", encoding='UTF-8') as SpeciesHTMLfile:
@@ -544,23 +555,23 @@ class Project:
             # breadcrumb
             self.breadcrumb.clearBreadCrumb()
             if language == 'nl':
-                self.breadcrumb.addBCsimple("/nature/intro-nl.html", "Natuur")
+                self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-nl.html", "Natuur")
                 if self.Trip:
-                    self.breadcrumb.addBCsimple("/nature/tripindex-nl.html", "Trips")
+                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-nl.html", "Trips")
                     self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-nl.html", "Trip soorten")
                 else:
-                    self.breadcrumb.addBCsimple("/nature/summaries/all biota species-nl.html", "Alle soorten")
+                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-nl.html", "Alle soorten")
             else:
-                self.breadcrumb.addBCsimple("/nature/intro-en.html", "Nature")
+                self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-en.html", "Nature")
                 if self.Trip:
-                    self.breadcrumb.addBCsimple("/nature/tripindex-en.html", "Trips")
+                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-en.html", "Trips")
                     self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-en.html", "Trip species")
                 else:
-                    self.breadcrumb.addBCsimple("/nature/summaries/all biota species-en.html", "All species")
+                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-en.html", "All species")
             if self.Trip:
                 self.breadcrumb.appendLevelBC(species, self.Trip.web_prefix + self.Trip.tripname + "/")
             else:
-                self.breadcrumb.appendLevelBC(species,"/nature/")
+                self.breadcrumb.appendLevelBC(species, self.masterWebRoot())
 
             vogelsoortpage_lines = self.getTemplateLines("vogelsoortpage-" + language + ".html")
             with open((directoryname + species['ScientificName'] +'-' + language + '.html').lower(), "w", encoding='UTF-8') as SpeciesHTMLfile:
@@ -583,19 +594,19 @@ class Project:
         # breadcrumb
         self.breadcrumb.clearBreadCrumb()
         if language == 'nl':
-            self.breadcrumb.addBCsimple("/nature/intro-nl.html", "Natuur")
+            self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-nl.html", "Natuur")
             if self.Trip:
-                self.breadcrumb.addBCsimple("/nature/tripindex-nl.html", "Trips")
+                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-nl.html", "Trips")
                 self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-nl.html", "Trip soorten")
             else:
-                self.breadcrumb.addBCsimple("/nature/summaries/all biota species-nl.html", "Alle soorten")
+                self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-nl.html", "Alle soorten")
         else:
-            self.breadcrumb.addBCsimple("/nature/intro-en.html", "Nature")
+            self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-en.html", "Nature")
             if self.Trip:
-                self.breadcrumb.addBCsimple("/nature/tripindex-en.html", "Trips")
+                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-en.html", "Trips")
                 self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-en.html", "Trip species")
             else:
-                self.breadcrumb.addBCsimple("/nature/summaries/all biota species-en.html", "All species")
+                self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-en.html", "All species")
         #biota is implied, do not show this
         #self.breadcrumb.appendLevelBC(self.sp.species_dict[speciesname], self.Trip.web_prefix + self.Trip.tripname)
 
@@ -632,9 +643,9 @@ class Project:
         if language == 'nl': natuur = 'natuur' 
         else:  natuur = 'nature'
         if simplepage == "intro":
-            self.breadcrumb.addBCsimple("/nature/" + simplepage + '-' + language + ".html", natuur)
+            self.breadcrumb.addBCsimple(self.masterWebRoot() + simplepage + '-' + language + ".html", natuur)
             if self.Trip:
-                self.breadcrumb.addBCsimple("/nature/tripindex-" + language + ".html", "Trips")
+                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-" + language + ".html", "Trips")
                 self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/" + simplepage + '-' + language + ".html", "Intro")
 
         simplepage += '-' + language

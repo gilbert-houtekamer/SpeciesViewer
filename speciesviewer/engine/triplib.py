@@ -414,11 +414,11 @@ def write_trip_index(MyProject, language, folder):
 
     # read all lines from the HTML template
     if language.lower() == 'nl': 
-        MyProject.breadcrumb.addBCsimple("/nature/intro-nl.html", "Natuur")
-        MyProject.breadcrumb.addBCsimple("/nature/tripindex-nl.html", "Trips")
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-nl.html", "Natuur")
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-nl.html", "Trips")
     else: 
-        MyProject.breadcrumb.addBCsimple("/nature/intro-en.html", "Nature")
-        MyProject.breadcrumb.addBCsimple("/nature/tripindex-en.html", "Trips")
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-en.html", "Nature")
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-en.html", "Trips")
 
     triptemplate = MyProject.getTemplateLines("tripindex-" + language + ".html")
     with open(os.path.join(folder, "tripindex-" + language + ".html"), "w", encoding='UTF-8') as fileTripIndex:
