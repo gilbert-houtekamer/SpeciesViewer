@@ -164,7 +164,11 @@ class OpenMasterDialog(QDialog):
         if p["problems"]:
             lines += ["", "To note:"] + [f"  • {x}" for x in p["problems"]]
         if taken:
-            lines += ["", f"This folder is already open here as the master “{taken}”."]
+            lines += ["", f"Nothing to open: this folder is already the master “{taken}” "
+                      "on this computer. Switch to it in Master ▸ Masters (it may be "
+                      "the one open now). To give it a clearer name, use Master ▸ "
+                      "Masters ▸ Rename Master…; to fill its website, use Master ▸ "
+                      "Rebuild Websites…"]
         self.report.setPlainText("\n".join(lines))
         self.open_btn.setEnabled(not taken)
 

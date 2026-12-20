@@ -321,9 +321,10 @@ def banner_text() -> str:
 def title_name() -> str:
     """The master's name for the window title: shown whenever this computer
     has more than one master — also for the main one (on the Mac the Demo
-    master was the main master, and the title gave no hint which was open).
-    "" with a single master: its title looks exactly as before."""
-    if not IS_MAIN:
+    master was the main master, and the title gave no hint which was open),
+    and for a main master renamed from "Main" (Master ▸ Masters ▸ Rename).
+    "" for a single master still called "Main": its title looks as before."""
+    if not IS_MAIN or ACTIVE["name"] != "Main":
         return ACTIVE["name"]
     try:
         return ACTIVE["name"] if len(load()["masters"]) > 1 else ""
