@@ -1,0 +1,28 @@
+"""The side panel offers the AI's OWN name when it disagrees with yours."""
+from PyQt6.QtWidgets import QApplication
+
+from gui.culling_species import ai_name_button
+
+
+def test_button_offers_the_ais_name_when_it_disagrees():
+    QApplication.instance() or QApplication([])
+    used = []
+    yours = {"name": "Brown-necked Parrot", "sci": "Poicephalus fuscicollis", "how": "exact",
+             "prob": 1.0, "yours": True, "ai_said": "Cape Parrot",
+             "ai_own": {"name": "Cape Parrot", "sci": "Poicephalus robustus",
+                        "how": "exact", "prob": 0.71}}
+    b = ai_name_button(yours, lambda sci, known: used.append((sci, known)), "Set")
+    assert b.text().startswith("AI: Cape Parrot · Poicephalus robustus  71 %")
+    assert "yours: Brown-necked Parrot" in b.text()
+    b.click()
+    assert used == [("Poicephalus robustus", True)]
+
+
+def test_button_unchanged_when_the_ai_agrees():
+    QApplication.instance() or QApplication([])
+    used = []
+    n = {"name": "Little Greenbul", "sci": "Eurillas virens", "how": "exact", "prob": 0.98}
+    b = ai_name_button(n, lambda sci, known: used.append(sci), "Set")
+    assert b.text() == "AI: Little Greenbul · Eurillas virens  98 %"
+    b.click()
+    assert used == ["Eurillas virens"]

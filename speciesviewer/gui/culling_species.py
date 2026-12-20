@@ -970,16 +970,30 @@ def ai_name_button(ai: dict, use, set_word: str) -> QPushButton:
     you named that animal otherwise on another frame), offered in both Set species
     panels. A click calls use(sci, known); known = already in your species
     list. Nothing is written until you press <set_word>."""
-    known = ai.get("how") in ("exact", "renamed")
-    name, sci = (ai.get("name") or "").strip(), ai["sci"].strip()
-    text = f"AI: {name} · {sci}" if name and name.lower() != sci.lower() else f"AI: {sci}"
     said = (ai.get("ai_said") or "").strip()
-    text += (f"  — yours (the AI said {said})" if said
-             else f"  {(ai.get('prob') or 0) * 100:.0f} %")
+    own = ai.get("ai_own") or {}
+    yours = ""
+    if said and own.get("sci"):
+        # The AI thinks it is another species: OFFER the AI's name (the
+        # button used to carry yours, so the AI's could not be taken).
+        yours = (ai.get("name") or ai.get("sci") or "").strip()
+        ai = dict(own, of=ai.get("of", 1), count=ai.get("count", 1))
+    known = ai.get("how") in ("exact", "renamed")
+    name, sci = (ai.get("name") or "").strip(), (ai.get("sci") or "").strip()
+    text = f"AI: {name} · {sci}" if name and name.lower() != sci.lower() else f"AI: {sci}"
+    text += f"  {(ai.get('prob') or 0) * 100:.0f} %"
+    if yours:
+        text += f"  — yours: {yours}"
+    elif said:
+        text += f"  — yours (the AI said {said})"
     if ai.get("of", 1) > 1:
         text += f"  ({ai.get('count', 1)} of {ai['of']} pictures)"
     b = QPushButton(text)
-    b.setToolTip(("You named this animal on another picture of it; the AI said "
+    if yours:
+        b.setStyleSheet("font-weight: bold;")   # the AI disagrees with you: worth a look
+    b.setToolTip((f"You named this animal {yours}; the AI thinks it is {name or sci}. "
+                  if yours else
+                  "You named this animal on another picture of it; the AI said "
                   f"{said}. " if said else "")
                  + "Put the AI's name in the field. "
                  + ("It is in your species list." if known else

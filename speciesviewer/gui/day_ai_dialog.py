@@ -840,6 +840,12 @@ class DayAiDialog(QDialog):
             said = said_instead(p)
             if n is not None:
                 names[p["key"]] = dict(n, ai_said=said)
+                if said:
+                    # The AI's own name too, so the side panel can OFFER it: the
+                    # button used to carry your name only (2026-12-20).
+                    ai = p.get("ai_name") or {}
+                    names[p["key"]]["ai_own"] = {k: ai.get(k) for k in
+                                                 ("name", "sci", "how", "prob")}
                 # Your name, and what the AI said instead: "· yours" alone read
                 # as "your name was not recognised" (2026-12-20).
                 tag = (f"{n.get('name') or n.get('sci')} · AI: {said}" if said else
