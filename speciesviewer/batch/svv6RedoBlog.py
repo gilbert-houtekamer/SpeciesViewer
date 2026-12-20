@@ -19,7 +19,10 @@ on blog_admin.csv (which may be missing locally). blog_admin.csv is rewritten
 fresh at the end.
 
 Only HTML is rewritten and re-uploaded — the day/<jpg> thumbnails already on the
-web are left untouched (setSkipJPGs(True); uploadBlog(sftpPictures=False)).
+web are left untouched (setSkipJPGs(True); uploadBlog(sftpPictures=False)) —
+EXCEPT for a day whose picture folder the website does not have: that day's
+pictures are made and sent too (a website that started empty, e.g. a master
+opened on another computer).
 
 Requires 'Write Virtual Trip Blogs' (or Edit Blogs) to have created the per-day
 blog ini files and 'Extract Days from Master' for the per-day CSVs.
@@ -251,23 +254,41 @@ def main(args, config):
         sftp.safeMkdir(prefix + bio_web.rstrip("/") + "/admin")
         logger.info(f"Remote directories ensured: {blog_web}")
 
-    # === PASS 2: re-render with the full nav known, upload HTML only ===
+    # What the website already holds: a day whose picture folder is missing
+    # there gets its pictures made and sent. The album keeps no copy of them,
+    # so a website that starts empty — a master opened on another computer,
+    # whose local website lives in that computer's app-data — showed every blog
+    # without pictures (Mac move test, 20 Dec). Other days stay HTML only.
+    on_site = set()
+    if sftp is not None:
+        try:
+            on_site = set(sftp.listdir(sftp.remotePrefix() + project.getBiotaBlogWeb().rstrip("/")))
+        except Exception as e:                       # noqa: BLE001 - then send pictures for all
+            logger.info(f"Could not list the blog folder on the website ({e}); "
+                        "sending every day's pictures.")
+
+    # === PASS 2: re-render with the full nav known, upload (HTML only where
+    # the website already has the day's pictures) ===
     recreated = 0
-    project.setSkipJPGs(True)
     for label in published:
         if not _load_day(project, sp, master_species_csv, db, label, blog,
                          collection_counts):
             continue
         _init_blog_for_day(blog, _ini_path(label))
-        if blog.getBlogDay() not in blog.committed_blogdays:
+        day = blog.getBlogDay()
+        if day not in blog.committed_blogdays:
             continue
+        with_pictures = sftp is not None and day not in on_site
+        project.setSkipJPGs(not with_pictures)
         blog.makeRunSummaryPost("biota", "nl")
         blog.makeRunSummaryPost("biota", "en")
         if not blog.BestJPGs:
             continue
-        blog.blog_dict[blog.getBlogDay()]["BestJPGs"] = list(blog.BestJPGs)
-        blog.uploadBlog(sftp, sftpPictures=False)
-        logger.info(f"  {label}: recreated ({len(blog.BestJPGs)} pictures, HTML only)")
+        blog.blog_dict[day]["BestJPGs"] = list(blog.BestJPGs)
+        blog.uploadBlog(sftp, sftpPictures=with_pictures)
+        logger.info(f"  {label}: recreated ({len(blog.BestJPGs)} pictures, "
+                    + ("pictures sent too — the website lacked them)" if with_pictures
+                       else "HTML only)"))
         recreated += 1
     project.setSkipJPGs(False)
 

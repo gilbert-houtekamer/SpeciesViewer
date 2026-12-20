@@ -249,6 +249,13 @@ def main(args, config):
             for step in steps:
                 print(f"  {step} …")
                 _run_step(step, cfg)
+            # The trip list's picture and banner: sent once when the album was
+            # listed, and in no step above — a website that started empty (a
+            # master opened on another computer) had none. Two small files;
+            # an album not on the trip list is left alone. Never raises.
+            from engine.cover_publish import publish_cover
+            said, _stale = publish_cover(album_dir, "album", web_root=web_root)
+            print(f"  cover: {said}")
             ok.append(name)
         except Exception as e:
             # One bad album must not end the sweep — the whole point is to get

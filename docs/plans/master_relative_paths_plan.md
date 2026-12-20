@@ -157,7 +157,12 @@ that holds a master), then the four folders typed in Repository Settings.
 - Biota Browser and albums: work.
 - Publishing defaulted to the real website: changed to a local website by hand. → Import must
   carry the publish target (local) across, never default to the real site.
-- Rebuild Websites: the listing works; "Rebuild…" seemed to do nothing — under investigation.
+- Rebuild Websites: "Rebuild…" asks first (No is the LEFT button on the Mac). Fine.
+- **The local website lives in app-data, so on the other computer it starts empty.** Blog
+  HTML was rebuilt, but no blog pictures and no trip-list pictures: the album keeps no copy
+  of the blog pictures, and Rebuild sent HTML only. Fixed (awaiting test): Rebuild makes and
+  sends a day's blog pictures when the website lacks that day's picture folder, and sends
+  each listed album's picture + banner. → 6c runs this rebuild after opening a master.
 
 ### Order
 
