@@ -51,7 +51,7 @@ def to_fs_path(stored: str, root: str | None = None) -> Path:
         return Path(stored)
     if is_windows_absolute(stored):
         return Path(stored)
-    if root and _already_under(stored, root):
+    if root and (_already_under(stored, root) or _full_posix_path(stored, root)):
         return Path(stored)
     rel = str(stored).replace("\\", "/").lstrip("/")
     return (Path(root) / rel) if root else Path(rel)
@@ -75,6 +75,34 @@ def relative_to_root(path: str, root) -> str:
         if low.startswith(rl + "/"):
             return "/" + s[len(r) + 1:]
     return path
+
+
+def _full_posix_path(stored: str, root) -> bool:
+    """True if `stored` is a FULL Mac/Linux path somewhere else than under `root`.
+
+    ⚠ WHY. A trip's file list holds full paths of its pictures folder
+    ("/Volumes/T7 Shield/SpeciesViewerData/CurrentPictures/…"), and the trip
+    folder is not above it, so _already_under says no — and the path was glued
+    onto the trip folder ("…/Trips/gambiadb/Volumes/T7 Shield/…"): Publish Day
+    failed on the Mac when it copied a picture of an earlier, published day
+    again (Gambia, Brazil, 2026-12-20). A relative
+    value's top folder is a folder of the root ("/biota/…", "/topics/…"); a full
+    path's top folder is one of the computer's own ("/Volumes", "/Users"). Only
+    off Windows, where a full path starts with '/'."""
+    if os.name == "nt":
+        return False
+    s = to_stored(stored)
+    if not s.startswith("/"):
+        return False
+    top = s.lstrip("/").split("/", 1)[0]
+    return bool(top) and _top_is_system(top, str(root))
+
+
+@lru_cache(maxsize=256)
+def _top_is_system(top: str, root: str) -> bool:
+    """`/<top>` is a folder of this computer and not a folder of `root` — asked
+    once per (top folder, root), so a 178k-row list costs two stats."""
+    return os.path.isdir("/" + top) and not os.path.isdir(os.path.join(root, top))
 
 
 def _already_under(stored: str, root) -> bool:
