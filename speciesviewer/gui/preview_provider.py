@@ -2400,6 +2400,16 @@ class FileListPreviewCollection(PictureCollection):
     def jpg_keys(self) -> list[str]:
         return [str(p) for p in self._paths if p.suffix.lower() in (".jpg", ".jpeg")]
 
+    # A key IS the file's path, so the file is the RAW or the JPG by its own
+    # extension. Without these the Editor's Sharpness tab had no file to show.
+    def raw_path(self, key: str) -> Path | None:
+        p = Path(key)
+        return p if p.suffix.lower() in RAW and p.is_file() else None
+
+    def jpg_path(self, key: str) -> Path | None:
+        p = Path(key)
+        return p if p.suffix.lower() in JPEG and p.is_file() else None
+
     # ── PictureCollection ─────────────────────────────────────────────────
     def __len__(self) -> int:
         return len(self._order)

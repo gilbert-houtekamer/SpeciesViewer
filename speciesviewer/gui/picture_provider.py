@@ -665,6 +665,12 @@ class PictureCollection(ABC):
         external RAW editor like DxO PhotoLab), or None if there is no RAW."""
         return None
 
+    def jpg_path(self, key: str):
+        """The on-disk Path of the picture's JPG, or None when it has none.
+        A default here, so a collection that never had one cannot break the
+        Editor (Paul, 0.6.3: every tab stayed empty on an AttributeError)."""
+        return None
+
     def photolab_path(self, key: str):
         """The file the PL button hands to DxO PhotoLab: the RAW, else a HEIC
         (PhotoLab 9 opens one like a JPG — e.g. to straighten a horizon), else
