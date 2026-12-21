@@ -81,3 +81,25 @@ def test_x_without_changes_does_not_ask(dialog):
     asked = _answer(mp, QMessageBox.StandardButton.Cancel)
     d.reject()
     assert asked == []
+
+
+def test_translate_to_dutch_leaves_the_english_text(dialog):
+    """The button on the English tab ran the Dutch-to-English translation and
+    wrote over the English text (found 2026-12-21)."""
+    from PyQt6.QtWidgets import QPushButton
+    d, _ini, _mp = dialog
+
+    class Translator:
+        last_error = None
+
+        def cachedTranslate(self, text, language):
+            return f"{text} (from {language})"
+
+    d.passed_parent.translator = Translator()
+    d.title_en.setText("Cranes")
+    d.message_en.setPlainText("Everywhere.")
+    button = next(b for b in d.findChildren(QPushButton) if b.text() == "Translate to Dutch")
+    button.click()
+    assert (d.title_en.text(), d.message_en.toPlainText()) == ("Cranes", "Everywhere.")
+    assert (d.title_nl.text(), d.message_nl.toPlainText()) == \
+        ("Cranes (from en)", "Everywhere. (from en)")

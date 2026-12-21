@@ -87,7 +87,7 @@ class Files:
                 csvfile, fieldnames=COLUMN_NAMES.values(), quoting=csv.QUOTE_MINIMAL, delimiter=';'
             )
             writer.writeheader()
-            from utils.paths import relative_to_root
+            from engine.handling import relativize_path
             for file in self.files_dict:
                 row = self.files_dict[file]
                 # Write a path back in the form it was READ in. read_file resolves
@@ -95,11 +95,9 @@ class Files:
                 # 025a682) to absolute; writing them out unchanged quietly turned a
                 # whole day absolute on any colour/rating save (2026-09-07, found
                 # 2026-09-29). Rows that were absolute on disk stay absolute.
-                # relative_to_root, not relativize_path: that one knows only drive
-                # letters, so on a Mac the rows still turned absolute (2026-12-21).
                 root = self._stored_relative.get(file)
                 if root is not None:
                     row = dict(row)
-                    row["File:Directory"] = relative_to_root(row.get("File:Directory", ""), root)
-                    row["WindowsFileName"] = relative_to_root(row.get("WindowsFileName", ""), root)
+                    row["File:Directory"] = relativize_path(row.get("File:Directory", ""), root)
+                    row["WindowsFileName"] = relativize_path(row.get("WindowsFileName", ""), root)
                 writer.writerow(row)

@@ -60,8 +60,8 @@ def to_fs_path(stored: str, root: str | None = None) -> Path:
 def relative_to_root(path: str, root) -> str:
     """`path` as stored relative to `root` ("/biota/aves/…"), when it is `root` or
     inside it; otherwise `path` unchanged (a value outside the root, or already
-    relative). Works on Windows and on the Mac alike — `handling.relativize_path`
-    only knows drive letters, so a Mac master's "/Users/…" paths stayed full.
+    relative). Works on Windows and on the Mac alike; `handling.relativize_path`
+    uses it for paths without a drive letter.
     Compared without regard to case: a master folder spelled with another capital
     (E:/Dropbox vs e:/dropbox) is the same folder."""
     if not path:

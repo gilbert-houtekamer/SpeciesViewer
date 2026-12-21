@@ -61,3 +61,15 @@ def test_full_path_under_a_resolved_root(tmp_path):
     real = tmp_path.resolve()
     full = str(real / "biota" / "p1.jpg")
     assert to_fs_path(full, str(tmp_path)) == Path(full)
+
+
+def test_relativize_path_knows_mac_and_windows_paths():
+    from engine.handling import relativize_path, resolve_path
+    pics = "/Users/me/svdata/CurrentPictures/2025/2025 Gambia"
+    day = pics + "/2025-02-24"
+    assert relativize_path(day, pics) == "/2025-02-24"
+    assert relativize_path("/2025-02-24", pics) == "/2025-02-24"      # already relative
+    assert relativize_path("/Users/me/other/x", pics) == "/Users/me/other/x"
+    assert relativize_path("", pics) == ""
+    assert relativize_path("D:\\Pics\\trip\\day", "D:/Pics/trip") == "/day"
+    assert Path(resolve_path(relativize_path(day, pics), pics)) == Path(day)

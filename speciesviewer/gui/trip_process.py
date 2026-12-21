@@ -1978,7 +1978,7 @@ class CreateBlogDialog(QDialog):
         form = QFormLayout(tab)
 
         self.translate_button = QPushButton("Translate to Dutch")  # "Translate to Dutch"
-        self.translate_button.clicked.connect(self.translate_dutch_to_english)        
+        self.translate_button.clicked.connect(self.translate_english_to_dutch)
         self.title_en = QLineEdit(self.parser.get("blog_text", "titel_en", fallback=""))
         self.message_en = QTextEdit()
         self.message_en.setPlainText(self.parser.get("blog_text", "message_en", fallback=""))
