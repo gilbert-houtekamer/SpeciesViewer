@@ -38,3 +38,15 @@ def test_the_mac_process_pattern_finds_both_names():
     assert rx.search("/Applications/DXOPhotoLab9.app/Contents/MacOS/DXOPhotoLab9")
     assert rx.search("/Applications/DxO PhotoLab 8.app/Contents/MacOS/DxO PhotoLab")
     assert not rx.search("python speciesviewer/SpeciesViewer.py")
+
+
+def test_a_slash_after_the_mac_app_still_opens_it(tmp_path, monkeypatch):
+    """Browse on a Mac returned "DXOPhotoLab10.app/", and the launch then tried
+    to run the folder itself: "Permission denied" (2026-12-21)."""
+    from utils import open_path
+    calls = []
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(open_path.subprocess, "Popen", lambda cmd, **kw: calls.append(cmd))
+    raw = tmp_path / "a.ORF"
+    assert open_path.launch_app_with_file("/Applications/DXOPhotoLab10.app/", raw)
+    assert calls == [["open", "-a", "/Applications/DXOPhotoLab10.app", str(raw)]]

@@ -145,7 +145,7 @@ def launch_app_with_file(app_path, file_path) -> bool:
     apps (DxO PhotoLab populates its filmstrip from siblings) rely on that
     context. Without it DxO opens the single file in isolation.
     """
-    app = str(app_path)
+    app = str(Path(app_path))       # the Mac's file window hands over "X.app/": drop the slash
     target = Path(file_path)
     parent = str(target.parent) if target.parent != target else None
     try:

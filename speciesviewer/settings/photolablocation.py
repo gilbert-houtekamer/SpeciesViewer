@@ -171,7 +171,7 @@ class PhotoLabLocationDialog(QDialog):
             self, "Select the DxO PhotoLab program", start,
             "Apps (*.app)" if mac else "Programs (*.exe);;All files (*)")
         if path:
-            self.field.setText(path)
+            self.field.setText(str(Path(path)))     # without the "/" a Mac puts after .app
 
     def _save(self):
         if not _config.has_section("Global"):
