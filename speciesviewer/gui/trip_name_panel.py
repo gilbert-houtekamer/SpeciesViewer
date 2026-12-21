@@ -51,8 +51,16 @@ class TripNamePanel(QWidget):
         else:
             self.data_root = get_trips_root().strip()
         self.pictures_root = get_currentpictures_root().strip()
-        self.used = trip_naming.used_web_names(self.data_root, get_virttrips_root(),
-                                               _trip_admin_csv())
+        try:
+            site_names = trip_naming.local_site_names()
+        except Exception:
+            site_names = None           # unreadable: the master's list, to be safe
+        # Both folders, whatever is being made: for an album data_root IS the
+        # Albums folder, and passing it as the trips root (as before) never
+        # looked at the trips — "spain" was found only in the master's list.
+        self.used = trip_naming.used_web_names(get_trips_root().strip(),
+                                               get_virttrips_root(),
+                                               _trip_admin_csv(), site_names)
         self._follow_data = self._follow_pictures = True
 
         outer = QVBoxLayout(self)
@@ -251,9 +259,26 @@ class TripNamePanel(QWidget):
         if folder.exists() and any(folder.iterdir()):
             return self._set_note(self.data_note,
                                   f"✗ {folder} already exists — choose another name.", "bad")
+        other = self._other_kind_folder()
+        if other:
+            return self._set_note(self.data_note, other, "bad")
         if folder.exists():
             return self._set_note(self.data_note, f"{folder} exists, empty — will be used.", "ok")
         self._set_note(self.data_note, f"{folder} — will be created.", "ok")
+
+    def _other_kind_folder(self) -> str:
+        """A trip and an album with the same name share one web address and
+        clash later on (a trip retired to an album of that name, the site's
+        trip list). Said here, at the name — not only at the web address.
+        Returns the note, or "" when no album (for a trip) or trip (for an
+        album) has this name."""
+        where = self.used.get(self.slug(), "")
+        other = "the album in " if self.kind == "trip" else "the trip in "
+        if not where.startswith(other):
+            return ""
+        noun = "An album" if self.kind == "trip" else "A trip"
+        return (f"✗ {noun} already has this name ({where[len(other):]}) — "
+                "choose another name.")
 
     # ── copy a folder without day folders into the trip ─────────────────────
     def _copy_toggled(self):
@@ -481,7 +506,9 @@ class TripNamePanel(QWidget):
                 self.year_btn.setVisible(True)
             return self._set_note(
                 self.web_note, f"✗ “{slug}” is already used by {self.used[slug]} — "
-                "change the name. A web address can never change later.", "bad")
+                "change the name. A web address can never change later. A trip "
+                "you no longer want frees its name with Trips ▸ Delete Trip… "
+                "(tick its website parts too).", "bad")
         self._set_note(self.web_note, "✓ Free." if base else
                        "✓ Free — it goes online once you set up a website.", "ok")
 
@@ -502,6 +529,9 @@ class TripNamePanel(QWidget):
             out.append(trip_naming.name_problem(folder.name))
         elif folder.exists() and any(folder.iterdir()):
             out.append(f"{folder} already exists")
+        elif self._other_kind_folder():
+            out.append(("an album" if self.kind == "trip" else "a trip")
+                       + " already has this name")
         if self.kind == "trip" and self.pictures_folder() is None:
             out.append("the pictures folder is not set")
         elif self.kind == "trip" and self._overlaps_copy(self.pictures_folder()):

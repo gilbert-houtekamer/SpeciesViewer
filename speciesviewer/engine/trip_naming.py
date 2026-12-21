@@ -92,11 +92,18 @@ def _ini_web_names(ini: Path) -> set[str]:
 
 
 def used_web_names(trips_root: str = "", albums_root: str = "",
-                   trip_admin_csv: str = "") -> dict[str, str]:
+                   trip_admin_csv: str = "",
+                   site_names: set[str] | None = None) -> dict[str, str]:
     """Every web name already taken → WHERE, in words the user can act on:
     trips and albums on disk (their trip.ini / virttrip.ini), and every trip
     on the master's trip list (trip_admin.csv) — a published trip may no
-    longer be on this disk."""
+    longer be on this disk.
+
+    site_names: the names really on the website (listed or with pages), when
+    known. The master's list also holds every trip ever CREATED, published or
+    not; with site_names a row that is neither on disk nor on the site is a
+    deleted draft and frees its name (Paul, 2026-12-21: a deleted trip's name
+    stayed refused). None = not known: every row counts, to be safe."""
     used: dict[str, str] = {}
     for root, ini_name, kind in ((trips_root, "trip.ini", "the trip"),
                                  (albums_root, "virttrip.ini", "the album")):
@@ -107,13 +114,39 @@ def used_web_names(trips_root: str = "", albums_root: str = "",
             if ini.is_file():
                 for name in _ini_web_names(ini):
                     used.setdefault(name, f"{kind} in {folder}")
+    if site_names is not None:
+        for name in site_names:
+            used.setdefault(name.lower(), "a trip on your website")
+        return used
     if trip_admin_csv and Path(trip_admin_csv).is_file():
         try:
             with open(trip_admin_csv, newline="", encoding="utf-8") as f:
                 for row in csv.DictReader(f, delimiter=";"):
                     name = (row.get("web_slug") or row.get("trip_name") or "").strip()
                     if name:
-                        used.setdefault(name.lower(), "a trip on your website's trip list")
+                        used.setdefault(name.lower(), "a trip in this master's trip list")
         except Exception:
             pass
     return used
+
+
+def local_site_names() -> set[str] | None:
+    """The names on the website when it is on THIS computer: on its trip list
+    or with pages under /trips/. None for a website on a server (reading it
+    would mean the network; the master's list is used instead)."""
+    from utils import site_config
+    if not site_config.is_local():
+        return None
+    from engine.publish_index import _local_advertised_rows
+    from utils.config import _config
+    root = site_config.local_root()
+    rows = _local_advertised_rows(
+        root, _config.get("master", "masterbiotawebroot", fallback="/nature/"))
+    if rows is None:
+        return None
+    names = {n.strip() for n in rows}
+    names |= {(r.get("web_slug") or "").strip() for r in rows.values()}
+    trips = root / "trips"
+    if trips.is_dir():
+        names |= {p.name for p in trips.iterdir() if p.is_dir()}
+    return {n for n in names if n}
