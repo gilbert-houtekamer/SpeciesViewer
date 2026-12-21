@@ -22,6 +22,7 @@ from PyQt6.QtCore import Qt
 from gui import theme
 from gui.widgets import wrapped
 from utils import default_folders
+from utils.drives import missing_drive
 from utils.config import (_config, get_currentpictures_root, get_trips_root,
                           get_virttrips_root, persist_config)
 
@@ -31,9 +32,17 @@ _MARK = {OK: ("✓", theme.GATE_FG), MISSING: ("✗", theme.ALERT),
          OPTIONAL: ("–", theme.INK_FAINT), DEFAULT: ("·", theme.INK_FAINT)}
 
 
+def drive_not_attached_text(path: str, drive: str) -> str:
+    return (f"{path} — the drive {drive} is not attached. Nothing is lost: attach "
+            "it, then close and open this window (or start SpeciesViewer again).")
+
+
 def _folder(path: str, missing_text: str):
     if not path:
         return MISSING, missing_text
+    drive = missing_drive(path)
+    if drive:
+        return MISSING, drive_not_attached_text(path, drive)
     if not Path(path).is_dir():
         return MISSING, f"{path} — this folder does not exist"
     return OK, path
@@ -47,6 +56,11 @@ def master_collection_state():
         return MISSING, ("No collection yet. Suggested: "
                          f"{default_folders.master_folder()} — or choose an "
                          "existing one.")
+    drive = missing_drive(path)
+    if drive:
+        # Not "no collection here": the drive is just not attached. Never offer
+        # to create a master in its place (2026-12-21).
+        return MISSING, drive_not_attached_text(path, drive)
     if not (Path(path) / "metadata" / "active" / "data_pictures.csv").is_file():
         if _folder_is_free(path):
             return MISSING, f"{path} — no master collection here yet. Create here makes one."
@@ -56,7 +70,10 @@ def master_collection_state():
 
 
 def _folder_is_free(path) -> bool:
-    """New or empty: a master collection can be created there safely."""
+    """New or empty: a master collection can be created there safely. Never a
+    folder on a drive that is not attached: it only looks free."""
+    if missing_drive(path):
+        return False
     folder = Path(path)
     return not folder.exists() or (folder.is_dir() and not any(folder.iterdir()))
 
@@ -372,6 +389,23 @@ def master_needs_setup() -> bool:
     required: they only unlock their own menus."""
     return any(check()[0] == MISSING
                for check in (master_collection_state, website_state, exiftool_state))
+
+
+def warn_master_drive_missing(main_window) -> bool:
+    """At start: the master is on a drive that is not attached. Say so plainly,
+    instead of a Setup Checklist that reads as if the master were gone. Returns
+    True when it warned."""
+    path = _config.get("master", "masterbiotadatabase", fallback="").strip()
+    drive = missing_drive(path)
+    if not drive:
+        return False
+    QMessageBox.warning(
+        main_window, "The master's drive is not attached",
+        f"Your master collection is on the drive {drive}, and that drive is not "
+        f"attached to this computer.\n\n{path}\n\nNothing is lost. Attach the "
+        "drive and start SpeciesViewer again. To work with another master "
+        "meanwhile, choose it in Master ▸ Masters.")
+    return True
 
 
 def show_checklist(main_window) -> None:

@@ -92,19 +92,9 @@ def _windows_volume(root: str) -> tuple[str, str]:
 
 
 def volume_root(p) -> Path:
-    """The root of the volume `p` is on: the drive (Windows), /Volumes/NAME
-    (macOS), /media/<user>/NAME or /run/media/<user>/NAME (Linux); else its
-    anchor ("/")."""
-    p = Path(p)
-    if sys.platform.startswith("win"):
-        return Path(p.anchor or str(p))
-    parts = p.parts
-    for i, part in enumerate(parts):
-        if part == "Volumes" and i + 1 < len(parts):
-            return Path(*parts[:i + 2])
-        if part == "media" and i + 2 < len(parts):
-            return Path(*parts[:i + 3])
-    return Path(p.anchor or str(p))
+    """The root of the volume `p` is on (see utils.drives.volume_root)."""
+    from utils.drives import volume_root as _root
+    return _root(p)
 
 
 _mac_volumes: dict = {}

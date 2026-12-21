@@ -154,10 +154,10 @@ def _drive_mounted(folder: Path) -> bool:
     """Is the volume this folder lives on actually present? `D:\\` on Windows, `/`
     or the mount point on macOS. A missing folder on a mounted drive was deleted;
     a missing folder on an absent drive tells us nothing."""
-    anchor = folder.anchor
-    if not anchor:
-        return True                     # relative path — no volume to check
-    return os.path.exists(anchor)
+    # utils.drives, not the anchor alone: on a Mac the anchor is "/", which is
+    # always there, so an unplugged /Volumes/T7 looked mounted (2026-12-21).
+    from utils.drives import missing_drive
+    return not missing_drive(folder)
 
 
 def _source_stems(folder: Path) -> set[str]:

@@ -233,8 +233,12 @@ def start_main():
         if needs_welcome():
             show_welcome(main_window)
             created = not needs_welcome()     # then a restart is on its way
-        from gui.setup_checklist import master_needs_setup, show_checklist
-        if not created and master_needs_setup():
+        from gui.setup_checklist import (master_needs_setup, show_checklist,
+                                         warn_master_drive_missing)
+        # A master on a drive that is not attached is not a master to set up:
+        # say that, not "no collection yet" (2026-12-21).
+        if not created and not warn_master_drive_missing(main_window) \
+                and master_needs_setup():
             show_checklist(main_window)
 
         # main_window.init_panels()  # ✅ Safe moment — QApplication fully live
