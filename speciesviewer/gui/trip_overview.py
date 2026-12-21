@@ -809,6 +809,41 @@ def show_nothing_open(self, tab_title, headline, detail):
     self.sync_yellow_to_mode()
 
 
+def _nice_date(day: str) -> str:
+    """'2016-03-17' -> '17 March 2016' (as it is when it does not parse)."""
+    from datetime import datetime
+    try:
+        d = datetime.strptime(day, "%Y-%m-%d")
+    except ValueError:
+        return day
+    return f"{d.day} {d.strftime('%B')} {d.year}"
+
+
+def _other_days_note(dates: dict, hidden: int, outside_read=()):
+    """A gentle line above the table: the trip shows its own dates; a day read
+    earlier outside them is shown too, and says why; the pictures folder may
+    hold more days, untouched."""
+    from PyQt6.QtWidgets import QLabel
+    f, t = dates.get("fromdate", ""), dates.get("todate", "")
+    text = f"This trip shows its own days, {_nice_date(f)} to {_nice_date(t)}."
+    if outside_read:
+        days = ", ".join(_nice_date(d) for d in outside_read)
+        one = len(outside_read) == 1
+        text += (f" It also shows {days}: {'it lies' if one else 'they lie'} "
+                 f"outside those dates, but {'it was' if one else 'they were'} "
+                 f"already read for this trip.")
+    if hidden:
+        more = "1 more day" if hidden == 1 else f"{hidden} more days"
+        text += (f" Your pictures folder holds {more} as well; they stay just "
+                 f"as they are.")
+    text += " To change which days belong to the trip, change its dates with " \
+            "Trips ▸ Select or Update Trip…."
+    note = QLabel(text)
+    note.setWordWrap(True)
+    note.setStyleSheet(f"color: {theme.INK_MUTED}; font-style: italic;")
+    return note
+
+
 def populate_trip_overview(self):
     self.update_trip_label()
     # Keep the left Trips panel's active-trip ▶ marker in sync after any trip
@@ -850,6 +885,15 @@ def populate_trip_overview(self):
     image_days = sorted([d for d in image_root.iterdir()
                          if d.is_dir() and not d.name.startswith(".")], key=day_or_name)
     self._trip_overview_day_snapshot = tuple(d.name for d in image_days)
+    # Only the days within the trip's dates: a pictures folder may hold a
+    # whole year. The rows are also what the steps run on, so the other days
+    # are left alone, not just hidden. A day already read always stays.
+    from engine.trip_range import days_in_range, trip_days
+    from utils.trip_config import read_trip_ini
+    _dates = read_trip_ini(str(trip_root)) or {}
+    image_days, hidden_days = days_in_range(
+        image_days, _dates.get("fromdate", ""), _dates.get("todate", ""),
+        trip_days(trip_root))
 
     # Pipeline state columns come from the shared STATE_COLUMNS registry.
     # "Read & Summarize" is one column tracking both sv2 (Read Directory) and
@@ -1112,6 +1156,18 @@ def populate_trip_overview(self):
     header_row.addWidget(reset_trip_btn)
 
     layout.addLayout(header_row)
+    # Days read earlier that lie outside the dates stay in the table; the
+    # note must say why (the 25th of "range-test", read last week).
+    from utils.day_folders import day_of as _day_of
+    _f, _t = _dates.get("fromdate", ""), _dates.get("todate", "")
+    outside_read = [_day_of(d) for d in image_days
+                    if _f and _t and _day_of(d) and not (_f <= _day_of(d) <= _t)]
+    if hidden_days or outside_read:
+        layout.addWidget(_other_days_note(_dates, len(hidden_days), outside_read))
+    if outside_read:
+        # The question that offers to widen the dates (once per session).
+        from PyQt6.QtCore import QTimer
+        QTimer.singleShot(0, self._check_trip_dates)
     layout.addWidget(self.trip_table)
     overview_widget.setLayout(layout)
 

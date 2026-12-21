@@ -59,3 +59,28 @@ def set_trip_dates(trip_db, fromdate: str, todate: str) -> bool:
     except (OSError, UnicodeDecodeError) as e:
         logging.getLogger("speciesviewer").error(f"Could not save the trip's dates: {e}")
         return False
+
+
+def days_in_range(day_dirs, fromdate: str, todate: str, read_days=()):
+    """(shown, hidden): the trip's day folders split by the trip's dates.
+
+    A pictures folder may hold far more than one trip — a folder per year
+    with ~100 one-day outings (Paul, 2026-12-21) — so a trip shows only its
+    own days. Shown anyway, so nothing silently disappears:
+    - a folder that is not a day (an 'iphone' folder beside the days);
+    - a day that was already read (it has work in the trip);
+    - every folder when the trip has no dates.
+    hidden = the day folders outside the dates."""
+    from utils.day_folders import day_of
+    f, t = (fromdate or "").strip(), (todate or "").strip()
+    if not (f and t):
+        return list(day_dirs), []
+    read = set(read_days)
+    shown, hidden = [], []
+    for d in day_dirs:
+        day = day_of(d)
+        if not day or f <= day <= t or day in read:
+            shown.append(d)
+        else:
+            hidden.append(d)
+    return shown, hidden

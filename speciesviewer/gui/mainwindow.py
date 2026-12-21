@@ -999,6 +999,12 @@ class MainWindow(QMainWindow):
         b_widen = box.addButton(f"Change to {w_from} – {w_to}",
                                 QMessageBox.ButtonRole.AcceptRole)
         b_days = None
+        # "Only the read days" is for dates that hold none of the trip's days
+        # (a default range from Create Trip). Day folders within the dates
+        # that are just not read yet make it wrong: it would drop them
+        # (range-test, 2026-12-21: "17–25" next to "25–25").
+        if found["days_only"] and self._day_folders_within(fromdate, todate):
+            found["days_only"] = None
         if found["days_only"]:
             d_from, d_to = found["days_only"]
             if (d_from, d_to) != (w_from, w_to):
@@ -1065,6 +1071,19 @@ class MainWindow(QMainWindow):
                 f"the step runs on the up-to-date data.")
             return False
         return True
+
+    def _day_folders_within(self, fromdate: str, todate: str) -> bool:
+        """True when the trip's pictures folder has a day folder within
+        fromdate..todate (read or not)."""
+        if not (fromdate and todate):
+            return False
+        from utils.day_folders import day_of
+        try:
+            root = self._trip_picture_root()
+            return any(fromdate <= (day_of(d) or "~") <= todate
+                       for d in root.iterdir() if d.is_dir())
+        except (OSError, TypeError):
+            return False
 
     def _trip_picture_root(self) -> Path:
         """The active trip's picture root — the folder holding its YYYY-MM-DD
