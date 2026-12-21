@@ -15,6 +15,12 @@ master's sidecar has them: the JPGs were often exported before the picture was
 named or placed (Brazil: 17 of 114 had GPS). Only the COPIES are written. Small enough to carry around and to build a
 master from on another computer (the master-move test of a Mac-made master).
 
+A trip that is not in the master yet (Madagascar 2026) comes from its own trip:
+FROM_TRIP names the trip folder and its pictures folder; names and stars come
+from the trip's day lists, sidecars and .dop files from the day folders, and the
+first --days days that hold pictures are used. On its first day only pictures
+with a RAW are chosen.
+
 Choice per day: pictures that have a JPG first (they show on the website and in
 the blogs), one per species before a second of the same species, best rated first.
 
@@ -40,6 +46,56 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import svr_demo_extract as big  # noqa: E402  (same weeks, blogs and copy rules)
 
 MASTER_PICTURES = big.MASTER_FILES.with_name("data_pictures.csv")
+
+# trip folder name -> (trip folder, its pictures folder, number of days)
+FROM_TRIP = {
+    "2026 Madagascar": (Path("E:/Dropbox/trips/madagascardb"),
+                        Path("D:/CurrentPictures/2026/2026 Madagascar"), 7),
+}
+# rows of a trip's file list that are not pictures (the tool adds sidecars itself)
+NOT_PICTURES = (".xmp", ".dop", ".ini", ".mov", ".mp4", ".png", ".txt")
+
+
+def trip_pictures(trip_db: Path, pictures_root: Path, ndays: int) -> dict:
+    """{day: {picture: {"files", "species", "rate"}}} from a trip's own day lists
+    (metadata/review/<day>/data_files.csv + data_pictures.csv): the first `ndays`
+    days that hold pictures. Paths in the list are relative to the pictures folder."""
+    out = {}
+    review = trip_db / "metadata" / "review"
+    for day_dir in sorted(p for p in review.iterdir() if p.is_dir()):
+        if len(out) >= ndays:
+            break
+        files_csv, pics_csv = day_dir / "data_files.csv", day_dir / "data_pictures.csv"
+        if not files_csv.is_file():
+            continue
+        info = {}
+        if pics_csv.is_file():
+            with open(pics_csv, encoding="utf-8", newline="") as fh:
+                for r in csv.DictReader(fh, delimiter=";"):
+                    info[r["UniquePictureName"].lower()] = (
+                        (r.get("WetSoortNaam") or "").strip().lower(),
+                        _rating(r.get("Rate")) * 10 + _rating(r.get("Rating")))
+        day = {}
+        with open(files_csv, encoding="utf-8", newline="") as fh:
+            for r in csv.DictReader(fh, delimiter=";"):
+                name = r["File:FileName"]
+                low = name.lower()
+                if low.endswith(NOT_PICTURES) or "-small." in low or low.startswith("._"):
+                    continue
+                stored = (r.get("WindowsFileName") or "").replace("\\", "/")
+                src = Path(stored) if Path(stored).drive else pictures_root / stored.lstrip("/")
+                key = (r.get("UniquePictureName") or Path(name).stem).lower()
+                pic = day.setdefault(key, {"files": [], "species": "", "rate": 0.0})
+                pic["files"].append((src, name))
+                pic["species"], pic["rate"] = info.get(key, ("", 0.0))
+        if day:
+            out[day_dir.name] = day
+    return out
+
+
+def has_raw(pic) -> bool:
+    return any(not n.lower().endswith((".jpg", ".jpeg", ".heic", ".heif"))
+               for _, n in pic["files"])
 
 
 def _rating(v) -> float:
@@ -79,9 +135,10 @@ def has_jpg(pic) -> bool:
     return any(n.lower().endswith((".jpg", ".jpeg")) for _, n in pic["files"])
 
 
-def choose(pictures: dict, n: int, need_jpg: bool) -> list:
+def choose(pictures: dict, n: int, need_jpg: bool, need_raw: bool = False) -> list:
     """At most n picture keys: with a JPG first, one per species per round, best first."""
-    pool = [k for k, p in pictures.items() if has_jpg(p) or not need_jpg]
+    pool = [k for k, p in pictures.items()
+            if (has_jpg(p) or not need_jpg) and (has_raw(p) or not need_raw)]
     pool.sort(key=lambda k: (not has_jpg(pictures[k]), -pictures[k]["rate"], k))
     chosen, seen = [], set()
     while pool and len(chosen) < n:
@@ -141,7 +198,7 @@ def fill_jpgs(target: Path, weeks: dict, only_trip: str | None, dry: bool) -> No
                     no_sidecar += len(jpgs)
                     continue
                 jobs += [(xmp, j) for j in jpgs]
-    print(f"Filling {len(jobs)} JPG(s) from the master's sidecars"
+    print(f"Filling {len(jobs)} JPG(s) from their pictures' sidecars"
           + (f"; {no_sidecar} JPG(s) have no sidecar and keep what they have" if no_sidecar else ""))
     if dry or not jobs:
         return
@@ -189,6 +246,11 @@ def main():
 
     t0 = time.time()
     weeks = week_pictures(a.master_files, a.master_pictures)
+    for trip, (trip_db, pictures_root, ndays) in FROM_TRIP.items():
+        if a.trip and a.trip.lower() not in trip.lower():
+            continue
+        weeks[trip] = trip_pictures(trip_db, pictures_root, ndays)
+        big.BLOGS[trip] = lambda day, root=pictures_root: root / day / "blog.ini"
     if a.fill_only:
         fill_jpgs(a.target, weeks, a.trip, a.dry_run)
         print(f"({time.time() - t0:.0f} s)")
@@ -197,12 +259,13 @@ def main():
     for trip, days in weeks.items():
         if a.trip and a.trip.lower() not in trip.lower():
             continue
-        dops = big.dop_index(big.WEEKS[trip][2])
+        dops = big.dop_index([FROM_TRIP[trip][1]] if trip in FROM_TRIP else big.WEEKS[trip][2])
         first_day = min(days)
         print(f"{trip}: {len(days)} days", flush=True)
         for day in sorted(days):
             raw_day = day == first_day
-            keys = choose(days[day], a.per_day, need_jpg=not raw_day)
+            keys = choose(days[day], a.per_day, need_jpg=not raw_day,
+                          need_raw=raw_day and trip in FROM_TRIP)
             dst_dir = a.target / trip / day
             nbytes = nfiles = no_dop = 0
             for k in keys:
