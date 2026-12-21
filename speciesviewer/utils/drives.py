@@ -51,8 +51,9 @@ def missing_drive(path) -> str:
         if str(root) == root.anchor:          # the computer's own disk
             return ""
         # A volume is only there when it is mounted: macOS can leave an empty
-        # folder of that name behind in /Volumes.
-        if os.path.ismount(str(root)):
+        # folder of that name behind in /Volumes. The Mac's own disk is a link
+        # there ("/Volumes/Macintosh HD" -> "/"), and a link is never a mount.
+        if os.path.ismount(os.path.realpath(root)):
             return ""
         return root.name
     except (OSError, ValueError):

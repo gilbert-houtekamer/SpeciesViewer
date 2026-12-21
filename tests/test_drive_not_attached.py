@@ -46,6 +46,14 @@ def test_a_mac_volume_that_is_mounted(monkeypatch):
     assert drives.missing_drive("/Volumes/T7 Shield/SpeciesViewerDemo") == ""
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="/Volumes is the Mac's")
+def test_the_macs_own_disk_under_volumes_is_there():
+    """/Volumes/Macintosh HD is a link to "/", and a link is never a mount."""
+    own = [p for p in Path("/Volumes").iterdir() if p.is_symlink()]
+    for link in own:
+        assert drives.missing_drive(link / "Users" / "someone") == ""
+
+
 def test_checklist_says_not_attached_and_never_offers_create(monkeypatch):
     from gui import setup_checklist as sc
     monkeypatch.setattr(sc, "missing_drive", lambda p: "T7 Shield" if p else "")
