@@ -43,6 +43,14 @@ INI_PATH = CONFIG_DIR / "photolab_denoise.ini"
 # take on a .dop that PhotoLab of THAT version authored (delete the .dop, let PL
 # make a fresh one, then crop). Editable in the GUI if a menu ever changes.
 _DEFAULT_MAP = {
+    # v10 (10.4, 2026-12-21): the same codes as v9 — read from three .dop
+    # files Gilbert saved with each method (NB233623 v7, NB233628 v6, NB233632
+    # none). Its recipe schema is 21.x where PL9 wrote 20.x.
+    "v10": {
+        "Standard": "",
+        "DeepPRIME 3": "DeepRaw2RGBv6",
+        "DeepPRIME XD3": "DeepRaw2RGBv7",
+    },
     "v9": {
         "Standard": "",
         "DeepPRIME 3": "DeepRaw2RGBv6",
@@ -97,6 +105,13 @@ def _save(cp: configparser.ConfigParser) -> None:
             cp.write(f)
     except Exception as e:
         logger.warning(f"Could not write {INI_PATH}: {e}")
+
+
+def version_number(version: str) -> int:
+    """'v10' -> 10, for ordering versions by number ('' or odd -> 0)."""
+    import re
+    m = re.search(r"\d+", version or "")
+    return int(m.group()) if m else 0
 
 
 def available_versions() -> list[str]:

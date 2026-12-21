@@ -27,14 +27,31 @@ def default_path() -> str:
     """Where PhotoLab is installed when nothing is set: on Windows the newest one
     in the standard install folder; on a Mac the newest PhotoLab app in /Applications (an
     install by dragging is named DXOPhotoLab9.app)."""
+    import re
+
+    def _number(p):              # "DXOPhotoLab10" is newer than "...9": by number, not text
+        return int((re.findall(r"\d+", p.stem if p.suffix else p.name) or [0])[-1])
+
     if sys.platform == "darwin":
         apps = Path("/Applications")
-        found = sorted(apps.glob("DXOPhotoLab*.app")) + sorted(apps.glob("DxO PhotoLab*.app"))
+        found = sorted(list(apps.glob("DXOPhotoLab*.app")) + list(apps.glob("DxO PhotoLab*.app")),
+                       key=_number)
         return str(found[-1]) if found else "/Applications/DXOPhotoLab9.app"
-    import re
     found = [p for p in Path(_WIN_DEFAULT).parent.parent.glob("DxO PhotoLab */DxO.PhotoLab.exe")]
     found.sort(key=lambda p: int((re.findall(r"\d+", p.parent.name) or [0])[-1]))
     return str(found[-1]) if found else _WIN_DEFAULT
+
+
+def photolab_number(path) -> int:
+    """The PhotoLab version a program path names ('DxO PhotoLab 10\\DxO.PhotoLab.exe',
+    'DXOPhotoLab10.app'), or 0 when it names none."""
+    import re
+    for part in reversed(Path(str(path or "")).parts):
+        if "photolab" in part.lower():
+            nums = re.findall(r"\d+", part)
+            if nums:
+                return int(nums[-1])
+    return 0
 
 
 def is_program(path) -> bool:
@@ -81,6 +98,20 @@ class PhotoLabLocationDialog(QDialog):
         self.hint.setWordWrap(True)
         self.hint.setStyleSheet("font-size: 11px;")
         root.addWidget(self.hint)
+        # A newer PhotoLab installed than the one set (an upgrade installs
+        # beside the old one, and nothing switches over by itself).
+        self.newer = QLabel("")
+        self.newer.setWordWrap(True)
+        self.newer.setStyleSheet("font-size: 11px;")
+        self.use_newer = QPushButton("")
+        self.use_newer.clicked.connect(
+            lambda: self.field.setText(self._newest))
+        newer_row = QHBoxLayout()
+        newer_row.addWidget(self.newer, 1)
+        newer_row.addWidget(self.use_newer)
+        root.addLayout(newer_row)
+        self._newest = default_path()
+
         self.field.textChanged.connect(self._check)
         self._check(self.field.text())
 
@@ -98,6 +129,7 @@ class PhotoLabLocationDialog(QDialog):
         (a PhotoLab upgrade renames the folder: 'DxO PhotoLab 9' → '10') otherwise
         only shows up much later, as a failure to open a picture."""
         path = (text or "").strip()
+        self._show_newer(path)
         if not path:
             self.hint.setText("No path set — the default install location will be tried.")
             self.hint.setStyleSheet("color: #888; font-size: 11px;")
@@ -107,6 +139,29 @@ class PhotoLabLocationDialog(QDialog):
         else:
             self.hint.setText("⚠ Nothing at that path — opening a picture in PhotoLab will fail.")
             self.hint.setStyleSheet("color: #c0392b; font-size: 11px;")
+
+    def _show_newer(self, path):
+        """Offer the newest PhotoLab when the one set is older; and say that
+        the computer's own choice of program for a RAW is separate."""
+        newest = getattr(self, "_newest", "")
+        have, best = photolab_number(path), photolab_number(newest)
+        if not (is_program(newest) and best > have):
+            self.newer.setText("")
+            self.newer.hide()
+            self.use_newer.hide()
+            return
+        if sys.platform == "darwin":
+            own = ("The Finder keeps its own choice of program for opening a RAW: "
+                   "change it with Get Info ▸ Open with ▸ Change All….")
+        else:
+            own = ("Windows keeps its own choice of program for a double-click on a "
+                   "RAW in Explorer: change it in Windows Settings ▸ Apps ▸ Default "
+                   "apps.")
+        self.newer.setText(f"PhotoLab {best} is installed as well. SpeciesViewer "
+                           f"uses the program above until you change it. {own}")
+        self.use_newer.setText(f"Use PhotoLab {best}")
+        self.newer.show()
+        self.use_newer.show()
 
     def _browse(self):
         from utils.start_folder import start_folder

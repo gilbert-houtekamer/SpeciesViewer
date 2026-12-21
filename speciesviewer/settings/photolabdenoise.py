@@ -53,7 +53,10 @@ class PhotoLabDenoiseDialog(QDialog):
 
         form = QFormLayout()
         self._version = QComboBox()
-        self._version.addItems(list(self._map.keys()))
+        # Newest first, by number: as text "v10" sorted after "v7".
+        from utils.photolab_denoise import version_number
+        self._version.addItems(sorted(self._map.keys(), key=version_number,
+                                      reverse=True))
         vi = self._version.findText(self._cur_version)
         if vi >= 0:
             self._version.setCurrentIndex(vi)
@@ -89,9 +92,7 @@ class PhotoLabDenoiseDialog(QDialog):
         root.addWidget(box)
 
         hint = QLabel(
-            'Empty code = &ldquo;Standard&rdquo; (writes <code>NoiseActive = true</code> only). '
-            'Confirmed in PL9: DeepPRIME&nbsp;3 = <code>DeepRaw2RGBv6</code>, '
-            'DeepPRIME&nbsp;XD3 = <code>DeepRaw2RGBv7</code>.')
+            'Empty code = &ldquo;Standard&rdquo; (writes <code>NoiseActive = true</code> only).')
         hint.setWordWrap(True)
         hint.setStyleSheet("color: #888; font-size: 11px;")
         root.addWidget(hint)
