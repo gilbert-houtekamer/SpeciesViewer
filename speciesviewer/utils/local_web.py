@@ -24,6 +24,15 @@ class _QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):      # one line per request is noise
         pass
 
+    def end_headers(self):
+        # Files here change in place under the same name (a new album picture
+        # is still tripimage.jpg). Without this the browser guessed from the
+        # file's date that its old copy was fresh for days and kept showing
+        # the old picture. no-cache = always ask; an unchanged file costs only
+        # a "not modified" answer.
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
 
 def ensure_started() -> bool:
     """Start the server when the website goes to this computer. True when it
