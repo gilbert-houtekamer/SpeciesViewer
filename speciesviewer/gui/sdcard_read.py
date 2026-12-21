@@ -1723,10 +1723,13 @@ class ReadSDCardDialog(QDialog):
         return start, end
 
     def _untick_outside_trip(self) -> str:
-        """Days outside the trip's dates are shown but not ticked — a card or a
-        year folder holds more than this trip. They stay tickable by hand.
-        When NO day lies within the dates, nothing is unticked (the dates are
-        more likely wrong than every picture): the note says so instead."""
+        """Only the days within the trip's dates are shown — a card or a year
+        folder holds more than this trip (Paul, 2026-12-21: a whole year of
+        one-day outings). The others are hidden and not ticked; a note says
+        how many and how to change the dates. A day outside the dates that
+        already has pictures copied stays shown: it is part of the trip.
+        When NO day lies within the dates, everything stays shown and ticked
+        (the dates are more likely wrong than every picture)."""
         rng = self._trip_range()
         rows = self.days_table.rowCount()
         if not rng or not rows:
@@ -1740,37 +1743,61 @@ class ReadSDCardDialog(QDialog):
         if len(outside) == rows:
             return (f"⚠ None of these days lie within the trip's dates ({span}); "
                     f"all are left ticked — check the dates of the trip.")
-        from PyQt6.QtGui import QPalette
-        grey = self.palette().color(QPalette.ColorRole.PlaceholderText)
-        for _, it in outside:
+        for r, it in outside:
             it.setCheckState(Qt.CheckState.Unchecked)
-            it.setForeground(grey)
-            it.setToolTip(f"Outside the trip's dates ({span}) — tick it to copy it all the same")
+            self.days_table.setRowHidden(r, True)
         self._show_copied_outside_trip()
-        return (f"{len(outside)} day(s) outside the trip's dates ({span}) are "
-                f"not ticked.")
+        return self._outside_note()
+
+    def _outside_note(self) -> str:
+        """The friendly line about the days not shown, or ""."""
+        rng = self._trip_range()
+        table = getattr(self, "days_table", None)
+        if not rng or table is None:
+            return ""
+        hidden = [r for r in range(table.rowCount()) if table.isRowHidden(r)]
+        if not hidden:
+            return ""
+        more = "1 more day" if len(hidden) == 1 else f"{len(hidden)} more days"
+        copied = sum(1 for r in hidden
+                     if _copied_count(table.item(r, COPIED_COL).text()
+                                      if table.item(r, COPIED_COL) else "") > 0)
+        if copied:
+            more += (" (copied earlier, not read)" if copied == len(hidden) == 1
+                     else f" ({copied} of them copied earlier, not read)")
+        return (f"Showing the days of this trip, {_trip_span(*rng)}. There are "
+                f"{more} here as well, left just as they are. To copy or read "
+                f"some of them, change the trip's dates with Trips ▸ Select or "
+                f"Update Trip…, then Scan days again.")
 
     def _show_copied_outside_trip(self):
-        """A day outside the trip's dates that already has pictures copied is
-        shown in normal colour again: grey said "left out", and it was not.
-        Run after the scan fills the Copied column and again after a read.
-        The tick is left alone."""
+        """A day outside the trip's dates that was already READ for this trip
+        (Read & Summarize) is shown again: it is part of the trip — the same
+        rule as the Trip Overview. Copied but not read does not count: when a
+        trip reads straight from your own year folder, every day there looks
+        copied. The tick is left alone."""
         rng = self._trip_range()
         table = getattr(self, "days_table", None)
         if not rng or table is None:
             return
         start, end = rng
         span = _trip_span(start, end)
-        from PyQt6.QtGui import QPalette
-        normal = table.palette().color(QPalette.ColorRole.Text)
+        read = self._read_days()
         for r in range(table.rowCount()):
             it = table.item(r, DAY_COL)
             if it is None or start <= it.text() <= end:
                 continue
-            cell = table.item(r, COPIED_COL)
-            if _copied_count(cell.text() if cell else "") > 0:
-                it.setForeground(normal)
-                it.setToolTip(f"Copied, but outside the trip's dates ({span})")
+            if it.text() in read:
+                table.setRowHidden(r, False)
+                it.setToolTip(f"Read for this trip, but outside its dates ({span})")
+
+    def _read_days(self) -> set:
+        """The days this trip has read (engine.trip_range.trip_days)."""
+        trip_root = _config.get("trip", "tripbiotadatabase", fallback="").strip()
+        if not trip_root:
+            return set()
+        from engine.trip_range import trip_days
+        return set(trip_days(trip_root))
 
     def _fit_to_content(self, grow_only=False):
         """Grow the dialog to fit whatever is currently visible, but stop at a
@@ -2028,8 +2055,10 @@ class ReadSDCardDialog(QDialog):
         header = self.days_table.horizontalHeader()
         header_h = max(header.height(), header.sizeHint().height())
         chrome = 2 * self.days_table.frameWidth() + 2 + self._days_bar_height()
-        heights = [self.days_table.rowHeight(i) for i in range(rows)]
-        floor_rows = min(rows, 8)
+        # Rows hidden (days outside the trip's dates) take no room.
+        heights = [self.days_table.rowHeight(i) for i in range(rows)
+                   if not self.days_table.isRowHidden(i)]
+        floor_rows = min(len(heights), 8)
         self.days_table.setMinimumHeight(header_h + sum(heights[:floor_rows]) + chrome)
         self.days_table.setMaximumHeight(header_h + sum(heights) + chrome)
         self._cap_days_container()
@@ -2089,13 +2118,15 @@ class ReadSDCardDialog(QDialog):
 
     def _on_all_days_clicked(self):
         """Master checkbox: tick all days unless they're all ticked (then clear)."""
-        n = self.days_table.rowCount()
-        all_on = n > 0 and all(
+        # Only the rows shown: days outside the trip's dates stay out.
+        shown = [r for r in range(self.days_table.rowCount())
+                 if not self.days_table.isRowHidden(r)]
+        all_on = bool(shown) and all(
             self.days_table.item(r, DAY_COL).checkState() == Qt.CheckState.Checked
-            for r in range(n))
+            for r in shown)
         target = Qt.CheckState.Unchecked if all_on else Qt.CheckState.Checked
         self.days_table.blockSignals(True)
-        for r in range(n):
+        for r in shown:
             self.days_table.item(r, DAY_COL).setCheckState(target)
         self.days_table.blockSignals(False)
         self._refresh_all_days_checkbox()
@@ -2105,8 +2136,10 @@ class ReadSDCardDialog(QDialog):
 
     def _refresh_all_days_checkbox(self):
         """Reflect the rows in the master checkbox (checked / partial / unchecked)."""
-        n = self.days_table.rowCount()
-        checked = sum(1 for r in range(n)
+        shown = [r for r in range(self.days_table.rowCount())
+                 if not self.days_table.isRowHidden(r)]
+        n = len(shown)
+        checked = sum(1 for r in shown
                       if self.days_table.item(r, DAY_COL).checkState() == Qt.CheckState.Checked)
         if checked == 0:
             state = Qt.CheckState.Unchecked

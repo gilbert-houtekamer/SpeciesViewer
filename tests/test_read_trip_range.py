@@ -4,7 +4,6 @@ import logging
 from types import SimpleNamespace
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QPalette
 from PyQt6.QtWidgets import QApplication, QTableWidget, QTableWidgetItem, QWidget
 
 from gui import sdcard_read as sr
@@ -12,8 +11,9 @@ from gui import sdcard_read as sr
 _APP = QApplication.instance() or QApplication([])   # kept: a lost app crashes Qt
 
 
-def _window(days, rng, copied=None):
-    """copied: {day: Copied-column text}, as the scan fills it from the disk."""
+def _window(days, rng, copied=None, read=()):
+    """copied: {day: Copied-column text}, as the scan fills it from the disk;
+    read: the days Read & Summarize ran for."""
     table = QTableWidget(0, 10)
     for d in days:
         r = table.rowCount()
@@ -28,31 +28,34 @@ def _window(days, rng, copied=None):
                            _w=w)
     stub._show_copied_outside_trip = (
         lambda: sr.ReadSDCardDialog._show_copied_outside_trip(stub))
+    stub._outside_note = lambda: sr.ReadSDCardDialog._outside_note(stub)
+    stub._read_days = lambda: set(read)
     note = sr.ReadSDCardDialog._untick_outside_trip(stub)
     ticked = [table.item(r, sr.DAY_COL).text() for r in range(table.rowCount())
               if table.item(r, sr.DAY_COL).checkState() == Qt.CheckState.Checked]
     return note, ticked, table
 
 
-def test_only_the_days_of_the_trip_are_ticked():
+def test_only_the_days_of_the_trip_are_shown_and_ticked():
     days = ["2016-03-16", "2016-03-17", "2016-03-30", "2016-04-01"]
     note, ticked, table = _window(days, ("2016-03-17", "2016-03-30"))
     assert ticked == ["2016-03-17", "2016-03-30"]
-    assert "2 day(s) outside the trip's dates (17 March 2016 – 30 March 2016)" in note
-    assert "tick it to copy" in table.item(3, sr.DAY_COL).toolTip()
+    assert [table.isRowHidden(r) for r in range(4)] == [True, False, False, True]
+    assert "17 March 2016 – 30 March 2016" in note
+    assert "2 more days" in note and "Select or Update Trip" in note
 
 
-def test_a_copied_day_outside_the_dates_is_not_grey():
+def test_only_a_read_day_outside_the_dates_stays_shown():
     days = ["2016-07-10", "2016-07-11", "2016-07-17"]
-    copied = {"2016-07-10": "104 ✓", "2016-07-11": "1 failed"}
-    _, ticked, table = _window(days, ("2016-07-17", "2016-07-24"), copied)
+    copied = {"2016-07-10": "104 ✓", "2016-07-11": "104 ✓"}
+    note, ticked, table = _window(days, ("2016-07-17", "2016-07-24"), copied,
+                                  read=["2016-07-10"])
     assert ticked == ["2016-07-17"]                       # the tick is unchanged
-    done, failed = table.item(0, sr.DAY_COL), table.item(1, sr.DAY_COL)
-    assert done.toolTip() == ("Copied, but outside the trip's dates "
-                              "(17 July 2016 – 24 July 2016)")
-    assert done.foreground().color() == table.palette().color(QPalette.ColorRole.Text)
-    assert "tick it to copy" in failed.toolTip()          # nothing on disk: stays grey
-    assert failed.foreground().color() != done.foreground().color()
+    assert not table.isRowHidden(0)                       # read: part of the trip
+    assert table.item(0, sr.DAY_COL).toolTip() == (
+        "Read for this trip, but outside its dates (17 July 2016 – 24 July 2016)")
+    assert table.isRowHidden(1)                           # copied, never read
+    assert "1 more day (copied earlier, not read)" in note
 
 
 def test_copied_count_reads_the_copied_cell():
