@@ -7,6 +7,7 @@ import logging
 import pytest
 
 pytest.importorskip("PyQt6")
+from PyQt6.QtCore import QEvent
 from PyQt6.QtWidgets import QApplication, QMessageBox, QWidget
 
 
@@ -29,7 +30,12 @@ def dialog(tmp_path, monkeypatch):
     from gui.trip_process import CreateBlogDialog
     d = CreateBlogDialog(parent, menu_spec=None)
     yield d, tmp_path / "blog.ini", monkeypatch
+    # Delete it HERE, while `parent` is alive. The dialog holds the last reference
+    # to its parent (passed_parent): deleted later, by a next test's event loop, it
+    # took the parent along, which deleted the dialog a second time — the whole
+    # run crashed in test_raw_crop on the Mac (2026-12-21).
     d.deleteLater()
+    QApplication.sendPostedEvents(d, QEvent.Type.DeferredDelete)
     if old is None:
         _config.remove_option("project", "picturedirectory")
     else:

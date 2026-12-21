@@ -60,8 +60,10 @@ def test_rmtree_survives_the_mac_removing_shadow_files(tmp_path, monkeypatch):
         real_unlink(path, *a, **k)
         d, n = os.path.split(str(path))
         partner = os.path.join(d, n[2:] if n.startswith("._") else "._" + n)
-        if os.path.exists(partner):
-            real_unlink(partner)
+        try:                                # on a Mac rmtree gives a bare name + dir_fd
+            real_unlink(partner, *a, **k)
+        except FileNotFoundError:
+            pass
 
     monkeypatch.setattr(os, "unlink", mac_unlink)
     day = make_day()

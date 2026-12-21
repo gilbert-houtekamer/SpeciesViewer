@@ -1,4 +1,5 @@
 """Choose before copying, step 1: the card catalogue and its previews."""
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -611,7 +612,9 @@ def test_a_card_that_is_not_in_is_left_for_later(keepers, monkeypatch):
 def test_the_card_is_found_by_its_serial_under_another_letter(keepers, monkeypatch, tmp_path):
     source, trip, _, _, _ = keepers
     data = cc.load(trip)
-    data["cards"]["OM 1"]["source"] = "E:/DCIM/100OMSYS"
+    # The place it was read from, as this computer writes it.
+    data["cards"]["OM 1"]["source"] = ("E:/DCIM/100OMSYS" if os.name == "nt"
+                                       else "/Volumes/OM/DCIM/100OMSYS")
     new_root = tmp_path / "otherdrive"
     (new_root / "DCIM" / "100OMSYS").mkdir(parents=True)
     monkeypatch.setattr(cc, "card_identity",

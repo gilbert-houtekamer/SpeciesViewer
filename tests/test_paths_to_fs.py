@@ -4,8 +4,10 @@ The trap (2026-12-02, first runs on a Mac): a root-relative value is stored with
 a leading '/', and so is a full macOS/Linux path. A full path that already lies
 under the root must come back unchanged, not glued onto the root a second time.
 """
+import os
 from pathlib import Path
 
+from utils import paths
 from utils.paths import to_fs_path
 
 ROOT = "/Users/me/svdata/master"
@@ -31,10 +33,20 @@ def test_root_given_with_a_trailing_slash():
     assert to_fs_path(full, ROOT + "/") == Path(full)
 
 
-def test_a_folder_that_only_starts_like_the_root_is_still_relative():
+def test_a_folder_that_only_starts_like_the_root_is_still_relative(monkeypatch):
     # "/Users/me/svdata/master2/…" is not under ".../master"
     odd = "/Users/me/svdata/master2/p1.jpg"
+    monkeypatch.setattr(paths, "_top_is_system", lambda top, root: False)
     assert to_fs_path(odd, ROOT) == Path(ROOT) / odd.lstrip("/")
+
+
+def test_a_full_path_elsewhere_on_a_mac_is_kept(monkeypatch):
+    # "/Users" is a folder of the computer, not of the root (2026-12-20)
+    if os.name == "nt":
+        return                              # there a full path has a drive letter
+    odd = "/Users/me/svdata/master2/p1.jpg"
+    monkeypatch.setattr(paths, "_top_is_system", lambda top, root: top == "Users")
+    assert to_fs_path(odd, ROOT) == Path(odd)
 
 
 def test_windows_absolute_is_kept():
