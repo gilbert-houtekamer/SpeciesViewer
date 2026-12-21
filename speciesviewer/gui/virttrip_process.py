@@ -517,15 +517,23 @@ def retire_trip_to_virttrip(parent):
         # (e.g. <trip>/bannermeeuw.jpg). virttrip.ini only stores their names,
         # so copy the actual files across — otherwise svv5AddToMaster can't find
         # them under the virttrip root and the site falls back to a default
-        # banner. Don't clobber an image already present (hand-edited / restored).
+        # banner. Don't clobber an image already present (hand-edited / restored)
+        # — except the shipped placeholder: an album made before the trip got
+        # its own picture kept the default egret on a second retire (Brazil,
+        # 2026-12-21). Replacing the placeholder loses nothing.
+        from utils.album_picture import is_shipped_placeholder
         for fname in (banner, picture):
             if not fname:
                 continue
             src = os.path.join(trip_db, fname)
             dst = os.path.join(virttrip_root, fname)
-            if os.path.isfile(src) and not os.path.exists(dst):
+            replace = (os.path.exists(dst) and os.path.isfile(src)
+                       and is_shipped_placeholder(dst)
+                       and not is_shipped_placeholder(src))
+            if os.path.isfile(src) and (replace or not os.path.exists(dst)):
                 shutil.copy2(src, dst)
-                logger.info(f"retire: copied trip image {fname} → {virttrip_root}")
+                logger.info(f"retire: copied trip image {fname} → {virttrip_root}"
+                            + (" (it replaced the default picture)" if replace else ""))
             elif not os.path.isfile(src) and not os.path.exists(dst):
                 logger.warning(
                     f"retire: trip image '{fname}' not found in the trip root "

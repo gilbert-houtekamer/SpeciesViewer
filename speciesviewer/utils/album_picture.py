@@ -105,6 +105,27 @@ def is_seeded_default(album_root, dist_dir=None, name=None) -> bool:
         return False
 
 
+def is_shipped_placeholder(path, dist_dir=None) -> bool:
+    """True when the file at `path` is byte-for-byte one of the shipped
+    placeholders (the default picture or banner). Replacing such a file loses
+    nothing, whatever it is called."""
+    path = Path(path)
+    if dist_dir is None:
+        dist_dir = Path(__file__).resolve().parent.parent / "dist" / "includes web"
+    try:
+        size = path.stat().st_size
+        data = None
+        for seed in (Path(dist_dir) / ALBUM_PICTURE_NAME,
+                     Path(dist_dir) / ALBUM_BANNER_NAME):
+            if seed.is_file() and seed.stat().st_size == size:
+                data = data if data is not None else path.read_bytes()
+                if data == seed.read_bytes():
+                    return True
+    except OSError:
+        return False
+    return False
+
+
 def set_album_picture(source, album_root, *, backup: bool = True, name=None,
                       image=None, box=None) -> Path:
     """Write `source` as the collection's cover. Returns the path written.
