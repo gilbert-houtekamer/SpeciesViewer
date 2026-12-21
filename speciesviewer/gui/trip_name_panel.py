@@ -507,7 +507,7 @@ class TripNamePanel(QWidget):
             return self._set_note(
                 self.web_note, f"✗ “{slug}” is already used by {self.used[slug]} — "
                 "change the name. A web address can never change later. A trip "
-                "you no longer want frees its name with Trips ▸ Delete Trip… "
+                "you no longer want frees its name with Trips ▸ Delete Trip Completely… "
                 "(tick its website parts too).", "bad")
         self._set_note(self.web_note, "✓ Free." if base else
                        "✓ Free — it goes online once you set up a website.", "ok")

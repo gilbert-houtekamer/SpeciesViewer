@@ -22,6 +22,65 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
    `%LOCALAPPDATA%\SpeciesViewer\logs\speciesviewer.log`
    (on a Mac: `~/Library/Application Support/SpeciesViewer/logs/speciesviewer.log`).
 
+## 0.6.4 — test version, beta 4 (December 2026)
+
+New since beta 3:
+
+- **PhotoLab 10.** SpeciesViewer knows PhotoLab 10's noise-reduction settings
+  (they are the same as PhotoLab 9's) and reads its crops and straightened
+  horizons. **File ▸ Settings ▸ Interfaces to Lightroom and PhotoLab** lists
+  the versions newest first, and its PhotoLab Location says so when a newer PhotoLab is installed than the one SpeciesViewer uses,
+  with a button to switch. Windows keeps its own choice of program for a
+  double-click on a RAW; change that in Windows Settings ▸ Apps ▸ Default apps.
+- **A trip shows only its own days.** When the day folders of a whole year sit
+  together, the Trip Overview and **Read Card or Folder** show only the days
+  within the trip's dates, with a note that there are more and how to widen
+  the dates. A day you already read for the trip stays in view, even outside
+  its dates.
+- **A deleted trip frees its name.** **Trips ▸ Delete Trip Completely…** with its
+  website parts ticked lets you use the name again. A trip and an album can no longer
+  have the same name: the name field says so straight away.
+- **Move a whole master to another computer.** **Master ▸ Masters ▸ Export
+  Master…** prepares the master's folder (on an external drive, for instance),
+  and **Open Master from Folder…** opens it on the other computer, Windows or
+  Mac, with that computer's own folders and a website on that computer.
+  **Master ▸ Rebuild Websites…** then fills the website, and its new **Open
+  the Website** button shows it.
+- **The AI's name and yours, side by side.** When the AI thinks a picture shows
+  another species than the name you gave, the name tag says what the AI said,
+  and the side panel offers the AI's name to take over with one click. The AI
+  button now fills in the common name from your species list.
+- **The RAW tab shows the camera's own picture when the RAW cannot be read.**
+  On Windows a Nikon *High Efficiency* NEF (Z 8, Z 9, Z50II), or a RAW from a
+  camera that came out after this version, cannot be decoded. Instead of
+  *Could not decode full resolution*, the large viewer's RAW tab now shows the
+  full-size JPEG the camera stored inside the RAW. The tab then reads
+  **RAW: camera JPEG**, and a note in the corner says so. When a later version
+  can read the RAW itself, the tab shows the RAW again.
+- **A trip's picture is chosen like an album's, and you decide the crop.**
+  Browse beside the trip or album picture shows the best picture of each
+  species; *Choose a file…* takes any other picture, of any size. The next
+  window has a 4:3 frame to move and size — the whole picture or just the bird
+  — with the 600×450 result beside it.
+- **The web banner is chosen the same way.** Browse beside the banner opens the
+  same pictures, then the banner window: drag the band, see the 2000×270
+  strip. When the RAW sits beside the picture, the banner is cut from the
+  camera's full-size picture, so a small JPG does not give a small banner.
+- **A new trip or album picture goes to the website straight away** when the
+  trip or album is on it; the trip list is written again when it still named
+  an older picture. *Update Album Settings* now also updates the website of a
+  published album, as *Update Trip Settings* already did.
+- **Fixed:** the Editor stayed empty for pictures read from a plain list of
+  files. A new album picture did not show on a website on this computer (the
+  browser showed its old copy). Retiring a trip again now gives an album that
+  still had the default picture the trip's own picture, and a trip you keep
+  after retiring it no longer puts its own picture and text over the
+  album's on the website. Exported JPGs whose sidecar is named after the RAW
+  now arrive with their names, colours and stars. On a Mac, the hidden `._`
+  files on an external drive are no longer taken for pictures. Website links
+  to Nature, Trips and All species follow the master's own web folder. The
+  Trip to Master board shows every finished step as Done.
+
 ## 0.6.4 — test version, beta 3 (December 2026)
 
 New since beta 2:
@@ -116,27 +175,6 @@ New since beta 2:
   outside the trip's dates*.
 - The camera's model is recorded for every picture again. For a RAW without a
   sidecar, Read & Summarize left it empty.
-- **The RAW tab shows the camera's own picture when the RAW cannot be read.**
-  On Windows a Nikon *High Efficiency* NEF (Z 8, Z 9, Z50II), or a RAW from a
-  camera that came out after this version, cannot be decoded. Instead of
-  *Could not decode full resolution*, the large viewer's RAW tab now shows the
-  full-size JPEG the camera stored inside the RAW. The tab then reads
-  **RAW: camera JPEG**, and a note in the corner says so. When a later version
-  can read the RAW itself, the tab shows the RAW again.
-- **A trip's picture is chosen like an album's, and you decide the crop.**
-  Browse beside the trip or album picture shows the best picture of each
-  species; *Choose a file…* takes any other picture, of any size. The next
-  window has a 4:3 frame to move and size — the whole picture or just the bird
-  — with the 600×450 result beside it.
-- **The web banner is chosen the same way.** Browse beside the banner opens the
-  same pictures, then the banner window: drag the band, see the 2000×270
-  strip. When the RAW sits beside the picture, the banner is cut from the
-  camera's full-size picture, so a small JPG does not give a small banner.
-- **A new trip or album picture goes to the website straight away** when the
-  trip or album is on it; the trip list is written again when it still named
-  an older picture. *Update Album Settings* now also updates the website of a
-  published album, as *Update Trip Settings* already did.
-
 ## 0.6.4 — test version, beta 2 (December 2026)
 
 New since beta 1:
