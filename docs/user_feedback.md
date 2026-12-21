@@ -10,6 +10,40 @@ Status tags: **OPEN** · **ASKED** (waiting for the user) · **ANALYSING** ·
 
 ---
 
+## Paul de Heij — four bugs in 0.6.3 (email + WhatsApp, 21 December 2026)
+
+He had installed **0.6.3**, the last release (GitHub's "Latest"), not a beta.
+He reported four things and asked which PhotoLab versions SV supports. Our
+reply went out the same day, in Dutch, with the beta 4 link and
+`build/SpeciesViewer-changes-since-0.6.3.html` attached.
+
+### Bugs
+
+1. **The Editor stays empty** (0.6.3: `AttributeError jpg_path`) — **FIXED**
+   3abe45c. A plain list of files gave the Editor no RAW or JPG path. In beta 4.
+2. **The picture count** — **DECIDED** (no change). Not a bug: SV keeps files
+   per unique picture name, the RAW's name with a prefix. We suggested the day
+   as the prefix in front of the card's name, set in the field when reading a
+   card or folder. SV shows the JPGs by default; crops work on the RAW.
+3. **A deleted trip's name is refused** — **FIXED** 6a3cf9e. A trip deleted with
+   the app (**Trips ▸ Delete Trip Completely…**, website parts ticked) frees
+   its name. The name field now also says at once when a trip and an album
+   would share a name. We asked him to tell us if reuse still fails.
+4. **A trip shows every day folder of the year** — **FIXED** 49b9a11, 0fcc4f4.
+   The trip's dates were stored but not applied. The Trip Overview and Read
+   Card or Folder now show only the trip's days, with a note about the rest.
+   We pointed him to **Days** for loose days (same AI as in trips).
+
+### Questions
+
+- **Which PhotoLab versions?** — **ANSWERED**: PhotoLab 10 was added in beta 4
+  (367c9fc). We invited him to try the PL10 trial; we expect few problems.
+  (He does not use PhotoLab himself, see below.)
+- We told him SV reads crop and horizon from his CR3 files but never writes
+  to a RAW (the only exception is Apple HEIC).
+
+---
+
 ## Paul de Heij — 0.6.4 beta 1 (email, December 2026)
 
 Windows, Canon shooter (5D Mark IV, 6D, 7D Mark II → R7, R5 Mark II).
