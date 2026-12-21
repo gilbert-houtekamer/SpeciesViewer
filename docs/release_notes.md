@@ -40,12 +40,6 @@ New since beta 3:
 - **A deleted trip frees its name.** **Trips ▸ Delete Trip Completely…** with its
   website parts ticked lets you use the name again. A trip and an album can no longer
   have the same name: the name field says so straight away.
-- **Move a whole master to another computer.** **Master ▸ Masters ▸ Export
-  Master…** prepares the master's folder (on an external drive, for instance),
-  and **Open Master from Folder…** opens it on the other computer, Windows or
-  Mac, with that computer's own folders and a website on that computer.
-  **Master ▸ Rebuild Websites…** then fills the website, and its new **Open
-  the Website** button shows it.
 - **The AI's name and yours, side by side.** When the AI thinks a picture shows
   another species than the name you gave, the name tag says what the AI said,
   and the side panel offers the AI's name to take over with one click. The AI
