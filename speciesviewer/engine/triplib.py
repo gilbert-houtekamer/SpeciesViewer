@@ -362,6 +362,13 @@ class Trip:
         self.read_TripAdmin()                       # read existing trip admin
         tripinifile = os.path.join(self.mp.getRepositoryPath(), "trip.ini")
         trip_row = self.readTrip(tripinifile)       # read this new trip.ini file
+        # A trip retired to an album shares its web name with that album, and the
+        # album owns the row now. A step re-run on the kept trip would put the
+        # trip's picture and text back over the album's (Brazil, 2026-12-21).
+        if trip_row and str(trip_row.get('retired_to_album', '')).strip():
+            logger.info("This trip was retired to an album; its place in the "
+                        "master's trip list belongs to the album and is left as it is.")
+            return
         if trip_row != None and trip_row != {}:
             self.addTrip(trip_row)                  # add (or update) newly read trip.ini
             self.write_TripAdmin()                  # write updated trip dictionary

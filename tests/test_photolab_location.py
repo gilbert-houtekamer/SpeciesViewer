@@ -1,6 +1,7 @@
 """PhotoLab's program on a Mac is an .app — a folder, not a file. A working
 PhotoLab 9 was reported "Nothing at that path" (2026-12-03)."""
 import sys
+from pathlib import Path
 
 from settings import photolablocation as pl
 
@@ -49,4 +50,5 @@ def test_a_slash_after_the_mac_app_still_opens_it(tmp_path, monkeypatch):
     monkeypatch.setattr(open_path.subprocess, "Popen", lambda cmd, **kw: calls.append(cmd))
     raw = tmp_path / "a.ORF"
     assert open_path.launch_app_with_file("/Applications/DXOPhotoLab10.app/", raw)
-    assert calls == [["open", "-a", "/Applications/DXOPhotoLab10.app", str(raw)]]
+    # str(Path(...)): the host's own spelling (backslashes when this runs on Windows)
+    assert calls == [["open", "-a", str(Path("/Applications/DXOPhotoLab10.app")), str(raw)]]
