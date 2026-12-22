@@ -32,3 +32,19 @@ def pytest_sessionfinish(session, exitstatus):
 
 
 SANDBOX = _SANDBOX
+
+
+import gc as _gc
+
+import pytest as _pytest
+
+
+@_pytest.fixture(autouse=True)
+def _free_closed_windows_on_the_gui_thread():
+    """A closed viewer holds itself through its lambda connections, so it is freed
+    only when Python's cycle collector runs: at a random moment, on whatever thread
+    is allocating. A later test's worker thread (sharpness, focus distance) then
+    tore Qt widgets down off the GUI thread, a segfault about one full run in five
+    on the Mac (22 Dec). Collect here, on the main thread, after every test."""
+    yield
+    _gc.collect()
