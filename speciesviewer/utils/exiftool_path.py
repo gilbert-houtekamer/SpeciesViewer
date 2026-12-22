@@ -67,3 +67,30 @@ def describe() -> tuple[str | None, str]:
         return str(mac_installed()), "installed on this Mac"
     on_path = shutil.which(_EXE)
     return (on_path, "found on the PATH") if on_path else (None, "")
+
+
+def _guard_pyexiftool() -> None:
+    """Every exiftool that pyexiftool starts is tied to SpeciesViewer, so it
+    stops when SpeciesViewer stops — also on a debugger stop, a crash or a test
+    run, which skip the normal shutdown (utils.child_guard, 22 Dec 2026). Done
+    here because every caller asks this module what to start; once per process."""
+    try:
+        import exiftool
+    except ImportError:
+        return
+    base = exiftool.ExifTool
+    if getattr(base.run, "_sv_guarded", False):
+        return
+    original = base.run
+
+    def run(self, *args, **kwargs):
+        result = original(self, *args, **kwargs)
+        from utils.child_guard import tie_to_this_process
+        tie_to_this_process(getattr(self, "_process", None))
+        return result
+
+    run._sv_guarded = True
+    base.run = run
+
+
+_guard_pyexiftool()

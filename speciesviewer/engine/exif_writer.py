@@ -86,6 +86,13 @@ def close_persistent_writer():
         _drop_writer()
 
 
+# Also at interpreter exit: the main window closes it on a normal quit, but a
+# test run or a script never opens that window, and left one exiftool behind
+# per run (22 Dec 2026). A killed process is covered by utils.child_guard.
+import atexit as _atexit
+_atexit.register(close_persistent_writer)
+
+
 def _write_via_persistent(filepath, args) -> bool:
     """One write through the shared process. False means 'not done' — the
     caller then falls back to a fresh subprocess, so a broken helper can never
