@@ -174,6 +174,17 @@ class TripInfoPanel(QWidget):
             return
         record_gui_usage(trip_dir)
         trip_data = read_trip_ini(trip_dir)
+        if trip_data is None:
+            # No readable trip.ini: most often the trip's drive is unplugged
+            # (was an unhandled AttributeError, 2026-12-22).
+            from PyQt6.QtWidgets import QMessageBox
+            from utils.drives import missing_drive
+            drive = missing_drive(trip_dir)
+            QMessageBox.information(self, "Open trip", (
+                f"This trip is on the drive {drive}, which is not attached:\n\n{trip_dir}"
+                f"\n\nNothing is lost. Attach the drive to open it.") if drive else (
+                f"This trip's own settings could not be read:\n\n{trip_dir}"))
+            return
         trip_name = trip_data.get("trip_name", "").strip()
         _config["trip"]["tripbiotadatabase"] = str(trip_dir)
         _config["trip"]["tripbiotawebroot"] = "/trips/" + trip_name
@@ -220,8 +231,14 @@ class TripInfoPanel(QWidget):
         # A trip whose own day data is gone is a leftover husk, not a trip to
         # retire — same dialog, but the menu says what it will actually do.
         gutted = not (Path(trip_dir) / "metadata" / "review").is_dir()
-        retire_action = menu.addAction("Remove trip from this machine…" if gutted
-                                       else "Retire trip (delete data)…")
+        from utils.drives import missing_drive
+        drive = missing_drive(trip_dir) if gutted else ""
+        if drive:            # on an unplugged drive: not gone, nothing to retire now
+            retire_action = menu.addAction(f"Retire trip — the drive {drive} is not attached")
+            retire_action.setEnabled(False)
+        else:
+            retire_action = menu.addAction("Remove trip from this machine…" if gutted
+                                           else "Retire trip (delete data)…")
         action = menu.exec(QCursor.pos())
         if action == open_action:
             if os.path.isdir(str(trip_dir)):

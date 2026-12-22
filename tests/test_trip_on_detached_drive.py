@@ -93,3 +93,27 @@ def test_delete_trip_on_detached_drive_offers_nothing(monkeypatch):
         assert "T7 Shield" in d.note.text() and "Nothing is lost" in d.note.text()
     finally:
         d.deleteLater()
+
+
+def test_clicking_a_trip_on_detached_drive_says_so(monkeypatch):
+    """Clicking a (not active) trip whose drive is unplugged: trip.ini can't be
+    read. Was AttributeError on None; now a message naming the drive, no switch."""
+    from PyQt6.QtWidgets import QApplication, QMessageBox
+    _app = QApplication.instance() or QApplication([])
+    import widgets.TripInfoPanel as tip
+    from utils.config import _config
+    gone = Path("/Volumes/No Such Drive sv-test/Trips/ai-samplesdb")
+    if not _config.has_section("trip"):
+        _config.add_section("trip")
+    monkeypatch.setitem(_config["trip"], "tripbiotadatabase", "/elsewhere/madagascardb")
+    monkeypatch.setattr("utils.drives.missing_drive", lambda p: "T7 Shield")
+    monkeypatch.setattr("engine.trip_owner.foreign_owner", lambda *a, **k: "")
+    monkeypatch.setattr(tip, "record_gui_usage", lambda d: None)
+    monkeypatch.setattr(tip, "persist_config", lambda: (_ for _ in ()).throw(
+        AssertionError("must not switch trips")))
+    said = []
+    monkeypatch.setattr(QMessageBox, "information", lambda parent, title, text: said.append(text))
+    item = SimpleNamespace(data=lambda col, role: gone)
+    tip.TripInfoPanel.handle_trip_click(SimpleNamespace(), item, 0)
+    assert "T7 Shield" in said[0] and "Nothing is lost" in said[0]
+    assert _config["trip"]["tripbiotadatabase"] == "/elsewhere/madagascardb"
