@@ -718,7 +718,16 @@ def _show_trip_not_ready(self, image_root, review_root, trip_root):
     repo_missing = not review_root.exists()
     cp_root = get_currentpictures_root()
 
-    if repo_missing:
+    # A trip on a drive that is not attached is not gone: say which drive, and
+    # offer nothing to change or remove (2026-12-22, T7 unplugged on the Mac).
+    from utils.drives import missing_drive
+    drive = missing_drive(trip_root) if repo_missing else ""
+    if drive:
+        headline = f"This trip is on the drive {drive}, which is not attached."
+        detail = (f"Expected the trip's own data in {review_root}.\n\n"
+                  f"Nothing is lost. Attach the drive and the trip shows again.")
+        fix_setting = False
+    elif repo_missing:
         headline = "This trip's folders are not on this machine."
         detail = (f"Expected the trip's own data in {review_root}.\n\n"
                   f"Either the Trip Database path points somewhere else, the trip "
@@ -763,7 +772,7 @@ def _show_trip_not_ready(self, image_root, review_root, trip_root):
             populate_trip_overview(self)      # re-check with whatever was saved
         btn.clicked.connect(_open_settings)
         row.addWidget(btn)
-    if repo_missing:
+    if repo_missing and not drive:
         # The other reading of "not on this machine": the trip is GONE and what
         # is left is its registration — a husk folder still listed in the Trips
         # panel (that panel is a directory listing), plus remembered paths in the
