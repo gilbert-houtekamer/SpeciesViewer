@@ -132,3 +132,21 @@ def test_viewer_does_not_reread_sidecars_of_an_unplugged_drive(monkeypatch):
                            _show_new_count=lambda: None, _rearm_sidecar_watch=lambda: None)
     iv.ImagePreviewDialog.refresh_from_disk(host)
     assert reads == []
+
+
+def test_colour_on_an_unplugged_drive_changes_nothing(monkeypatch):
+    """T7 unplugged, colour set in the viewer: was an exiftool error, a guess
+    about file locks, and a green frame for a colour saved nowhere. Now nothing
+    changes (not even in memory) and the message names the drive."""
+    from gui.sidecar_provider import SidecarCollection
+    monkeypatch.setattr("utils.drives.missing_drive", lambda p: "T7 Shield")
+    c = SidecarCollection.__new__(SidecarCollection)
+    xmp = Path("/Volumes/No Such Drive sv-test/day/P1.xmp")
+    c._groups = {"P1": {"meta": xmp, "xmp": xmp}}
+    c._rows = {}
+    said = []
+    c.on_write_error = said.append
+    c.write_tag("P1", "XMP:Label", "Green", "Label")
+    assert c.write_tag_many(["P1"], "XMP:Rating", "3", "Rating") == 0
+    assert c._rows == {}
+    assert len(said) == 2 and "T7 Shield" in said[0] and "Nothing is lost" in said[0]

@@ -1778,7 +1778,16 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         elif self.species_only:
             QMessageBox.information(self, "No Species", "No pictures have a species yet — tag them first.")
         else:
-            QMessageBox.warning(self, "No Images", "No pictures found, or none selected.")
+            from utils.drives import missing_drive
+            drive = missing_drive(self.image_dir) if self.image_dir else ""
+            if drive:
+                QMessageBox.information(
+                    self, "Drive not attached",
+                    f"These pictures are on the drive {drive}, which is not attached:"
+                    f"\n\n{self.image_dir}\n\nNothing is lost. Attach the drive and "
+                    f"open the day again.")
+            else:
+                QMessageBox.warning(self, "No Images", "No pictures found, or none selected.")
 
     def _rebuild_grid_from_keys(self, keys):
         """Open / master-change entry — point the virtualised grid at `keys` and
@@ -4252,6 +4261,9 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         except Exception:
             pass
         from PyQt6.QtWidgets import QMessageBox
+        if "which is not attached" in msg:      # its own reason, no guessing
+            QMessageBox.information(self, "Drive not attached", msg)
+            return
         QMessageBox.warning(
             self, "Edit not saved",
             f"{msg}\n\nLikely a file lock — PhotoLab open on this folder, or "

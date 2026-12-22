@@ -2112,6 +2112,8 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         stems = [s for s in stems if s]
         if not stems:
             return 0
+        if self._refuse_if_unplugged(stems[0], tag, value):
+            return 0                      # one day folder: one drive for all of them
         is_colorrating = tag in ("XMP:Rating", "XMP:Label")
 
         # Cheap per-picture channels first, exactly as write_tag does them.
@@ -2215,6 +2217,31 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
 
     _CHANNEL_NAME = {"XMP:Label": "colour", "XMP:Rating": "rating"}
 
+    def _refuse_if_unplugged(self, stem: str, tag: str, value: str) -> bool:
+        """True (and the user told) when this picture's drive is not attached.
+        Nothing is changed, not even in memory: a colour that showed on the card
+        but reached no file looked saved (T7 unplugged, 22 Dec)."""
+        grp = self._groups.get(stem, {})
+        where = grp.get("meta") or self._source_file(stem)
+        if not where:
+            return False
+        from utils.drives import missing_drive
+        drive = missing_drive(where)
+        if not drive:
+            return False
+        what = self._CHANNEL_NAME.get(tag, "change")
+        msg = (f"The {what} of {stem} was not changed: its picture is on the drive "
+               f"{drive}, which is not attached. Nothing is lost. Attach the drive "
+               f"and set it again.")
+        logger.warning(msg)
+        cb = getattr(self, "on_write_error", None)
+        if callable(cb):
+            try:
+                cb(msg)
+            except Exception as e:
+                logger.warning(f"on_write_error callback raised: {e}")
+        return True
+
     def _note_write_failure(self, stem: str, tag: str, value: str, reason: str) -> None:
         """One place a non-persisted colour/rating edit is recorded and surfaced.
         Logs LOUD (greppable), keeps a record, and calls the host's on_write_error
@@ -2260,6 +2287,8 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         mistreats them there. Keywords/description always go to the .xmp. Updates
         the in-memory row and patches the on-disk cache so the next culling session
         opens without re-running exiftool."""
+        if self._refuse_if_unplugged(stem, tag, value):
+            return
         is_colorrating = tag in ("XMP:Rating", "XMP:Label")
 
         # Album day viewer: the picture IS the master's, so mirror a colour/rating edit
