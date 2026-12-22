@@ -51,6 +51,9 @@ def to_fs_path(stored: str, root: str | None = None) -> Path:
         return Path(stored)
     if is_windows_absolute(stored):
         return Path(stored)
+    if is_beyond_root(stored):
+        joined = os.path.join(str(root), str(stored).replace("\\", "/")) if root else str(stored)
+        return Path(os.path.normpath(joined))
     if root and (_already_under(stored, root) or _full_posix_path(stored, root)):
         return Path(stored)
     rel = str(stored).replace("\\", "/").lstrip("/")
@@ -75,6 +78,63 @@ def relative_to_root(path: str, root) -> str:
         if low.startswith(rl + "/"):
             return "/" + s[len(r) + 1:]
     return path
+
+
+def is_beyond_root(stored: str) -> bool:
+    """True for the stored form of a path OUTSIDE its list's root:
+    "../../CurrentPictures/2026/…" (see relative_beyond_root)."""
+    return bool(stored) and to_stored(stored).startswith("../")
+
+
+def _parts(stored: str):
+    """(volume, folders) of a full path, host-independently; None when `stored`
+    is not a full path. The volume is what a relative path can never cross: a
+    Windows drive or share, or on a Mac /Volumes/<name> (else the system disk)."""
+    if is_windows_absolute(stored):
+        p = PureWindowsPath(stored)
+        return p.drive.casefold(), [x for x in p.parts[1:]]
+    s = to_stored(stored)
+    if not s.startswith("/"):
+        return None
+    folders = [x for x in s.split("/") if x]
+    if len(folders) >= 2 and folders[0] == "Volumes":
+        return "/volumes/" + folders[1].casefold(), folders[2:]
+    return "/", folders
+
+
+def relative_beyond_root(path: str, root) -> str:
+    """`path` OUTSIDE `root` but on the same drive, stored relative to `root`
+    with "../" steps: root K:/SpeciesViewerData/Trips/madagascardb and path
+    K:/SpeciesViewerData/CurrentPictures/2026/x give "../../CurrentPictures/2026/x".
+    Otherwise `path` unchanged (another drive, nothing in common, or not full).
+
+    ⚠ WHY. A trip's own file list is relative to the trip folder, but a picture
+    that is not copied into the trip (no species yet, no JPG) keeps its place in
+    CurrentPictures — outside that folder. Stored full, the row only works on the
+    computer that wrote it: a Mac row ("/Volumes/T7 Shield/…") is dead on Windows
+    and the other way round. Relative, it works wherever Trips and CurrentPictures
+    sit side by side — the same rule the master's description file keeps."""
+    if not path or not root:
+        return path
+    p, r = _parts(str(path)), _parts(str(root))
+    if p is None or r is None or p[0] != r[0]:
+        return path
+    pf, rf = p[1], r[1]
+    n = 0
+    while n < len(pf) and n < len(rf) and pf[n].casefold() == rf[n].casefold():
+        n += 1
+    if n == 0 or n == len(rf):          # nothing in common / inside root
+        return path
+    return "../" * (len(rf) - n) + "/".join(pf[n:])
+
+
+def to_relative(path: str, root) -> str:
+    """The stored form of a full path for a list kept relative to `root`:
+    "/biota/…" inside it, "../…" beside it on the same drive, else unchanged."""
+    rel = relative_to_root(path, root)
+    if rel != path:
+        return rel
+    return relative_beyond_root(path, root)
 
 
 def _full_posix_path(stored: str, root) -> bool:

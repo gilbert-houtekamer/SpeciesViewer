@@ -3,16 +3,18 @@ import csv
 import logging
 from pathlib import Path, PureWindowsPath
 import engine
-from utils.paths import is_windows_absolute, to_fs_path, relative_to_root
+from utils.paths import (is_windows_absolute, to_fs_path, relative_to_root,
+                         to_relative, relative_beyond_root)
 
 logger = logging.getLogger("speciesviewer")
 
 
 def relativize_path(abs_path, root):
     """Convert an absolute path (Windows, Mac or Linux) to a /-prefixed path
-    relative to root.
-    Returns abs_path unchanged when it is already relative, empty, or not under
-    root. Drive detection and the relative_to use PureWindowsPath so this behaves
+    relative to root; a path beside root on the same drive as "../…"
+    (utils.paths.relative_beyond_root).
+    Returns abs_path unchanged when it is already relative, empty, or on
+    another drive. Drive detection and the relative_to use PureWindowsPath so this behaves
     the same on Windows and macOS (a Windows-authored path carries no drive when
     parsed by the host Path on macOS). A Mac path has no drive letter: until
     2026-12-21 it came back unchanged, so a day read on a Mac was stored with
@@ -20,11 +22,12 @@ def relativize_path(abs_path, root):
     if not abs_path:
         return abs_path
     if not is_windows_absolute(abs_path):
-        return relative_to_root(abs_path, root)
+        return to_relative(abs_path, root)
     try:
         return "/" + PureWindowsPath(abs_path).relative_to(PureWindowsPath(root)).as_posix()
     except ValueError:
-        return abs_path
+        # Outside root on the same drive: "../../CurrentPictures/…" (2026-12-22).
+        return relative_beyond_root(abs_path, root)
 
 
 def resolve_path(stored_path, root):

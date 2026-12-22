@@ -69,7 +69,9 @@ def test_relativize_path_knows_mac_and_windows_paths():
     day = pics + "/2025-02-24"
     assert relativize_path(day, pics) == "/2025-02-24"
     assert relativize_path("/2025-02-24", pics) == "/2025-02-24"      # already relative
-    assert relativize_path("/Users/me/other/x", pics) == "/Users/me/other/x"
+    # Beside the root on the same disk: "../" steps (22 Dec 2026); another volume: full.
+    assert relativize_path("/Users/me/other/x", pics) == "../../../../other/x"
+    assert relativize_path("/Volumes/T7/x", pics) == "/Volumes/T7/x"
     assert relativize_path("", pics) == ""
     assert relativize_path("D:\\Pics\\trip\\day", "D:/Pics/trip") == "/day"
     assert Path(resolve_path(relativize_path(day, pics), pics)) == Path(day)

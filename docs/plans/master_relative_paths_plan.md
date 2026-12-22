@@ -186,3 +186,26 @@ that holds a master), then the four folders typed in Repository Settings.
 6a → the move test Windows → Mac by hand (done, findings above) → 6b + 6c (built) → test
 them Windows → Mac → 6d with the Mac-made demo database.
 
+
+## Step 7 — trip lists: pictures outside the trip folder (22 Dec 2026)
+
+**Found:** a new trip still wrote full paths. Not a regression: Freeze keeps the real place of a
+picture that is not copied into the trip (no species yet, no JPG), and that place is in
+CurrentPictures — outside the trip folder its list is relative to. Such a row only works on the
+computer that wrote it ("K:\…" is dead on the Mac, "/Volumes/T7 Shield/…" on Windows).
+
+**Rule now:** a path outside the list's root *on the same drive* is stored with "../" steps:
+`../../CurrentPictures/2026/2026 Madagascar/2026-10-30/…` (`utils.paths.relative_beyond_root`,
+used by `to_relative` and `engine.handling.relativize_path`; read back by `to_fs_path`).
+Both computers store the same text. It holds as long as Trips and CurrentPictures stay side by
+side — the same rule as the master's description file. Another drive: stays full.
+
+**Existing lists:** `tools/svr_relativize_trip_paths.py` (dry run; `--apply`; `--all` for every
+trip of the open master). Trip lists relative to the trip folder, day lists relative to the
+trip's pictures folder. A full path written on the other computer is translated when the same
+folders exist here (anchored on the deepest folder name both share). Backups in
+`<trip>/metadata/backup-relative-<time>/`; every list read back and compared.
+
+Not converted, on purpose: the Add to Master scratch lists in the master's
+`metadata/review/<trip>/` (absolute by design, `Relativize=0`), and the master path written as
+a label (trip.ini / trip_admin.csv `master_repository_disk`, baseline headers).

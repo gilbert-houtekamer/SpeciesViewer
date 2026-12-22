@@ -235,9 +235,12 @@ def AppendChangedFileData(MyProject, firstNewFile):
     # Write in the form the repository's own file list is in (engine.handling.
     # file_list_is_relative): relative stays relative — paths inside the
     # repository stored as "/biota/…" — full stays full. A file outside the
-    # repository (an un-gated one still in the pictures folder) stays full.
+    # repository (an un-gated one still in the pictures folder) is stored with
+    # "../" steps when it is on the same drive ("../../CurrentPictures/…"), so
+    # the list works on the Mac and on Windows alike (2026-12-22); on another
+    # drive it stays full.
     from engine.handling import file_list_is_relative
-    from utils.paths import relative_to_root
+    from utils.paths import to_relative
     active_files = os.path.join(MyProject.getMetaDir(), "active", "data_files.csv")
     relative = file_list_is_relative(active_files, targetpathbase)
     with open(datafilename, 'w', newline='', encoding='utf-8') as frozencsv:
@@ -252,7 +255,7 @@ def AppendChangedFileData(MyProject, firstNewFile):
                 if relative:
                     spec = dict(spec)
                     for col in ("WindowsFileName", "File:Directory"):
-                        spec[col] = relative_to_root(spec.get(col) or "", targetpathbase)
+                        spec[col] = to_relative(spec.get(col) or "", targetpathbase)
                 csv_writer.writerow(spec)
 
         writer = _Writer()
