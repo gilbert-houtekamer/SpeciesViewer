@@ -69,7 +69,7 @@ def test_album_on_detached_drive_names_the_drive(monkeypatch):
     from utils.config import _config
     monkeypatch.setattr("utils.drives.missing_drive", lambda p: "T7 Shield")
     monkeypatch.setattr(_config, "get", lambda s, k, fallback="": (
-        "/Volumes/T7 Shield/Demo/Albums/brazildb" if k == "virttripbiotadatabase" else fallback))
+        "/Volumes/No Such Drive sv-test/Demo/Albums/brazildb" if k == "virttripbiotadatabase" else fallback))
     shown = []
     monkeypatch.setattr(vo, "show_nothing_open", lambda self, t, head, detail: shown.append(head))
     host = SimpleNamespace(remove_existing_virttrip_tab=lambda: None)
