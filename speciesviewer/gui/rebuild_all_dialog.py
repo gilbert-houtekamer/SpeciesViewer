@@ -57,10 +57,11 @@ class _Worker(QObject):
     line = pyqtSignal(str)
     finished = pyqtSignal(str)          # "" = success, else the error
 
-    def __init__(self, apply_it, blogs, master, albums, website):
+    def __init__(self, apply_it, blogs, master, albums, website, trips=True):
         super().__init__()
         self._apply, self._blogs = apply_it, blogs
         self._master, self._albums, self._website = master, albums, website
+        self._trips = trips
 
     def run(self):
         import contextlib
@@ -73,6 +74,7 @@ class _Worker(QObject):
             master = self._master
             albums = self._albums
             website = self._website
+            trips = self._trips
             only = ""
             from_window = True
 
@@ -109,6 +111,9 @@ class RebuildAllWebsitesDialog(QDialog):
             "rendering code only reaches the master site or an album once it is "
             "rebuilt. This re-renders and re-uploads them, one after another. "
             "HTML and pictures only — no master data is changed.</p>"
+            "<p>Trips are not re-rendered: the pages made when each trip was "
+            "published are sent as they are. That is what a trip needs after "
+            "it was published on another computer.</p>"
             "<p>Which album is active is not changed. An album that fails is "
             "reported and the sweep carries on.</p>"))
 
@@ -129,11 +134,16 @@ class RebuildAllWebsitesDialog(QDialog):
         self.blogs_cb = QCheckBox(
             "…their blogs (HTML only — no pictures are moved)")
         self.blogs_cb.setChecked(True)
+        self.trips_cb = QCheckBox(
+            "Send the trips (the pages already made — nothing is re-rendered)")
+        self.trips_cb.setChecked(True)
         lay.addWidget(self.master_cb)
+        lay.addWidget(self.trips_cb)
         lay.addWidget(self.albums_cb)
         lay.addWidget(self.pages_cb)
         lay.addWidget(self.blogs_cb)
-        for cb in (self.albums_cb, self.pages_cb, self.blogs_cb, self.master_cb):
+        for cb in (self.albums_cb, self.pages_cb, self.blogs_cb, self.master_cb,
+                   self.trips_cb):
             cb.toggled.connect(self._sync_enabled)
 
         self.log = QPlainTextEdit()
@@ -183,12 +193,14 @@ class RebuildAllWebsitesDialog(QDialog):
             bits = (["species pages"] if self.pages_cb.isChecked() else [])                  + (["blog HTML"] if self.blogs_cb.isChecked() else [])
             if bits:
                 parts.append("every album's " + " and ".join(bits))
+        if self.trips_cb.isChecked():
+            parts.append("every trip's pages")
         if self.master_cb.isChecked():
             parts.append("the master site")
         what = " and ".join(parts)
         if QMessageBox.question(
                 self, "Rebuild Websites",
-                f"This re-renders {what} and uploads the result.\n\n"
+                f"This sends {what} to the website.\n\n"
                 "It can take a long while. Continue?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
@@ -211,7 +223,8 @@ class RebuildAllWebsitesDialog(QDialog):
         self._worker = _Worker(apply_it, self.blogs_cb.isChecked(),
                                self.master_cb.isChecked(),
                                self.albums_cb.isChecked(),
-                               self.pages_cb.isChecked())
+                               self.pages_cb.isChecked(),
+                               self.trips_cb.isChecked())
         self._worker.moveToThread(self._thread)
         self._thread.started.connect(self._worker.run)
         self._worker.line.connect(self._append)
@@ -253,22 +266,23 @@ class RebuildAllWebsitesDialog(QDialog):
         button should look as if it would do something."""
         albums_useful = self.albums_cb.isChecked() and (
             self.pages_cb.isChecked() or self.blogs_cb.isChecked())
-        any_scope = albums_useful or self.master_cb.isChecked()
+        any_scope = (albums_useful or self.master_cb.isChecked()
+                     or self.trips_cb.isChecked())
         for cb in (self.pages_cb, self.blogs_cb):
             cb.setEnabled(self.albums_cb.isChecked())
         self.dry_btn.setEnabled(any_scope)
         self.run_btn.setEnabled(any_scope)
         if not any_scope:
             self.status.setText(
-                "Nothing selected — tick the master site, or the albums with at "
-                "least one of their two parts.")
+                "Nothing selected — tick the master site, the trips, or the "
+                "albums with at least one of their two parts.")
         elif not self.status.text().startswith(("✅", "❌")):
             self.status.setText("")
 
     def _set_busy(self, busy, msg):
         any_scope = (self.albums_cb.isChecked()
                      and (self.pages_cb.isChecked() or self.blogs_cb.isChecked())
-                     ) or self.master_cb.isChecked()
+                     ) or self.master_cb.isChecked() or self.trips_cb.isChecked()
         self.dry_btn.setEnabled(not busy and any_scope)
         self.run_btn.setEnabled(not busy and any_scope)
         self.status.setText(msg)

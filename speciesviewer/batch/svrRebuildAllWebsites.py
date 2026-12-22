@@ -30,6 +30,13 @@ USAGE  (from the speciesviewer/ directory, with it on the import path)
   python batch/svrRebuildAllWebsites.py --apply --blogs  # blogs too, not just species pages
   python batch/svrRebuildAllWebsites.py --apply --master # albums AND the master
   python batch/svrRebuildAllWebsites.py --apply --master --no-albums   # master only
+  python batch/svrRebuildAllWebsites.py --apply --no-trips   # leave the trips alone
+
+TRIPS
+A trip's pages are not re-rendered here (that is publishing the trip). They are
+SENT as they are in the trip folder (engine.trip_site_send): every computer
+has its own local website, so a trip published on the other one shows broken
+pictures until its files are sent. Only trips on the site's trip list.
 """
 import argparse
 import configparser
@@ -83,6 +90,70 @@ def _album_web_root(album_dir, trips_folder):
             or (ini.get("trip_name") or "").strip()
             or Path(album_dir).name)
     return f"{trips_folder.rstrip('/')}/{slug}/"
+
+
+def _trip_dirs(trips_root):
+    """Every trip under the trips root that has pages to send — a directory
+    holding a trip.ini and a web/ folder (a trip never frozen has none)."""
+    from engine.trip_site_send import is_built
+    if not trips_root or not os.path.isdir(trips_root):
+        return []
+    out = []
+    for name in sorted(os.listdir(trips_root)):
+        path = os.path.join(trips_root, name)
+        if (not name.startswith(".") and not name.startswith("._")
+                and os.path.isfile(os.path.join(path, "trip.ini")) and is_built(path)):
+            out.append(path)
+    return out
+
+
+def _trip_identity(trip_dir):
+    """(trip_name as the trip list knows it, web slug) of a trip folder."""
+    from engine.cover_publish import read_collection, _clean
+    ini = read_collection(trip_dir, "trip")
+    name = _clean(ini.get("trip_name")) or Path(trip_dir).name
+    return name, (_clean(ini.get("web_slug")) or name)
+
+
+def _send_trips(trips, trips_folder, config, ok, failed):
+    """Send each listed trip's built pages, and its picture and banner."""
+    from engine.cover_publish import publish_cover, _clean
+    from engine.publish_index import advertised_rows
+    from engine.sftplib import open_site
+    from engine.trip_site_send import send_trip
+    listed = advertised_rows(config.get("websettings", "base_url", fallback=""),
+                             config.get("master", "masterbiotawebroot",
+                                        fallback="/nature/"))
+    if listed is None:
+        print("\n=== trips ===\n  FAILED: could not read the site's trip list, "
+              "so no trip was sent.")
+        failed.append("(trips)")
+        return
+    for trip_dir in trips:
+        name, slug = _trip_identity(trip_dir)
+        web_root = f"{trips_folder.rstrip('/')}/{slug}/"
+        print(f"\n=== trip {name} ({web_root}) ===")
+        if name not in listed:
+            print("  not on the trip list — left alone")
+            continue
+        try:
+            # A fresh site per trip: an SFTP site keeps one upload cache open.
+            site = open_site(password=_clean(config.get("websettings", "Sftppwd",
+                                                        fallback="")))
+            site.connect()
+            try:
+                sent, same, bad = send_trip(site, trip_dir, web_root)
+            finally:
+                site.disconnect()
+            print(f"  pages and pictures: {sent} sent, {same} already there"
+                  + (f", {bad} FAILED (see the log)" if bad else ""))
+            said, _stale = publish_cover(trip_dir, "trip", web_root=web_root)
+            print(f"  cover: {said}")
+            (failed.append(f"trip {name}") if bad else ok.append(f"trip {name}"))
+        except Exception as e:
+            logger.warning(f"trip {name}: sending failed: {e}", exc_info=True)
+            print(f"  FAILED: {e}")
+            failed.append(f"trip {name}")
 
 
 def _trips_folder(gui_cfg):
@@ -204,12 +275,16 @@ def main(args, config):
 
     apply_it = getattr(args, "apply", False)
     do_master = getattr(args, "master", False)
+    from utils.config import get_trips_root
+    # Opt-in for a caller that does not say (Split a Species rebuilds a few
+    # albums and must not send every trip); the window and the script do say.
+    trips = _trip_dirs(get_trips_root()) if getattr(args, "trips", False) else []
 
     # Describe only the scopes actually in play. A master-only run used to print
     # the albums root, the web folder and "Albums: 0" above one bare path - three
     # lines about the half that was switched off, and none of them a sentence.
     album_scope = bool(albums or (getattr(args, "albums", True) and steps))
-    if not album_scope and not do_master:
+    if not album_scope and not do_master and not trips:
         print("Nothing to rebuild.")
         return 0
 
@@ -220,6 +295,13 @@ def main(args, config):
               f"read from {virttrips_root or '(albums root not configured)'}:")
         for a in albums:
             print(f"  {Path(a).name:28} -> {_album_web_root(a, trips_folder)}")
+    if trips:
+        print(f"{chr(10) if album_scope else ''}Sending the pages already made for "
+              f"{len(trips)} trip(s) - nothing is re-rendered; trips not on the "
+              f"trip list are left alone:")
+        for t in trips:
+            name, slug = _trip_identity(t)
+            print(f"  {name:28} -> {trips_folder.rstrip('/')}/{slug}/")
     if do_master:
         master_web = config.get('master', 'masterbiotawebroot', fallback='/nature/')
         n = _master_species_count(config)
@@ -243,11 +325,11 @@ def main(args, config):
     # The trip list first: a website that started empty (a master opened on
     # another computer) had none, and the album covers below are only sent for
     # albums the site lists. Re-sends the list as it is — adds or drops nothing.
-    if albums:
+    if albums or trips:
         print("\n=== trip list ===")
         try:
             import batch.svrRepublishTripList as tl
-            first = albums[0]
+            first = (albums or trips)[0]
             tl.main(_Args(), _config_for(first, _album_web_root(first, trips_folder), config))
             print("  sent")
         except Exception as e:
@@ -277,6 +359,9 @@ def main(args, config):
             logger.warning(f"{name}: {step} failed: {e}", exc_info=True)
             print(f"  FAILED ({step}): {e}")
             failed.append(f"{name} [{step}]")
+
+    if trips:
+        _send_trips(trips, trips_folder, config, ok, failed)
 
     if do_master:
         print("\n=== master site ===")
@@ -330,6 +415,8 @@ if __name__ == "__main__":
                              "the cheap path after an HTML-only fix)")
     parser.add_argument("--master", action="store_true",
                         help="rebuild the master site as well")
+    parser.add_argument("--no-trips", dest="trips", action="store_false",
+                        help="do not send the trips' pages")
     parser.add_argument("--no-albums", dest="albums", action="store_false",
                         help="skip the albums (with --master: rebuild ONLY the master)")
     args = parser.parse_args()
