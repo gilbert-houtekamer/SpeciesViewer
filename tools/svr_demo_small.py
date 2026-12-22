@@ -30,6 +30,13 @@ gets the master's own .xmp of the picture, under its own name).
 A file already there with the same size is skipped, so a re-run carries on.
 
     python tools/svr_demo_small.py --target D:/demo-small [--per-day 20] [--dry-run]
+    python tools/svr_demo_small.py --target D:/demo-v2 --per-day 15 \
+        --raws "Sri Lanka=5,Brazil=5" --dry-run
+
+--raws (demo v2, 22 Dec 2026): RAWs only for the trips named, and only that many
+pictures of the first day; every other day, and every other trip, is JPG only.
+The RAW pictures are chosen among the day's chosen pictures. Without --raws:
+the first day's pictures all come with their RAW, as before.
 """
 from __future__ import annotations
 
@@ -230,6 +237,24 @@ def report(target: Path, only_trip: str | None) -> None:
         print(f"  {trip_dir.name}: {len(lines)} JPGs, {named} with a name, {gps} with GPS")
 
 
+def parse_raws(text: str | None) -> dict | None:
+    """"Sri Lanka=5,Brazil=5" -> {"sri lanka": 5, "brazil": 5}; None = not given."""
+    if text is None:
+        return None
+    out = {}
+    for part in filter(None, (x.strip() for x in text.split(","))):
+        name, _, n = part.partition("=")
+        out[name.strip().lower()] = int(n or 0)
+    return out
+
+
+def raws_for(trip: str, raws: dict | None) -> int | None:
+    """How many first-day RAW pictures `trip` gets; None = the old rule (all)."""
+    if raws is None:
+        return None
+    return next((n for name, n in raws.items() if name in trip.lower()), 0)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--target", type=Path, required=True)
@@ -238,11 +263,14 @@ def main():
     ap.add_argument("--master-pictures", type=Path, default=MASTER_PICTURES)
     ap.add_argument("--trip", help="only this trip (part of its name)")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--raws", help='RAWs only for these trips, so many of the first '
+                    'day: "Sri Lanka=5,Brazil=5" (part of the trip name)')
     ap.add_argument("--no-fill", action="store_true",
                     help="leave the copied JPGs as they are")
     ap.add_argument("--fill-only", action="store_true",
                     help="copy nothing; only fill the JPGs already in --target")
     a = ap.parse_args()
+    raws = parse_raws(a.raws)
 
     t0 = time.time()
     weeks = week_pictures(a.master_files, a.master_pictures)
@@ -262,18 +290,28 @@ def main():
         dops = big.dop_index([FROM_TRIP[trip][1]] if trip in FROM_TRIP else big.WEEKS[trip][2])
         first_day = min(days)
         print(f"{trip}: {len(days)} days", flush=True)
+        raw_n = raws_for(trip, raws)
         for day in sorted(days):
             raw_day = day == first_day
-            keys = choose(days[day], a.per_day, need_jpg=not raw_day,
-                          need_raw=raw_day and trip in FROM_TRIP)
+            if raw_n is None:                       # the old rule
+                keys = choose(days[day], a.per_day, need_jpg=not raw_day,
+                              need_raw=raw_day and trip in FROM_TRIP)
+                with_raw = set(keys) if raw_day else set()
+            else:
+                keys = choose(days[day], a.per_day, need_jpg=True)
+                with_raw = set()
+                if raw_day and raw_n:
+                    have = {k: days[day][k] for k in keys if has_raw(days[day][k])}
+                    with_raw = set(choose(have, raw_n, need_jpg=False))
             dst_dir = a.target / trip / day
             nbytes = nfiles = no_dop = 0
             for k in keys:
+                raw_pic = k in with_raw
                 for src, name in days[day][k]["files"]:
                     is_jpg = name.lower().endswith((".jpg", ".jpeg"))
-                    if not raw_day and not is_jpg:
+                    if not raw_pic and not is_jpg:
                         continue
-                    if not raw_day:             # the JPG's names for the picture grid
+                    if not raw_pic:             # the JPG's names for the picture grid
                         sc = picture_sidecar(days[day][k])
                         if sc is not None:
                             nbytes += big.copy(sc, dst_dir / sc.name, a.dry_run)
@@ -292,7 +330,7 @@ def main():
                     else:
                         no_dop += 1
             species = len({days[day][k]["species"] for k in keys})
-            kind = "RAW + JPG" if raw_day else "JPG only"
+            kind = (f"{len(with_raw)} with RAW" if with_raw else "JPG only")
             print(f"  {day}  {len(keys):2d} pictures ({species} species, {kind}), "
                   f"{nfiles} files, {nbytes / 1e6:.0f} MB"
                   + (f", {no_dop} RAW(s) without a .dop" if no_dop else ""), flush=True)
