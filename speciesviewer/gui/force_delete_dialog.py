@@ -100,6 +100,17 @@ class DeleteDialog(QDialog):
     # ── the list ─────────────────────────────────────────────────────────────
     def _load(self):
         master = _config.get("master", "masterbiotadatabase", fallback="").strip()
+        # Trips/albums on a drive that is not attached are not gone: without
+        # this, a published trip showed as "— no folder" with its list row
+        # offered for removal (2026-12-22, T7 unplugged on the Mac).
+        from utils.drives import missing_drive
+        root = get_trips_root() if self.kind == "trip" else get_virttrips_root()
+        self._drive = missing_drive(root) if root and not Path(root).is_dir() else ""
+        if self._drive:
+            self._rows = []
+            self.table.setRowCount(0)
+            self._on_pick()
+            return
 
         def look():                          # off the GUI thread: the website is asked
             listed, published, problem = fd.website_state(master)
@@ -154,7 +165,12 @@ class DeleteDialog(QDialog):
             self.cb_folder.setText("SpeciesViewer's files")
             self.cb_pages.setText("The published pages")
             self.cb_backup.setText("Keep a backup zip")
-            self.note.setText(f"Pick {'a trip' if self.kind == 'trip' else 'an album'}.")
+            what = "trips" if self.kind == "trip" else "albums"
+            self.note.setText(
+                f"Your {what} are on the drive {self._drive}, which is not attached. "
+                f"Nothing is lost: attach the drive to see them here."
+                if getattr(self, "_drive", "") else
+                f"Pick {'a trip' if self.kind == 'trip' else 'an album'}.")
             self._refresh_button()
             return
         own = not r["other_master"]

@@ -75,3 +75,21 @@ def test_album_on_detached_drive_names_the_drive(monkeypatch):
     host = SimpleNamespace(remove_existing_virttrip_tab=lambda: None)
     vo.populate_virttrip_overview(host)
     assert shown == ["This album is on the drive T7 Shield, which is not attached."]
+
+
+def test_delete_trip_on_detached_drive_offers_nothing(monkeypatch):
+    """Delete Trip Completely with the trips' drive unplugged: no scan (no
+    "— no folder" rows to remove from the trip list), the note names the drive."""
+    from PyQt6.QtWidgets import QApplication
+    _app = QApplication.instance() or QApplication([])
+    import gui.force_delete_dialog as fdd
+    monkeypatch.setattr(fdd, "get_trips_root", lambda: "/Volumes/No Such Drive sv-test/Trips")
+    monkeypatch.setattr("utils.drives.missing_drive", lambda p: "T7 Shield")
+    monkeypatch.setattr(fdd, "run_waiting", lambda *a, **k: (_ for _ in ()).throw(
+        AssertionError("must not scan")))
+    d = fdd.DeleteTripDialog(None)
+    try:
+        assert d.table.rowCount() == 0 and not d.delete_btn.isEnabled()
+        assert "T7 Shield" in d.note.text() and "Nothing is lost" in d.note.text()
+    finally:
+        d.deleteLater()
