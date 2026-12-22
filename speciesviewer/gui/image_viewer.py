@@ -1427,9 +1427,14 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
                 pass
 
     def ai_can_write_species(self) -> bool:
-        """Names only on a culling day (sidecars); a pipeline day keeps its own
-        species route."""
-        return not self.fpr and hasattr(self._collection, "write_tag_many")
+        """A culling day writes the sidecars; a day already read into the trip
+        writes through the same batched route as the Editor (updateSubjects:
+        files on disk + the day's CSVs). Never on a committed day. Before
+        2026-12-22 a read day refused, while AI… still showed its names."""
+        if self.fpr:
+            return not getattr(self, "_day_frozen", False) and \
+                not getattr(self._collection, "read_only", False)
+        return hasattr(self._collection, "write_tag_many")
 
     def ai_write_colours(self, by_key: dict) -> tuple[set, set]:
         """{key: colour ("" = none)} → (done, failed), checked per picture."""
@@ -1465,12 +1470,19 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         from gui.culling_species import remember_species_from_subject
         for subject, keys in by_subject.items():
             try:
-                self._collection.write_tag_many(keys, "XMP:Subject", subject, "Subject")
+                if self.fpr:
+                    paths = [p for p in (self._collection.rep_full_path(k)
+                                         for k in keys) if p]
+                    if paths:
+                        self.fpr.updateSubjects(paths, subject)
+                else:
+                    self._collection.write_tag_many(keys, "XMP:Subject", subject, "Subject")
             except Exception as e:
                 logger.error(f"AI… species {subject!r} on {len(keys)} pictures: {e}")
                 continue
             if subject:
                 remember_species_from_subject(subject)
+        # Read back per picture: what is not there now did not land.
         done = {k for k, s in by_key.items() if self.ai_species_of(k) == (s or "")}
         self.refresh_after_species_change(set(by_key))
         return done, set(by_key) - done
@@ -1483,7 +1495,10 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         species does — the list learns it later."""
         from PyQt6.QtWidgets import QApplication
         from gui.culling_species import flush_learned_species
-        sc = self._culling_sc()
+        # A read day names through the trip's own list (fpr.sc), so the name
+        # written is one updateSubjects resolves.
+        sc = (self.fpr.sc if self.fpr is not None and getattr(self.fpr, "sc", None)
+              else self._culling_sc())
         out, learned = {}, 0
         scis = sorted({s.strip() for s in scis if s and s.strip()}, key=str.lower)
         for i, sci in enumerate(scis, 1):

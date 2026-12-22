@@ -770,7 +770,7 @@ class DayAiDialog(QDialog):
         elif taken:
             tip = "Every picture the AI gave this name has a species."
         elif not self._grid.ai_can_write_species():
-            tip = "Names are given on a culling day only; this day has its own species step."
+            tip = "This day is committed: its names do not change any more."
         else:
             tip = "Nothing to name."
         b.setToolTip(tip)
@@ -1018,8 +1018,7 @@ class DayAiDialog(QDialog):
             lay.addWidget(w)
         extra = []
         if not self._grid.ai_can_write_species():
-            extra.append("Names are given on a culling day only; this day has its own "
-                         "species step.")
+            extra.append("This day is committed: its names do not change any more.")
         extra.append("Only names at or above the threshold, only on pictures that have no "
                      "species yet, and only from your own species list unless you tick "
                      "\"also names not in your list yet\". Nothing is deleted: "
@@ -1109,10 +1108,9 @@ class DayAiDialog(QDialog):
             last, self._grid.ai_colour_of, self._grid.ai_species_of)
         names_stay = ""
         if species and not self._grid.ai_can_write_species():
-            # Read & Summarize made it a trip day since: names have their own
-            # step there, so AI… leaves the names it wrote then.
-            names_stay = (f"\n\nThe {len(species)} names stay: this day has its own "
-                          f"species step now, and AI… does not change names here.")
+            # The day was committed since: its names no longer change.
+            names_stay = (f"\n\nThe {len(species)} names stay: this day is committed "
+                          f"now, so its names do not change any more.")
             species = {}
         if not colours and not species:
             QMessageBox.information(self, "Undo the last accept",
