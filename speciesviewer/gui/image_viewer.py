@@ -2792,6 +2792,13 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             return
         if self._reading_day:
             return    # Read & Summarize is writing the day's lists; don't write ours over them
+        if self.image_dir:
+            from utils.drives import missing_drive
+            if missing_drive(self.image_dir):
+                # The pictures' drive was unplugged: every sidecar now reads as
+                # empty, which would look like colours and ratings lost — and a
+                # later write could save that into the trip's own lists.
+                return
         self._show_new_count()
         if source == "watch":
             echo = getattr(coll, "consume_self_write_echo", None)

@@ -261,7 +261,11 @@ class EmptyCardDialog(QDialog):
             self._summary.setText("Choose the card you want to empty first.")
             return
         if not self._project or not Path(self._project).is_dir():
+            from utils.drives import missing_drive
+            drive = missing_drive(self._project) if self._project else ""
             self._summary.setText(
+                f"This trip's pictures are on the drive {drive}, which is not "
+                f"attached. Attach it to check the card against them." if drive else
                 "This trip's pictures folder could not be found, so there is "
                 "nothing to check the card against.")
             return

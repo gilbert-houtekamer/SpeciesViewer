@@ -86,6 +86,10 @@ backlog HTML), `build/` (git-ignored output).
   feature that deletes must say exactly what goes. Failed writes must be reported (ExifTool
   can return 0 on a refused write — verify). Bugs historically cluster in remove/re-point
   code paths, not append paths.
+- **An unplugged drive is not a deleted folder.** Before code says a trip, album, day or
+  picture folder is gone, or offers to remove, forget or release anything because a folder
+  is missing, ask `utils.drives.missing_drive(path)`; when it names a drive, say so
+  ("…on the drive X, which is not attached. Nothing is lost.") and offer nothing.
 - **`.ini` files**: always read with `utils.ini_io.read_ini` (UTF-8 with legacy fallback);
   write UTF-8. Never commit `.ini` files or other runtime artifacts.
 - **Tests never touch real config.** `tests/conftest.py` redirects `LOCALAPPDATA`/`HOME` to a

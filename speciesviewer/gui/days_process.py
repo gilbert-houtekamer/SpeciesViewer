@@ -41,8 +41,12 @@ def _active_day(main_window, action):
             f"Select a day in the Days list on the left first, then {action}.")
         return None
     if not os.path.isdir(folder):
+        from utils.drives import missing_drive
+        drive = missing_drive(folder)
         QMessageBox.warning(
             main_window, "Days",
+            f"That day is on the drive {drive}, which is not attached:\n{folder}\n\n"
+            f"Nothing is lost. Attach the drive and try again." if drive else
             f"That day's folder is no longer on disk:\n{folder}")
         return None
     return folder

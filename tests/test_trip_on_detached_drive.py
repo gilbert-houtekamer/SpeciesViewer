@@ -117,3 +117,18 @@ def test_clicking_a_trip_on_detached_drive_says_so(monkeypatch):
     tip.TripInfoPanel.handle_trip_click(SimpleNamespace(), item, 0)
     assert "T7 Shield" in said[0] and "Nothing is lost" in said[0]
     assert _config["trip"]["tripbiotadatabase"] == "/elsewhere/madagascardb"
+
+
+def test_viewer_does_not_reread_sidecars_of_an_unplugged_drive(monkeypatch):
+    """Pictures' drive unplugged: a refresh would read every sidecar as empty
+    (colours, ratings "lost") — it now does nothing."""
+    import gui.image_viewer as iv
+    monkeypatch.setattr("utils.drives.missing_drive", lambda p: "T7 Shield")
+    reads = []
+    coll = SimpleNamespace(supports_external_refresh=True,
+                           refresh=lambda: reads.append(1) or set(), flush_csv=lambda: None)
+    host = SimpleNamespace(_collection=coll, _reading_day=False,
+                           image_dir="/Volumes/No Such Drive sv-test/2026/day",
+                           _show_new_count=lambda: None, _rearm_sidecar_watch=lambda: None)
+    iv.ImagePreviewDialog.refresh_from_disk(host)
+    assert reads == []
