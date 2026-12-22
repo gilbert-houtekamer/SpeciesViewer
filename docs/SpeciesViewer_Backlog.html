@@ -1439,6 +1439,20 @@ UTC offset. Treating these as one thing caused everything below.</p>
 
 <h3>To do</h3>
 <ul>
+  <li><span class="tag-new">NEW</span> <strong>&ldquo;Correct the Time&hellip;&rdquo; for days already read</strong>
+    (22 Dec) &mdash; the camera-clock warning only helps <em>during</em> a card read. Pictures read with
+    the camera still on another zone keep the wrong local time: the Sep/Oct 2026 pictures in
+    <em>2026 najaar</em> say 04:10 at Zevenhuizen because the camera was still on Brazil time
+    (&minus;03:00); the camera's own UTC time shows the real moment was 09:10 Dutch summer time.
+    Fixed by hand in the demo set (SV Samples), not in the real trip.
+    A day-level command: pick the right zone (or a shift in hours), see every picture's time
+    <em>before &rarr; after</em>, then apply. Writes the <strong>sidecars only</strong>, never a RAW; a
+    frozen (published) day is refused until it is reset.
+    <em>Complicated, as always:</em> (1) check that everything reads the time from the sidecar
+    before the RAW &mdash; anything that still reads the RAW would undo the fix; (2) a shift can move
+    pictures across midnight into another day folder; (3) the day's lists (picture list, blog) carry
+    the time too, so they need a refresh; (4) a geotag already done from a tracklog used the instant
+    (UTC), which does not change, so positions stay right. Size: L.</li>
   <li><span class="tag-new">NEW</span> <strong>&ldquo;Review the date range&rdquo;</strong> (17 Oct) &mdash;
     a trip's stored dates and the days it actually holds can disagree, and nothing says so. The
     Zwin test trip was created with the dialog's default 31 Oct &ndash; 14 Nov 2026 while its pictures

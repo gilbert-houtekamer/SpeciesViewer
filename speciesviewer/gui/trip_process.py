@@ -168,7 +168,8 @@ class TripCreationDialog(QDialog):
                 "one folder per day.</p>"
                 "<p>Type a name and the dates. SpeciesViewer suggests where everything "
                 "goes; change a suggestion if you like. <b>Create Trip</b> makes the "
-                "folders. The trip picture, the banner and the texts can follow later.</p>")
+                "folders. The trip picture, the banner and the texts follow once the "
+                "trip exists, in <b>Trips ▸ Select or Update Trip…</b>.</p>")
         else:
             info_label = HTMLLabel(
                 "<p><b>A trip</b> is the pictures of a holiday, an outing or any event, "
@@ -358,6 +359,16 @@ class TripCreationDialog(QDialog):
         # Add all tabs to main layout
         main_layout.addWidget(tabs)
         self.tabs = tabs
+        if self.mode == "create":
+            # Grey, not hidden: before the trip exists there are no pictures to
+            # choose from, and this window has no button that saves the texts
+            # (Gilbert, 2026-12-22: the picture saved itself, the text did not —
+            # a tab that half works is worse than one that waits). Both are
+            # done afterwards in Select or Update Trip.
+            for i in (1, 2):
+                tabs.setTabEnabled(i, False)
+                tabs.setTabToolTip(
+                    i, "Once the trip is created: Trips ▸ Select or Update Trip…")
 
         # Status label
         self.status_label = QLabel("")

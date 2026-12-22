@@ -110,6 +110,26 @@ def site_base() -> str:
     return base
 
 
+def front_page_url(language: str = "en") -> str:
+    """The website's front door: the master's trip index (trips and albums),
+    e.g. http://localhost:8765/nature/tripindex-en.html. "" when no website
+    is set up. Help ▸ Open the Website and Rebuild Websites both open this."""
+    base = site_base()
+    if not base:
+        return ""
+    web = _config.get("master", "masterbiotawebroot", fallback="/nature/").strip().strip("/") or "nature"
+    return f"{base}/{web}/tripindex-{language}.html"
+
+
+def front_page_missing(language: str = "en") -> bool:
+    """True when the website is on this computer and its trip index has not
+    been made yet — opening it would only show an error page."""
+    if not is_local():
+        return False
+    web = _config.get("master", "masterbiotawebroot", fallback="/nature/").strip().strip("/") or "nature"
+    return not (local_root() / web / f"tripindex-{language}.html").is_file()
+
+
 def site_host() -> str:
     """Just the host of the public site, e.g. 'example.org' — for the
     connection probe and for display."""

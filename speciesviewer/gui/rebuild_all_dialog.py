@@ -171,18 +171,11 @@ class RebuildAllWebsitesDialog(QDialog):
     @staticmethod
     def _site_url():
         from utils import site_config
-        from utils.config import _config
-        base = site_config.site_base()
-        if not base:
-            return ""
-        web = _config.get("master", "masterbiotawebroot", fallback="/nature/").strip() or "/nature/"
-        return base + "/" + web.strip("/") + "/intro-en.html"
+        return site_config.front_page_url("en")
 
     def _open_site(self):
-        import webbrowser
-        url = self._site_url()
-        if url:
-            webbrowser.open(url)
+        from gui.open_website import open_website
+        open_website(self)
 
     def _confirm_and_run(self):
         parts = []

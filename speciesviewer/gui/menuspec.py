@@ -2293,6 +2293,14 @@ def build_menu_spec(main_window):
                 callback=lambda *_: _open_quick_start(),
                 tooltip="A short tour with your own pictures, in your web browser — works offline",
             ),
+            # The website's front page — the local server or the real site,
+            # whichever this master publishes to.
+            "Open the Website": MenuSpec(
+                callback=lambda *_: __import__(
+                    "gui.open_website", fromlist=["open_website"]
+                ).open_website(main_window),
+                tooltip="Your website's list of trips and albums, in your web browser",
+            ),
             f"{MenuSpec.separator()}_help0": None,
             "Setup Checklist…": MenuSpec(
                 callback=lambda *_: __import__(

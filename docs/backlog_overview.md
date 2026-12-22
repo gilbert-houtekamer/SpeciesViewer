@@ -44,6 +44,7 @@ to understand than it needs to be.
 
 | # | What | Chapter |
 |---|------|---------|
+| 4.11 | **Correct the Time… for days already read** (22 Dec). The camera-clock warning only helps during a card read; a day read with the camera on another zone (2026 najaar: Brazil time in the Netherlands) keeps the wrong time. Day-level, before → after, sidecars only, frozen days refused. Check first that everything reads the time from the sidecar; midnight moves pictures to another day. Details: backlog HTML ch. 17. | 17 |
 | 4.1 | **Decide how capture time is stored** — A (camera's own, today), B (normalise to local), C (add a UTC column). Touches sidecars, data_files, website and master; the backlog leans to C. | 17 |
 | 4.4 | **DONE 29 Nov** (Master ▸ Get Wikipedia Texts…; shows after the next website build). **Wikipedia on the species page** — the English article's opening paragraph (CC BY-SA credit + link), range map, IUCN status, Observation.org link; English only (the pages are the same in both languages, Dutch articles are mostly one-line stubs). Fetched by its own step into a local store, never during a build; maps downloaded so the site works offline. **Trial 29 Nov** (`tools/svr_wiki_trial.py`, Brazil 2026, 327 species): English text 326, range map 292, IUCN 301, Observation.org 229. Approach agreed 29 Nov. | 6 |
 | 4.5 | **Aliases elsewhere** — reading a tour operator's list, the waarneming.nl import, search by a remembered name. | 6 |
