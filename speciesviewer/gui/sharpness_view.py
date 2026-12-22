@@ -56,6 +56,10 @@ def _upright_qimage(data: bytes):
     return QImage(im.tobytes(), w, h, 3 * w, QImage.Format.Format_RGB888).copy()
 
 
+# Measurements let go by a closed view, kept here until they end (see stop()).
+_LEFT_RUNNING: set = set()
+
+
 class _Load(QThread):
     done = pyqtSignal(int, object)          # generation, result dict | None
     ai = pyqtSignal(int, object)            # generation, engine.ai_measure result | {"error"}
@@ -600,7 +604,17 @@ class SharpnessView(QWidget):
         self._frame.update()
 
     def stop(self):
-        """Before the Editor closes: let a running measurement finish quietly."""
+        """Before the Editor closes: let a running measurement finish quietly.
+
+        A thread still busy after the wait (the AI's first model load can take
+        longer) is let go: no longer a child of this view, kept alive below
+        until it ends. Freeing a running QThread with its view made Qt abort
+        the whole program."""
         self._gen += 1
         for t in list(self._threads):
-            t.wait(10000)
+            if not t.wait(10000):
+                logger.info("Sharpness tab: a measurement is still running; "
+                            "it finishes on its own.")
+                t.setParent(None)
+                _LEFT_RUNNING.add(t)
+                t.finished.connect(lambda t=t: _LEFT_RUNNING.discard(t))

@@ -20,6 +20,7 @@ import logging
 import os
 import sys
 import threading
+import weakref
 import time
 from pathlib import Path
 
@@ -31,7 +32,8 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtGui import (
     QMovie, QPixmap, QImage, QGuiApplication, QShortcut, QKeySequence, QPainter, QColor,
     QIcon, QFont)
-from PyQt6.QtCore import Qt, QTimer, QSize, pyqtSignal
+from PyQt6.QtCore import Qt, QTimer, QSize, pyqtSignal, QObject
+from PyQt6 import sip
 
 from gui.rating_editor import (StarWidget, ColorSelector, COLOR_HEX, _FramedPhoto,
                                _corner_badge, stamp_play_marker)
@@ -455,6 +457,31 @@ class _StripPlaceholder(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setFixedSize(_ITEM_W, _ITEM_H)
+
+
+class _DistanceBridge(QObject):
+    """Carries a focus distance from its reading thread to the GUI thread."""
+    read = pyqtSignal(object, object, str)       # weakref to the window, item, text
+
+
+_BRIDGE = None
+
+
+def _distance_bridge() -> _DistanceBridge:
+    """The one bridge; make it on the GUI thread (it delivers there)."""
+    global _BRIDGE
+    if _BRIDGE is None:
+        _BRIDGE = _DistanceBridge()
+        _BRIDGE.read.connect(_deliver_distance)
+    return _BRIDGE
+
+
+def _deliver_distance(view_ref, item, text):
+    """On the GUI thread: hand the distance to its window, if that still exists."""
+    view = view_ref()
+    if view is None or sip.isdeleted(view):
+        return                                   # closed while the file was read
+    view._on_distance_read(item, text)
 
 
 class _StripItem(QWidget):
@@ -1117,7 +1144,6 @@ class LargeImageView(QDialog):
     # share the same [ / ] administration).
     selection_changed = pyqtSignal(set, object, object)
     delete_requested  = pyqtSignal(set)  # keys — right-click Delete on a filmstrip cell
-    _distance_read    = pyqtSignal(object, str)  # item, distance — from the reading thread
 
     def __init__(self, parent, collection, keys, index, *,
                  settings_key="LargeImageView", auto_advance=True,
@@ -1151,7 +1177,6 @@ class LargeImageView(QDialog):
         # Started by every picture shown: only one you stay on is asked its distance.
         self._distance_timer = QTimer(self, singleShot=True, interval=200)
         self._distance_timer.timeout.connect(self._read_distance)
-        self._distance_read.connect(self._on_distance_read)
         self._original_description = ""
         self._original_headline = ""
         self._panel_first_show = True
@@ -3225,13 +3250,18 @@ class LargeImageView(QDialog):
         if src is None:
             return
 
+        # The answer goes through one object that lives as long as the app, and
+        # the window is looked up again when it arrives: emitting on the window
+        # itself from this thread crashed Python when the window had been
+        # closed and freed meanwhile (McClaude, 22 Dec: a full test run on the
+        # Mac died about one in five times).
+        bridge = _distance_bridge()       # made here, on the GUI thread
+        view = weakref.ref(self)
+
         def work():
             from gui.preview_extract import read_focus_distance
             text = read_focus_distance(src)
-            try:
-                self._distance_read.emit(item, text)
-            except RuntimeError:
-                pass                      # the window was closed meanwhile
+            bridge.read.emit(view, item, text or "")
 
         threading.Thread(target=work, name="focus-distance", daemon=True).start()
 
