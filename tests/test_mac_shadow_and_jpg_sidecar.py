@@ -75,3 +75,39 @@ def test_rmtree_survives_the_mac_removing_shadow_files(tmp_path, monkeypatch):
     assert bites
     rmtree(day)
     assert not day.exists()
+
+
+def test_no_kind_of_picture_check_takes_a_shadow_file():
+    from pathlib import Path as _P
+    from utils.raw_extensions import ext_of, is_raw, is_jpeg, is_picture
+    for name in ("._DSC_1.NEF", _P("/Volumes/T7/day/._P1.ORF"), "K:\\day\\._a.jpg"):
+        assert ext_of(name) == "" and not is_raw(name) and not is_jpeg(name) \
+            and not is_picture(name)
+    assert ext_of("NEF") == ext_of(".NEF") == ext_of("DSC_1.NEF") == ".nef"
+
+
+def test_master_checks_leave_shadow_files_alone(tmp_path):
+    """Orphan Sidecars took '._X.xmp' for a sidecar without a picture (and its
+    clean-up would move it); the disk index counted '._X.jpg' as a picture."""
+    from engine import admin_rebuild as ar
+    sp = tmp_path / "biota" / "animalia" / "Parus major"
+    sp.mkdir(parents=True)
+    for n in ("P1.ORF", "P1.ORF.dop", "P1.xmp", "._P1.ORF", "._P1.xmp", "._P1.ORF.dop"):
+        (sp / n).write_bytes(b"x")
+    assert ar.find_orphan_sidecars(str(tmp_path))["orphan_files"] == 0
+    paths, byname, _species = ar._index_disk(str(tmp_path))
+    assert not any(n.startswith("._") for n in byname)
+
+
+def test_a_dropped_folder_brings_no_shadow_files(tmp_path):
+    from types import SimpleNamespace
+    from PyQt6.QtCore import QUrl
+    from gui.add_to_master import AddToMasterDialog as D
+    d = tmp_path / "day"
+    d.mkdir()
+    for n in ("a.jpg", "._a.jpg", "b.ORF", "._b.ORF"):
+        (d / n).write_bytes(b"x")
+    mime = SimpleNamespace(urls=lambda: [QUrl.fromLocalFile(str(d)),
+                                         QUrl.fromLocalFile(str(d / "._a.jpg"))])
+    got = sorted(Path(p).name for p in D._dropped_paths(None, mime))
+    assert got == ["a.jpg", "b.ORF"]

@@ -170,10 +170,14 @@ def ext_of(p) -> str:
         ext_of("NEF")                -> ".nef"
         ext_of(".NEF")               -> ".nef"
     """
+    # A Mac's shadow file '._X.NEF' is 4 KB of Mac data, never a picture of any
+    # kind (utils/mac_files.py): no extension, so every is_*() says no.
     if isinstance(p, Path):
-        return p.suffix.lower()
+        return "" if p.name.startswith("._") else p.suffix.lower()
     s = str(p or "").strip()
     if not s:
+        return ""
+    if s.replace("\\", "/").rsplit("/", 1)[-1].startswith("._"):
         return ""
     if "." in s:
         s = s[s.rfind("."):]

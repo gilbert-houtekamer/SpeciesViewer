@@ -63,6 +63,8 @@ def _index_disk(master_repo):
         dirs[:] = [d for d in dirs if not d.startswith(".")]
         folder = os.path.basename(dirpath).lower()
         for f in files:
+            if f.startswith("._"):          # a Mac's shadow file, not a picture
+                continue
             full = os.path.join(dirpath, f)
             paths.add(_norm(full))
             # The REAL spelling: it is written into the master as a repoint
@@ -525,6 +527,8 @@ def find_orphan_sidecars(master_repo, out_csv=None):
     groups = {}      # upn -> {"image": bool, "sidecars": [path]}
     for dirpath, _dirs, files in os.walk(biota):
         for f in files:
+            if f.startswith("._"):
+                continue    # a Mac's shadow file ('._X.xmp'): not a sidecar, the Mac owns it
             ext = os.path.splitext(f)[1].lower()
             # .dop carries a double extension (X.jpg.dop / X.NEF.dop); strip it
             # before deriving so the sidecar groups with its image, not alone.

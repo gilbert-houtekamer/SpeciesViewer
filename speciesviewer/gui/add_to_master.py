@@ -471,9 +471,11 @@ class AddToMasterDialog(QDialog):
             if not url.isLocalFile():
                 continue
             p = Path(url.toLocalFile())
+            # A Mac's shadow files ('._X.jpg', 4 KB of Mac data) are not pictures.
             if p.is_dir():
-                paths.extend(str(f) for f in p.rglob("*") if f.is_file())
-            elif p.is_file():
+                paths.extend(str(f) for f in p.rglob("*")
+                             if f.is_file() and not f.name.startswith("._"))
+            elif p.is_file() and not p.name.startswith("._"):
                 paths.append(str(p))
         return paths
 
@@ -549,7 +551,7 @@ class AddToMasterDialog(QDialog):
         files = []
         if pool and os.path.isdir(pool):
             files = [f for f in sorted(os.listdir(pool))
-                     if os.path.isfile(os.path.join(pool, f))]
+                     if os.path.isfile(os.path.join(pool, f)) and not f.startswith("._")]
         if not files:
             self.pool_stack.setCurrentWidget(self.pool_hint)
             self.scan_btn.setText("Scan folder")
