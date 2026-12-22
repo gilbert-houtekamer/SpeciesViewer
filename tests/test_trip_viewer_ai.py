@@ -51,12 +51,38 @@ def test_the_trip_hands_over_its_own_pictures(tmp_path):
     assert not any(p["jpg"] for p in pics)
 
 
-def test_colours_land_but_never_on_a_frozen_day_and_no_names(tmp_path):
+def test_colours_land_but_never_on_a_frozen_day(tmp_path):
     v = _viewer(tmp_path)
     done, failed = V.ai_write_colours(v, {"p1": "Purple", "p3": "Purple"})
     assert done == {"p1"} and failed == {"p3"}
     assert V.ai_colour_of(v, "p1") == "Purple" and V.ai_colour_of(v, "p3") == ""
-    assert V.ai_can_write_species(v) is False
+
+
+def test_names_land_but_never_on_a_frozen_day_nor_the_master(tmp_path, monkeypatch):
+    """AI… names in the trip viewer: one updateSubjects per name, persisted
+    through the per-day objects, read back per picture (2026-12-22)."""
+    import gui.culling_species as cs
+    monkeypatch.setattr(cs, "remember_species_from_subject", lambda s: None)
+    v = _viewer(tmp_path)
+    subjects, calls, persisted = {}, [], []
+
+    def update(paths, subject):
+        calls.append((sorted(p.stem for p in paths), subject))
+        subjects.update({p.stem: subject for p in paths})
+        return {p.stem for p in paths}, len(paths)
+    v.fpr.updateSubjects = update
+    v._collection.persist_after_species_change = lambda upns: persisted.append(set(upns))
+    v._rep_file_path = lambda k: v._collection.files.get(k)
+    v._species_subject_of = lambda k: subjects.get(k, "")
+    v.ai_species_of = lambda k: V.ai_species_of(v, k)
+    v.ai_can_write_species = lambda: V.ai_can_write_species(v)
+    v._sync_all_cards = v._refresh_quick_view = lambda: None
+    v._notify_large_view = lambda keys: None
+    assert V.ai_can_write_species(v) is True
+    done, failed = V.ai_write_species(v, {"p1": "gadwall", "p2": "gadwall",
+                                          "p3": "gadwall", "m1": "gadwall"})
+    assert done == {"p1", "p2"} and failed == {"p3", "m1"}   # p3 frozen, m1 master
+    assert calls == [(["p1", "p2"], "gadwall")] and persisted == [{"p1", "p2"}]
 
 
 def test_any_trip_picture_has_a_card_also_another_species():

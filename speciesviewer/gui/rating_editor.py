@@ -3895,7 +3895,11 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         return "" if c in ("Grey", "None") else c
 
     def ai_species_of(self, key: str) -> str:
-        return (self._collection._upn_row(key).get("WetSoortNaam") or "").strip()
+        """The species subject as written (getSubject), like the Image Viewer's:
+        what AI… writes is read back the same way, so Undo can see it."""
+        if self._collection is not None and self._collection.is_master(key):
+            return (self._collection._upn_row(key).get("WetSoortNaam") or "").strip()
+        return (self._species_subject_of(key) or "").strip()
 
     def ai_part_picked(self, key, name: dict) -> None:
         """The Editor's "AI: name a part": the name you picked, for AI…"""
@@ -3906,8 +3910,76 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
                 pass
 
     def ai_can_write_species(self) -> bool:
-        """A trip's pictures carry the names you gave them; AI… only suggests here."""
-        return False
+        """Names go through the Editor's route (updateSubjects), as in the Image
+        Viewer; a picture of a committed day, or of the master, is refused per
+        picture in ai_write_species. Before 2026-12-22 AI… only suggested here."""
+        return self.fpr is not None and self._collection is not None
+
+    def ai_learn_species(self, scis, progress=None) -> dict:
+        """AI… "also names not in your list yet": add each scientific name to the
+        trip's species list (GBIF, then saved), as the Image Viewer does.
+        → {lower-case sci: subject to write}."""
+        from PyQt6.QtWidgets import QApplication
+        from gui.culling_species import flush_learned_species
+        sc = getattr(self.fpr, "sc", None)
+        out, learned = {}, 0
+        scis = sorted({s.strip() for s in scis if s and s.strip()}, key=str.lower)
+        for i, sci in enumerate(scis, 1):
+            if progress:
+                progress(f"Adding to your species list: {sci} ({i} of {len(scis)})…")
+                QApplication.processEvents()
+            got = ""
+            try:
+                if sc is not None:
+                    got = sc.getKnownSpecies(sci.lower(), False, LookUpInGBIF=False) or ""
+                    if not got:
+                        got = sc.getSpecies(sci, fuzzy=False) or ""
+                        learned += bool(got)
+            except Exception as e:
+                logger.warning(f"AI… could not add {sci!r} to the species list: {e}")
+            out[sci.lower()] = (got or sci).lower()
+        if learned:
+            ok, msg = flush_learned_species(sc)
+            if not ok:
+                logger.warning(f"AI… learned {learned} species but could not save them yet: {msg}")
+        logger.info(f"AI… new names: {learned} of {len(scis)} added to the species list.")
+        return out
+
+    def ai_write_species(self, by_key: dict) -> tuple[set, set]:
+        """{key: species subject ("" = none)} → (done, failed), one write per
+        name, read back per picture. Never a committed day, never the master."""
+        col = self._collection
+        if not self.ai_can_write_species():
+            return set(), set(by_key)
+        refused = {k for k in by_key if col.is_master(k) or col.is_frozen_day(k)}
+        by_subject: dict[str, list] = {}
+        for k, s in by_key.items():
+            if k not in refused:
+                by_subject.setdefault(s or "", []).append(k)
+        from gui.culling_species import remember_species_from_subject
+        updated_all = set()
+        for subject, keys in by_subject.items():
+            paths = [p for p in (self._rep_file_path(k) for k in keys) if p]
+            if not paths:
+                continue
+            try:
+                updated, _written = self.fpr.updateSubjects(paths, subject)
+            except Exception as e:
+                logger.error(f"AI… species {subject!r} on {len(keys)} pictures: {e}")
+                continue
+            updated_all |= set(updated)
+            if subject:
+                remember_species_from_subject(subject)
+        if updated_all:
+            # Trip scope keeps its rows in the per-day objects: persist those.
+            col.persist_after_species_change(updated_all)
+        done = {k for k, s in by_key.items()
+                if k not in refused and self.ai_species_of(k) == (s or "")}
+        if updated_all:                    # the same repaint as Set species
+            self._sync_all_cards()
+            self._refresh_quick_view()
+            self._notify_large_view(updated_all)
+        return done, set(by_key) - done
 
     def ai_write_colours(self, by_key: dict) -> tuple[set, set]:
         """{key: colour ("" = none)} → (done, failed), checked per picture
