@@ -2615,6 +2615,16 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
     def _open_batch_rate_dialog(self, keys: set, parent=None):
         if not keys or self._collection is None:
             return
+        # A read-only day (committed, e.g. published on the other computer)
+        # refused the change only in the log: the rating and colour you chose
+        # just did not stick (2026-12-22). Say so before asking for them.
+        if getattr(self._collection, "read_only", False):
+            from gui.day_freeze import FROZEN_BANNER
+            QMessageBox.information(
+                parent or self, "Set rating / color",
+                FROZEN_BANNER if getattr(self, "_day_frozen", False) else
+                "These pictures can only be looked at here, not changed.")
+            return
         from PyQt6.QtWidgets import QDialog, QVBoxLayout, QDialogButtonBox
         from gui.rating_editor import StarWidget, ColorSelector
         n = len(keys)
