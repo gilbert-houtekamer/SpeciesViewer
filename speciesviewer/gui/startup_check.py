@@ -15,11 +15,14 @@ INVARIANTS
 - Reads only. The slow on-request checks (gui.check_master.ON_REQUEST) are skipped.
 - Its own small state file in app-data (never in the master's Dropbox folder):
   per master, when everything was last clean and what the last run found.
+- Skipped when the master folder is not there (moved, drive not attached):
+  start-up says that itself; five "could not check" lines only added noise.
 - Off with File ▸ Settings ▸ Global ▸ "Validate the master's lists at start".
 """
 
 import json
 import logging
+import os
 import threading
 import time
 
@@ -105,6 +108,12 @@ def start(main_window) -> None:
         return
     master = _config.get("master", "masterbiotadatabase", fallback="").strip().strip('"')
     if not master:
+        return
+    if not os.path.isdir(master):
+        # Moved, renamed, or on a drive that is not attached: start-up already
+        # says that in a message of its own, and every check would only add an
+        # orange "could not check … not found" line to it.
+        logger.debug(f"startup check: skipped, the master folder is not there: {master}")
         return
 
     def _work():

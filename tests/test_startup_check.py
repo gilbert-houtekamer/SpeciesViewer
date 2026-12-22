@@ -40,3 +40,23 @@ def test_off_setting_starts_nothing(monkeypatch):
     monkeypatch.setattr(threading.Thread, "start", lambda self: started.append(self))
     sc.start(object())
     assert started == []
+
+
+def test_master_folder_gone_runs_no_checks(tmp_path, monkeypatch):
+    """A moved master (or its drive not attached): start-up says that itself, so
+    the checks must not add five 'could not check' lines (McClaude, 22 Dec)."""
+    import gui.startup_check as sc
+    from utils.config import _config
+    gone = tmp_path / "moved away"
+    monkeypatch.setattr(_config, "get", lambda section, key, fallback="": (
+        str(gone) if key == "masterbiotadatabase" else "yes"))
+    started = []
+    monkeypatch.setattr(sc.threading, "Thread",
+                        lambda *a, **k: started.append(k) or pytest.fail("checks ran"))
+    sc.start(object())
+    assert started == []
+    gone.mkdir()
+    monkeypatch.setattr(sc.threading, "Thread",
+                        lambda *a, **k: type("T", (), {"start": lambda self: started.append(1)})())
+    sc.start(object())
+    assert started == [1]                       # the folder is there: the checks run
