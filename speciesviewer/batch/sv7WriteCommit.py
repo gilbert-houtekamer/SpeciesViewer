@@ -327,6 +327,16 @@ def main(args, config):
             logger.info("WriteCommit: no website set up — the master is "
                         "updated on this computer only; nothing uploaded.")
         putRecursiveTreeDisk(MyProject)
+        # A merge into the MASTER: its working copies are now the master's own
+        # files — remove them (engine/merge_copies.py). Never for a trip: a
+        # trip's frozen days are what Rebuild Websites sends.
+        if MyProject.isMasterRepository():
+            try:
+                from engine import merge_copies
+                print(merge_copies.clear(MyProject.ReviewFrozen(),
+                                         MyProject.getRepositoryPath()))
+            except Exception as e:
+                logger.warning(f"WriteCommit: the working copies stay ({e}).")
         # TODO rewrite the Blog with active links to species
 
     totaltime = time.time() - starttime
