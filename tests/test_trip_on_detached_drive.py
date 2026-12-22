@@ -35,3 +35,43 @@ def test_a_trip_that_is_really_gone_still_offers_remove(monkeypatch):
     texts, buttons = _panel(monkeypatch, "")
     assert any("not on this machine" in t for t in texts)
     assert "Remove this trip from this machine…" in buttons
+
+
+# ---- the same rule elsewhere (Claude, 22 Dec) ---------------------------------
+
+def _retire(monkeypatch, drive):
+    """Retire Trip on a trip whose folder is not there: what does it offer?"""
+    import gui.trip_retire as tr
+    import gui.wait_picture as wp
+    from utils.config import _config
+    monkeypatch.setattr("utils.drives.missing_drive", lambda p: drive)
+    monkeypatch.setattr(_config, "get", lambda s, k, fallback="": "")
+    monkeypatch.setattr(wp, "run_waiting", lambda *a, **k: {"ok": False, "error": "x"})
+    said, forgot = [], []
+    monkeypatch.setattr(tr.QMessageBox, "information", lambda *a, **k: said.append(a[2]))
+    monkeypatch.setattr(tr, "_forget_missing_trip", lambda *a: forgot.append(a[1]))
+    tr.retire_trip_dialog(None, "/Volumes/T7 Shield/Demo/Trips/gonedb")
+    return said, forgot
+
+
+def test_retire_on_detached_drive_offers_no_removal(monkeypatch):
+    said, forgot = _retire(monkeypatch, "T7 Shield")
+    assert forgot == [] and "T7 Shield" in said[0] and "Nothing is lost" in said[0]
+
+
+def test_retire_of_a_really_gone_trip_still_offers_removal(monkeypatch):
+    said, forgot = _retire(monkeypatch, "")
+    assert said == [] and forgot == ["/Volumes/T7 Shield/Demo/Trips/gonedb"]
+
+
+def test_album_on_detached_drive_names_the_drive(monkeypatch):
+    import gui.virttrip_overview as vo
+    from utils.config import _config
+    monkeypatch.setattr("utils.drives.missing_drive", lambda p: "T7 Shield")
+    monkeypatch.setattr(_config, "get", lambda s, k, fallback="": (
+        "/Volumes/T7 Shield/Demo/Albums/brazildb" if k == "virttripbiotadatabase" else fallback))
+    shown = []
+    monkeypatch.setattr(vo, "show_nothing_open", lambda self, t, head, detail: shown.append(head))
+    host = SimpleNamespace(remove_existing_virttrip_tab=lambda: None)
+    vo.populate_virttrip_overview(host)
+    assert shown == ["This album is on the drive T7 Shield, which is not attached."]

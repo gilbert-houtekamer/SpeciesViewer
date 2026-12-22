@@ -162,6 +162,18 @@ def retire_trip_dialog(main_window, trip_db):
     rep = run_waiting(main_window, "Measuring the trip…",
                       lambda: trs.scan(trip_db, virt_root, active, master_db=master_db))
     if not rep.get("ok"):
+        from utils.drives import missing_drive
+        drive = missing_drive(str(trip_db))
+        if drive:
+            # On a drive that is not attached: not gone, so nothing to forget
+            # (2026-12-22, T7 unplugged; the trip panel says the same).
+            if prior is not None:
+                _set_trip_selection(main_window, prior)
+            QMessageBox.information(
+                main_window, "Retire trip",
+                f"This trip is on the drive {drive}, which is not attached:\n\n"
+                f"{trip_db}\n\nNothing is lost. Attach the drive to retire it.")
+            return
         if not os.path.isdir(str(trip_db)):
             # Folder already deleted outside the app: nothing to scan, but the
             # local administration still points at it. Offer to clear that.

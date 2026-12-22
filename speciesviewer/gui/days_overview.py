@@ -36,6 +36,7 @@ from gui.overview_table import (make_overview_table, action_cell, text_cell,
 from engine import day_note
 from engine.unfiled import count_pictures
 from utils import days_registry
+from utils.drives import missing_drive
 from utils.open_path import open_path
 
 TAB_TITLE = "Days"
@@ -64,11 +65,14 @@ def populate_days_overview(self):
         folder = entry.get("folder", "")
         name = entry.get("date") or Path(folder).name
         exists = os.path.isdir(folder)
+        drive = "" if exists else missing_drive(folder)
         done = entry.get("status") == days_registry.STATUS_DONE
         pictures = count_pictures(folder) if exists else 0
         total_pictures += pictures
 
-        day_item = text_cell(name, folder if exists else f"{folder}\n(folder not found)")
+        day_item = text_cell(name, folder if exists else (
+            f"{folder}\n(on the drive {drive}, which is not attached)" if drive
+            else f"{folder}\n(folder not found)"))
         day_item.setData(_FOLDER_ROLE, folder)
         if not exists:
             day_item.setForeground(Qt.GlobalColor.gray)
@@ -89,7 +93,8 @@ def populate_days_overview(self):
         # (add_to_master), so this cell reports rather than guesses.
         if not exists:
             table.setItem(row, MASTER_COL, action_cell(
-                "⚪", "The folder is gone — nothing to add.", inert=True))
+                "⚪", (f"The drive {drive} is not attached — attach it to add this day."
+                      if drive else "The folder is gone — nothing to add."), inert=True))
         elif done:
             table.setItem(row, MASTER_COL, action_cell(
                 "✅", "Already added to the Master. Double-click to add again "

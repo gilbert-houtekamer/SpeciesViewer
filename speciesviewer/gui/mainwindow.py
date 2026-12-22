@@ -1444,7 +1444,11 @@ class MainWindow(QMainWindow):
         from gui.tracklog_geotag_dialog import open_tracklog_geotag_for_folder
         day_dir = day_folder(self._trip_picture_root(), day_str)
         if not day_dir.is_dir():
+            from utils.drives import missing_drive
+            drive = missing_drive(str(day_dir))
             self.logger.warning(
+                f"Geotag from tracklog: {day_dir} is on the drive {drive}, which is "
+                f"not attached." if drive else
                 f"Geotag from tracklog: {day_dir} is not on this machine.")
             return
         _config.set("project", "picturedirectory", str(day_dir))

@@ -460,6 +460,14 @@ def populate_virttrip_overview(self):
         return
     virttrip_path = Path(virttrip_root)
     if not virttrip_path.is_dir():
+        from utils.drives import missing_drive
+        drive = missing_drive(virttrip_root)
+        if drive:
+            show_nothing_open(self, TAB_TITLE,
+                              f"This album is on the drive {drive}, which is not attached.",
+                              f"Expected it in {virttrip_path}. Nothing is lost: attach "
+                              f"the drive and the album shows again.")
+            return
         show_nothing_open(self, TAB_TITLE, "This album's folder is not on this machine.",
                           f"Expected it in {virttrip_path}. Pick another album in "
                           f"the Albums list on the left.")
