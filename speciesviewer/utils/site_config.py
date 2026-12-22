@@ -101,9 +101,10 @@ def site_base() -> str:
     local website it is the local server's address. A bare host in the config
     still yields a real URL; "" when not set."""
     if is_local():
-        # "localhost" reads better than 127.0.0.1; the server stays bound to
-        # 127.0.0.1, and browsers fall back to it from IPv6 by themselves.
-        return f"http://localhost:{local_port()}"
+        # 127.0.0.1, the address the server is bound to. "localhost" read
+        # better, but Safari on the Mac tried IPv6 (::1) first and showed an
+        # empty grey page instead of falling back (2026-12-22).
+        return f"http://127.0.0.1:{local_port()}"
     base = _get("base_url").rstrip("/")
     if base and not base.startswith("http"):
         base = "https://" + base
@@ -112,7 +113,7 @@ def site_base() -> str:
 
 def front_page_url(language: str = "en") -> str:
     """The website's front door: the master's trip index (trips and albums),
-    e.g. http://localhost:8765/nature/tripindex-en.html. "" when no website
+    e.g. http://127.0.0.1:8765/nature/tripindex-en.html. "" when no website
     is set up. Help ▸ Open the Website and Rebuild Websites both open this."""
     base = site_base()
     if not base:

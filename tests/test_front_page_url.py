@@ -19,7 +19,7 @@ def _set(monkeypatch, target, base="", webroot="/nature/"):
 def test_local_site_opens_trip_index(monkeypatch):
     _set(monkeypatch, site_config.LOCAL)
     monkeypatch.setattr(site_config, "local_port", lambda: 8765)
-    assert site_config.front_page_url() == "http://localhost:8765/nature/tripindex-en.html"
+    assert site_config.front_page_url() == "http://127.0.0.1:8765/nature/tripindex-en.html"
 
 
 def test_server_site_uses_its_own_address(monkeypatch):
