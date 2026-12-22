@@ -957,3 +957,20 @@ def test_two_cards_with_the_same_label_show_their_serial():
     data["cards"]["Untitled 9999-0000"] = {"label": "Untitled", "serial": "9999-0000"}
     assert cc.card_label(data, "Untitled") == "Untitled 3037-6638"
     assert cc.card_label(data, "Untitled 9999-0000") == "Untitled 9999-0000"
+
+
+def test_trips_on_a_detached_drive_keep_their_previews(kept_day, monkeypatch):
+    """With the trips' drive unplugged no trip is seen, so every preview folder
+    looked like a removed trip's, offered for release (2026-12-22, T7)."""
+    import utils.drives
+    import utils.config
+    source, trip, pics, day = kept_day
+    folder = cc.preview_root() / "far-trip"
+    folder.mkdir(parents=True)
+    (folder / "x.jpg").write_bytes(b"12345")
+    monkeypatch.setattr(utils.drives, "missing_drive", lambda p: "No Such Drive sv-test")
+    rows = cc.all_cards("/no/such/drive/Trips", roots=[])
+    far = [r for r in rows if r["trip_id"] == "far-trip"]
+    assert far and far[0]["offline"] == "No Such Drive sv-test"
+    monkeypatch.setattr(utils.config, "get_trips_root", lambda: "/no/such/drive/Trips")
+    assert cc.release_gone_trip("far-trip") == (0, 0) and folder.exists()

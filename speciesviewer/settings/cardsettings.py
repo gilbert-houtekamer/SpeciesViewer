@@ -168,16 +168,20 @@ class CardSettingsDialog(QDialog):
         self.table.setRowCount(len(self._rows))
         for i, r in enumerate(self._rows):
             gone = r["trip_root"] is None
+            offline = r.get("offline", "")
             days = (r["first_day"] if r["first_day"] == r["last_day"]
                     else f"{r['first_day']} – {r['last_day']}")
             on = r["waiting"] + r["stayed"]
             where = ("—" if not on else
                      f"✅ {r['where']}" if r["where"] else "✖ not in")
-            cells = [r["label"] or "(trip removed)", r["trip"], days,
+            cells = [r["label"] or ("(drive not attached)" if offline else "(trip removed)"),
+                     r["trip"], days,
                      str(r["waiting"]) if not gone else "", str(r["stayed"]) if not gone else "",
                      str(r["copied"]) if not gone else "",
                      f"{r['previews']} · {_mb(r['bytes'])}" if r["previews"] else "released",
-                     where if not gone else "the trip is no longer here"]
+                     where if not gone else (
+                         f"the drive {offline} is not attached" if offline
+                         else "the trip is no longer here")]
             for c, text in enumerate(cells):
                 it = QTableWidgetItem(text)
                 if c in (3, 4, 5, 6):
@@ -200,12 +204,13 @@ class CardSettingsDialog(QDialog):
 
     def _update_release(self):
         r = self._selected()
-        self.release_btn.setEnabled(bool(r and r["previews"]))
+        # Previews of a trip on a drive that is not attached are not unused.
+        self.release_btn.setEnabled(bool(r and r["previews"] and not r.get("offline")))
 
     def _on_release(self):
         from engine import card_catalogue as cc
         r = self._selected()
-        if not r or not r["previews"]:
+        if not r or not r["previews"] or r.get("offline"):
             return
         if r["trip_root"] is None:
             text = (f"Remove the {r['previews']} card preview(s) of “{r['trip']}” from "

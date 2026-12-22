@@ -1082,7 +1082,13 @@ def all_cards(trips_root=None, extra_trips=(), roots=None) -> list[dict]:
     `trips_root`, plus `extra_trips`), and one per preview folder whose trip is
     gone: {"trip_root" (None when gone), "trip_id", "trip", "card", "label",
     "pictures", "waiting", "stayed", "copied", "previews", "bytes", "first_day",
-    "last_day", "last_read", "where" (Path or None)}."""
+    "last_day", "last_read", "where" (Path or None), "offline"}.
+
+    "offline" (rows without a trip only) names the drive of `trips_root` when
+    that drive is not attached: then those trips are not gone, only out of
+    reach, and their previews must not be offered for release (2026-12-22)."""
+    from utils.drives import missing_drive
+    offline = missing_drive(trips_root) if trips_root else ""
     trips: list[Path] = []
     if trips_root and Path(trips_root).is_dir():
         try:
@@ -1139,7 +1145,8 @@ def all_cards(trips_root=None, extra_trips=(), roots=None) -> list[dict]:
             rows.append({"trip_root": None, "trip_id": d.name, "trip": d.name, "card": "",
                          "label": "", "pictures": 0, "waiting": 0, "stayed": 0,
                          "copied": 0, "previews": n, "bytes": size, "first_day": "",
-                         "last_day": "", "last_read": "", "where": None})
+                         "last_day": "", "last_read": "", "where": None,
+                         "offline": offline})
     return rows
 
 
@@ -1151,6 +1158,13 @@ def release_gone_trip(trip_id: str, log=None) -> tuple[int, int]:
     log = log or logger
     folder = preview_folder(trip_id)
     if not trip_id or folder.parent != preview_root() or not folder.is_dir():
+        return 0, 0
+    from utils.config import get_trips_root
+    from utils.drives import missing_drive
+    drive = missing_drive(get_trips_root())
+    if drive:                 # not gone: its trip may be on that drive
+        log.warning(f"Not released: the trips are on the drive {drive}, which is "
+                    f"not attached, so this trip may still be there.")
         return 0, 0
     n, size = _folder_size(folder)
     shutil.rmtree(folder, ignore_errors=True)
