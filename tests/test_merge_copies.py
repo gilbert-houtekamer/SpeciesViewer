@@ -61,3 +61,41 @@ def test_the_tool_refuses_a_trip_and_skips_an_unfinished_commit(tmp_path, capsys
     assert not (master / "metadata/review/done/frozen/biota/a.jpg").exists()
     assert (master / "metadata/review/half/frozen/biota/a.jpg").exists()
     assert "half: skipped" in capsys.readouterr().out
+
+
+def test_lists_go_only_with_lists_and_the_run_own_lists_stay(tmp_path, capsys):
+    """--lists: a finished run's copies of the whole master's lists go; its
+    own small lists stay; an unfinished run keeps everything."""
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location(
+        "clear_tool2", Path(__file__).resolve().parent.parent / "tools" / "svr_clear_merge_copies.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+
+    master = tmp_path / "master"
+    (master / "biota").mkdir(parents=True)
+    for run, state in (("done", "True"), ("half", "False")):
+        d = master / "metadata" / "review" / run
+        for name in tool.MASTER_LISTS + ("species.csv",):
+            _put(d / "frozen" / name, b"K:\\SV Demo\\x;1\n")
+        for name in ("species.csv", "data_files.csv"):
+            _put(d / name, b"own")
+        (d / "statemachine.ini").write_text(
+            f"[state]\nsv6freeze = True\nsv7writecommit = {state}\n", encoding="utf-8")
+
+    _put(master / "metadata/review/master_partial/frozen/allspecies.csv", b"x")  # Rebuild's own
+    assert tool.main([str(master), "--lists"]) == 0             # dry run: nothing goes
+    assert (master / "metadata/review/done/frozen/allspecies.csv").exists()
+    assert tool.main([str(master), "--apply"]) == 0             # without --lists: lists stay
+    assert (master / "metadata/review/done/frozen/allspecies.csv").exists()
+
+    assert tool.main([str(master), "--lists", "--apply"]) == 0
+    done = master / "metadata" / "review" / "done"
+    assert not any((done / "frozen" / n).exists() for n in tool.MASTER_LISTS)
+    assert (done / "frozen" / "species.csv").exists()
+    assert (done / "species.csv").exists() and (done / "data_files.csv").exists()
+    half = master / "metadata" / "review" / "half"
+    assert all((half / "frozen" / n).exists() for n in tool.MASTER_LISTS)
+    assert (master / "metadata/review/master_partial/frozen/allspecies.csv").exists()
+    assert "Removed 5 lists" in capsys.readouterr().out
