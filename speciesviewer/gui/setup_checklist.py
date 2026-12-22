@@ -11,6 +11,7 @@ Opened by itself at start-up while the open master has no collection.
 
 from __future__ import annotations
 
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -62,6 +63,11 @@ def master_collection_state():
         # to create a master in its place (2026-12-21).
         return MISSING, drive_not_attached_text(path, drive)
     if not (Path(path) / "metadata" / "active" / "data_pictures.csv").is_file():
+        if master_was_here(path):
+            # Its drive is attached, but the master is gone from the folder it
+            # was opened from: moved or renamed (the Demo master on the T7,
+            # 2026-12-22). Never offer to create a new one in its place.
+            return MISSING, moved_master_text(path)
         if _folder_is_free(path):
             return MISSING, f"{path} — no master collection here yet. Create here makes one."
         return MISSING, (f"{path} — this folder holds other files and is not a master "
@@ -69,10 +75,42 @@ def master_collection_state():
     return OK, path
 
 
+def moved_master_text(path: str) -> str:
+    return (f"{path} — your master is no longer in this folder. Was it moved or "
+            "renamed? Then open it from its new place: Open Master from Folder…")
+
+
+def master_was_here(path: str) -> bool:
+    """True when this master's collection USED to be in `path` and is gone now.
+
+    The evidence is this master's own read cache (db/master.db in app-data):
+    it records the folder it was built from. A new folder chosen to create a
+    master in has no such record, so it still gets "Create here"."""
+    if not path or (Path(path) / "metadata" / "active" / "data_pictures.csv").is_file():
+        return False
+    try:
+        import sqlite3
+        from db.master_db import db_path
+        db = db_path()
+        if not db.is_file():
+            return False
+        con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+        try:
+            row = con.execute("SELECT value FROM meta WHERE key = 'master_root'").fetchone()
+        finally:
+            con.close()
+    except Exception:
+        return False
+    if not row or not row[0]:
+        return False
+    same = lambda p: os.path.normcase(os.path.normpath(str(p)))
+    return same(row[0]) == same(path)
+
+
 def _folder_is_free(path) -> bool:
     """New or empty: a master collection can be created there safely. Never a
     folder on a drive that is not attached: it only looks free."""
-    if missing_drive(path):
+    if missing_drive(path) or master_was_here(path):
         return False
     folder = Path(path)
     return not folder.exists() or (folder.is_dir() and not any(folder.iterdir()))
@@ -331,6 +369,12 @@ class SetupChecklistDialog(QDialog):
                     "Create a new master collection in the folder chosen above.")
                 self._create_here.clicked.connect(self._create_master_here)
                 row_buttons.addWidget(self._create_here)
+                # A master that was moved: open it from where it is now.
+                self._open_moved = QPushButton("Open Master from Folder…")
+                self._open_moved.setToolTip(
+                    "Your master was here before. Choose the folder it is in now.")
+                self._open_moved.clicked.connect(self._open_master_from_folder)
+                row_buttons.addWidget(self._open_moved)
                 suggest = QPushButton("Create suggested")
                 suggest.setToolTip(f"Create a new master collection in "
                                    f"{default_folders.master_folder()}.")
@@ -354,6 +398,11 @@ class SetupChecklistDialog(QDialog):
         create_collection(self.main_window, folder=default_folders.master_folder())
         self.refresh()
 
+    def _open_master_from_folder(self):
+        from gui.master_transfer_dialog import open_master_from_folder
+        open_master_from_folder(self.main_window)
+        self.refresh()
+
     def _create_master_here(self):
         from gui.master_switch import create_collection
         path = _config.get("master", "masterbiotadatabase", fallback="").strip()
@@ -375,6 +424,8 @@ class SetupChecklistDialog(QDialog):
                 configured = _CURRENT[title]().strip()
                 self._create_here.setVisible(
                     state == MISSING and bool(configured) and _folder_is_free(configured))
+                self._open_moved.setVisible(
+                    state == MISSING and bool(configured) and master_was_here(configured))
             symbol, colour = _MARK[state]
             mark.setText(symbol)
             mark.setStyleSheet(f"font-weight: bold; font-size: 15px; color: {colour};")
@@ -393,11 +444,14 @@ def master_needs_setup() -> bool:
 
 def warn_master_drive_missing(main_window) -> bool:
     """At start: the master is on a drive that is not attached. Say so plainly,
-    instead of a Setup Checklist that reads as if the master were gone. Returns
-    True when it warned."""
+    instead of a Setup Checklist that reads as if the master were gone. Also
+    when the drive is there but the master was moved out of its folder
+    (_warn_master_moved). Returns True when it warned."""
     path = _config.get("master", "masterbiotadatabase", fallback="").strip()
     drive = missing_drive(path)
     if not drive:
+        if master_was_here(path):
+            return _warn_master_moved(main_window, path)
         return False
     QMessageBox.warning(
         main_window, "The master's drive is not attached",
@@ -405,6 +459,24 @@ def warn_master_drive_missing(main_window) -> bool:
         f"attached to this computer.\n\n{path}\n\nNothing is lost. Attach the "
         "drive and start SpeciesViewer again. To work with another master "
         "meanwhile, choose it in Master ▸ Masters.")
+    return True
+
+
+def _warn_master_moved(main_window, path: str) -> bool:
+    """At start: the drive is there, the master is not — moved or renamed. Say
+    so, and offer to open it from its new place, instead of a checklist that
+    offers to create a new master in the old folder (Mac, 2026-12-22)."""
+    box = QMessageBox(QMessageBox.Icon.Warning, "Your master is not in its folder",
+                      f"Your master collection is no longer in this folder:\n\n{path}"
+                      "\n\nWas it moved or renamed? Then open it from its new place. "
+                      "Nothing in the new place is changed: SpeciesViewer only "
+                      "learns where it is now.", parent=main_window)
+    open_btn = box.addButton("Open Master from Folder…", QMessageBox.ButtonRole.AcceptRole)
+    box.addButton("Not now", QMessageBox.ButtonRole.RejectRole)
+    box.exec()
+    if box.clickedButton() is open_btn:
+        from gui.master_transfer_dialog import open_master_from_folder
+        open_master_from_folder(main_window)
     return True
 
 
