@@ -8,6 +8,11 @@ formatted for the Mac (the T7), and the backups our own repair tools made.
     python tools/svr_demo_zip.py "K:/SpeciesViewer Demo"                    # dry run
     python tools/svr_demo_zip.py "K:/SpeciesViewer Demo" --apply            # write the zip
     python tools/svr_demo_zip.py "K:/SpeciesViewer Demo" --out D:/x.zip --apply
+    python tools/svr_demo_zip.py "K:/SpeciesViewer Demo" --leave-out "Card Samples"
+    python tools/svr_demo_zip.py "K:/SpeciesViewer Demo/Card Samples"   # its own zip
+
+The dry run also says whether the zip fits GitHub: a release file must be
+under 2 GiB, and we aim at 1.9 GB (a file of exactly 2 GiB was refused).
 
 The zip holds one top folder with the demo folder's name, so unzipping gives
 "SpeciesViewer Demo/Master", "…/Trips", … ready for Master ▸ Masters ▸ Open
@@ -43,6 +48,8 @@ from collections import defaultdict
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+GITHUB_LIMIT = 2 * 1024 ** 3                # one release file must be under this
+TARGET = 1.9e9                              # what we aim at, with room to spare
 
 # (reason, folder names left out whole, file name patterns left out)
 RULES = (
@@ -81,13 +88,21 @@ def _file_reason(name: str, rel: str) -> str:
     return ""
 
 
-def plan(source: Path) -> dict:
-    """What goes in ([(path, name in the zip)]) and what is left out, by reason."""
+def plan(source: Path, leave_out=()) -> dict:
+    """What goes in ([(path, name in the zip)]) and what is left out, by reason.
+    leave_out: folder names directly in the demo folder to leave out whole
+    (the Card Samples, as a download of their own)."""
     top = source.name
     keep, skipped = [], defaultdict(list)
     size = 0
+    wanted_out = {n.strip("/\\").lower() for n in leave_out}
     for dirpath, dirs, files in os.walk(source):
         here = Path(dirpath)
+        if here == source:
+            for d in sorted(dirs):
+                if d.lower() in wanted_out:
+                    skipped["asked to leave out"].append(d + "/")
+            dirs[:] = [d for d in dirs if d.lower() not in wanted_out]
         for d in sorted(dirs):
             why = _dir_reason(d, here)
             if why:
@@ -130,6 +145,14 @@ def report(p: dict, out: Path) -> None:
     else:
         print("Left out: nothing")
     print(f"Zip: {out}")
+    # Pictures hardly compress: the zip is about as big as what goes in.
+    if p["size"] >= GITHUB_LIMIT:
+        print(f"GitHub: TOO BIG for one release file (must be under 2 GiB, "
+              f"{_mb(GITHUB_LIMIT)}); {_mb(p['size'] - TARGET)} to go for the target.")
+    elif p["size"] > TARGET:
+        print(f"GitHub: fits under 2 GiB, but above the {_mb(int(TARGET))} target.")
+    else:
+        print(f"GitHub: fits ({_mb(p['size'])}, target {_mb(int(TARGET))}).")
 
 
 def write_zip(p: dict, out: Path) -> None:
@@ -163,6 +186,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, help="the zip (default: build/<demo folder>.zip)")
     ap.add_argument("--apply", action="store_true", help="write the zip")
     ap.add_argument("--replace", action="store_true", help="overwrite an existing zip")
+    ap.add_argument("--leave-out", action="append", default=[], metavar="FOLDER",
+                    help="a folder in the demo folder to leave out (repeatable)")
     a = ap.parse_args(argv)
     source = a.source.resolve()
     out = (a.out or REPO / "build" / f"{source.name}.zip").resolve()
@@ -170,7 +195,10 @@ def main(argv=None) -> int:
         raise SystemExit(f"{source} is not a folder (drive not attached?).")
     if out.is_relative_to(source):
         raise SystemExit("The zip cannot go inside the demo folder itself.")
-    p = plan(source)
+    missing = [n for n in a.leave_out if not (source / n).is_dir()]
+    if missing:
+        raise SystemExit(f"Not a folder in {source}: {', '.join(missing)}")
+    p = plan(source, a.leave_out)
     report(p, out)
     if out.exists() and not a.replace:
         print(f"\n{out} exists already: add --replace to overwrite it.")

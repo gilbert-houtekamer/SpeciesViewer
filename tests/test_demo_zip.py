@@ -74,3 +74,16 @@ def test_zip_inside_the_demo_is_refused(tmp_path):
     d = _demo(tmp_path)
     with pytest.raises(SystemExit):
         tool.main([str(d), "--out", str(d / "x.zip")])
+
+
+def test_leave_out_a_top_folder_and_github_size(tmp_path, capsys):
+    d = _demo(tmp_path)
+    _w(d / "Card Samples" / "DCIM" / "100OMSYS" / "P1.ORF")
+    p = tool.plan(d, ["card samples"])
+    assert not any("Card Samples" in arc for _p, arc in p["keep"])
+    assert p["skipped"]["asked to leave out"] == ["Card Samples/"]
+    tool.report(p, tmp_path / "x.zip")
+    assert "GitHub: fits" in capsys.readouterr().out
+    p["size"] = tool.GITHUB_LIMIT
+    tool.report(p, tmp_path / "x.zip")
+    assert "TOO BIG" in capsys.readouterr().out
