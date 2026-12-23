@@ -5,9 +5,13 @@
 Thank you for trying a test version. A test version can still contain
 mistakes, so try it on **copies** of your pictures, never on the only copy.
 
-1. **Start in a new, empty master.** **Master ▸ Masters ▸ New Master…** gives
-   you a collection to play with, which you can remove afterwards. Your own
-   pictures and folders are only read until you say otherwise.
+1. **Open the demo, or start in a new, empty master.** The demo is a small
+   ready-made collection: download it from the
+   [Demo data](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/tag/demo-data-v2)
+   page and open it with **Master ▸ Masters ▸ Open Master from Folder…**.
+   **Master ▸ Masters ▸ New Master…** gives you an empty collection to play
+   with, which you can remove afterwards. Your own pictures and folders are
+   only read until you say otherwise.
 2. **Read how SpeciesViewer sees your pictures.** It thinks in days, trips,
    one master and albums, and that differs from Lightroom or a camera maker's
    program. Spend five minutes on **Where your pictures live** in the Concepts
@@ -18,9 +22,75 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
 4. **Tell us what you expected and what happened**, with a screenshot. Where
    you got stuck is the most useful thing you can report. For a hang or an
    error, also send the log: tick **Enable debug functionality** in **File ▸
-   Settings ▸ Global**, restart SpeciesViewer, do it again, and send
+   Settings ▸ Settings…**, on the **Global** tab, restart SpeciesViewer, do it
+   again, and send
    `%LOCALAPPDATA%\SpeciesViewer\logs\speciesviewer.log`
    (on a Mac: `~/Library/Application Support/SpeciesViewer/logs/speciesviewer.log`).
+
+## 0.6.4 — test version, beta 5 (December 2026)
+
+Beta 5 is about **the Mac, and moving between a Mac and Windows**, and it comes
+with a **demo collection** to try SpeciesViewer without your own pictures.
+
+**One collection, on a Mac and on Windows**
+
+- **The same master from both computers.** Keep the master, its trips, albums
+  and pictures together on an external drive. Where a picture is, is stored
+  relative to the master — also for pictures outside a trip's folder, as
+  `../…` — so the same folders work when the drive is `K:` on Windows and
+  `/Volumes/…` on a Mac. File lists made or changed on a Mac stay relative too.
+- **Open a master from its folder.** **Master ▸ Masters ▸ Open Master from
+  Folder…** adds a master that came from another computer, a drive or a copy,
+  and finds its trips, albums and pictures next to it. **Export Master…**
+  prepares a master for that. A master that was moved is recognised as moved,
+  not reported as missing.
+- **An unplugged drive is not a lost drive.** When the drive with your trips,
+  albums, pictures or master is not attached, SpeciesViewer names the drive
+  and says nothing is lost. It no longer offers to remove or retire a trip,
+  delete a trip or album, or release the card previews in **Settings ▸
+  Cards**; it does not run the start-up checks on a master it
+  cannot reach; and a colour or rating you set on such a picture is refused
+  instead of shown as saved. Attach the drive and carry on. The Mac's own disk
+  is never taken for a missing drive.
+- **The Mac's hidden `._` files**, which macOS writes on drives formatted for
+  Windows, are ignored everywhere: in the grid, the website, Read Card or
+  Folder, Add Pictures to Master, Orphan Sidecars and the master's checks.
+  SpeciesViewer never deletes them.
+
+**The demo**
+
+- A master with five trips — Sri Lanka 2018, Costa Rica 2024, Gambia 2025,
+  Brazil 2026 and Madagascar 2026 — four of them already albums, and an
+  **AI Samples** trip of pictures without names, to try the AI. Almost all
+  pictures are JPGs; a few RAWs show how RAW files are handled. One download
+  for Windows and Mac (1.35 GB).
+- **Card Samples**: 15 RAW pictures in the folder layout of a memory card, to
+  try **Read SD Card** (286 MB).
+- Both are on the
+  [Demo data](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/tag/demo-data-v2)
+  page. Unzip on your computer's own disk, then **Open Master from Folder**
+  and choose the **Master** folder inside **SpeciesViewer Demo v2**.
+
+**Also new**
+
+- **The AI's names are written** also on a day already read into the trip,
+  and in the Trip Species Viewer. Before, the AI showed its names there but
+  Accept would not use them. A committed day keeps its names.
+- **Rebuild Websites sends the trips too**: the pages already made, nothing is
+  made again. Useful after moving to another computer, or for a new website.
+- **Help ▸ Open the Website** opens your website, and the website on this
+  computer now opens at `127.0.0.1`.
+- **Merging into the master no longer leaves a second copy** of the new
+  pictures in the master's work folders. In a master of mostly JPGs that was
+  about a third of its size.
+
+**Fixed**
+
+- ExifTool could keep running after SpeciesViewer stopped.
+- **Set rating** on a committed day did nothing; it now says why.
+- Closing a picture window while it was still reading the focus distance or
+  measuring sharpness could make SpeciesViewer stop.
+- **Translate to Dutch** in a blog works again.
 
 ## 0.6.4 — test version, beta 4 (December 2026)
 
