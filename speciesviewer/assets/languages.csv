@@ -1,0 +1,9 @@
+code,name,native,gbif,ioc,ebird,wikipedia,mymemory,script,rtl,case,min_letters
+en,English,English,eng,English,en,en,en-GB,latin,no,lower,3
+nl,Dutch,Nederlands,nld,Dutch,nl,nl,nl-NL,latin,no,lower,3
+de,German,Deutsch,deu,German,de,de,de-DE,latin,no,keep,3
+fr,French,Français,fra,French,fr,fr,fr-FR,latin,no,lower,3
+es,Spanish,Español,spa,Spanish,es,es,es-ES,latin,no,lower,3
+it,Italian,Italiano,ita,Italian,it,it,it-IT,latin,no,lower,3
+pt,Portuguese (Brazil),Português (Brasil),por,Portuguese (Lusophone),pt_BR,pt,pt-BR,latin,no,lower,3
+ja,Japanese,日本語,jpn,Japanese,ja,ja,ja-JP,cjk,no,keep,1
