@@ -105,8 +105,12 @@ class OpenMasterDialog(QDialog):
             "holds it). SpeciesViewer adds it as a master on this computer, with "
             "this computer's settings; nothing in the folder is changed.", self))
         row = QHBoxLayout()
+        # Type or paste a folder (Enter or Tab reads it), or choose one; Choose
+        # Folder starts where the typed path is (23 Dec 2026: the field looked
+        # editable but was read-only, and Choose Folder ignored it).
         self.folder = QLineEdit()
-        self.folder.setReadOnly(True)
+        self.folder.setPlaceholderText("Type or paste the master's folder, or choose it")
+        self.folder.editingFinished.connect(self._typed)
         browse = QPushButton("Choose Folder…")
         browse.clicked.connect(self._browse)
         row.addWidget(self.folder, 1)
@@ -126,11 +130,27 @@ class OpenMasterDialog(QDialog):
         lay.addWidget(buttons)
         self.resize(900, 560)
 
+    def _typed_path(self) -> str:
+        return self.folder.text().strip().strip('"').strip()
+
+    def _typed(self):
+        """The folder typed or pasted into the field: read it when it exists."""
+        text = self._typed_path()
+        if not text or (self._plan is not None and text == str(self._plan.get("chosen", ""))):
+            return
+        if Path(text).is_dir():
+            self._load(Path(text))
+            return
+        self._plan = None
+        self.open_btn.setEnabled(False)
+        self.report.setPlainText(f"There is no folder {text}.\n\nCheck the spelling, "
+                                 "or use Choose Folder…")
+
     def _browse(self):
         from PyQt6.QtWidgets import QFileDialog
         from utils.start_folder import start_folder
         chosen = QFileDialog.getExistingDirectory(
-            self, "Choose the master's folder", start_folder())
+            self, "Choose the master's folder", start_folder(self._typed_path()))
         if chosen:
             self._load(Path(chosen))
 
@@ -146,6 +166,7 @@ class OpenMasterDialog(QDialog):
                 "(it holds metadata/active/data_pictures.csv), or the folder just above it.")
             return
         self._plan = mt.open_plan(collection)
+        self._plan["chosen"] = str(chosen)
         taken = mt.already_open_as(collection)
         name = self._plan["name"] or collection.name
         self.name.setText(self._free_name(name))
