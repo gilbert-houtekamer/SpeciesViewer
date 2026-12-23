@@ -53,6 +53,20 @@ def words(real: str) -> dict:
     return dict(cp["words"]) if cp.has_section("words") else {}
 
 
+def word(real: str, key: str) -> str:
+    """One text of a language's word list, for the texts the page code writes
+    itself (engine.websupport, webmap, the breadcrumb). English when the language
+    lacks it; the key itself when English lacks it too (visible, not a crash).
+    A word may hold {name} gaps; the caller fills them with str.replace."""
+    found = words(real).get(key)
+    if found is None:
+        found = words("en").get(key)
+    if found is None:
+        logger.warning(f"Website word '{key}' is missing from words/{real}.ini and en.ini.")
+        return key
+    return found
+
+
 def render_lines(lines, slot_lang, *, words, page, other, slot, slot_label, fallback=None):
     """Fill the gaps of template `lines` for a page in `slot_lang` ('nl' = the
     second-language slot, or 'en'). Lines keep their own line ends."""

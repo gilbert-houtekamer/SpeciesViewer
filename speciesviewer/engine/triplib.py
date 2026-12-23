@@ -422,8 +422,8 @@ def write_trip_index(MyProject, language, folder):
 
     # read all lines from the HTML template
     if language.lower() == 'nl': 
-        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-nl.html", "Natuur")
-        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-nl.html", "Trips")
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-nl.html", MyProject.word("nature", "nl"))
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-nl.html", MyProject.word("trips", "nl"))
     else: 
         MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-en.html", "Nature")
         MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-en.html", "Trips")

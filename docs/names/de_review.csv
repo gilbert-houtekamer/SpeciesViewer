@@ -1,5 +1,5 @@
 ﻿Action;ScientificName;Level;Group;EnglishName;Name;Source;Note
-check;chordata;phylum;;chordate;Chordatiere;Wikidata;starts like the scientific name
+fill;chordata;phylum;;chordate;Chordatiere;Wikidata;starts like the scientific name, checked 2026-12-23: it is the German name
 check;clitopilus prunulus;species;agaricomycetes;the miller;Mehl-Räsling;Wikidata;GBIF: Mehlräsling (2x)
 check;coprinopsis atramentaria;species;agaricomycetes;common inkcap;Falten-Tintling;Wikidata;GBIF: Faltentintling (2x)
 check;coprinus comatus;species;agaricomycetes;lawyer's wig;Schopf-Tintling;Wikidata;GBIF: Schopftintling (2x)
@@ -3233,7 +3233,7 @@ check;podarcis virescens;species;squamata;geniez’s wall lizard;Grüne Mauereid
 check;varanidae;family;squamata;monitor lizards;Warane;GBIF;one GBIF source
 check;pelomedusidae;family;testudines;african mud terrapins;Pelomedusenschildkröten;Wikidata;starts like the scientific name
 check;tremellaceae;family;tremellomycetes;;Zitterlingsverwandte;GBIF;one GBIF source
-fill;animalia;kingdom;;animals;Tier;Wikidata;
+fill;animalia;kingdom;;animals;Tiere;reviewed;Wikidata gave the singular Tier, the other kingdoms are plural (Pflanzen, Pilze)
 fill;arthropoda;phylum;;arthropoda;Gliederfüßer;Wikidata;
 fill;ascomycota;phylum;;ascomycete fungi;Schlauchpilze;Wikidata;
 fill;basidiomycota;phylum;;club fungi;Ständerpilze;Wikidata;

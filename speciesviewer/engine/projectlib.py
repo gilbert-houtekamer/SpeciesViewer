@@ -319,6 +319,28 @@ class Project:
         """A name as printed on this project's pages (languages.display_name)."""
         from utils.languages import display_name
         return display_name(text, field, self.getMasterRepository())
+    def _crumbStart(self, language):
+        """The breadcrumb's first steps: Nature / (Trips / Trip species | All species)."""
+        self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-" + language + ".html", self.word("nature", language))
+        if self.Trip:
+            self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-" + language + ".html", self.word("trips", language))
+            self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-" + language + ".html",
+                                        self.word("trip_species", language))
+        else:
+            self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-" + language + ".html",
+                                        self.word("all_species_link", language))
+    def word(self, key, language=None, **gaps):
+        """A text the page code writes itself, in the page language (`language`
+        'nl' = the second-language slot, 'en'; default the page being made),
+        from HTMLtemplates/words/<code>.ini. `gaps` fill its {name} gaps."""
+        from engine.webtemplates import word
+        from utils.languages import second
+        language = language or self.getLanguage()
+        real = "en" if language == "en" else (second(self.getMasterRepository()) or "nl")
+        text = word(real, key)
+        for name, value in gaps.items():
+            text = text.replace("{" + name + "}", str(value))
+        return text
     def first_page(self):
         from utils.languages import first_page
         return first_page(self.getMasterRepository())
@@ -519,20 +541,7 @@ class Project:
             language = self.getLanguage()
             # breadcrumb for the group pages, from kingdom to family
             self.breadcrumb.clearBreadCrumb()
-            if language == 'nl':
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-nl.html", "Natuur")
-                if self.Trip:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-nl.html", "Trips")
-                    self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-nl.html", "Trip soorten")
-                else:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-nl.html", "Alle soorten")
-            else:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-en.html", "Nature")
-                if self.Trip:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-en.html", "Trips")
-                    self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-en.html", "Trip species")
-                else:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-en.html", "All species")
+            self._crumbStart(language)
             if self.Trip:
                 self.breadcrumb.appendLevelBC(species, self.Trip.web_prefix + self.Trip.tripname + "/")
             else:
@@ -601,20 +610,7 @@ class Project:
             # breadcrumb for the species pages
             # breadcrumb
             self.breadcrumb.clearBreadCrumb()
-            if language == 'nl':
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-nl.html", "Natuur")
-                if self.Trip:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-nl.html", "Trips")
-                    self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-nl.html", "Trip soorten")
-                else:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-nl.html", "Alle soorten")
-            else:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-en.html", "Nature")
-                if self.Trip:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-en.html", "Trips")
-                    self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-en.html", "Trip species")
-                else:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-en.html", "All species")
+            self._crumbStart(language)
             if self.Trip:
                 self.breadcrumb.appendLevelBC(species, self.Trip.web_prefix + self.Trip.tripname + "/")
             else:
@@ -642,20 +638,7 @@ class Project:
 
         # breadcrumb
         self.breadcrumb.clearBreadCrumb()
-        if language == 'nl':
-            self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-nl.html", "Natuur")
-            if self.Trip:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-nl.html", "Trips")
-                self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-nl.html", "Trip soorten")
-            else:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-nl.html", "Alle soorten")
-        else:
-            self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-en.html", "Nature")
-            if self.Trip:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-en.html", "Trips")
-                self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-en.html", "Trip species")
-            else:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-en.html", "All species")
+        self._crumbStart(language)
         #biota is implied, do not show this
         #self.breadcrumb.appendLevelBC(self.sp.species_dict[speciesname], self.Trip.web_prefix + self.Trip.tripname)
 
@@ -691,12 +674,11 @@ class Project:
             return
         # beadcrumb
         self.breadcrumb.clearBreadCrumb()        
-        if language == 'nl': natuur = 'natuur' 
-        else:  natuur = 'nature'
+        natuur = self.word("nature", language).lower()
         if simplepage == "intro":
             self.breadcrumb.addBCsimple(self.masterWebRoot() + simplepage + '-' + language + ".html", natuur)
             if self.Trip:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-" + language + ".html", "Trips")
+                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-" + language + ".html", self.word("trips", language))
                 self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/" + simplepage + '-' + language + ".html", "Intro")
 
         simplepage += '-' + language

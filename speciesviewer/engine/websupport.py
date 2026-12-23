@@ -29,6 +29,9 @@ from utils.atomic_replace import copy_with_retry
 logger = logging.getLogger("speciesviewer")
 
 ClassificationGroupName = ["Species","Family", "Order", "Class", "Phylum", "Kingdom", "Biota"]
+# The page texts of the ranks: word keys (HTMLtemplates/words/<code>.ini), by Level - 1.
+RANK_WORDS = ["rank_species", "rank_family", "rank_order", "rank_class", "rank_phylum", "rank_kingdom", "rank_biota"]
+RANKS_WORDS = ["ranks_species", "ranks_family", "ranks_order", "ranks_class", "ranks_phylum", "ranks_kingdom", "rank_biota"]
 ClassificationGroupNameNL = ["Soort", "Familie", "Orde", "Klasse","Stam", "Rijk", "Biota"]
 ClassificationGroupLidwoord = ["de", "de", "de", "de","de", "het", "de"]
 ClassificationGroupNameNLmeervoud = ["Soorten", "Families", "Orden", "Klassen","Stammen", "Rijken", "Biota"]
@@ -346,16 +349,88 @@ def formatCertainty(upn):
     mark = CERTAINTY_MARK.get((upn.get('certainty') or '').strip(), '')
     return f' {mark}' if mark else ''
 
-def certaintySentence(upn, language):
+def certaintySentence(MyProject, upn, language):
     """One sentence for the picture text when the ID is not certain."""
     c = (upn.get('certainty') or '').strip()
-    if c == 'probable':
-        return (' De determinatie is waarschijnlijk, niet zeker.' if language == 'nl'
-                else ' The identification is probable, not certain.')
-    if c == 'possible':
-        return (' De determinatie is mogelijk, niet zeker.' if language == 'nl'
-                else ' The identification is possible, not certain.')
+    if c in ('probable', 'possible'):
+        return ' ' + MyProject.word('id_' + c, language)
     return ''
+
+def pictureText(MyProject, BiotaWebRoot, picture, file, _obscure, kingdom_local, class_local,
+                order_local, family_local, species_local, language):
+    """The text under a blog picture: what it shows, where it belongs, where and
+    when it was taken. Whole sentences from the word list, so each language keeps
+    its own word order; the names and links go into their {gaps}."""
+    W = MyProject.word
+    suppressnames = picture['Description'][0:1] == "#"
+    workstr = ""
+    # species and relationship (skipped for non-species blog extras)
+    if kingdom_local != {}:
+        if not (species_local['ScientificName'][0:5] == "homo " or suppressnames):
+            field = 'DutchName' if language == 'nl' else 'EnglishName'
+            sci = formatSubspecies(species_local['ScientificName'].strip('0123456789 ')).capitalize()
+            sci_html = makeLinkSpeciesDisplay(MyProject, BiotaWebRoot, species_local, "<i>" + sci + "</i>")
+            if species_local[field] != "":
+                name = MyProject.shown(species_local[field], field) + " (" + sci_html + ")"
+            else:
+                name = sci_html
+            if kingdom_local['ScientificName'] == "animalia":
+                kind = {"aves": "kind_bird", "insecta": "kind_insect"}.get(class_local['ScientificName'], "kind_animal")
+            elif kingdom_local['ScientificName'] == "fungi":
+                kind = "kind_fungus"
+            else:
+                kind = "kind_plant"
+            if order_local == {}:
+                key, group = 'photo_kind_class', class_local
+            else:
+                key, group = 'photo_kind_order', order_local
+            workstr = (W('photo_shows', language, name=name) + ' '
+                       + W(key, language, kind=W(kind, language),
+                           group="<i>" + makeLinkScienticficName(MyProject, BiotaWebRoot, group, "") + "</i>",
+                           family="<i>" + makeLinkScienticficName(MyProject, BiotaWebRoot, family_local, "") + "</i>"))
+    # location/date — runs for species AND blog extras, so a landscape
+    # gets the real place/time instead of "The photo shows the environment."
+    try:
+        parsed_date = getJPGtime(file, MyProject)
+        details = ""
+        if getFormattedLocation(picture, _obscure) != "":
+            details += ' ' + W('taken_place', language, place=getFormattedLocation(
+                picture, _obscure, altitude=True, lang=_place_language(MyProject, language)))
+        if not _obscure and parsed_date.strftime('%H:%M') not in ["", "00:00"]:
+            details += ' ' + W('taken_time', language, time=parsed_date.strftime('%H:%M'))
+        date = parsed_date.strftime(W('date_format', language))
+        if date != "":
+            details += ' ' + W('taken_date', language, date=date)
+        workstr += ' ' + W('photo_taken', language, details=details)
+    except Exception:
+        logger.info(f'Location or date error for {file["File:FileName"]}: Location  {file["EXIF:DateTimeOriginal"]} and  {file["IPTC:Keywords"]}')
+    return workstr.strip()
+
+def _place_language(MyProject, language):
+    """The code for country names (engine.countries): the page's real language."""
+    from utils.languages import second
+    return "en" if language == "en" else (second(MyProject.getMasterRepository()) or "nl")
+
+def sexAgeSentence(MyProject, picture, language):
+    """The picture text's sentences about sex, age and plumage, in the page language."""
+    workstr = ""
+    if picture['malefemale'] != '' or picture['ageintext']:
+        if picture['malefemale'] in ('male', 'female', 'couple'):
+            workstr = MyProject.word('photo_shows_' + picture['malefemale'], language) + ' '
+        elif picture['ageintext'] in ('juv.', 'imm.'):
+            if language == 'nl':
+                from utils.languages import stored_name
+                name = stored_name(picture['NLSoortNaam'], MyProject.getMasterRepository())
+            else:
+                name = picture['EngSoortNaam'].lower()
+            key = 'photo_shows_young' if picture['ageintext'] == 'juv.' else 'photo_shows_immature'
+            workstr = MyProject.word(key, language, name=name)
+    if 'aves' in picture['TargetPath']:
+        if picture['summerwinter'] == 'br.':
+            workstr += ' ' + MyProject.word('plumage_breeding', language)
+        elif picture['summerwinter'] == 'non-br.':
+            workstr += ' ' + MyProject.word('plumage_winter', language)
+    return workstr
 
 def formatAgePlumage(upn):
     workstr = ''
@@ -554,8 +629,7 @@ def getHeadlineText(MyProject, picture):
 def getCameraSettings(MyProject, picture):
     if picture:
         language = MyProject.getLanguage()  
-        if language == "en": metorwith = " with "
-        else: metorwith = " met "
+        metorwith = ' ' + MyProject.word('camera_with') + ' '
         workstr = ""
         if picture['CameraModel'] != "":
             workstr += picture['CameraModel']
@@ -576,7 +650,8 @@ def getCameraSettings(MyProject, picture):
             if dist and dist != 'inf':
                 settings += ', distance ' + dist.replace(' m', '&nbsp;m')
             if language != "en":
-                settings = settings.replace('at ', ' bij ').replace('distance', 'afstand')
+                settings = (settings.replace('at ', ' ' + MyProject.word('camera_at') + ' ')
+                            .replace('distance', MyProject.word('camera_distance')))
             if workstr != "": workstr += ", "
             workstr += settings
         return workstr
@@ -794,30 +869,22 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
         elif tokenno == 32:                                 # one level lower (enkelvoud)
             return ClassificationGroupName[species_param['Level'].value-2].capitalize()
         elif tokenno == 33:                                 # one level lower (enkelvoud)
-            if MyProject.getLanguage() == "nl":
-                languageName = 'DutchName'
-                groupname = ClassificationGroupNameNL[species_param['Level'].value-1]
-            else: 
-                languageName = 'EnglishName'
-                groupname = ClassificationGroupName[species_param['Level'].value-1]
+            languageName = 'DutchName' if MyProject.getLanguage() == "nl" else 'EnglishName'
+            groupname = MyProject.word(RANK_WORDS[species_param['Level'].value-1])
             if species_param[languageName] != "":
                 return groupname + ': ' + MyProject.shown(species_param[languageName], languageName)
             else:
                 return groupname + ': ' + formatSubspecies(species_param['ScientificName'].strip('0123456789 ')).capitalize()
         elif tokenno == 34:                                 # meervoud voor de children, dus 1 extra er af daarom -2                   
-            return ClassificationGroupNameNLmeervoud[species_param['Level'].value-2].lower()
+            return MyProject.word(RANKS_WORDS[species_param['Level'].value-2], 'nl').lower()
         elif tokenno == 35:
-            workstr =  ClassificationGroupNameNL[species_param['Level'].value-1] if MyProject.getLanguage() == "nl" else ClassificationGroupNameNL[species_param['Level'].value-1] 
+            workstr = MyProject.word(RANK_WORDS[species_param['Level'].value-1], 'nl')
             workstr +=  ' ' + formatSubspecies(species_param['ScientificName'].strip('0123456789 ')).capitalize()
             languageName = 'DutchName' if MyProject.getLanguage() == "nl" else 'EnglishName'
             if species_param[languageName] != "":
                 workstr += ' (' + MyProject.shown(species_param['DutchName'], 'DutchName') + ')'
             if workstr == 'Biota Biota (Biota)':
-                language = MyProject.getLanguage()          # intended language
-                if language == 'nl':
-                    workstr = 'alle leven (biota)'
-                else:
-                    workstr = workstr = 'all life (biota)'
+                workstr = MyProject.word('all_life')
             return workstr            
         elif tokenno == 36:
             # Dutch → English → scientific, so the blog photo title= never
@@ -837,10 +904,10 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
         elif tokenno == 38:                                 # meervoud voor de children, dus 1 extra er af daarom -2                   
             return ClassificationGroupNameENmeervoud[species_param['Level'].value-2]   
         elif tokenno == 39:                                 # one level lower (enkelvoud)
-            return ClassificationGroupNameNL[species_param['Level'].value-2].lower()
+            return MyProject.word(RANK_WORDS[species_param['Level'].value-2], 'nl').lower()
         elif tokenno == 40:
             return getFormattedLocation(picture, _obscure, altitude=True,
-                                        lang=MyProject.getLanguage()) if picture else ""
+                                        lang=_place_language(MyProject, MyProject.getLanguage())) if picture else ""
         elif tokenno == 41:
             # Same '#'-strip + description-anchored translation as the slider.
             return getDescriptionText(MyProject, picture)
@@ -929,48 +996,35 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             if MyProject.Trip != None:
                 directory = MyProject.Trip.getMasterBiotaWebRoot()     # path to current main repository, NOT to trip also for subdirectories
             workstr = "	<h4>Links</h4>\n	<div class=""\"content\""">\n		<ul class= ""\"w3-ul w3-hoverable\""">\n"
-            workstr += '			<li class=""\"first\"""><a href="'+ blogIndexHref(MyProject, BiotaWebRoot) +'">Recent</a></li>\n'
+            workstr += '			<li class=""\"first\"""><a href="'+ blogIndexHref(MyProject, BiotaWebRoot) +'">' + MyProject.word('recent') + '</a></li>\n'
             if MyProject.Trip != None:
-                workstr += '            <li><a href="' + directory + 'tripindex-' + language + '.html">Trips</a></li>'
-                if language == 'nl':
-                    soorten = 'Trip soorten'
-                    biota = 'Trip Biota'
-                else:
-                    soorten = 'Trip species'
-                    biota = 'Trip Biota'
+                workstr += '            <li><a href="' + directory + 'tripindex-' + language + '.html">' + MyProject.word('trips') + '</a></li>'
+                soorten = MyProject.word('trip_species')
+                biota = MyProject.word('trip_biota')
             else:
-                if language == 'nl':
-                    soorten = 'Alle soorten'
-                    biota = 'Biota: Leven'
-                else:
-                    soorten = 'All species'
-                    biota = 'Biota: Life'                    
-            if language == 'nl':
-                workstr += '			<li><a href= "'+ BiotaWebRoot +'summaries/all biota species-nl.html">' + soorten + '</a></li>\n'
-                workstr += "			<li><a href= ""\"" + BiotaWebRoot + "biota/biota-nl.html" + "\""">" + biota + "</a></li>\n"
-                languageName = 'DutchName'
-            else:
-                workstr += '			<li><a href= "'+ BiotaWebRoot +'summaries/all biota species-en.html">' + soorten + '</a></li>\n'
-                workstr += "			<li><a href= ""\"" + BiotaWebRoot + "biota/biota-en.html" + "\""">" + biota + "</a></li>\n"
-                languageName = 'EnglishName'                
+                soorten = MyProject.word('all_species_link')
+                biota = MyProject.word('biota_life')
+            workstr += '			<li><a href= "'+ BiotaWebRoot +'summaries/all biota species-' + language + '.html">' + soorten + '</a></li>\n'
+            workstr += "			<li><a href= ""\"" + BiotaWebRoot + "biota/biota-" + language + ".html" + "\""">" + biota + "</a></li>\n"
+            languageName = 'DutchName' if language == 'nl' else 'EnglishName'
             if len(kingdom_local)>0: 
-                rijk = 'Rijk: ' if language == 'nl' else 'Kingdom: '
+                rijk = MyProject.word('rank_kingdom') + ': '
                 workstr += "			<li><a href= ""\"" + BiotaWebRoot + kingdom_local['TargetPath'] + kingdom_local['ScientificName'] + '-' + language + '.html">' + rijk + \
                     (MyProject.shown(kingdom_local[languageName], languageName) if kingdom_local[languageName] != "" else  kingdom_local['ScientificName'].capitalize()) + "</a></li>\n"
             if len(phylum_local)>0:
-                stam = 'Stam: ' if language == 'nl' else 'Phylum: '
+                stam = MyProject.word('rank_phylum') + ': '
                 workstr += "			<li><a href= ""\"" + BiotaWebRoot + phylum_local['TargetPath'] + phylum_local['ScientificName']  + '-' + language + '.html">' + stam + \
                     (MyProject.shown(phylum_local[languageName], languageName) if phylum_local[languageName] != "" else phylum_local['ScientificName'].capitalize()) + "</a></li>\n"
             if len(class_local)>0:
-                klasse = 'Klasse: ' if language == 'nl' else 'Class: '                
+                klasse = MyProject.word('rank_class') + ': '
                 workstr += "			<li><a href= ""\"" + BiotaWebRoot + class_local['TargetPath'] + class_local['ScientificName'] + '-' + language + '.html">' + klasse + \
                     (MyProject.shown(class_local[languageName], languageName) if class_local[languageName] != "" else class_local['ScientificName'].capitalize()) + "</a></li>\n"
             if len(order_local)>0:
-                orde = 'Orde: ' if language == 'nl' else 'Order: '                       
+                orde = MyProject.word('rank_order') + ': '
                 workstr += "			<li><a href= ""\"" + BiotaWebRoot + order_local['TargetPath'] + order_local['ScientificName'] + '-' + language + '.html">' + orde + \
                     (MyProject.shown(order_local[languageName], languageName) if order_local[languageName] != "" else order_local['ScientificName'].capitalize()) + "</a></li>\n"
             if len(family_local)>0:
-                fam = 'Familie: ' if language == 'nl' else 'Family: '                
+                fam = MyProject.word('rank_family') + ': '
                 workstr += "			<li><a href= ""\"" + BiotaWebRoot + family_local['TargetPath'] + family_local['ScientificName'] + '-' + language + '.html">' + fam + \
                     (MyProject.shown(family_local[languageName], languageName) if family_local[languageName] != "" else family_local['ScientificName'].strip('0123456789 ').capitalize()) + "</a></li>\n"
             workstr += "		</ul>\n	</div>\n"
@@ -1013,42 +1067,9 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
         elif tokenno == 101:         # Male/Female etc
             try:
                 language = MyProject.getLanguage()
-                if language == 'nl':
-                    if picture['malefemale'] != '' or picture['ageintext']:                    
-                        workstr = "De foto toont een "
-                        if picture['malefemale'] == 'male':
-                            workstr += "mannetje. "
-                        elif picture['malefemale'] == 'female':
-                            workstr += "vrouwtje. "
-                        elif picture['malefemale'] == 'couple':
-                            workstr += 'paartje. '
-                        elif picture['ageintext'] == 'juv.':
-                            workstr += 'jonge ' + picture['NLSoortNaam'].lower() + '.'
-                        elif picture['ageintext'] == 'imm.':
-                            workstr += 'onvolwassen ' + picture['NLSoortNaam'].lower() + '.'                     
-                    if picture['summerwinter'] == 'br.' and 'aves' in picture['TargetPath']:
-                        workstr += ' De vogel is in broedkleed (zomerkleed).'                        
-                    if picture['summerwinter'] == 'non-br.' and 'aves' in picture['TargetPath']:
-                        workstr += ' De vogel is in winterkleed.'   
-                elif language == 'en':
-                    if picture['malefemale'] != '' or picture['ageintext']:
-                        workstr = "The photo shows a "
-                        if picture['malefemale'] == 'male':
-                            workstr += "male. "
-                        elif picture['malefemale'] == 'female':
-                            workstr += "female. "
-                        elif picture['malefemale'] == 'couple':
-                            workstr += "couple."
-                        elif picture['ageintext'] == 'juv.':
-                            workstr += 'young '  + picture['EngSoortNaam'].lower() + '.'
-                        elif picture['ageintext'] == 'imm.':
-                            workstr += 'immature ' + picture['EngSoortNaam'].lower() + '.'                 
-                    if picture['summerwinter'] == 'br.' and 'aves' in picture['TargetPath']:
-                        workstr += ' The bird is in breeding (summer) plumage.'                        
-                    if picture['summerwinter'] == 'non-br.' and 'aves' in picture['TargetPath']:
-                        workstr += ' The vogel is in winter plumage.'   
+                workstr = sexAgeSentence(MyProject, picture, language)
                 # full disclosure: an identification that is not certain says so
-                workstr += certaintySentence(picture, language)
+                workstr += certaintySentence(MyProject, picture, language)
             except:
                 workstr = ""                    
             return workstr
@@ -1086,110 +1107,10 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                 # Re-render from the stored order (already normal-then-obscured).
                 workstr = renderBlogPhotos(MyProject, BestJPGs, language)
             return workstr
-        elif tokenno == 111:         # Nederlandse tekst
-            # mogelijke tekst
-            suppressnames = False
-            if picture['Description'] != "":
-                if picture['Description'][0:1] == "#":
-                    suppressnames = True
-            workstr =  ""
-            # species and relationship (skipped for non-species blog extras)
-            if kingdom_local != {}:
-                if not (species_local['ScientificName'][0:5] == "homo " or suppressnames):
-                    workstr += "De foto toont een "
-                    sci_nl = formatSubspecies(species_local['ScientificName'].strip('0123456789 ')).capitalize()
-                    sci_html = makeLinkSpeciesDisplay(MyProject, BiotaWebRoot, species_local, "<i>" + sci_nl + "</i>")
-                    if species_local['DutchName'] != "":
-                        workstr += MyProject.shown(species_local['DutchName'], 'DutchName') + " (" + sci_html + "). "
-                    else:
-                        workstr += sci_html + ". "
-                    workstr += "Het is een "
-                    if kingdom_local['ScientificName'] == "animalia":
-                        if class_local['ScientificName'] == "aves":
-                            workstr += "vogel"
-                        elif class_local['ScientificName'] == "insecta":
-                            workstr += "insect"
-                        else:
-                            workstr += "dier"
-                    elif kingdom_local['ScientificName'] == "fungi":
-                        workstr += "schimmel"
-                    else:
-                        workstr += "plant"
-                    if order_local == {}:
-                        workstr += " uit de klasse van de <i>"
-                        workstr = makeLinkScienticficName(MyProject, BiotaWebRoot, class_local, workstr)
-                    else:
-                        workstr += " uit de orde van de <i>"
-                        workstr = makeLinkScienticficName(MyProject, BiotaWebRoot, order_local, workstr)
-                    workstr += "</i> en de familie <i>"
-                    workstr = makeLinkScienticficName(MyProject, BiotaWebRoot, family_local, workstr)
-                    workstr +=  "</i>."
-            # location/date — runs for species AND blog extras, so a landscape
-            # gets the real place/time instead of "De foto toont de omgeving."
-            try:
-                parsed_date = getJPGtime(file, MyProject)
-                workstr += " De foto is genomen"
-                if getFormattedLocation(picture, _obscure) != "":
-                    workstr += " bij " + getFormattedLocation(picture, _obscure, altitude=True, lang="nl")
-                if not _obscure and parsed_date.strftime('%H:%M') not in ["","00:00"]:
-                    workstr += " om " + parsed_date.strftime('%H:%M')
-                if parsed_date.strftime('%d %b, %Y') != "":
-                    workstr +=  " op " + parsed_date.strftime('%d %b, %Y')  + "."
-            except:
-                logger.info(f'Location or date error for {file["File:FileName"]}: Location  {file["EXIF:DateTimeOriginal"]} and  {file["IPTC:Keywords"]}')
-                pass
-            return workstr.strip()
-        elif tokenno == 112:         # Engelse tekst
-            suppressnames = False
-            if picture['Description'] != "":
-                if picture['Description'][0:1] == "#":
-                    suppressnames = True
-            workstr =  ""
-            # species and relationship (skipped for non-species blog extras)
-            if kingdom_local != {}:
-                if not (species_local['ScientificName'][0:5] == "homo " or suppressnames):
-                    workstr = "The photo shows a "
-                    sci_en = formatSubspecies(species_local['ScientificName'].strip('0123456789 ')).capitalize()
-                    sci_html = makeLinkSpeciesDisplay(MyProject, BiotaWebRoot, species_local, "<i>" + sci_en + "</i>")
-                    if species_local['EnglishName'] != "":
-                        workstr += MyProject.shown(species_local['EnglishName'], 'EnglishName') + " (" + sci_html + "). "
-                    else:
-                        workstr += sci_html + ". "
-                    workstr += "It is a "
-                    if kingdom_local['ScientificName'] == "animalia":
-                        if class_local['ScientificName'] == "aves":
-                            workstr += "bird"
-                        elif class_local['ScientificName'] == "insecta":
-                            workstr += "insect"
-                        else:
-                            workstr += "animal"
-                    elif kingdom_local['ScientificName'] == "fungi":
-                        workstr += "fungus"
-                    else:
-                        workstr += "plant"
-                    if order_local == {}:
-                        workstr += " in the class <i>"
-                        workstr = makeLinkScienticficName(MyProject, BiotaWebRoot, class_local, workstr)
-                    else:
-                        workstr += " in the order <i>"
-                        workstr = makeLinkScienticficName(MyProject, BiotaWebRoot, order_local, workstr)
-                    workstr += "</i> and the family <i>"
-                    workstr = makeLinkScienticficName(MyProject, BiotaWebRoot, family_local, workstr)
-                    workstr +=  "</i>."
-            # location/date — runs for species AND blog extras, so a landscape
-            # gets the real place/time instead of "The photo shows the environment."
-            try:
-                parsed_date = getJPGtime(file, MyProject)
-                workstr += " The photo was taken"
-                if getFormattedLocation(picture, _obscure) != "":
-                    workstr += " at " + getFormattedLocation(picture, _obscure, altitude=True, lang="en")
-                if not _obscure and parsed_date.strftime('%H:%M') not in ["","00:00"]:
-                    workstr += " at " + parsed_date.strftime('%H:%M')
-                if parsed_date.strftime('%A %B %d, %Y') != "":
-                    workstr += " on " + parsed_date.strftime('%A %B %d, %Y')  + "."
-            except:
-                pass
-            return workstr.strip()
+        elif tokenno == 111 or tokenno == 112:         # picture text: 111 second language, 112 English
+            return pictureText(MyProject, BiotaWebRoot, picture, file, _obscure, kingdom_local,
+                               class_local, order_local, family_local, species_local,
+                               'nl' if tokenno == 111 else 'en')
         elif tokenno == 114:
             return MyProject.getBiotaBlogLanguageSwitch().lower()
         elif tokenno == 115:
@@ -1211,10 +1132,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             # Row labels follow the page language, like the date label below and
             # like the trip index (token 146/147) already did. These two used to
             # be hard-coded Dutch, so the English blog index read "Titel".
-            if language == 'nl':
-                title, soorten = 'Titel', 'Soorten'
-            else:
-                title, soorten = 'Title', 'Species'
+            title, soorten = MyProject.word('title', language), MyProject.word('ranks_species', language)
             workstr = ''
             for logname in MyProject.Blog.getBlogDictSortedKeys():
                 blog = MyProject.Blog.getBlog(logname)
@@ -1268,10 +1186,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                     workstr += '            </tr>\n'
                 workstr += '            <tr>\n'
                 if blog["SelectedGroup"] != "":
-                    if language == 'nl':
-                        workstr += '              <th>Datum:</th><td>' + blog["blog"][14:24] + '</td>\n'
-                    else:
-                        workstr += '              <th>Date:</th><td>' + blog["blog"][14:24] + '</td>\n'
+                    workstr += '              <th>' + MyProject.word('date', language) + ':</th><td>' + blog["blog"][14:24] + '</td>\n'
                 workstr += '            </tr>\n'                  
                 workstr += '          </table>\n'
                 workstr += '        </div>\n'
@@ -1315,22 +1230,15 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
         elif tokenno == 145:
             return MyProject.Trip.getTripMessage()  
         elif tokenno == 146 or tokenno == 147:
-            if tokenno == 146:
-                language = 'nl'
-                soorten = 'Trip soorten'
-                title = 'Titel'
-            else:
-                language = 'en'
-                soorten = 'Trip species'
-                title = 'Title'                
+            language = 'nl' if tokenno == 146 else 'en'
+            soorten = MyProject.word('trip_species', language)
+            title = MyProject.word('title', language)
             workstr = ''
             # A new master has no trips yet, and unadvertising the last one
             # empties the list: say so, instead of a page that ends mid-air.
             trip_dict = MyProject.Trip.trip_dict if MyProject.Trip is not None else {}
             if not trip_dict:
-                if language == 'nl':
-                    return '<p>Er zijn nog geen trips gepubliceerd.</p>\n'
-                return '<p>No trips have been published yet.</p>\n'
+                return '<p>' + MyProject.word('no_trips_yet', language) + '</p>\n'
             # Every trip lives beside the active one, so the folder that holds
             # them is the active repository's parent ('/trips/kreta/' -> '/trips').
             # This page is the master's, but it is regenerated while a trip or
@@ -1392,10 +1300,8 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                 workstr += '              <th></th><td>' + trip["message_" + language] + '</td>\n'
                 workstr += '            </tr>\n'
                 workstr += '            <tr>\n'                
-                if language == 'nl':
-                    workstr += '          <th>Periode:</th><td>' + trip["fromdate"] + ' tot ' + trip["todate"] + '</td>\n'
-                else:
-                    workstr += '          <th>Period:</th><td>' + trip["fromdate"] + ' to ' + trip["todate"] + '</td>\n'
+                workstr += ('          <th>' + MyProject.word('period', language) + ':</th><td>'
+                            + MyProject.word('from_to', language, start=trip["fromdate"], end=trip["todate"]) + '</td>\n')
                 workstr += '            </tr>\n'                  
                 workstr += '          </table>\n'
                 workstr += '        </div>\n'
@@ -1405,7 +1311,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
         elif tokenno == 148 or tokenno == 149:            # banner link
             language = 'nl' if tokenno == 148 else 'en'
             directory = masterWebRoot(MyProject, BiotaWebRoot)
-            workstr = '<li><a href="' + directory + 'tripindex-' + language + '.html">Trips</a></li>'
+            workstr = '<li><a href="' + directory + 'tripindex-' + language + '.html">' + MyProject.word('trips', language) + '</a></li>'
             return workstr
         elif tokenno == 150 or tokenno == 151:
             language = 'nl' if tokenno == 150 else 'en'
@@ -1419,20 +1325,14 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
         elif tokenno == 152 or tokenno == 153:
             language = 'nl' if tokenno == 152 else 'en'
             if MyProject.Trip != None:
-                if language == 'nl':
-                    workstr = "Alle soorten in "
-                else:
-                    workstr = "All species seen in " 
                 tn = MyProject.Trip.getTripName()
                 if tn in MyProject.Trip.trip_dict:
-                    workstr += MyProject.Trip.getTrip(tn)['title_' + language]
+                    trip_title = MyProject.Trip.getTrip(tn)['title_' + language]
                 else:
-                    workstr += tn.capitalize()
+                    trip_title = tn.capitalize()
+                workstr = MyProject.word('all_species_in', language, trip=trip_title)
             else:
-                if language == 'nl':
-                    workstr = "Alle soorten"
-                else:
-                    workstr = "All species"                    
+                workstr = MyProject.word('all_species_link', language)
             return workstr            
         # 160-162: functions for slider pages
         elif tokenno == 160:
@@ -1479,14 +1379,10 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             language = MyProject.getLanguage()
             if MyProject.Trip == None:
                 directory = MyProject.getBiotaWebRoot()     # path to current main repository, NOT to trip also for subdirectories 
-                if language == 'nl': 
-                    tripormaster = 'Alle Soorten'  
-                else: tripormaster = 'All Species'  
+                tripormaster = MyProject.word('all_species_link')
             else:
                 directory = BiotaWebRoot
-                if language == 'nl': 
-                    tripormaster = 'Trip Soorten'  
-                else: tripormaster = 'Trip Species'                  
+                tripormaster = MyProject.word('trip_species')
                 
             workstr = '<li><a href="' + directory + 'summaries/all biota species-' + language + '.html">' + tripormaster + '</a></li>'         
             return workstr        
@@ -1505,8 +1401,8 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                 return ""
             language = MyProject.getLanguage()
             name = 'DutchName' if language == 'nl' else 'EnglishName'
-            photos = " foto's" if language == 'nl' else ' photos'
-            workstr = '<h3>' + ('Ondersoorten' if language == 'nl' else 'Subspecies') + '</h3>\n<div id="grid">\n'
+            photos = ' ' + MyProject.word('photos_count')
+            workstr = '<h3>' + MyProject.word('subspecies') + '</h3>\n<div id="grid">\n'
             for ssp in subspecies:
                 count = int(ssp['iPictureCollectionCount'] or 0) + int(ssp['iPictureThisRunCount'] or 0)
                 workstr += ('  <div>\n    <a href="' + BiotaWebRoot + ssp['TargetPath'] + ssp['ScientificName']
@@ -1531,14 +1427,15 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             if not rows:
                 return ""
             language = MyProject.getLanguage()
+            caption = MyProject.word('subspecies_of' if of else 'subspecies')
             if language == 'nl':
-                caption = 'Ondersoort van' if of else 'Ondersoorten'
-                heads = ('Nederlands', 'Engels', 'Wetenschappelijk', "Foto's")
+                heads = (MyProject.word('lang_own'), MyProject.word('lang_english'))
                 first, second = 'DutchName', 'EnglishName'
             else:
-                caption = 'Subspecies of' if of else 'Subspecies'
-                heads = ('English', 'Dutch', 'Scientific', 'Photos')
+                from utils.languages import language_name, second as second_code
+                heads = ('English', language_name(second_code(MyProject.getMasterRepository()) or 'nl'))
                 first, second = 'EnglishName', 'DutchName'
+            heads += (MyProject.word('scientific'), MyProject.word('photos_head'))
             workstr = ('<TABLE class="w3-table-all w3-hoverable" style="margin-top:12px">\n'
                        '  <CAPTION><em>' + caption + '</em></CAPTION>\n'
                        '  <thead><tr class="w3-light-grey">'
@@ -2022,15 +1919,11 @@ def isObscureJPG(MyProject, jpgname):
     except Exception:
         return False
 
-def protectedSectionHeading(language):
+def protectedSectionHeading(MyProject, language):
     """Full-width grid divider introducing the protected-species block.
     grid-column:1/-1 spans every column of the #grid in blogtext-<lang>.html."""
-    if language == 'nl':
-        title = "Beschermde soorten"
-        note = "Locatie en tijd zijn weggelaten om deze soorten te beschermen."
-    else:
-        title = "Protected species"
-        note = "Exact location and time are withheld to protect these species."
+    title = MyProject.word('protected_title', language)
+    note = MyProject.word('protected_note', language)
     return ('<div style="grid-column:1/-1;text-align:left">'
             '<h2>' + title + '</h2><p>' + note + '</p></div>\n')
 
@@ -2043,7 +1936,7 @@ def renderBlogPhotos(MyProject, ordered_files, language):
     heading_done = False
     for jpgname in ordered_files:
         if not heading_done and isObscureJPG(MyProject, jpgname):
-            workstr += protectedSectionHeading(language)
+            workstr += protectedSectionHeading(MyProject, language)
             heading_done = True
         workstr = addOneSpeciesJPG(MyProject, jpgname, workstr, "oneblogphoto-" + language + ".html")
         MyProject.Blog.CountJPG += 1

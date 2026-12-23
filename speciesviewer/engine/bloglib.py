@@ -361,8 +361,8 @@ class Blog:
         MyProject.setLanguage('nl')
 
         MyProject.breadcrumb.clearBreadCrumb()
-        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-nl.html", "Natuur")
-        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-nl.html", "Trips")
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-nl.html", MyProject.word("nature", "nl"))
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-nl.html", MyProject.word("trips", "nl"))
         MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/blog index-nl.html", "Blogs Index")
 
         with open((MyProject.getBiotaBlogDir() + "blog index-nl.html").lower(), "w", encoding='UTF-8') as fileBlogIndex:
@@ -408,8 +408,8 @@ class Blog:
         if language.lower() == 'nl': 
             template = "blogtext-nl.html"
             slidertemplate = "blogslider-nl.html"
-            MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-nl.html", "Natuur")
-            MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-nl.html", "Trips")
+            MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-nl.html", MyProject.word("nature", "nl"))
+            MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-nl.html", MyProject.word("trips", "nl"))
             MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/blog index-nl.html", "Blog Index")
             MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/" +  self.getBlogDay() + "-nl.html",  "Blog " + self.getBlogDay()[25:35] + ' - ' + MyProject.Blog.TitleNl)
         else: 

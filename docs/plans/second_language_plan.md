@@ -335,6 +335,17 @@ A language is only usable if the species list has names in it. Today's sources, 
   merge should be mechanical. The other nine pairs are not compared yet.
   `<html lang="en">` (wrong today in the nl templates) becomes the real code. The hard-coded
   `NL | EN` buttons become one token that lists `site_languages()`.
+- **6b BUILT 2026-12-23 (texts the page code writes).** 69 texts moved from `websupport.py`, `webmap.py`,
+  the breadcrumbs (`projectlib`, `bloglib`, `triplib`) and the stand-in pages to the word lists, read with
+  `Project.word(key, language, **gaps)`. Sentences are whole, with `{name}` gaps, so each language keeps its
+  own word order (German: "Das Foto wurde{details} aufgenommen."). The Dutch and English picture texts
+  became one builder (`pictureText`). Place names use the real language (countries fall back to English).
+  Stand-in pages are recognised by their title in any language. Golden build: identical apart from five
+  intended fixes ("Trip Soorten" → "Trip soorten", "All Species" → "All species", "a immature" → "an
+  immature", "The vogel" → "The bird", and a space). German build: no Dutch left except text written by the
+  user. `tools/svr_words_translate.py --add` appends missing words; a glossary fixes ranks, dates and the
+  short sentence pieces for German. Still English on every site: "Blog Index", "Click to open …".
+  Left for 6c: `webwiki.WORDS`; 6d: `-de.html` (D9) and `<html lang>`.
 - **websupport.py:** the ~32 `if language == 'nl'` branches with Dutch text (determination
   "waarschijnlijk/mogelijk", "Rijk/Stam/Klasse/Orde/Familie", "Ondersoorten", " foto's", " bij ",
   "Titel", table heads), the `ClassificationGroupNameNL*` tables, and `webwiki.WORDS` all move to

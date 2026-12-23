@@ -651,7 +651,7 @@ anhinga melanogaster;Orient-Schlangenhalsvogel;IOC 15.2
 anhinga novaehollandiae;Austral-Schlangenhalsvogel;IOC 15.2
 anhinga rufa;Afrika-Schlangenhalsvogel;IOC 15.2
 anhingidae;Schlangenhalsvögel;Wikidata
-animalia;Tier;Wikidata
+animalia;Tiere;reviewed
 anisognathus igniventris;Mennigohr-Bergtangare;IOC 15.2
 anisognathus lacrymosus;Tränenbergtangare;IOC 15.2
 anisognathus melanogenys;Schwarzwangen-Bergtangare;IOC 15.2
@@ -2658,6 +2658,7 @@ choloepus hoffmanni;Hoffmann-Zweifingerfaultier;Wikidata
 chondestes grammacus;Rainammer;IOC 15.2
 chondrohierax uncinatus;Langschnabelweih;IOC 15.2
 chondrohierax wilsonii;Kubaweih;IOC 15.2
+chordata;Chordatiere;Wikidata
 chordeiles acutipennis;Texasnachtschwalbe;IOC 15.2
 chordeiles gundlachii;Antillennachtschwalbe;IOC 15.2
 chordeiles minor;Falkennachtschwalbe;IOC 15.2
