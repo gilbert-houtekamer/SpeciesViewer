@@ -29,6 +29,13 @@ Sources, in this order:
         docs/names/de_review.csv: the justification of every name (see
         docs/names/README.md). Review again later: edit that copy, apply it.
 
+    python tools/svr_names_pack.py fill --master E:/naturedb --out D:/names [--apply]
+        an EXISTING master: its second-language names from the pack of its
+        language (dry run, review, apply; backups first). A leftover Dutch
+        starter name without a name in the pack is cleared. A replaced name stays
+        an alias, except a leftover Dutch starter name in a master of another
+        language. Close SpeciesViewer before --apply.
+
 Names keep their capitals for a language marked case = keep (German), else
 they are stored in lower case, as the program keeps names.
 """
@@ -341,6 +348,123 @@ def apply(a):
     print(f"Review kept as the justification: {kept}")
 
 
+FILL_FIELDS = ["Action", "ScientificName", "EnglishName", "Have", "Pack", "Source"]
+
+
+def fill(a):
+    """An EXISTING master: its second-language names from its language's pack.
+    Dry run writes a review file; --apply writes the reviewed rows."""
+    from engine.names_pack import read_pack
+    from utils.atomic_replace import replace_with_retry
+    master = Path(a.master)
+    active = master / "metadata" / "active"
+    lang = L.second(master)
+    if not lang:
+        sys.exit("This master is English only: it has no second-language names.")
+    review_path = Path(a.out) / f"names_fill_{lang}_review.csv"
+
+    if not a.apply:
+        pack = read_pack(lang)
+        with open(pack_path(lang), encoding="utf-8", newline="") as fh:
+            source = {r["ScientificName"]: r["Source"] for r in csv.DictReader(fh, delimiter=";")}
+        # A Dutch starter name in a master of another language, with no name in
+        # the pack: a leftover, cleared (the English name is shown instead).
+        dutch = {r["ScientificName"].strip().lower(): r["DutchName"].strip().lower()
+                 for r in read_csv(STARTER)} if lang != "nl" else {}
+        rows = []
+        for r in read_csv(active / "speciescollection.csv"):
+            sci = r["ScientificName"].strip().lower()
+            have, new = r["DutchName"].strip(), pack.get(sci, "")
+            if not new and have and dutch.get(sci) == have.lower():
+                rows.append({"Action": "clear", "ScientificName": sci, "EnglishName": r["EnglishName"],
+                             "Have": have, "Pack": "", "Source": "Dutch starter name"})
+                continue
+            if not new or have == new:
+                continue
+            rows.append({"Action": "fill" if not have else "replace", "ScientificName": sci,
+                         "EnglishName": r["EnglishName"], "Have": have, "Pack": new,
+                         "Source": source.get(sci, "")})
+        Path(a.out).mkdir(parents=True, exist_ok=True)
+        with open(review_path, "w", encoding="utf-8-sig", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=FILL_FIELDS, delimiter=";")
+            w.writeheader()
+            w.writerows(sorted(rows, key=lambda x: (x["Action"], x["ScientificName"])))
+        counts = {}
+        for x in rows:
+            counts[x["Action"]] = counts.get(x["Action"], 0) + 1
+        print(f"Master: {master} — second language {L.language_name(lang)}.")
+        print(f"Review: {review_path}")
+        for k, v in sorted(counts.items()):
+            print(f"  {k:8} {v}")
+        print("Dry run — nothing changed. Set Action to 'skip' for a row to leave as it is, then add --apply "
+              "(close SpeciesViewer first).")
+        return
+
+    review = [x for x in read_csv(review_path, encoding="utf-8-sig")
+              if ((x.get("Action") or "").strip() in ("fill", "replace") and (x.get("Pack") or "").strip())
+              or (x.get("Action") or "").strip() == "clear"]
+    if not review:
+        sys.exit("No rows to write in the review file.")
+    new = {x["ScientificName"].strip().lower(): (x.get("Pack") or "").strip() for x in review}
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    backup = active / "backup"
+    backup.mkdir(parents=True, exist_ok=True)
+
+    def rewrite(path, change):
+        with open(path, encoding="utf-8", newline="") as fh:
+            rd = csv.DictReader(fh, delimiter=";")
+            header, rows = rd.fieldnames, list(rd)
+        if not rows:                                   # nothing to change (a new master's species.csv)
+            return 0
+        n = change(rows)
+        shutil.copy2(path, backup / f"pre-names-{lang}-{stamp}_{path.name}")
+        tmp = path.with_name(path.name + ".tmp")
+        with open(tmp, "w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=header, delimiter=";")
+            w.writeheader()
+            w.writerows(rows)
+        replace_with_retry(tmp, path)
+        return n
+
+    def names(rows):
+        n = 0
+        for r in rows:
+            sci = r["ScientificName"].strip().lower()
+            if sci in new:
+                r["DutchName"] = new[sci]
+                n += 1
+        return n
+
+    for name in ("speciescollection.csv", "species.csv"):
+        if (active / name).exists():
+            print(f"  {name}: {rewrite(active / name, names)} names written")
+
+    # An old name keeps finding its species as an alias — unless it is the
+    # starter list's DUTCH name in a master of another language: a leftover,
+    # which would compete with the new name.
+    dutch = {r["ScientificName"].strip().lower(): r["DutchName"].strip().lower()
+             for r in read_csv(STARTER)} if lang != "nl" else {}
+    aliases = active / "speciesnames.csv"
+    if aliases.exists():
+        def add_old(rows):
+            keys = {((r.get("Name") or "").lower(), r.get("Language"), (r.get("PointsTo") or "").lower())
+                    for r in rows}
+            n = 0
+            for x in review:
+                old, sci = x["Have"].strip(), x["ScientificName"].strip().lower()
+                if x["Action"] != "replace" or not old or dutch.get(sci) == old.lower():
+                    continue
+                key = (old.lower(), L.L2, sci)
+                if key not in keys:
+                    rows.append({"Name": old.lower(), "Language": L.L2, "PointsTo": sci,
+                                 "Kind": "older name", "Source": f"before the {lang} names pack"})
+                    keys.add(key)
+                    n += 1
+            return n
+        print(f"  speciesnames.csv: {rewrite(aliases, add_old)} old names kept as aliases")
+    print(f"  backups: {backup}/pre-names-{lang}-{stamp}_*")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -353,10 +477,14 @@ def main():
     p = sub.add_parser("apply", help="write the pack from the reviewed file")
     p.add_argument("--lang", required=True)
     p.add_argument("--review", required=True)
+    f = sub.add_parser("fill", help="an existing master: its names from its language's pack")
+    f.add_argument("--master", required=True, help="the master's collection folder")
+    f.add_argument("--out", default=".", help="folder for the review file")
+    f.add_argument("--apply", action="store_true", help="write the reviewed rows (close SpeciesViewer first)")
     a = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
-    build(a) if a.cmd == "build" else apply(a)
+    {"build": build, "apply": apply, "fill": fill}[a.cmd](a)
     return 0
 
 

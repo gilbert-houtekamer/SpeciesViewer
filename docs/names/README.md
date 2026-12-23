@@ -59,3 +59,26 @@ Pack: 15,066 names. Not yet reviewed row by row. A spot check shows birds that r
 Dutch names (Kiebitz / kievit), so the IOC columns line up. Most GBIF `check` rows are mammals
 from the Catalogue of Life alone: mostly good, but the garbled book names come through the same
 source, so they wait for a reader.
+
+## The other languages, first build (2026-12-23)
+
+Built the same way, applied as built (rows on `check` left out), not reviewed row by row.
+
+| Language | IOC (birds) | Wikidata fill | GBIF fill | Pack | check (left out) |
+|---|---|---|---|---|---|
+| French | 11,087 | 923 | 306 | 12,316 | 6,154 |
+| Spanish | 10,927 | 155 | 526 | 11,608 | 4,250 |
+| Italian | 10,092 | 138 | 225 | 10,455 | 2,413 |
+| Portuguese (Brazil) | 11,074 | 550 | 81 | 11,705 | 3,066 |
+| Japanese | 10,626 | 2,693 | 9 | 13,328 | 3,633 |
+
+Seen in a spot check, worth knowing for a review:
+- Spanish and Italian get few Wikidata names: many labels there are the scientific name itself
+  (left out).
+- Aves is singular in Wikidata for French, Italian and Portuguese ("oiseau", "uccello", "ave").
+  Only the French one is on `check`; the Italian and Portuguese ones went into the pack, so the
+  class and order names deserve a look by a reader.
+- GBIF's language tags are not always right: "carvalheiro" (Galician) for *Quercus robur* under
+  Spanish. It is on `check`.
+- Portuguese: the birds come from IOC "Portuguese (Lusophone)", close to Brazilian. Wikidata's
+  `pt` labels are mostly European Portuguese; a Brazilian reviewer should look at the non-birds.

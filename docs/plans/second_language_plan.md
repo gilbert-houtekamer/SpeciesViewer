@@ -232,7 +232,7 @@ Each package can be tested and committed on its own. For a Dutch master, phases 
 - **Size: ½–1 session.**
 
 ### Phase 4 — Names for a new language (the real work per language)
-- **PART BUILT 2026-12-23: German.**
+- **BUILT 2026-12-23** (packs not yet reviewed by readers).
   - `tools/svr_names_pack.py` builds a review file from IOC (birds), Wikidata and GBIF; `apply`
     writes the pack (`dist/installation files/names/<lang>.csv`) and keeps the reviewed file as the
     justification in [docs/names/](../names/README.md): the sources, the rules and the counts.
@@ -246,9 +246,15 @@ Each package can be tested and committed on its own. For a Dutch master, phases 
   - Capitals: `languages.display_name` (websupport via `project.shown`), `stored_name` (GBIF and
     the species-names window), `gbif_code` (GBIF no longer asks for Dutch); the name index is
     keyed in lower case. A Dutch build is unchanged.
-  - Left: "Fill species names in <language>" for an existing master; the GUI's own
-    `.capitalize()` on names (66 left, most are colours and scientific names); packs for fr, es,
-    it, pt, ja (a build each, the caches make it quick).
+  - Packs for fr, es, it, pt, ja built the same day, applied as built (counts in
+    [docs/names/](../names/README.md)). All six are offered in Create Master.
+  - Existing master: `svr_names_pack.py fill --master … [--apply]` (dry run, review, backups).
+    A leftover Dutch starter name without a name in the pack is cleared; a replaced name of
+    the user's own stays an alias.
+  - The window prints names as stored, so it needs no change for capitals. The 66
+    `.capitalize()` calls left are colours, scientific names and labels.
+  - Left: a menu item for the fill (today a tool); review of the packs by readers of the
+    languages.
 A language is only usable if the species list has names in it. Today's sources, generalised:
 
 | Source | Covers | Tool today | Becomes |
