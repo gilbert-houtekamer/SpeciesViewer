@@ -125,9 +125,32 @@ def english_only(tmp_path, monkeypatch):
     return tmp_path
 
 
-def test_offered_is_dutch_then_english_only():
-    # Phase 3: a language is offered once its names list exists (phase 4).
+def test_offered_follows_the_names_packs(monkeypatch):
+    # Dutch first, English only last; another language once its names pack exists.
+    from engine import names_pack
+    monkeypatch.setattr(names_pack, "has_pack", lambda lang: lang == "de")
+    assert L.offered() == [("nl", "Dutch"), ("de", "German"), (L.NONE, "English only")]
+    monkeypatch.setattr(names_pack, "has_pack", lambda lang: False)
     assert L.offered() == [("nl", "Dutch"), (L.NONE, "English only")]
+
+
+def test_localise_starter_list(tmp_path, monkeypatch):
+    from engine import names_pack
+    species = tmp_path / "speciescollection.csv"
+    species.write_text("Level;ScientificName;DutchName;EnglishName\n"
+                       "Level.SPECIES;numenius arquata;wulp;eurasian curlew\n"
+                       "Level.SPECIES;pica pica;ekster;eurasian magpie\n", encoding="utf-8")
+    aliases = tmp_path / "speciesnames.csv"
+    aliases.write_text("Name;Language;PointsTo\ngrutto;nl;limosa limosa\nold;sci;pica pica\n",
+                       encoding="utf-8")
+    monkeypatch.setattr(names_pack, "read_pack", lambda lang: {"numenius arquata": "Großer Brachvogel"})
+    names_pack.localise(species, "de", aliases)
+    text = species.read_text(encoding="utf-8")
+    assert "Großer Brachvogel" in text and "ekster" not in text and "wulp" not in text
+    assert text.count("Level.SPECIES") == 2                       # every row stays
+    assert "grutto" not in aliases.read_text(encoding="utf-8")     # Dutch aliases go
+    names_pack.localise(species, "nl")                             # Dutch: untouched
+    assert "Großer Brachvogel" in species.read_text(encoding="utf-8")
 
 
 def test_english_only_helpers(english_only):
@@ -149,3 +172,23 @@ def test_english_only_name_profiles(english_only, monkeypatch):
     assert all("nl" not in NP._chain(k) for k in NP.profile_keys())
     monkeypatch.setattr(NP, "get_setting", lambda *a, **k: "nl_en_sci")
     assert NP.global_profile() == NP.ENGLISH_ONLY_PROFILE
+
+
+def test_display_name_dutch_is_capitalize(tmp_path, monkeypatch):
+    monkeypatch.setattr(L, "_active_master", lambda: str(tmp_path))      # no file: Dutch
+    assert L.display_name("grote wulp", "DutchName") == "Grote wulp"
+    assert L.display_name("eurasian curlew", "EnglishName") == "Eurasian curlew"
+    assert L.stored_name(" Grote Wulp ") == "grote wulp"
+    assert L.gbif_code() == "nld"
+
+
+def test_display_name_german_keeps_capitals(german_master):
+    assert L.display_name("Großer Brachvogel", "DutchName") == "Großer Brachvogel"
+    assert L.display_name("großer Brachvogel", "nl") == "Großer Brachvogel"
+    assert L.display_name("Eurasian Curlew", "EnglishName") == "Eurasian curlew"   # English as before
+    assert L.stored_name("Großer Brachvogel") == "Großer Brachvogel"
+    assert L.gbif_code() == "deu"
+
+
+def test_english_only_has_no_gbif_code(english_only):
+    assert L.gbif_code() == "" and not L.keeps_case()

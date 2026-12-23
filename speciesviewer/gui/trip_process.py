@@ -1288,15 +1288,21 @@ class WritePicturesDialog(QDialog):
 
 
 class LowerCaseDelegate(QStyledItemDelegate):
-    """Forces text to lowercase on commit; paints cell background from a color map."""
+    """Forces text to lowercase on commit; paints cell background from a color map.
+    The second-language column (`second_col`) is stored as that language keeps
+    it: lower case, or as typed for a language with capitals (German)."""
 
-    def __init__(self, parent, cell_colors):
+    def __init__(self, parent, cell_colors, second_col=None):
         super().__init__(parent)
         self.cell_colors = cell_colors          # dict[(row, col)] -> QColor
+        self.second_col = second_col
 
     def setModelData(self, editor, model, index):
         if isinstance(editor, QLineEdit):
-            model.setData(index, editor.text().lower(), Qt.ItemDataRole.EditRole)
+            from utils.languages import stored_name
+            text = (stored_name(editor.text()) if index.column() == self.second_col
+                    else editor.text().lower())
+            model.setData(index, text, Qt.ItemDataRole.EditRole)
         else:
             super().setModelData(editor, model, index)
 
@@ -1422,7 +1428,8 @@ class SpeciesCollectionDialog(QDialog):
         # the whole row — needed for the merge-review yellow highlight.
         # The lowercase effect is harmless on non-editable columns since
         # their items have ItemIsEditable cleared.
-        self._lc_delegate = LowerCaseDelegate(self.table, self.cell_colors)
+        self._lc_delegate = LowerCaseDelegate(self.table, self.cell_colors,
+                                               second_col=col_count - 1)
         for vcol in range(self.table.columnCount()):
             if vcol == self.COPY_VISUAL_COL:
                 continue  # copy-button widget column

@@ -194,7 +194,7 @@ Each package can be tested and committed on its own. For a Dutch master, phases 
 - **Size: 1 session.**
 
 ### Phase 3 — English only
-- **BUILT 2026-12-23 (awaiting your test).**
+- **BUILT 2026-12-23, tested.**
   - New Master and Create Master Collection ask the language: Dutch or English only
     (`languages.offered()`). It is written before the starter pages are built, so an English-only
     master starts with no Dutch pages.
@@ -232,6 +232,23 @@ Each package can be tested and committed on its own. For a Dutch master, phases 
 - **Size: ½–1 session.**
 
 ### Phase 4 — Names for a new language (the real work per language)
+- **PART BUILT 2026-12-23: German.**
+  - `tools/svr_names_pack.py` builds a review file from IOC (birds), Wikidata and GBIF; `apply`
+    writes the pack (`dist/installation files/names/<lang>.csv`) and keeps the reviewed file as the
+    justification in [docs/names/](../names/README.md): the sources, the rules and the counts.
+  - GBIF (Gilbert's idea): one call per species gives every language, cached once for all. It is
+    counted per separate source, leaving out the scanned-book sources named after a family (their
+    names are garbled and came in twice).
+  - German: 15,066 names (10,876 IOC, 4,028 Wikidata, 162 GBIF); 3,234 rows wait on `check`.
+  - New master: `engine/names_pack.localise` gives the starter list the pack's names (English
+    only: none) right after sv1 copies it, before any page is built. Dutch aliases are dropped.
+    Create Master offers a language once its pack exists.
+  - Capitals: `languages.display_name` (websupport via `project.shown`), `stored_name` (GBIF and
+    the species-names window), `gbif_code` (GBIF no longer asks for Dutch); the name index is
+    keyed in lower case. A Dutch build is unchanged.
+  - Left: "Fill species names in <language>" for an existing master; the GUI's own
+    `.capitalize()` on names (66 left, most are colours and scientific names); packs for fr, es,
+    it, pt, ja (a build each, the caches make it quick).
 A language is only usable if the species list has names in it. Today's sources, generalised:
 
 | Source | Covers | Tool today | Becomes |

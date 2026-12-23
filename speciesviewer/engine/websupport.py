@@ -492,7 +492,7 @@ def getAltTextForJPG(MyProject, jpgname):
             sci_html = '<a href=&quot;' + url + '&quot;>' + sci_display + '</a>'
         names = sci_html + ' / ' + \
                 upn['EngSoortNaam'].replace(' ', '&nbsp;').replace('-', '&#8209;').capitalize() + ' / ' + \
-                upn['NLSoortNaam'].replace(' ', '&nbsp;').replace('-', '&#8209;').capitalize()
+                MyProject.shown(upn['NLSoortNaam'].replace(' ', '&nbsp;').replace('-', '&#8209;'), 'nl')
     except:
         names = ""
     return names
@@ -585,7 +585,7 @@ def getCameraSettings(MyProject, picture):
     
 def getSpeciesNameScientificDefault(MyProject, speciesname, languageName):
     if MyProject.getSpecies(speciesname)[languageName] != "":
-        return MyProject.getSpecies(speciesname)[languageName].capitalize()
+        return MyProject.shown(MyProject.getSpecies(speciesname)[languageName], languageName)
     else:
         return MyProject.getSpecies(speciesname)['ScientificName'].capitalize()
     return
@@ -718,10 +718,10 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
     try:
         # orders
         if tokenno == 1:   
-            return order_local['DutchName'].capitalize() if order_local else ""
+            return MyProject.shown(order_local['DutchName'], 'DutchName') if order_local else ""
         elif tokenno == 2: return order_local['ScientificName'].strip('0123456789 ').capitalize() if order_local else ""
         elif tokenno == 3: 
-            return order_local['EnglishName'].capitalize() if order_local else ""
+            return MyProject.shown(order_local['EnglishName'], 'EnglishName') if order_local else ""
         elif tokenno == 4: return order_local['iPictureCollectionCount'] if order_local else ""
         elif tokenno == 7:     # lijst met ordes (Nederlands of Engels)
             language = MyProject.getLanguage()
@@ -743,9 +743,9 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             else:
                 return ""
         # family
-        elif tokenno == 11: return family_local['DutchName'].capitalize() if family_local else ""
+        elif tokenno == 11: return MyProject.shown(family_local['DutchName'], 'DutchName') if family_local else ""
         elif tokenno == 12: return family_local['ScientificName'].strip('0123456789 ').capitalize() if family_local else ""
-        elif tokenno == 13: return family_local['EnglishName'].capitalize() if family_local else ""
+        elif tokenno == 13: return MyProject.shown(family_local['EnglishName'], 'EnglishName') if family_local else ""
         elif tokenno == 14: return family_local['iPictureCollectionCount'] if family_local else ""
         elif tokenno == 18:     # lijst met ordes (Nederlands)
             language = MyProject.getLanguage()
@@ -770,17 +770,17 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             else:
                 return ""
         # species
-        elif tokenno == 21: return species_local['DutchName'].capitalize() if species_local else ""
+        elif tokenno == 21: return MyProject.shown(species_local['DutchName'], 'DutchName') if species_local else ""
         elif tokenno == 22: return formatSubspecies(species_local['ScientificName'].strip('0123456789 ')).capitalize() if species_local else ""
-        elif tokenno == 23: return species_local['EnglishName'].capitalize() if species_local else ""
+        elif tokenno == 23: return MyProject.shown(species_local['EnglishName'], 'EnglishName') if species_local else ""
         elif tokenno == 24: return species_local['iPictureCollectionCount'] if species_local else ""
         elif tokenno == 25: # Nederlands (Engels) of Nederlands of Engels  of wetenschappelijk
             language = MyProject.getLanguage()
             sci_25 = formatSubspecies(species_local['ScientificName'].strip('0123456789 ')).capitalize()
             if species_local['DutchName'] != "" and language == 'nl':
-                return species_local['DutchName'].capitalize() + " (" + sci_25 + ")"
+                return MyProject.shown(species_local['DutchName'], 'DutchName') + " (" + sci_25 + ")"
             elif species_local['EnglishName'] != "" and language == 'en':
-                return species_local['EnglishName'].capitalize() + " (" + sci_25 + ")"
+                return MyProject.shown(species_local['EnglishName'], 'EnglishName') + " (" + sci_25 + ")"
             else:
                 return sci_25
         elif tokenno == 30:
@@ -801,7 +801,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                 languageName = 'EnglishName'
                 groupname = ClassificationGroupName[species_param['Level'].value-1]
             if species_param[languageName] != "":
-                return groupname + ': ' + species_param[languageName].capitalize()
+                return groupname + ': ' + MyProject.shown(species_param[languageName], languageName)
             else:
                 return groupname + ': ' + formatSubspecies(species_param['ScientificName'].strip('0123456789 ')).capitalize()
         elif tokenno == 34:                                 # meervoud voor de children, dus 1 extra er af daarom -2                   
@@ -811,7 +811,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             workstr +=  ' ' + formatSubspecies(species_param['ScientificName'].strip('0123456789 ')).capitalize()
             languageName = 'DutchName' if MyProject.getLanguage() == "nl" else 'EnglishName'
             if species_param[languageName] != "":
-                workstr += ' (' + species_param['DutchName'].capitalize() + ')'
+                workstr += ' (' + MyProject.shown(species_param['DutchName'], 'DutchName') + ')'
             if workstr == 'Biota Biota (Biota)':
                 language = MyProject.getLanguage()          # intended language
                 if language == 'nl':
@@ -823,15 +823,15 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             # Dutch → English → scientific, so the blog photo title= never
             # collapses to a blank when the Dutch name is missing.
             return (
-                species_param['DutchName'].capitalize()
-                or species_param['EnglishName'].capitalize()
+                MyProject.shown(species_param['DutchName'], 'DutchName')
+                or MyProject.shown(species_param['EnglishName'], 'EnglishName')
                 or formatSubspecies(species_param['ScientificName'].strip('0123456789 ')).capitalize()
             )
         elif tokenno == 37:
             # English → Dutch → scientific.
             return (
-                species_param['EnglishName'].capitalize()
-                or species_param['DutchName'].capitalize()
+                MyProject.shown(species_param['EnglishName'], 'EnglishName')
+                or MyProject.shown(species_param['DutchName'], 'DutchName')
                 or formatSubspecies(species_param['ScientificName'].strip('0123456789 ')).capitalize()
             )
         elif tokenno == 38:                                 # meervoud voor de children, dus 1 extra er af daarom -2                   
@@ -893,19 +893,19 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             return MyProject.getSpeciesCount('mammalia')            
         elif tokenno == 60:                                 # one level lower (enkelvoud)
             return ClassificationGroupLidwoord[species_param['Level'].value-2].lower()
-        elif tokenno == 71: return class_local['DutchName'].capitalize() 									 
+        elif tokenno == 71: return MyProject.shown(class_local['DutchName'], 'DutchName') 									 
         elif tokenno == 72: return class_local['ScientificName'].strip('0123456789 ').capitalize()						
-        elif tokenno == 73: return class_local['EnglishName'].capitalize()
+        elif tokenno == 73: return MyProject.shown(class_local['EnglishName'], 'EnglishName')
         elif tokenno == 74: return class_local['iPictureCollectionCount'] 		
 
-        elif tokenno == 76: return phylum_local['DutchName'].capitalize()								
+        elif tokenno == 76: return MyProject.shown(phylum_local['DutchName'], 'DutchName')								
         elif tokenno == 77: return phylum_local['ScientificName'].strip('0123456789 ').capitalize()								
-        elif tokenno == 78: return phylum_local['EnglishName'].capitalize()
+        elif tokenno == 78: return MyProject.shown(phylum_local['EnglishName'], 'EnglishName')
         elif tokenno == 79: return phylum_local['iPictureCollectionCount']
 
-        elif tokenno == 81: return kingdom_local['DutchName'].capitalize()						
+        elif tokenno == 81: return MyProject.shown(kingdom_local['DutchName'], 'DutchName')						
         elif tokenno == 82: return kingdom_local['ScientificName'].strip('0123456789 ').capitalize()
-        elif tokenno == 83: return kingdom_local['EnglishName'].capitalize()
+        elif tokenno == 83: return MyProject.shown(kingdom_local['EnglishName'], 'EnglishName')
         elif tokenno == 84: return kingdom_local['iPictureCollectionCount']
         elif tokenno == 89:
             if MyProject.Trip != None:
@@ -956,23 +956,23 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             if len(kingdom_local)>0: 
                 rijk = 'Rijk: ' if language == 'nl' else 'Kingdom: '
                 workstr += "			<li><a href= ""\"" + BiotaWebRoot + kingdom_local['TargetPath'] + kingdom_local['ScientificName'] + '-' + language + '.html">' + rijk + \
-                    (kingdom_local[languageName].capitalize() if kingdom_local[languageName] != "" else  kingdom_local['ScientificName'].capitalize()) + "</a></li>\n"
+                    (MyProject.shown(kingdom_local[languageName], languageName) if kingdom_local[languageName] != "" else  kingdom_local['ScientificName'].capitalize()) + "</a></li>\n"
             if len(phylum_local)>0:
                 stam = 'Stam: ' if language == 'nl' else 'Phylum: '
                 workstr += "			<li><a href= ""\"" + BiotaWebRoot + phylum_local['TargetPath'] + phylum_local['ScientificName']  + '-' + language + '.html">' + stam + \
-                    (phylum_local[languageName].capitalize() if phylum_local[languageName] != "" else phylum_local['ScientificName'].capitalize()) + "</a></li>\n"
+                    (MyProject.shown(phylum_local[languageName], languageName) if phylum_local[languageName] != "" else phylum_local['ScientificName'].capitalize()) + "</a></li>\n"
             if len(class_local)>0:
                 klasse = 'Klasse: ' if language == 'nl' else 'Class: '                
                 workstr += "			<li><a href= ""\"" + BiotaWebRoot + class_local['TargetPath'] + class_local['ScientificName'] + '-' + language + '.html">' + klasse + \
-                    (class_local[languageName].capitalize() if class_local[languageName] != "" else class_local['ScientificName'].capitalize()) + "</a></li>\n"
+                    (MyProject.shown(class_local[languageName], languageName) if class_local[languageName] != "" else class_local['ScientificName'].capitalize()) + "</a></li>\n"
             if len(order_local)>0:
                 orde = 'Orde: ' if language == 'nl' else 'Order: '                       
                 workstr += "			<li><a href= ""\"" + BiotaWebRoot + order_local['TargetPath'] + order_local['ScientificName'] + '-' + language + '.html">' + orde + \
-                    (order_local[languageName].capitalize() if order_local[languageName] != "" else order_local['ScientificName'].capitalize()) + "</a></li>\n"
+                    (MyProject.shown(order_local[languageName], languageName) if order_local[languageName] != "" else order_local['ScientificName'].capitalize()) + "</a></li>\n"
             if len(family_local)>0:
                 fam = 'Familie: ' if language == 'nl' else 'Family: '                
                 workstr += "			<li><a href= ""\"" + BiotaWebRoot + family_local['TargetPath'] + family_local['ScientificName'] + '-' + language + '.html">' + fam + \
-                    (family_local[languageName].capitalize() if family_local[languageName] != "" else family_local['ScientificName'].strip('0123456789 ').capitalize()) + "</a></li>\n"
+                    (MyProject.shown(family_local[languageName], languageName) if family_local[languageName] != "" else family_local['ScientificName'].strip('0123456789 ').capitalize()) + "</a></li>\n"
             workstr += "		</ul>\n	</div>\n"
             return workstr
         elif tokenno == 93:         # Plaatjes en namen, zelfde voor beide talen
@@ -995,8 +995,8 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                             '" loading="lazy" decoding="async"' + " style=""\"width:100%\""">\n"
                     workstr += "			     </a>" 
                     workstr += '<p>' + species['ScientificName'].strip('0123456789 ').capitalize() + '</p>'
-                    workstr += '<p>' + species['EnglishName'].capitalize() + '</p>'
-                    workstr += '<p>' + species['DutchName'].capitalize() + '</p>\n'                    
+                    workstr += '<p>' + MyProject.shown(species['EnglishName'], 'EnglishName') + '</p>'
+                    workstr += '<p>' + MyProject.shown(species['DutchName'], 'DutchName') + '</p>\n'                    
                     workstr += "\n"
                     workstr += "              </div>\n"
             workstr += "            </div>\n"
@@ -1100,7 +1100,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                     sci_nl = formatSubspecies(species_local['ScientificName'].strip('0123456789 ')).capitalize()
                     sci_html = makeLinkSpeciesDisplay(MyProject, BiotaWebRoot, species_local, "<i>" + sci_nl + "</i>")
                     if species_local['DutchName'] != "":
-                        workstr += species_local['DutchName'].capitalize() + " (" + sci_html + "). "
+                        workstr += MyProject.shown(species_local['DutchName'], 'DutchName') + " (" + sci_html + "). "
                     else:
                         workstr += sci_html + ". "
                     workstr += "Het is een "
@@ -1152,7 +1152,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                     sci_en = formatSubspecies(species_local['ScientificName'].strip('0123456789 ')).capitalize()
                     sci_html = makeLinkSpeciesDisplay(MyProject, BiotaWebRoot, species_local, "<i>" + sci_en + "</i>")
                     if species_local['EnglishName'] != "":
-                        workstr += species_local['EnglishName'].capitalize() + " (" + sci_html + "). "
+                        workstr += MyProject.shown(species_local['EnglishName'], 'EnglishName') + " (" + sci_html + "). "
                     else:
                         workstr += sci_html + ". "
                     workstr += "It is a "
@@ -1289,11 +1289,11 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             primary = dutch if is_nl else english
             secondary = english if is_nl else dutch
             if primary:
-                line1 = primary.capitalize() + sexe_age
-                line2 = "<i><small>" + secondary.capitalize() + "</small></i>" if secondary else "&nbsp;"
+                line1 = MyProject.shown(primary, 'nl' if is_nl else 'en') + sexe_age
+                line2 = "<i><small>" + MyProject.shown(secondary, 'en' if is_nl else 'nl') + "</small></i>" if secondary else "&nbsp;"
                 line3 = "<i><small>" + sci_display + "</small></i>"
             elif secondary:
-                line1 = secondary.capitalize() + sexe_age
+                line1 = MyProject.shown(secondary, 'en' if is_nl else 'nl') + sexe_age
                 line2 = "&nbsp;"
                 line3 = "<i><small>" + sci_display + "</small></i>"
             else:
@@ -1515,7 +1515,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                     workstr += ('      <img src="' + BiotaWebRoot + ssp['BestJPGPathName'] + getSmallJPG(ssp['BestJPG'])
                                 + '" loading="lazy" decoding="async" style="width:100%">\n')
                 workstr += '    </a>'
-                workstr += '<p>' + (ssp[name] or ssp['ScientificName']).capitalize() + '</p>'
+                workstr += '<p>' + MyProject.shown(ssp[name] or ssp['ScientificName'], name) + '</p>'
                 workstr += '<p><i>' + ssp['ScientificName'].capitalize() + '</i></p>'
                 workstr += '<p>' + str(count) + photos + '</p>\n  </div>\n'
             return workstr + '</div>\n'
@@ -1546,8 +1546,8 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             for n in rows:
                 count = int(n['iPictureCollectionCount'] or 0) + int(n['iPictureThisRunCount'] or 0)
                 href = BiotaWebRoot + n['TargetPath'] + n['ScientificName'] + '-' + language + '.html'
-                workstr += ('  <tr><td><a href="' + href + '">' + (n[first] or n['ScientificName']).capitalize()
-                            + '</a></td><td>' + (n[second] or '').capitalize() + '</td><td><i>'
+                workstr += ('  <tr><td><a href="' + href + '">' + MyProject.shown(n[first] or n['ScientificName'], first)
+                            + '</a></td><td>' + MyProject.shown(n[second] or '', second) + '</td><td><i>'
                             + n['ScientificName'].capitalize() + '</i></td><td>' + str(count) + '</td></tr>\n')
             return workstr + '</TABLE>\n'
         elif tokenno == 187:         # species page: the Wikipedia block (backlog 4.4)
@@ -1599,8 +1599,8 @@ def writeOneSpecies(MyProject, leaf, temptextfile):
             species['TargetPath'] + getSmallJPG(species['BestJPG']) + '" style=\"width:100%\">\n			        </a>', file=temptextfile)
         # texts for 3 languages in 3 lines
         print('<p>' + species['ScientificName'].strip('0123456789 ').capitalize() + '</p>', file=temptextfile)
-        print('<p>' + species['EnglishName'].capitalize() + '</p>', file=temptextfile)
-        print( '<p>' + species['DutchName'].capitalize() + '</p>', file=temptextfile)
+        print('<p>' + MyProject.shown(species['EnglishName'], 'EnglishName') + '</p>', file=temptextfile)
+        print( '<p>' + MyProject.shown(species['DutchName'], 'DutchName') + '</p>', file=temptextfile)
         # end
         print( '                </div>\n', file=temptextfile)
     except Exception as e:

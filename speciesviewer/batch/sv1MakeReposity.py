@@ -139,6 +139,14 @@ def main(args, config):
     # the alias table that goes with the list (old and other names, ch.6)
     shutil.copy(os.path.join(MY_GHEXIF_DIR, 'installation files/speciesnames.csv'),
                 os.path.join(NEW_DB_TREE, 'metadata/active/speciesnames.csv'))
+    # The starter list ships with Dutch names; a new master in another second
+    # language gets that language's names BEFORE any page is built from them.
+    # A trip folder has no language file (reads as Dutch: nothing changes) and
+    # takes the master's list further down anyway.
+    from utils.languages import second
+    from engine.names_pack import localise
+    localise(os.path.join(NEW_DB_TREE, 'metadata/active/speciescollection.csv'), second(NEW_DB_TREE),
+             os.path.join(NEW_DB_TREE, 'metadata/active/speciesnames.csv'))
     shutil.copy(os.path.join(MY_GHEXIF_DIR, 'installation files/empty_data_files.csv'), 
                 os.path.join(initspeciesdir, 'empty_data_files.csv'))
     shutil.copy(os.path.join(MY_GHEXIF_DIR, 'installation files/empty_data_files.csv'), 

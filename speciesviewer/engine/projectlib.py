@@ -298,6 +298,10 @@ class Project:
     def has_second(self):
         from utils.languages import second
         return bool(second(self.getMasterRepository()))
+    def shown(self, text, field):
+        """A name as printed on this project's pages (languages.display_name)."""
+        from utils.languages import display_name
+        return display_name(text, field, self.getMasterRepository())
     def first_page(self):
         from utils.languages import first_page
         return first_page(self.getMasterRepository())

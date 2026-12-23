@@ -84,14 +84,13 @@ def choices() -> list[Language]:
     return [lang for code, lang in table().items() if code != EN]
 
 
-# The languages a NEW master may choose. A language joins once its names list
-# exists (plan phase 4); until then a master in it would start with Dutch names.
-_OFFERED = ("nl",)
-
-
 def offered() -> list[tuple[str, str]]:
-    """The Create Master choice: (setting value, label), the default first."""
-    return [(c, language_name(c)) for c in _OFFERED] + [(NONE, "English only")]
+    """The Create Master choice: (setting value, label), Dutch first, English
+    only last. A language is offered once its names pack exists (plan phase 4,
+    engine/names_pack.py): without it a new master would start without names."""
+    from engine.names_pack import has_pack
+    langs = [lang.code for lang in choices() if lang.code == "nl" or has_pack(lang.code)]
+    return [(c, language_name(c)) for c in langs] + [(NONE, "English only")]
 
 
 def info(code: str) -> Language:
@@ -180,6 +179,40 @@ def shown_columns(columns, master_dir=None) -> list:
         return list(columns)
     return [("title_en", "Title (EN)") if key == "title_nl" else (key, head)
             for key, head in columns]
+
+
+# The fields that hold a name in the second slot (species list / trip rows / slot key).
+_SLOT_FIELDS = (L2, "DutchName", "NLSoortNaam")
+
+
+def display_name(text: str, field: str = L2, master_dir=None) -> str:
+    """A name as printed: first letter upper case. Names are stored in lower
+    case and printed with str.capitalize(), which also lowers the rest — wrong
+    for a language that keeps its capitals ("Großer Brachvogel", case = keep in
+    the table): there only the first letter is raised. `field` says which name
+    it is (a column name, or a slot key); every other name prints as before."""
+    if field in _SLOT_FIELDS and keeps_case(master_dir):
+        return text[:1].upper() + text[1:]
+    return text.capitalize()
+
+
+def gbif_code(master_dir=None) -> str:
+    """GBIF's language code for the second slot ('nld', 'deu'), '' for English only."""
+    code_ = second(master_dir)
+    return table()[code_].gbif if code_ else ""
+
+
+def keeps_case(master_dir=None) -> bool:
+    """True when the second language keeps its capitals (case = keep: German, Japanese)."""
+    code_ = second(master_dir)
+    return bool(code_) and table()[code_].keep_case
+
+
+def stored_name(text: str, master_dir=None) -> str:
+    """A second-language name as stored: lower case, as the program has always
+    kept names, unless the language keeps its capitals."""
+    text = (text or "").strip()
+    return text if keeps_case(master_dir) else text.lower()
 
 
 def second_name(master_dir=None) -> str:
