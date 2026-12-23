@@ -1,0 +1,332 @@
+# Second language: any language in the place of Dutch
+
+**Status:** plan, 2026-12-23. Nothing built. Decisions in §2 answered on 2026-12-23, except D4
+(open until phase 6). Work happens on its own branch, `SecondLanguage`, so it stays apart from
+the support work on `SpeciesViewer04`.
+
+## 1. The idea in one paragraph
+
+SpeciesViewer has two languages for content: English, plus one more, and that other one has always
+been Dutch. The program window stays English. What changes is what fills the Dutch slot: the
+species names, the trip and album texts, the translated descriptions, and the second half of the
+website. A master chooses its second language once (`nl` stays the default, so nothing changes for
+an existing master). That covers German, French, Spanish, Portuguese and Italian with little more
+than tables. Japanese needs a few more fixes. Korean and Arabic are not feasible for now (the IOC
+list has few names in them), and an Arabic website (right-to-left) would be a project of its own.
+There is also an "English only" choice, with no second language at all.
+
+What the survey found (numbers from `speciesviewer/`, 23 Dec 2026):
+
+| What | Where | Size |
+|---|---|---|
+| `'nl'` as a string literal | 57 files; websupport 39, translatelib 12, name_profile 10 | ~220 |
+| `_nl` names (`title_nl`, `message_nl`, `titel_nl`, `sci_nl`…) | trip/blog/album dialogs, ini, blog_admin.csv | ~180 |
+| `DutchName` column (species collection, species.csv) | 25 files | ~100 |
+| `NLSoortNaam` column (data_pictures.csv) | 22 files | ~50 |
+| `dutch_dict` (typed name → species) | speciesclassification + 6 files | ~20 |
+| `"Dutch"` on screen (labels, tooltips, hints) | gui/, settings/ | ~70 strings |
+| `for language in ('nl','en')` loops | sv1, sv5, sv7, svv4, svMasterRebuildWeb, regenerate_species, trip_site_send | 11 |
+| `if language == 'nl'` branches holding Dutch text | websupport 32, projectlib 4, bloglib 2, webwiki 1, webmap 1 | ~40 |
+| Website templates in `-en` / `-nl` pairs | HTMLtemplates/ | 10 pairs, 1350 lines on the nl side |
+| `.capitalize()` on names | everywhere names are printed | 101 |
+| "Dutch" in the manuals | docs/manual, technical, README | 17 files, ~35 mentions |
+
+Your reading holds: almost every test for `'nl'` really means "the other language", and the
+data already has one slot for it. The difficult parts are not the code branches. They are:
+**(a) the names themselves** (a new language needs a names list), **(b) the translation memory**,
+which assumes only two languages exist, **(c) the website templates**, which hold Dutch prose, and
+**(d) German capital letters**, because every name goes through `.capitalize()`.
+
+## 2. Decisions (answered 2026-12-23)
+
+| # | Question | Decision | Why |
+|---|---|---|---|
+| D1 | Where is the second language set: per master, or once per machine? | **Per master**, in `speciesviewer-master.ini` (it goes with the master's folder). Trips and albums take it from their master. | The names in `DutchName` belong to the master. Two masters on one machine (yours in Dutch, a demo master in German) must both work. |
+| D2 | One extra slot, or a column for every language? | **One slot.** | The data already has one slot. More columns means every CSV, dialog and page grows. If more languages are ever needed, they can be added later as alias rows (`speciesnames.csv` already has a `Language` column). |
+| D3 | Rename `DutchName`, `NLSoortNaam`, `title_nl` … in the data? | **No.** The column and key names stay; they now mean "second-language name". In code, the slot gets one constant and one function (see §3). | Frozen CSVs are re-headed by position, trip exports, old ZIPs and every published site use these names. Renaming them risks data for no gain to the user. |
+| D4 | Website texts: one template copy per language, or one template plus a word list per language? | **Open: decide at phase 6.** Concern raised: sentence order differs between languages. See the answer to that below this table. | Copies are safe but multiply maintenance (70 files for seven languages). A word list is one file per language, but it must not force English word order. |
+| D5 | Offer "English only" (no second language)? | **Yes, but not first.** In Europe most users want their own language plus English; "English only" is mainly for American users (who may want Spanish as the second language instead). Built as phase 3 because it is small and falls out of phase 1. | — |
+| D6 | Can a master change its second language later? | **No.** The language is chosen **before the master is created** (part of the Create Master steps). Changing it later is very unlikely to be needed, so no tool is built now. If the need ever comes, it goes to the backlog as a dry run → review → apply tool. | A changed language would leave stale pages on the server and mixed names in frozen trips. |
+| D7 | First languages to support | **German, French, Spanish, Italian, Portuguese (Brazilian), and Japanese.** Korean and Arabic: **not feasible** for now. In IOC 15.2 everything after Ukrainian in the column order (which includes Korean and Arabic) is mostly empty. | Spanish: see the note below this table. |
+| D8 | Is English always the first language? | **Yes**, because the window is English. | Supporting "German + French without English" would touch every `'en'` as well. Out of scope. |
+
+**D4 and word order.** In a word list, each entry is a **whole sentence or heading with named
+gaps**, never a word to glue onto others. For example:
+
+```ini
+; words/en.ini                          ; words/de.ini
+[blogindex]                             [blogindex]
+title = Trip blogs from: {trip}         title = Reiseblogs von {trip}
+photos = {n} photos                     photos = {n} Fotos
+seen_at = {species} at {place}          seen_at = {species} bei {place}
+```
+
+Each language then puts `{trip}` or `{n}` wherever its grammar wants. The remaining risk is a
+sentence that today is pieced together in Python, for example `name + " bij " + place` in
+websupport (line ~1133). Those places must become one sentence with gaps, and that rewrite is where
+mistakes could happen. Two safety nets: the golden test (§7), and a **fallback**. If
+`blogindex-de.html` exists as a full template, it wins over template + word list. A language that
+does not fit the word list can still have its own copies.
+
+**Spanish is not the same everywhere.** Bird names differ between Spain, Mexico, Argentina and
+others, sometimes a lot. IOC has **one** Spanish column, so that is the standard. eBird has regional
+Spanish lists (Spain, Mexico, Argentina, Chile and others, as far as I know), which a later version
+could offer as a choice. A user who knows the local name can already add it with *Local name…*
+(the alias table), so nothing is lost meanwhile.
+
+## 3. The core: one language slot, named once
+
+New module `utils/languages.py`. **ONE JOB:** say which language fills the second slot and
+everything about that language. **INVARIANT:** no other module spells out a language code, except
+`'en'`.
+
+```python
+L2 = "nl"                       # the SLOT key, as used in data and code (never changes)
+
+def l2() -> str | None:         # the real ISO 639-1 code: "nl", "de", "ja" … or None = English only
+def l2_info(code=None) -> Lang  # one row of the table below
+def language_name(code) -> str  # "German" — for the window (which stays English)
+```
+
+A table of languages (a CSV in `assets/`, so a language can be added without code):
+
+| code | name | native | GBIF (639-3) | IOC column | eBird locale | Wikipedia | MyMemory | script | rtl | case | min letters |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| nl | Dutch | Nederlands | nld | Dutch | nl | nl | nl-NL | latin | no | lower | 3 |
+| de | German | Deutsch | deu | German | de | de | de-DE | latin | no | **keep** | 3 |
+| fr | French | Français | fra | French | fr | fr | fr-FR | latin | no | lower | 3 |
+| es | Spanish | Español | spa | Spanish | es | es | es-ES | latin | no | lower | 3 |
+| it | Italian | Italiano | ita | Italian | it | it | it-IT | latin | no | lower | 3 |
+| pt | Portuguese (Brazil) | Português | por | Portuguese (Lusophone) ¹ | pt_BR | pt | pt-BR | latin | no | lower | 3 |
+| ja | Japanese | 日本語 | jpn | Japanese | ja | ja | ja-JP | cjk | no | keep | **1** |
+
+¹ IOC 15.2 has "Portuguese (Lusophone)" and "Portuguese (Portuguese)". Lusophone should be the
+Brazilian usage. Check that with a few Brazil birds you know before building the pack (for example
+*Turdus rufiventris*, sabiá-laranjeira).
+
+IOC 15.2 has more columns that are well filled (Catalan, Chinese, Croatian, Czech, Danish,
+Esperanto, Finnish, Lithuanian, Norwegian, Polish, Russian, Serbian, Slovak, Swedish, Turkish,
+Ukrainian). Any of them can be added later as one row in this table plus a names pack. The columns
+after Ukrainian (Afrikaans … Thai, including Korean and Arabic) are mostly empty.
+
+The setting: `speciesviewer-master.ini` → `[names] second_language = nl` (`none` = English only).
+A missing setting means `nl`, so your master and every existing trip read exactly as today. A new
+trip records the code in `trip.ini` when it is made, so a trip opened on its own (laptop, export
+ZIP) still knows its language.
+
+**The rule for code**, one meaning per spelling:
+- `L2` where `'nl'` means **the slot**: `lang == L2`, `row["DutchName"]`, `title_nl`, profile keys
+  `en_nl`. Data and config stay as they are.
+- `l2()` where it means **the real language**: page file names (`-de.html`), `<html lang>`,
+  translation calls, GBIF/eBird/Wikipedia codes, language detection.
+
+**Guard tool:** `tools/svr_language_audit.py`, in the style of `svr_extension_audit.py`. It fails on
+a bare `'nl'`, `"Dutch"` or `'nld'` outside `utils/languages.py` and the word lists, apart from a
+short allow-list (comments, the `DutchName`/`NLSoortNaam` column names). Add it to pytest so the
+rule holds after the work is done.
+
+## 4. Work packages
+
+Each package can be tested and committed on its own. For a Dutch master, phases 1–5 must produce
+**exactly what they produce today**. That is the main test (see §7).
+
+### Phase 1 — The slot and the setting (no visible change)
+- `utils/languages.py` + `assets/languages.csv` + reading `second_language` from the master
+  manifest (`engine/master_transfer.py` owns `speciesviewer-master.ini`). Trip copy in `trip.ini`.
+- **Choosing the language (D6):** a "Second language" choice in the Create Master steps
+  (`engine/master_create.py`, `gui/master_switch.py`): the D7 languages plus "English only". The
+  choice is written to the manifest once and shown read-only afterwards. Until phase 4 delivers
+  the names packs, only Dutch and English only are offered.
+- Replace the literals mechanically: `'nl'` → `L2` or `l2()`, depending on the meaning (§3). The 11
+  `for language in ('nl','en')` loops become `for language in site_languages()` (= `['en']` or
+  `[L2, 'en']`, in today's order).
+- `engine/weburl.py` `species_page_path(..., lang=)` and the other `'-' + language + '.html'`
+  builders (projectlib 496/577/614/651, breadcrumb) take the **real** code from one helper
+  `page_suffix(lang)`. Its result is `-nl` for nl, so existing URLs and published sites don't change.
+- Audit tool + tests. **Size: 1–2 sessions.** Mostly mechanical; the risk is a slot/real mix-up,
+  which the golden test (§7) catches.
+
+### Phase 2 — The window says the right language name
+- About 70 on-screen strings: "Dutch" → `language_name(l2())`. The biggest are
+  `gui/trip_process.py` (trip text tab, "Translate to Dutch", the species-names dialog columns),
+  `gui/virttrip_process.py`, `gui/blog_day_tab.py`, `gui/species_editor.py` (`name_type`
+  "Dutch"), `gui/species_names_dialog.py`, `gui/name_copy.py`, `gui/day_ai_dialog.py` columns,
+  `gui/species_split_window.py`, `gui/avibase_columns.py`, the "Type a Dutch, English or scientific
+  name" hints (rating_editor, map_view, master_ops, culling_species).
+- Name profiles (`utils/name_profile.py`): keys stay (`en_nl`, `nl_sci`… are stored in config);
+  the labels are built from the language name: "English / German". With English only, the profiles
+  that contain the slot are hidden.
+- The **Netherlands Biodiversity API** lookup (`engine/nabortalib.py`, "Fill missing names"
+  button) knows Dutch only: hide it when `l2() != "nl"`.
+- Search boxes: the "type at least 3 letters" threshold comes from `min letters` (Japanese names
+  are often 2–4 characters).
+- **Size: 1 session.**
+
+### Phase 3 — English only
+- `second_language = none`: build only `-en` pages, leave out the language button, hide the
+  second-language tabs in Create Trip / Album / Blog Day, and hide the second-language column in
+  the species dialogs. The data columns stay and are left empty.
+- Who it is for: mainly American users. Most European users will want their own language plus
+  English, and an American user may choose Spanish instead. It is in the plan because it is small
+  and comes almost for free after phase 1.
+- **Size: ½–1 session.**
+
+### Phase 4 — Names for a new language (the real work per language)
+A language is only usable if the species list has names in it. Today's sources, generalised:
+
+| Source | Covers | Tool today | Becomes |
+|---|---|---|---|
+| IOC multilingual list (CC BY 4.0) | birds | `tools/svr_names_from_ioc.py` (Dutch column hard-coded) | `--lang de`: column taken from the language table |
+| Wikidata labels (CC0) | everything else, and orders/families/classes | `tools/svr_names_from_wikidata.py` (Dutch label) | `--lang de` |
+| GBIF vernacular names | everything, mixed quality | `speciesclassification.getCommonVernacularNames` (`'nld'`) | GBIF code from the table |
+| eBird taxonomy, `locale=` | birds, many languages and regional Spanish | — (eBird key already used for AI lists) | optional extra source, later |
+| CLDR (Babel) | country names | `tools/svr_make_countries.py` (en+nl) | one column per language, added at the end of `countries.csv` |
+
+- **A names pack per language:** `dist/installation files/names/<lang>.csv`
+  (`ScientificName;Name;Source`). It is built by one tool from the sources above, with the usual
+  dry run → review CSV → apply. The pack is plain, reviewable data, kept apart from the starter
+  list.
+- **New master:** the starter list (`initial_speciescollection.csv`, 26,800 rows with Dutch names)
+  gets its `DutchName` column from the pack of the chosen language when the master is created.
+  English only: the column stays empty.
+- **Existing master:** "Fill species names in <language>" uses the same pack: dry run, review,
+  apply, backups first. A replaced name goes to the alias table with its language code (as the IOC
+  tool does today), so keywords typed with the old name still find the species. Never write a CSV
+  down to 0 rows.
+- **Typed names resolve in any language:** `dutch_dict` becomes the slot's index (only its name
+  changes). The alias table (`speciesnames.csv`, `Language` column) already takes `de`, `fr`…
+- **Capital letters — German.** Names are stored in lower case and printed with
+  `.capitalize()`, which also lowers the rest of the string. For German that breaks every
+  multi-word name: "Großer Brachvogel" becomes "Großer brachvogel". Fix: one helper
+  `display_name(name, lang)` replaces the 101 `.capitalize()` calls on names. Languages marked
+  `case = keep` are stored as the source writes them and printed unchanged. Matching stays
+  case-insensitive (it already uses casefold).
+- AI naming needs nothing: BioCLIP gives the scientific name, and the names come from your list.
+- **Size:** code 2 sessions. Per language: one build run, plus review by someone who reads the
+  language. Allow ~1 hour of review per language for the birds; the rest is spot checks.
+
+### Phase 5 — Translation memory for more than two languages
+- **Problem 1, the cache key.** `TransCache.csv` is keyed by `crc32(source text)` alone, and the
+  target is "the other one". The app-data cache is **shared by all masters**. A Dutch master and a
+  German master would then read each other's translations of the same English sentence. Fix: add
+  a `target_lang` column **at the end**. The key becomes (crc, target). For old rows the target is
+  inferred (source nl → en, source en → nl), so nothing is lost.
+- **Problem 2, direction.** `cachedTranslate` hard-codes nl→en / en→nl; this becomes en ↔ `l2()`.
+  `_MYMEM_REGION`, `getBothLanguages`, `getOneLanguage` and the `in ('nl','en')` checks
+  (translatelib 587–624, translation_validate 180) all use the pair (`'en'`, `l2()`).
+- **Problem 3, detection.** langdetect can choose from 55 languages, and on short texts it confuses
+  Dutch with Afrikaans and German. Restrict detection to the master's two languages: take
+  langdetect's probabilities and keep the higher of `en` and `l2()`. This is better than today's
+  behaviour, for Dutch too.
+- Google (official and page) and MyMemory support all D7 languages.
+- **Size: 1 session.** Tests extend `tests/test_translation_memory.py`.
+
+### Phase 6 — The website in another language
+- **Templates (D4):** merge each `-en` / `-nl` pair into one template that gets its words from
+  `HTMLtemplates/words/<lang>.ini` (`%%w:blog_index_title%%`). In the pair I compared (blogindex), the two
+  files differ in words, link suffixes and the nl/en token numbers (`%%150%%` vs `%%151%%`), so the
+  merge should be mechanical. The other nine pairs are not compared yet.
+  `<html lang="en">` (wrong today in the nl templates) becomes the real code. The hard-coded
+  `NL | EN` buttons become one token that lists `site_languages()`.
+- **websupport.py:** the ~32 `if language == 'nl'` branches with Dutch text (determination
+  "waarschijnlijk/mogelijk", "Rijk/Stam/Klasse/Orde/Familie", "Ondersoorten", " foto's", " bij ",
+  "Titel", table heads), the `ClassificationGroupNameNL*` tables, and `webwiki.WORDS` all move to
+  the same word lists. Plurals: one/other forms in the word list. That covers the European
+  languages, and Japanese has no plural.
+- **Paired tokens** (113/114, 121/122, 148–153 … "nl if tokenno == X else en") stay as they are:
+  the even/odd half means "slot / English".
+- **Wikipedia block:** the article stays English (as today); only the frame words come from the
+  word list. Using the second-language Wikipedia is an option for later.
+- **Word lists for new languages:** machine-translated once from the English list, then checked by
+  a native speaker (a first user?). Until then the list is marked "not checked".
+- **Existing sites:** for nl, file names and URLs stay the same, so published sites and links are
+  not affected.
+- **Size: 2–3 sessions.** This is the biggest phase, and the one where the golden test matters most.
+
+### Phase 7 — Japanese
+- **Japanese:**
+  - Search threshold (phase 2).
+  - Font stack in the site CSS (system CJK fonts; no download needed).
+  - If accent folding (`countries._fold` style) is ever applied to names, it must not strip marks
+    from non-Latin text: NFKD + "drop combining marks" turns が into か.
+  - The `display_name` helper (phase 4) leaves the names as they are. Qt and ExifTool already handle
+    UTF-8 (`-charset utf8` is passed everywhere).
+  - Sorting by name falls back to taxonomic order, which is better anyway.
+  - **Size: ~1 session + review.**
+- **Sources:** IOC 15.2 has a filled Japanese column; Wikidata covers the rest.
+- **Not now (D7):** Korean and Arabic. IOC has few names in them. If a real user ever asks, eBird
+  `locale=` and Wikidata are the sources. Arabic (and Hebrew) would also need right-to-left pages
+  (`dir="rtl"`, mirrored bars, slider arrows, breadcrumbs, the photo grid) and Unicode isolation
+  for mixed lines such as "name (scientific)". That is a project of its own, 2+ sessions.
+
+### Phase 8 — The rest of the program
+Places that name the two languages and must follow the slot:
+
+| Place | What |
+|---|---|
+| `batch/svu2avibase.py`, `engine/avibaselib.py`, Excel checklists | "Dutch" column role, `first_column_lang` setting (nl/en), header words ("nederlands") |
+| `batch/svu8PhotoMechanic.py` | one keyword file per language |
+| `gui/map_view.py` pin tooltips | "<n>× <Dutch name>" |
+| `engine/trip_registry_html.py`, `publish_index.py` | registry/index pages per language |
+| `gui/geolocate.py` | `accept-language` for place names → the master's languages |
+| `engine/countries.py` | `LANGS = ("en","nl")` → `site_languages()`; `gui_language()` |
+| Trip export / import, SmallMaster, card restore | carry the trip's `second_language`; **on import into a master with another language** the master's names win (by scientific name). The trip's names become aliases with their own language code, and the user is told once. |
+| Frozen trips | keep their names; their pages are rebuilt with the master's word list |
+
+**Size: 1–2 sessions.**
+
+### Phase 9 — Documentation
+- Manual: the ~35 mentions of Dutch become "your second language (Dutch, German, …)". A short new
+  section: *Choosing your second language* (chosen when the master is created; English only; it
+  cannot be changed afterwards).
+- Getting Started: the demo master in English only, or with a second language. One sentence; you
+  decide when you write the skeleton.
+- Technical manual: 02-data-structures (`DutchName` = the second-language name; `second_language`
+  in the master manifest), 01-architecture (the slot rule, the audit tool).
+- **Size: 1 session.**
+
+## 5. Order and total
+
+| Order | Phase | Sessions | What you can see afterwards |
+|---|---|---|---|
+| 1 | Slot + setting + audit | 1–2 | nothing (on purpose) |
+| 2 | Window words | 1 | "German" where it said Dutch, on a test master |
+| 3 | English only | ½–1 | a master with one website language |
+| 4 | Names packs + fill tool + capitals | 2 + review | a German test master with German names |
+| 5 | Translation memory | 1 | German blog texts translate both ways |
+| 6 | Website words | 2–3 | a German/English website |
+| 8 | Rest of program | 1–2 | checklists, keyword files, exports |
+| 9 | Docs | 1 | — |
+| 7 | Japanese | 1 | a Japanese/English test master |
+
+**About 10–13 sessions for the five European languages, plus one for Japanese**, plus a review of each names pack and word
+list by someone who reads the language. Phases 1–3 alone (3–4 sessions) already give you the
+"English only" master and a correct window.
+
+## 6. What changes for your own master
+
+Nothing should. `second_language` is missing → `nl`; file names, URLs, CSV columns, ini keys,
+translation memory and profiles stay the same. The phases are built so that your Dutch output
+is the reference that proves them right.
+
+## 7. How we test it
+
+- **Golden website test (before phase 1):** build a small trip and album site and the Biota
+  pages from a fixed test master in nl+en, and store the HTML. After every phase the build must be
+  **byte-identical**, apart from a short, listed set of intended fixes (for example `<html lang="nl">`).
+  This is the guardrail for the whole plan.
+- **Unit tests:** `languages` table and setting, `display_name` (German multi-word, Japanese
+  unchanged), translation cache with two masters of different languages, detection restricted to
+  two languages, `page_suffix`, the audit tool as a test.
+- **Hand test per language:** new throw-away master in German → read a card → name species in
+  German → write a blog → build the local website offline → check the pages. Same for English only.
+- **Mac:** nothing here depends on the platform, except fonts for Japanese. McClaude checks
+  those on the Mac.
+
+## 8. Risks
+
+- **A slot/real mix-up** (writing `l2()` where `L2` was meant) shows only on a non-Dutch master.
+  Every phase is therefore also checked on a German test master, not only on yours.
+- **Names quality** decides whether a German user trusts the program. A pack that is not reviewed
+  is marked "not checked", and the fill tool shows the count.
+- **Scope creep:** a GUI in other languages is a separate question and **not** part of this plan.
