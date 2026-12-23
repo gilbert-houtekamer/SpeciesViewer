@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (
 )
 from gui.link_insert import add_link_editing
 from utils.ini_io import read_ini
-from utils.languages import second_name
+from utils.languages import has_second, second_name, words
 
 logger = logging.getLogger("speciesviewer")
 
@@ -138,11 +138,11 @@ class _DayTab(QWidget):
             layout.addWidget(self._banner)
 
         # Dutch
-        layout.addWidget(self._section_label(f"{second_name()}"))
-        layout.addWidget(QLabel("Title:"))
+        second_part = [self._section_label(f"{second_name()}"), QLabel("Title:")]
         self.titel_nl = QLineEdit(self._data["titel_nl"])
-        layout.addWidget(self.titel_nl)
-        layout.addWidget(QLabel("Message:"))
+        second_part += [self.titel_nl, QLabel("Message:")]
+        for w in second_part:
+            layout.addWidget(w)
         self.message_nl = QTextEdit()
         # Plain-text only: a paste from a web page comes in as plain text, so it
         # can't drag in the source's fonts/italics (which is how "(Fluvicola
@@ -158,22 +158,27 @@ class _DayTab(QWidget):
         # (and scroll internally) and grow into any spare room.
         self.message_nl.setMinimumHeight(70)
         layout.addWidget(self.message_nl, stretch=1)
+        second_part.append(self.message_nl)
 
         # Translate buttons (between the two language sections)
         trans_row = QHBoxLayout()
         trans_row.addStretch()
-        nl_to_en_btn = QPushButton("↓  NL → EN")
+        nl_to_en_btn = QPushButton(words("↓  {L2S} → EN"))
         nl_to_en_btn.setToolTip(f"Translate {second_name()} title and message to English")
         nl_to_en_btn.setFixedWidth(130)
         nl_to_en_btn.setStyleSheet("QPushButton { padding: 4px 0px; }")
         nl_to_en_btn.clicked.connect(lambda: self._translate("nl"))
-        en_to_nl_btn = QPushButton("↑  EN → NL")
+        en_to_nl_btn = QPushButton(words("↑  EN → {L2S}"))
         en_to_nl_btn.setToolTip(f"Translate English title and message to {second_name()}")
         en_to_nl_btn.setFixedWidth(130)
         en_to_nl_btn.setStyleSheet("QPushButton { padding: 4px 0px; }")
         en_to_nl_btn.clicked.connect(lambda: self._translate("en"))
         trans_row.addWidget(nl_to_en_btn)
         trans_row.addWidget(en_to_nl_btn)
+        second_part += [nl_to_en_btn, en_to_nl_btn]
+        # English only: the fields stay (they are read on save) but are not shown.
+        for w in second_part:
+            w.setVisible(has_second())
         trans_row.addStretch()
         layout.addLayout(trans_row)
 

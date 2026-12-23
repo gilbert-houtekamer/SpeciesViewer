@@ -631,7 +631,9 @@ class SpeciesPanel(QWidget):
         cell("", 0, 0, head=True)
         for ci, (label, _rk) in enumerate(cols):
             cell(label.title(), 0, ci + 1, head=True)
-        for ri, (lang, field) in enumerate((("NL", "nl"), ("EN", "en"), ("Sci", "sci"))):
+        from utils.languages import L2, has_second, slot_short
+        rows = ((slot_short(L2), "nl"),) if has_second() else ()   # none when English only
+        for ri, (lang, field) in enumerate(rows + (("EN", "en"), ("Sci", "sci"))):
             cell(lang, ri + 1, 0, tag=True)
             for ci, (_label, rk) in enumerate(cols):
                 n = by_rank.get(rk)
@@ -675,15 +677,20 @@ class SpeciesPanel(QWidget):
             lbl.setStyleSheet(style)
             grid.addWidget(lbl, r, c)
 
-        for ci, label in enumerate(("EN", "NL", "Sci", "Photos")):
+        from utils.languages import L2, has_second, slot_short
+        second = has_second()                    # no second-language column when English only
+        heads = ["EN"] + ([slot_short(L2)] if second else []) + ["Sci", "Photos"]
+        for ci, label in enumerate(heads):
             cell(label, 0, ci, head=True)
         for ri, n in enumerate(rows, start=1):
-            cell(n.get("en") or "", ri, 0, link=n["sci"])
-            cell(n.get("nl") or "", ri, 1)
-            cell(n["sci"], ri, 2, italic=True)
-            cell(str(src.counts(n["sci"])[1]), ri, 3)
-        for ci in range(4):
-            grid.setColumnStretch(ci, 0 if ci == 3 else 1)
+            c = iter(range(len(heads)))
+            cell(n.get("en") or "", ri, next(c), link=n["sci"])
+            if second:
+                cell(n.get("nl") or "", ri, next(c))
+            cell(n["sci"], ri, next(c), italic=True)
+            cell(str(src.counts(n["sci"])[1]), ri, next(c))
+        for ci in range(len(heads)):
+            grid.setColumnStretch(ci, 0 if ci == len(heads) - 1 else 1)
         holder = QWidget(); holder.setLayout(grid)
         bl.addWidget(holder)
         return box

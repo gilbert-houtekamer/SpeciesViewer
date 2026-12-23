@@ -23,7 +23,7 @@ from gui.link_insert import add_link_editing
 from utils.day_folders import (day_of, day_or_name, is_day, strip_to_project_root,
                                first_day_under)
 from utils.mac_files import rmtree as mac_rmtree  # tolerates the Mac's ._ files
-from utils.languages import second_name, words
+from utils.languages import has_second, second_name, shown_columns, words
 
 def generate_trip_ini(
     trip_root: str,
@@ -330,7 +330,8 @@ class TripCreationDialog(QDialog):
         dutch_layout.addWidget(info_label31)           
         dutch_layout.addWidget(self.title_nl_field)
         dutch_layout.addWidget(self.message_nl_field)        
-        sub_tabs.addTab(dutch_tab, f"{second_name()} Text")
+        # English only: the tab stays (its fields are read on save) but is not shown.
+        sub_tabs.setTabVisible(sub_tabs.addTab(dutch_tab, f"{second_name()} Text"), has_second())
 
         # Sub-tab: English
         english_tab = QWidget()
@@ -342,17 +343,21 @@ class TripCreationDialog(QDialog):
         translate_btn_en.clicked.connect(self.translate_english_to_dutch)        
 
         english_layout.addWidget(translate_btn_en)
+        translate_btn_en.setVisible(has_second())
         info_label32 = HTMLLabel(
             "<p><b>Trip title and description (English)</b><br>"
             "The trip title appears throughout the interface and on the website. This page contains the English version of the trip description.<br>"
-            f"You can use the <i>Translate</i> button to generate a {second_name()} version automatically.<br>"
-            "Manual edits are welcome — especially for species names, which are often translated incorrectly or not at all.</p>"
+            + (f"You can use the <i>Translate</i> button to generate a {second_name()} version automatically.<br>"
+               "Manual edits are welcome — especially for species names, which are often translated incorrectly or not at all.</p>"
+               if has_second() else "</p>")
         )
 
         english_layout.addWidget(info_label32)         
         english_layout.addWidget(self.title_en_field)
         english_layout.addWidget(self.message_en_field)
         sub_tabs.addTab(english_tab, "English Text")
+        if not has_second():
+            sub_tabs.setCurrentWidget(english_tab)   # a hidden current tab shows an empty page
 
         layout3.addWidget(sub_tabs)
         tabs.addTab(tab3, "Trip Text")
@@ -1406,6 +1411,9 @@ class SpeciesCollectionDialog(QDialog):
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setColumnWidth(self.COPY_VISUAL_COL, 30)
+        # English only: the second-language name column is kept (the CSV keeps
+        # it) but not shown. Last column, after the copy button.
+        self.table.setColumnHidden(col_count - 1, not has_second())
         layout.addWidget(self.table)
 
         # Lowercase delegate handles both per-cell colour painting and
@@ -1852,6 +1860,8 @@ class CreateBlogDialog(QDialog):
         self._create_dutch_tab()
         self._create_english_tab()
         self._create_config_tab()
+        if not has_second():
+            self.tabs.setCurrentIndex(1)   # the English tab: a hidden current tab shows an empty page
         #
         self.status_label = QLabel("")
         layout.addWidget(self.status_label)
@@ -1888,7 +1898,8 @@ class CreateBlogDialog(QDialog):
             return base_url.rstrip("/") + relative_url
         except FileNotFoundError:
             trip_name = Path(_config.get("trip", "tripbiotawebroot", fallback="")).name
-            return f"{base_url}trips/{trip_name}/biotablog/blog%20index-nl.html"
+            from utils.languages import first_page
+            return f"{base_url}trips/{trip_name}/biotablog/blog%20index-{first_page()}.html"
 
 
     def _create_default_ini(self):
@@ -1987,7 +1998,8 @@ class CreateBlogDialog(QDialog):
         form.addRow(words("Description ({L2S}):"), self.message_nl)
 
 
-        self.tabs.addTab(tab, f"{second_name()} Text")
+        # English only: kept (its fields are read on save) but not shown.
+        self.tabs.setTabVisible(self.tabs.addTab(tab, f"{second_name()} Text"), has_second())
 
     def _create_english_tab(self):
         tab = QWidget()
@@ -2001,7 +2013,8 @@ class CreateBlogDialog(QDialog):
         self.message_en.setAcceptRichText(False)  # plain text — stored in blog.ini
         add_link_editing(self.message_en)
 
-        form.addRow("", self.translate_button)
+        if has_second():
+            form.addRow("", self.translate_button)
         form.addRow("Title (EN):", self.title_en)
         form.addRow("Description (EN):", self.message_en)
 
@@ -2619,6 +2632,7 @@ class BlogAdminDialog(QDialog):
     def __init__(self, parent):
         super().__init__(parent)
         self.setWindowTitle("Manage Blogs")
+        self.COLUMNS = shown_columns(self.COLUMNS)   # English only: the English title
         self.resize(900, 500)
         self.logger = logging.getLogger("speciesviewer")
         self.passed_parent = parent

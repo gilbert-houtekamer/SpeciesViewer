@@ -6,12 +6,21 @@ exactly what changed). Made for the second-language work
 (docs/plans/second_language_plan.md §7), useful for any website change.
 
     python tools/svr_site_golden.py copy  --demo "K:/SpeciesViewer Demo" --work D:/sv-golden
-        once: copies the demo set to <work>/demo (the original is only READ)
+        once: copies the demo set to <work>/demo (the original is only READ) and
+        remembers where it came from
     python tools/svr_site_golden.py build before --work D:/sv-golden
         rebuilds the master site and every album site (pages and blogs) of the
         copy and keeps the result as snapshot "before"
+    python tools/svr_site_golden.py build en-only --second none --work D:/sv-golden
+        the same, as an English-only master (or --second de: as a German one)
     python tools/svr_site_golden.py compare before after --work D:/sv-golden
         lists what was added, removed and changed, with the first lines of each change
+
+Before every build the copy is put back in line with the original demo set (a
+build writes into the master's and albums' folders, so without that a build
+would start from what the previous one left): changed files are copied back,
+files a build added are removed — inside <work>/demo only. The demo drive must
+be attached for that; --no-reset builds on the copy as it is.
 
 A build runs in a child process with its OWN settings folder (<work>/appdata-<name>,
 made fresh), so your real settings, masters and local website are never touched.
@@ -57,6 +66,7 @@ def _normal(data: bytes) -> bytes:
 
 def _copy(demo: Path, work: Path) -> int:
     dest = work / "demo"
+    (work / "demo-source.txt").write_text(str(demo), encoding="utf-8")
     if dest.exists():
         print(f"{dest} is there already; nothing copied. Remove it to copy again.")
         return 1
@@ -70,6 +80,47 @@ def _copy(demo: Path, work: Path) -> int:
         shutil.copytree(demo / part, dest / part)
     print(f"copied in {time.time() - t0:.0f}s to {dest}")
     return 0
+
+
+def _reset(work: Path) -> bool:
+    """Make <work>/demo equal to the original again (size + time per file)."""
+    src_file = work / "demo-source.txt"
+    if not src_file.is_file():
+        print("The copy does not say where it came from (demo-source.txt): run copy again.")
+        return False
+    demo = Path(src_file.read_text(encoding="utf-8").strip())
+    if not all((demo / p).is_dir() for p in PARTS):
+        print(f"The original demo set {demo} is not there (drive not attached?). "
+              f"Attach it, or build with --no-reset.")
+        return False
+    dest = work / "demo"
+    copied = removed = 0
+    for part in PARTS:
+        want = {}
+        for f in (demo / part).rglob("*"):
+            if f.is_file():
+                want[f.relative_to(demo)] = f
+        for rel, f in want.items():
+            t = dest / rel
+            st = f.stat()
+            try:
+                ts = t.stat()
+                same = ts.st_size == st.st_size and int(ts.st_mtime) == int(st.st_mtime)
+            except OSError:
+                same = False
+            if not same:
+                t.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, t)
+                copied += 1
+        for t in sorted((dest / part).rglob("*"), reverse=True):
+            rel = t.relative_to(dest)
+            if t.is_file() and rel not in want:
+                t.unlink()
+                removed += 1
+            elif t.is_dir() and not (demo / rel).is_dir() and not any(t.iterdir()):
+                t.rmdir()
+    print(f"copy reset to the original: {copied} file(s) copied back, {removed} removed")
+    return True
 
 
 # ── the child: one build in a sandbox ─────────────────────────────────────────
@@ -136,7 +187,7 @@ def _site_root(appdata: Path) -> Path:
     return Path(out.stdout.strip()) / "website"
 
 
-def _build(work: Path, name: str) -> int:
+def _build(work: Path, name: str, reset: bool = True, second: str = "") -> int:
     snap = work / "snapshots" / name
     if snap.exists():
         print(f"Snapshot {name} exists already; choose another name.")
@@ -144,6 +195,13 @@ def _build(work: Path, name: str) -> int:
     if not (work / "demo" / "Master").is_dir():
         print(f"No demo copy in {work}: run the copy command first.")
         return 1
+    if reset and not _reset(work):
+        return 1
+    lang_file = work / "demo" / "Master" / "speciesviewer-language.ini"
+    if second:
+        # The master's second language for this build only (the next reset removes it).
+        lang_file.write_text(f"[language]\nsecond = {second}\n", encoding="utf-8")
+        print(f"second language of the copy for this build: {second}")
     appdata = work / f"appdata-{name}"
     shutil.rmtree(appdata, ignore_errors=True)
     appdata.mkdir(parents=True)
@@ -224,6 +282,10 @@ def main() -> int:
     ap.add_argument("--work", required=True, type=Path)
     ap.add_argument("--demo", type=Path)
     ap.add_argument("--show", type=int, default=30, help="how many files to list per kind")
+    ap.add_argument("--second", default="",
+                    help="build as a master with this second language (de, none, …)")
+    ap.add_argument("--no-reset", dest="reset", action="store_false",
+                    help="build on the copy as it is (the original need not be attached)")
     a = ap.parse_args()
     work = a.work.resolve()
     if a.command == "copy":
@@ -232,7 +294,7 @@ def main() -> int:
         work.mkdir(parents=True, exist_ok=True)
         return _copy(a.demo, work)
     if a.command == "build" and len(a.names) == 1:
-        return _build(work, a.names[0])
+        return _build(work, a.names[0], a.reset, a.second)
     if a.command == "_child" and len(a.names) == 1:
         return _child(work, a.names[0])
     if a.command == "compare" and len(a.names) == 2:

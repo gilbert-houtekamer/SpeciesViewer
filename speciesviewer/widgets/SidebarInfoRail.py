@@ -115,7 +115,8 @@ class SidebarInfoRail(QWidget):
         base = site_config.site_base()
         if base and site_config.publishing_set_up():
             # The master's start page: the bare folder has no index page.
-            url = f"{base}/{web_root}intro-nl.html"
+            from utils.languages import first_page
+            url = f"{base}/{web_root}intro-{first_page()}.html"
             self._url_label.setText(f'<a href="{url}">{shown}</a>')
         else:
             self._url_label.setText(shown if site_config.site_host() else "(no website yet)")

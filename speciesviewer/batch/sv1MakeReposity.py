@@ -56,10 +56,12 @@ def publish_skeleton(sftp, repo_dir, web_root):
     for sub in ('/biota', '/summaries', '/biotablog', '/admin', '/includes web'):
         sftp.safeMkdir(createdpath + sub)
     web = os.path.join(repo_dir, "web")
-    sftp.upload(os.path.join(web, "intro-nl.html"), createdpath + "/intro-nl.html")
-    sftp.upload(os.path.join(web, "intro-en.html"), createdpath + "/intro-en.html")
-    sftp.upload(os.path.join(web, "intro-link-nl.html"), createdpath + "/summaries/all biota species-nl.html")
-    sftp.upload(os.path.join(web, "intro-link-en.html"), createdpath + "/summaries/all biota species-en.html")
+    # The open master's languages: an English-only master has no -nl pages.
+    from utils.languages import site_languages
+    for lang in site_languages():
+        sftp.upload(os.path.join(web, f"intro-{lang}.html"), createdpath + f"/intro-{lang}.html")
+        sftp.upload(os.path.join(web, f"intro-link-{lang}.html"),
+                    createdpath + f"/summaries/all biota species-{lang}.html")
     sftp.put_r_portable(os.path.join(web, "includes web") + "/", createdpath + '/includes web/', preserve_mtime=True)
     sftp.put_r_portable(os.path.join(web, "biota") + "/", createdpath + '/biota/', preserve_mtime=True)
     # A master's empty trip index — never over a real one on the site.
@@ -86,10 +88,13 @@ def ensure_skeleton(sftp, repo_dir, web_root) -> bool:
     intro (Gilbert, 2026-10-11). One listing decides; a complete site costs
     nothing more."""
     web_root = (web_root or "").strip()
-    if not web_root or not os.path.isfile(os.path.join(repo_dir, "web", "intro-nl.html")):
+    # The first page: intro-nl, or intro-en for an English-only master.
+    from utils.languages import first_page
+    first = f"intro-{first_page()}.html"
+    if not web_root or not os.path.isfile(os.path.join(repo_dir, "web", first)):
         return False
     try:
-        present = "intro-nl.html" in set(sftp.listdir(sftp.remotePrefix() + web_root.rstrip("/")))
+        present = first in set(sftp.listdir(sftp.remotePrefix() + web_root.rstrip("/")))
     except Exception:
         present = False
     if present:
@@ -206,10 +211,9 @@ def main(args, config):
     def copyMissingLinkPages(directory, exist_ok=True):
         filename = os.path.basename(directory)
         os.makedirs(os.path.join(NEW_DB_TREE,"web",directory), exist_ok=True)
-        shutil.copy(os.path.join(NEW_DB_TREE,"web/intro-link-nl.html"), 
-                    os.path.join(NEW_DB_TREE, "web", directory, filename + "-nl.html"))
-        shutil.copy(os.path.join(NEW_DB_TREE,"web/intro-link-en.html"), 
-                    os.path.join(NEW_DB_TREE, "web",  directory, filename + "-en.html"))
+        for lang in MyProject.site_languages():
+            shutil.copy(os.path.join(NEW_DB_TREE, "web", f"intro-link-{lang}.html"),
+                        os.path.join(NEW_DB_TREE, "web", directory, f"{filename}-{lang}.html"))
         return
     # copy files - directories first
     copyMissingLinkPages("biota/animalia", exist_ok=True)
@@ -232,8 +236,7 @@ def main(args, config):
         # site's Trips link was a 404 until a trip was advertised (Gilbert,
         # 2026-10-12).
         from engine.triplib import write_trip_index
-        from utils.languages import site_languages
-        for language in site_languages():
+        for language in MyProject.site_languages():
             write_trip_index(MyProject, language, os.path.join(NEW_DB_TREE, "web"))
 
     # The local web/ tree above is always made; the server copy only when a

@@ -74,6 +74,9 @@ def _same_file_on_disk(src, dst):
 
 # provide easy access to all the locations that are referenced without
 # globals
+# The NL / EN buttons at the top right of every page template.
+_LANGUAGE_BUTTON = re.compile(r'class="w3-bar-item w3-button w3-right">(NL|EN)</a>')
+
 class Project:
     # environment
     scriptpath = os.path.dirname(__file__).replace('"', "").replace("'", "")
@@ -281,7 +284,27 @@ class Project:
         self.templates_dict[template_file_name] = soort_template_lines
     # 
     def getTemplateLines(self, template_file_name):
-        return self.templates_dict[template_file_name]
+        lines = self.templates_dict[template_file_name]
+        if not self.has_second():
+            # English only: no language switch on the page (its NL button would
+            # point at a page that is never made, and EN at the page itself).
+            lines = [ln for ln in lines if not _LANGUAGE_BUTTON.search(ln)]
+        return lines
+    # The master's languages (utils/languages.py). Asked of the PROJECT's master,
+    # not the open one: Create Master builds the starter pages of a new master.
+    def site_languages(self):
+        from utils.languages import site_languages
+        return site_languages(self.getMasterRepository())
+    def has_second(self):
+        from utils.languages import second
+        return bool(second(self.getMasterRepository()))
+    def first_page(self):
+        from utils.languages import first_page
+        return first_page(self.getMasterRepository())
+    def makes(self, language):
+        """False for a page in the second language of an English-only master:
+        the page makers below then make nothing, whoever calls them."""
+        return language != 'nl' or self.has_second()
     def setLanguage(self, language):
         self.language = language
     def getLanguage(self):
@@ -515,6 +538,8 @@ class Project:
     # for long full re-renders (the master has thousands of species). Optional, so
     # normal trip/album builds are unaffected.
     def makeWebDirectories(self, speciesname, all_or_new, force_all=False, progress_cb=None):
+        if not self.makes(self.getLanguage()):
+            return
         if speciesname not in self.sp.species_dict:
             logger.warning(f"makeWebDirectories: '{speciesname}' not found in species data, skipping.")
             return
@@ -586,6 +611,8 @@ class Project:
         return
 
     def makeAllSpeciesPage(self, speciesname, language):
+        if not self.makes(language):
+            return
         biota = self.getBiotaDir()
         self.setLanguage(language)
         directorytouse = os.path.join(biota, 'summaries')
@@ -638,6 +665,8 @@ class Project:
         return intro_taxon_name(names, bare)
 
     def makeIntro(self, simplepage, language):
+        if not self.makes(language):
+            return
         # beadcrumb
         self.breadcrumb.clearBreadCrumb()        
         if language == 'nl': natuur = 'natuur' 

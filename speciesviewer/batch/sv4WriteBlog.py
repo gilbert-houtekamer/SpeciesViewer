@@ -149,8 +149,11 @@ def main(args, config):
         result_msg = engine.statemachine.nothing_to_do(note)
     else:
         # make them
-        blog.makeRunSummaryPost('biota', 'nl')
-        MyProject.setSkipJPGs(True)
+        # The first language copies the pictures, the second reuses them. In an
+        # English-only master English is the first (and only) one.
+        if MyProject.has_second():
+            blog.makeRunSummaryPost('biota', 'nl')
+            MyProject.setSkipJPGs(True)
         blog.makeRunSummaryPost('biota', 'en')
         MyProject.setSkipJPGs(False)
 
@@ -197,9 +200,9 @@ def main(args, config):
     # Write a URL so the GUI can open something after completion: the day's post
     # normally, or the blog index when the (empty) day was removed.
     if empty:
-        blog_url = MyProject.getBiotaBlogWeb() + 'blog index-nl.html'
+        blog_url = MyProject.getBiotaBlogWeb() + f'blog index-{MyProject.first_page()}.html'
     else:
-        blog_url = MyProject.getBiotaBlogWeb() + blog.getBlogDay() + '-nl.html'
+        blog_url = MyProject.getBiotaBlogWeb() + blog.getBlogDay() + f'-{MyProject.first_page()}.html'
     from utils.runtime_files import LAST_BLOG_URL, runtime_path
     with open(runtime_path(LAST_BLOG_URL), "w") as f:
         f.write(blog_url)

@@ -376,6 +376,8 @@ class Trip:
 
     # create updated index page
     def updateTripIndexPage(self, language):
+        if not self.mp.makes(language):
+            return
         write_trip_index(self.mp, language, self.getMasterRepository())
 
 
@@ -394,12 +396,11 @@ class Trip:
         # # trip post and pictures
         MyProject = self.mp     
         # biotatrip = MyProject.getBiotaTripDir()
-        fromfile = os.path.join(self.getMasterRepository(), "tripindex-nl.html")
-        toweb = sftp.remotePrefix() + self.getMasterBiotaWebRoot() + "tripindex-nl.html"
-        sftp.upload(fromfile, toweb)
-        sftp.upload(fromfile.replace('-nl','-en'), toweb.replace('-nl','-en'))
-        print(f'Uploaded {fromfile} to {self.getMasterBiotaWebRoot() + "tripindex-nl.html"}')
-        print(f'Uploaded {fromfile.replace("-nl","-en")} to {self.getMasterBiotaWebRoot() + "tripindex-en.html"}')        
+        for lang in self.mp.site_languages():
+            page = f"tripindex-{lang}.html"
+            fromfile = os.path.join(self.getMasterRepository(), page)
+            sftp.upload(fromfile, sftp.remotePrefix() + self.getMasterBiotaWebRoot() + page)
+            print(f'Uploaded {fromfile} to {self.getMasterBiotaWebRoot() + page}')
         return
 
     def uploadTripAdmin(self, sftp, path):

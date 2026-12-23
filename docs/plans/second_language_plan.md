@@ -165,7 +165,7 @@ Each package can be tested and committed on its own. For a Dutch master, phases 
   English only and the names lists work would be a misleading affordance.
 
 ### Phase 2 — The window says the right language name
-- **BUILT 2026-12-23 (awaiting your test).** `languages.second_name()` ("Dutch", "German") for
+- **BUILT 2026-12-23, tested.** `languages.second_name()` ("Dutch", "German") for
   labels made while a window opens. `languages.words()` fills `{L2}` / `{L2S}` into labels kept as
   data (class-level column and option lists), at the place they are shown, so nothing is read at
   import. Name profiles build their label from the chain ("English / German", short "DE/EN").
@@ -194,6 +194,27 @@ Each package can be tested and committed on its own. For a Dutch master, phases 
 - **Size: 1 session.**
 
 ### Phase 3 — English only
+- **BUILT 2026-12-23 (awaiting your test).**
+  - New Master and Create Master Collection ask the language: Dutch or English only
+    (`languages.offered()`). It is written before the starter pages are built, so an English-only
+    master starts with no Dutch pages.
+  - The page builders skip the Dutch pass by themselves (`project.makes(lang)`), and the language
+    button is left out of the templates (`project.has_second()`). The upload loops and the
+    first-page links ("intro-nl.html") follow `site_languages()` / `first_page()`.
+  - The window: the second-language text tabs (trip, album, blog, blog day), the translate
+    buttons, the name column in the species-names window, the second-language row/column in the
+    Biota Browser panel, and the profiles that contain the slot are hidden. A stored profile with
+    the slot reads as English / Scientific; the per-computer setting is not rewritten. Title
+    columns (Manage Blogs, Manage Site Publication) show the English title
+    (`languages.shown_columns`). Search hints: `languages.typed_names()`.
+  - Found on the way: breadcrumbs on English pages linked to the Dutch pages
+    (`engine/breadcrumb.py`). This is fixed, and the live site shows the fix after a rebuild.
+  - Checks: golden Dutch build = before, except the breadcrumb lines in 1,092 `-en.html` pages.
+    English-only build: no English page links to a Dutch page. The same pictures are built. The
+    only Dutch files come from the demo's own old folders.
+  - Left: the starter species list still carries Dutch names in an English-only master (hidden;
+    phase 4 empties the column). Old trees copied whole (frozen, web) may hold old `-nl` pages
+    in a master that once had Dutch; an English-only master made new never has them.
 - **The "Second language" choice in the Create Master steps** (`engine/master_create.py`,
   `gui/master_switch.py`, moved here from phase 1). It is written once with
   `languages.write_setting` and shown read-only afterwards. It offers Dutch and English only; each

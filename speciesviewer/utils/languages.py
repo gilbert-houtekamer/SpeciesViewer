@@ -84,6 +84,16 @@ def choices() -> list[Language]:
     return [lang for code, lang in table().items() if code != EN]
 
 
+# The languages a NEW master may choose. A language joins once its names list
+# exists (plan phase 4); until then a master in it would start with Dutch names.
+_OFFERED = ("nl",)
+
+
+def offered() -> list[tuple[str, str]]:
+    """The Create Master choice: (setting value, label), the default first."""
+    return [(c, language_name(c)) for c in _OFFERED] + [(NONE, "English only")]
+
+
 def info(code: str) -> Language:
     """The table row of a REAL language code ('de'). KeyError for an unknown one."""
     return table()[code]
@@ -150,6 +160,28 @@ def write_setting(master_dir, code: str) -> Path:
     return path
 
 
+def has_second(master_dir=None) -> bool:
+    """False for an English-only master: its second-language fields are hidden."""
+    return bool(second(master_dir))
+
+
+def typed_names(master_dir=None) -> str:
+    """The names a search box takes, for its hint: 'a German, English or
+    scientific name', or 'an English or scientific name' when English only."""
+    code_ = second(master_dir)
+    return (f"a {language_name(code_)}, English or scientific name" if code_
+            else "an English or scientific name")
+
+
+def shown_columns(columns, master_dir=None) -> list:
+    """A window's (key, header) column list as shown: when English only, a
+    second-language title column ('title_nl') shows the English title."""
+    if has_second(master_dir):
+        return list(columns)
+    return [("title_en", "Title (EN)") if key == "title_nl" else (key, head)
+            for key, head in columns]
+
+
 def second_name(master_dir=None) -> str:
     """The window's name for the second slot: 'Dutch', 'German', … For an
     English-only master (whose second-language fields are hidden) a neutral
@@ -188,6 +220,12 @@ def site_languages(master_dir=None) -> list[str]:
     """The SLOT languages content is made in, in the program's usual order:
     [L2, EN], or [EN] for an English-only master."""
     return [L2, EN] if second(master_dir) else [EN]
+
+
+def first_page(master_dir=None) -> str:
+    """The SLOT language of the page that opens first (a blog after Write Blog, a
+    built-or-not check): L2 as always, EN for an English-only master."""
+    return L2 if second(master_dir) else EN
 
 
 def code(lang: str, master_dir=None) -> str:

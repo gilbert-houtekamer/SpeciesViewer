@@ -351,6 +351,12 @@ class Blog:
     # create updated index page
     def updateIndexPage(self):
         MyProject = self.mp
+        if MyProject.has_second():
+            self._writeIndexPageNL()
+        self._writeIndexPageEN()
+
+    def _writeIndexPageNL(self):
+        MyProject = self.mp
         speciesoftheday = MyProject.getTemplateLines("blogindex-nl.html")
         MyProject.setLanguage('nl')
 
@@ -365,6 +371,8 @@ class Blog:
                 print(line, file=fileBlogIndex)
             fileBlogIndex.close()
 
+    def _writeIndexPageEN(self):
+        MyProject = self.mp
         speciesoftheday = MyProject.getTemplateLines("blogindex-en.html")
         MyProject.setLanguage('en')
         
@@ -385,6 +393,8 @@ class Blog:
 
     def makeRunSummaryPost(self, speciesname, language):
         MyProject = self.mp
+        if not MyProject.makes(language):
+            return
         # find date from first picture
         biotablog = MyProject.getBiotaBlogDir()
         MyProject.setLanguage(language)         
@@ -408,7 +418,7 @@ class Blog:
             MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-en.html", "Nature")
             MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-en.html", "Trips")
             MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/blog index-en.html", "Blog Index")
-            MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/" +  self.getBlogDay() + "-en.html",  "Blog " + self.getBlogDay()[25:35] + ' - ' + MyProject.Blog.TitleNl)
+            MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/" +  self.getBlogDay() + "-en.html",  "Blog " + self.getBlogDay()[25:35] + ' - ' + MyProject.Blog.TitleEn)
           
         self.CountJPG = 1
         speciesoftheday = MyProject.getTemplateLines(template)
@@ -470,11 +480,9 @@ class Blog:
     def uploadBlogIndex(self, sftp):
         MyProject = self.mp     
         biotablog = MyProject.getBiotaBlogDir()  
-        fromfile = biotablog + 'blog index-nl.html'
-        toweb = sftp.remotePrefix() + MyProject.getBiotaBlogWeb() + 'blog index-nl.html'
-        # print(f'{fromfile} to {toweb}')
-        sftp.upload(fromfile, toweb)
-        sftp.upload(fromfile.replace('-nl','-en'), toweb.replace('-nl','-en'))
+        for lang in MyProject.site_languages():
+            page = f'blog index-{lang}.html'
+            sftp.upload(biotablog + page, sftp.remotePrefix() + MyProject.getBiotaBlogWeb() + page)
         return        
 
 
@@ -482,14 +490,12 @@ class Blog:
         # blog post and pictures
         MyProject = self.mp     
         biotablog = MyProject.getBiotaBlogDir()
-        fromfile = biotablog + self.getBlogDay() + '-nl.html'
-        toweb = sftp.remotePrefix() + MyProject.getBiotaBlogWeb() + self.getBlogDay() + '-nl.html'
         logger.debug(f'Create HTML files for blog in slider and text versions.')
-        # print(f'{fromfile} to {toweb}')
-        sftp.upload(fromfile, toweb)
-        sftp.upload(fromfile.replace('-nl','-en'), toweb.replace('-nl','-en'))
-        sftp.upload(fromfile.replace('-nl', '-slider-nl'), toweb.replace('-nl', '-slider-nl'))
-        sftp.upload(fromfile.replace('-nl','-slider-en'), toweb.replace('-nl','-slider-en'))        
+        langs = MyProject.site_languages()
+        for page in ([f'-{lang}.html' for lang in langs]
+                     + [f'-slider-{lang}.html' for lang in langs]):
+            sftp.upload(biotablog + self.getBlogDay() + page,
+                        sftp.remotePrefix() + MyProject.getBiotaBlogWeb() + self.getBlogDay() + page)
 
         if sftpPictures:
             fromdir = biotablog + self.getBlogDay()

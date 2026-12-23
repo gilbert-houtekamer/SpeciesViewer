@@ -28,7 +28,7 @@ from widgets.trip_widgets import (LabeledTextFieldQt, DateRangeFieldQt,
 
 import batch.svv1MakeVirtualRepository
 from utils.ini_io import read_ini
-from utils.languages import second_name
+from utils.languages import has_second, second_name
 
 logger = logging.getLogger("speciesviewer")
 
@@ -354,6 +354,7 @@ class RetireTripDialog(QDialog):
         self.title_en_field = LabeledTextFieldQt(
             "Display title (English)", title_en, multiline=False, inline=True)
         layout.addWidget(self.title_nl_field)
+        self.title_nl_field.setVisible(has_second())
         layout.addWidget(self.title_en_field)
 
         def ro(label, value):
@@ -787,7 +788,8 @@ class VirtualTripCreationDialog(QDialog):
         ))
         dutch_layout.addWidget(self.title_nl_field)
         dutch_layout.addWidget(self.message_nl_field)
-        sub_tabs.addTab(dutch_tab, f"{second_name()} Text")
+        # English only: the tab stays (its fields are read on save) but is not shown.
+        sub_tabs.setTabVisible(sub_tabs.addTab(dutch_tab, f"{second_name()} Text"), has_second())
 
         english_tab = QWidget()
         english_layout = QVBoxLayout(english_tab)
@@ -799,13 +801,17 @@ class VirtualTripCreationDialog(QDialog):
         translate_en_btn = QPushButton(f"Translate to {second_name()}")
         translate_en_btn.clicked.connect(self.translate_english_to_dutch)
         english_layout.addWidget(translate_en_btn)
+        translate_en_btn.setVisible(has_second())
         english_layout.addWidget(HTMLLabel(
             "<p><b>Album title and description (English)</b><br>"
-            f"Use the <i>Translate</i> button to generate a {second_name()} version automatically.</p>"
+            + (f"Use the <i>Translate</i> button to generate a {second_name()} version automatically.</p>"
+               if has_second() else "</p>")
         ))
         english_layout.addWidget(self.title_en_field)
         english_layout.addWidget(self.message_en_field)
         sub_tabs.addTab(english_tab, "English Text")
+        if not has_second():
+            sub_tabs.setCurrentWidget(english_tab)   # a hidden current tab shows an empty page
 
         layout3.addWidget(sub_tabs)
         tabs.addTab(tab3, "Album Text")

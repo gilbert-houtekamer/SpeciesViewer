@@ -300,10 +300,9 @@ def species_picker(combo: QComboBox,
     kept on the combo — a bare QObject filter whose wrapper is collected silently
     stops working (same trap as type_ahead_to_top)."""
     if placeholder is None:
-        from utils.languages import second_name
+        from utils.languages import typed_names
         n = species_search_min()
-        placeholder = (f"Type {n} letter{'s' if n != 1 else ''} of a {second_name()}, "
-                       f"English or scientific name…")
+        placeholder = f"Type {n} letter{'s' if n != 1 else ''} of {typed_names()}…"
     combo._species_picker = SpeciesPicker(combo, placeholder)
     return combo._species_picker
 

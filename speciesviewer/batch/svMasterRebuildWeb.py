@@ -115,8 +115,7 @@ def _render_partial(MyProject, only):
                 f"parent page(s) for {', '.join(only)}.")
     MyProject.setAllOrNew('New')
     MyProject.force_all = True          # as a full rebuild: hasWebPage() reads it
-    from utils.languages import site_languages
-    for language in site_languages():
+    for language in MyProject.site_languages():
         MyProject.setLanguage(language)
         for t in taxa:
             MyProject.makeWebLevel(sd[t], 'New')
@@ -194,8 +193,7 @@ def main(args, config):
     saveSkipJPGs = MyProject.getSkipJPGs()
     MyProject.setSkipJPGs(True)
     try:
-        from utils.languages import site_languages
-        for language in site_languages():
+        for language in MyProject.site_languages():
             MyProject.setLanguage(language)
             counter = {'n': 0}
 

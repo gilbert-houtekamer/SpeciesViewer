@@ -116,3 +116,36 @@ def test_search_minimum(tmp_path, monkeypatch):
     assert species_search_min() == 3
     L.write_setting(tmp_path, "ja")
     assert species_search_min() == 1
+
+
+@pytest.fixture
+def english_only(tmp_path, monkeypatch):
+    L.write_setting(tmp_path, L.NONE)
+    monkeypatch.setattr(L, "_active_master", lambda: str(tmp_path))
+    return tmp_path
+
+
+def test_offered_is_dutch_then_english_only():
+    # Phase 3: a language is offered once its names list exists (phase 4).
+    assert L.offered() == [("nl", "Dutch"), (L.NONE, "English only")]
+
+
+def test_english_only_helpers(english_only):
+    assert not L.has_second()
+    assert L.typed_names() == "an English or scientific name"
+    cols = [("blog", "Blog"), ("title_nl", "Title ({L2S})")]
+    assert L.shown_columns(cols) == [("blog", "Blog"), ("title_en", "Title (EN)")]
+
+
+def test_second_language_helpers(german_master):
+    assert L.has_second()
+    assert L.typed_names() == "a German, English or scientific name"
+    cols = [("title_nl", "Title ({L2S})")]
+    assert L.shown_columns(cols) == cols
+
+
+def test_english_only_name_profiles(english_only, monkeypatch):
+    from utils import name_profile as NP
+    assert all("nl" not in NP._chain(k) for k in NP.profile_keys())
+    monkeypatch.setattr(NP, "get_setting", lambda *a, **k: "nl_en_sci")
+    assert NP.global_profile() == NP.ENGLISH_ONLY_PROFILE

@@ -609,9 +609,11 @@ def main(args, config):
     if not MyProject.isMasterRepository() and 'biota' in MyProject.sp.species_dict:
         _saveSkip = MyProject.getSkipJPGs()
         MyProject.setSkipJPGs(False)
-        MyProject.makeAllSpeciesPage('biota', 'nl')
-        MyProject.setSkipJPGs(_saveSkip)
+        if MyProject.has_second():          # the first language copies the pictures
+            MyProject.makeAllSpeciesPage('biota', 'nl')
+            MyProject.setSkipJPGs(_saveSkip)
         MyProject.makeAllSpeciesPage('biota', 'en')
+        MyProject.setSkipJPGs(_saveSkip)
         MyProject.setLanguage('nl')
         MyProject.makeIntro('intro', 'nl')
         MyProject.makeIntro('intro-link', 'nl')

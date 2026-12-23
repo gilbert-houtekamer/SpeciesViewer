@@ -643,8 +643,10 @@ def main(args, config):
         blog.setColumnWidth(bc["column_width"])
 
         # Generate HTML — this populates blog.BestJPGs via addOneSpeciesJPG
-        blog.makeRunSummaryPost("biota", "nl")
-        project.setSkipJPGs(True)
+        # The first language copies the pictures (English in an English-only master).
+        if project.has_second():
+            blog.makeRunSummaryPost("biota", "nl")
+            project.setSkipJPGs(True)
         blog.makeRunSummaryPost("biota", "en")
         project.setSkipJPGs(False)
 
@@ -694,7 +696,7 @@ def main(args, config):
         project.ct.writeTranslationCache()
 
     # Write the blog index URL so the GUI can open it in a browser after completion.
-    blog_index_url = project.getBiotaBlogWeb() + "blog index-nl.html"
+    blog_index_url = project.getBiotaBlogWeb() + f"blog index-{project.first_page()}.html"
     from utils.runtime_files import LAST_BLOG_URL, runtime_path
     with open(runtime_path(LAST_BLOG_URL), "w") as f:
         f.write(blog_index_url)

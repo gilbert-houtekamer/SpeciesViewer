@@ -181,8 +181,7 @@ def putStandinPages(MyProject, sftp, fromdisk, toweb):
     real page for that group: a real page is never replaced by a stand-in."""
     from batch.sv5BuildWebsite import standinPages
     web = MyProject.getBiotaDir()
-    from utils.languages import site_languages
-    for language in site_languages():
+    for language in MyProject.site_languages():
         try:
             pages = standinPages(MyProject, language)
         except Exception as e:
@@ -220,10 +219,12 @@ def putRecursiveTreeWeb(MyProject, config):
     # sftp.connection.put(fromintro + 'summaries/all biota species-nl.html', tointro + 'summaries/all biota species-nl.html', preserve_mtime=True)
     # sftp.connection.put(fromintro + 'summaries/all biota species-en.html', tointro + 'summaries/all biota species-en.html', preserve_mtime=True)       
 
-    sftp.cachedUpload(os.path.join(fromintro, 'intro-nl.html'),                          tointro + 'intro-nl.html', preserve_mtime=True)
-    sftp.cachedUpload(os.path.join(fromintro, 'intro-en.html'),                          tointro + 'intro-en.html', preserve_mtime=True)
-    sftp.cachedUpload(os.path.join(fromintro, 'summaries', 'all biota species-nl.html'), tointro + 'summaries/all biota species-nl.html', preserve_mtime=True)
-    sftp.cachedUpload(os.path.join(fromintro, 'summaries', 'all biota species-en.html'), tointro + 'summaries/all biota species-en.html', preserve_mtime=True)
+    langs = MyProject.site_languages()
+    for lang in langs:
+        sftp.cachedUpload(os.path.join(fromintro, f'intro-{lang}.html'), tointro + f'intro-{lang}.html', preserve_mtime=True)
+    for lang in langs:
+        sftp.cachedUpload(os.path.join(fromintro, 'summaries', f'all biota species-{lang}.html'),
+                          tointro + f'summaries/all biota species-{lang}.html', preserve_mtime=True)
     putStandinPages(MyProject, sftp, fromdisk, tointro)
     # send small pictures voor all species
     with open(os.path.join(MyProject.ReviewFrozen(), "allspecies.csv"), mode="r", newline="", encoding='utf-8') as csvfile:

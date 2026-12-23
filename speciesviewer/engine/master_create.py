@@ -37,17 +37,22 @@ def check_folder(folder: Path) -> None:
             "creating a master in a folder that holds files could overwrite them.")
 
 
-def make_collection(folder) -> None:
+def make_collection(folder, second: str = "nl") -> None:
     """Build the collection in `folder` — data skeleton, starter species list,
     local web pages — WITHOUT touching any master's settings, so it serves both
     the open master (create_master_collection) and a master that is only being
     registered (New Test Master). The module gets an explicit config: this
     folder is THE master (MasterBiotaDatabase empty) and has no web root, so
-    nothing is uploaded."""
+    nothing is uploaded. `second` is the master's second language
+    (utils/languages.py: a code, or "none" = English only), chosen once, here."""
     from batch import sv1MakeReposity
+    from utils.languages import write_setting
     folder = Path(folder)
     check_folder(folder)
     folder.mkdir(parents=True, exist_ok=True)
+    # The language first: the starter pages below are built in it (an
+    # English-only master gets no Dutch pages).
+    write_setting(folder, second)
     cfg = configparser.ConfigParser()
     # The starter pages are BUILT with the web root they will live under (else
     # their links lose /nature/ and point at the site's top level — found by
@@ -62,12 +67,6 @@ def make_collection(folder) -> None:
     cfg["websettings"] = {"Sftppwd": ""}
     cfg["utilities"] = {"build_only": "yes"}
     sv1MakeReposity.main(None, cfg)
-    # The second language goes with the collection (utils/languages.py). Dutch
-    # until the choice in the Create Master steps exists (second-language plan,
-    # phase 3/4); written now so a new master says so instead of relying on the
-    # default.
-    from utils.languages import write_setting
-    write_setting(folder, "nl")
     logger.info(f"New master collection created in {folder}.")
 
 
@@ -82,10 +81,10 @@ def collection_settings(folder) -> dict:
             "readonly": "no"}
 
 
-def create_master_collection(folder) -> None:
+def create_master_collection(folder, second: str = "nl") -> None:
     """Create the collection in `folder` and point the OPEN master at it.
     The setting is only changed after the collection exists."""
-    make_collection(folder)
+    make_collection(folder, second)
     for key, value in collection_settings(folder).items():
         _config.set("master", key, value)
     persist_config()
