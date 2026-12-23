@@ -23,6 +23,7 @@ from gui.link_insert import add_link_editing
 from utils.day_folders import (day_of, day_or_name, is_day, strip_to_project_root,
                                first_day_under)
 from utils.mac_files import rmtree as mac_rmtree  # tolerates the Mac's ._ files
+from utils.languages import second_name, words
 
 def generate_trip_ini(
     trip_root: str,
@@ -312,16 +313,16 @@ class TripCreationDialog(QDialog):
         # Sub-tab: Dutch
         dutch_tab = QWidget()
         dutch_layout = QVBoxLayout(dutch_tab)
-        self.title_nl_field = LabeledTextFieldQt("Trip title (Dutch)", trip_data.get("title_nl", ""))
-        self.message_nl_field = LabeledTextFieldQt("Trip description (Dutch)", trip_data.get("message_nl", ""), multiline=True)
+        self.title_nl_field = LabeledTextFieldQt(f"Trip title ({second_name()})", trip_data.get("title_nl", ""))
+        self.message_nl_field = LabeledTextFieldQt(f"Trip description ({second_name()})", trip_data.get("message_nl", ""), multiline=True)
         add_link_editing(self.message_nl_field.field)   # Ctrl+K / right-click → <a href>
         translate_btn = QPushButton("Translate to English")
         translate_btn.clicked.connect(self.translate_dutch_to_english)
 
         dutch_layout.addWidget(translate_btn)
         info_label31 = HTMLLabel(
-            "<p><b>Trip title and description (Dutch)</b><br>"
-            "The trip title is used throughout the interface and on the website. This page contains the Dutch version of the trip description.<br>"
+            f"<p><b>Trip title and description ({second_name()})</b><br>"
+            f"The trip title is used throughout the interface and on the website. This page contains the {second_name()} version of the trip description.<br>"
             "You can use the <i>Translate</i> button to generate an English version automatically.<br>"
             "Feel free to override the translation by entering your own text. Note: species names are often mistranslated or not translated at all.</p>"
         )
@@ -329,7 +330,7 @@ class TripCreationDialog(QDialog):
         dutch_layout.addWidget(info_label31)           
         dutch_layout.addWidget(self.title_nl_field)
         dutch_layout.addWidget(self.message_nl_field)        
-        sub_tabs.addTab(dutch_tab, "Dutch Text")
+        sub_tabs.addTab(dutch_tab, f"{second_name()} Text")
 
         # Sub-tab: English
         english_tab = QWidget()
@@ -337,14 +338,14 @@ class TripCreationDialog(QDialog):
         self.title_en_field = LabeledTextFieldQt("Trip title (English)", trip_data.get("title_en", ""))
         self.message_en_field = LabeledTextFieldQt("Trip description (English)", trip_data.get("message_en", ""), multiline=True)
         add_link_editing(self.message_en_field.field)   # Ctrl+K / right-click → <a href>
-        translate_btn_en = QPushButton("Translate to Dutch")
+        translate_btn_en = QPushButton(f"Translate to {second_name()}")
         translate_btn_en.clicked.connect(self.translate_english_to_dutch)        
 
         english_layout.addWidget(translate_btn_en)
         info_label32 = HTMLLabel(
             "<p><b>Trip title and description (English)</b><br>"
             "The trip title appears throughout the interface and on the website. This page contains the English version of the trip description.<br>"
-            "You can use the <i>Translate</i> button to generate a Dutch version automatically.<br>"
+            f"You can use the <i>Translate</i> button to generate a {second_name()} version automatically.<br>"
             "Manual edits are welcome — especially for species names, which are often translated incorrectly or not at all.</p>"
         )
 
@@ -711,7 +712,7 @@ class TripCreationDialog(QDialog):
         self.title_en_field.set_text(translated_title)
         self.message_en_field.set_text(translated_message)
 
-        self._report_translation(tr, "Dutch to English")
+        self._report_translation(tr, f"{second_name()} to English")
 
     def translate_english_to_dutch(self):
         en_title = self.title_en_field.get_text()
@@ -726,7 +727,7 @@ class TripCreationDialog(QDialog):
         self.title_nl_field.set_text(translated_title)
         self.message_nl_field.set_text(translated_message)
 
-        self._report_translation(tr, "English to Dutch")
+        self._report_translation(tr, f"English to {second_name()}")
 
     def _report_translation(self, tr, direction: str):
         """✅ only when the live call actually succeeded — cachedTranslate
@@ -1316,7 +1317,7 @@ class SpeciesCollectionDialog(QDialog):
         ("Level",          "Level"),
         ("ScientificName", "Scientific Name"),
         ("EnglishName",    "English Name"),
-        ("DutchName",      "Dutch Name"),
+        ("DutchName",      "{L2} Name"),
     ]
     EDITABLE_KEYS = {"DutchName", "EnglishName"}
     COPY_COL = 1   # ScientificName column index
@@ -1330,7 +1331,7 @@ class SpeciesCollectionDialog(QDialog):
                  highlight_changed_from_path=None,
                  title=None):
         super().__init__(parent)
-        self.setWindowTitle(title or "Provide English and/or Dutch species names")
+        self.setWindowTitle(title or f"Provide English and/or {second_name()} species names")
         self.resize(750, 500)
         self.csv_path = csv_path
         # When set, every all_rows row whose csv index is >= this threshold
@@ -1397,7 +1398,7 @@ class SpeciesCollectionDialog(QDialog):
         col_count = len(self.COLUMN_MAP) + 1
         self.table = QTableWidget()
         self.table.setColumnCount(col_count)
-        headers = [h for _, h in self.COLUMN_MAP]
+        headers = [words(h) for _, h in self.COLUMN_MAP]
         headers.insert(self.COPY_VISUAL_COL, "")
         self.table.setHorizontalHeaderLabels(headers)
         self.table.horizontalHeader().setDefaultAlignment(
@@ -1426,9 +1427,13 @@ class SpeciesCollectionDialog(QDialog):
         btn_layout.addWidget(self.save_btn)
 
         self.lookup_btn = QPushButton("Lookup NBA")
-        self.lookup_btn.setToolTip("Fill missing English/Dutch names from the Netherlands Biodiversity API")
+        self.lookup_btn.setToolTip("Fill missing English/Dutch names from the Netherlands Biodiversity API")  # lang-ok: this service knows Dutch only
         self.lookup_btn.clicked.connect(self.on_lookup_nba)
         btn_layout.addWidget(self.lookup_btn)
+        # The Netherlands Biodiversity API has Dutch names only: no button in a
+        # master whose second language is another one.
+        from utils.languages import second
+        self.lookup_btn.setVisible(second() == "nl")
 
         btn_layout.addStretch()
 
@@ -1919,7 +1924,7 @@ class CreateBlogDialog(QDialog):
             self.title_en.setText(translated_title)
             self.message_en.setPlainText(translated_message)
 
-            self._report_translation(tr, "Dutch to English")
+            self._report_translation(tr, f"{second_name()} to English")
         except Exception as e:
             self.logger.error(f"❌ Translation failed: {e}")
 
@@ -1938,7 +1943,7 @@ class CreateBlogDialog(QDialog):
             self.title_nl.setText(translated_title)
             self.message_nl.setPlainText(translated_message)
 
-            self._report_translation(tr, "English to Dutch")
+            self._report_translation(tr, f"English to {second_name()}")
         except Exception as e:
             self.logger.error(f"❌ Translation failed: {e}")
 
@@ -1962,7 +1967,7 @@ class CreateBlogDialog(QDialog):
         self.info_html = HTMLLabel(
             "<p><b>Text for blog entry</b><br>"
             "A blog entry is a presentation of the different species seen on a day on a web page. " 
-            "The text entered here is shown on the Dutch version of web site.<br>"
+            f"The text entered here is shown on the {second_name()} version of web site.<br>"
             "The text can be translated to English, and verified on the English tab.  Especially species names and titles need to reviewed.<br> "
             "Once entered for a blog, it is saved in the picture directory and uses on later usage.<br>"
             "</p>"
@@ -1978,17 +1983,17 @@ class CreateBlogDialog(QDialog):
 
         form.addRow("", self.translate_button)
         form.addRow("", self.info_html)
-        form.addRow("Titel (NL):", self.title_nl)
-        form.addRow("Beschrijving (NL):", self.message_nl)
+        form.addRow(words("Title ({L2S}):"), self.title_nl)        # as the English tab: Title (EN):
+        form.addRow(words("Description ({L2S}):"), self.message_nl)
 
 
-        self.tabs.addTab(tab, "Dutch Text")
+        self.tabs.addTab(tab, f"{second_name()} Text")
 
     def _create_english_tab(self):
         tab = QWidget()
         form = QFormLayout(tab)
 
-        self.translate_button = QPushButton("Translate to Dutch")  # "Translate to Dutch"
+        self.translate_button = QPushButton(f"Translate to {second_name()}")  # f"Translate to {second_name()}"
         self.translate_button.clicked.connect(self.translate_english_to_dutch)
         self.title_en = QLineEdit(self.parser.get("blog_text", "titel_en", fallback=""))
         self.message_en = QTextEdit()
@@ -2539,7 +2544,7 @@ class CountSpeciesDialog(BaseTripModuleDialog):
                     cell.font = Font(bold=True)
                 ws.auto_filter.ref = ws.dimensions
                 ws.freeze_panes = "C2"
-                widths = {"Nr": 5, "Group": 8, "English": 32, "Dutch": 32,
+                widths = {"Nr": 5, "Group": 8, "English": 32, second_name(): 32,
                           "Scientific": 30, "New": 6, "Stars": 6, "Days": 6, "Pics": 6,
                           "Best": 6, "JPG": 6}
                 from openpyxl.styles import Alignment
@@ -2606,7 +2611,7 @@ class BlogAdminDialog(QDialog):
 
     COLUMNS = [
         ("blog",        "Blog"),
-        ("title_nl",    "Title (NL)"),
+        ("title_nl",    "Title ({L2S})"),
         ("CreatedTime", "Created"),
         ("_pic_count",  "Pictures"),
     ]
@@ -2641,7 +2646,7 @@ class BlogAdminDialog(QDialog):
 
         self.table = QTableWidget()
         self.table.setColumnCount(len(self.COLUMNS))
-        self.table.setHorizontalHeaderLabels([h for _, h in self.COLUMNS])
+        self.table.setHorizontalHeaderLabels([words(h) for _, h in self.COLUMNS])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -3413,11 +3418,11 @@ class MergeTripDialog(BaseTripModuleDialog):
 
 class ConvertAvibaseDialog(BaseTripModuleDialog):
     READER_OPTIONS = [
-        ("avibase",       "Fixed AviBase layout  (English;scientific;Dutch)"),
+        ("avibase",       "Fixed AviBase layout  (English;scientific;{L2})"),
         ("birdingbreaks", "Columns I marked myself  (any list)"),
     ]
     LANG_OPTIONS = [
-        ("nl", "Dutch"),
+        ("nl", "{L2}"),
         ("en", "English"),
     ]
 
@@ -3467,7 +3472,7 @@ class ConvertAvibaseDialog(BaseTripModuleDialog):
         # Source-list format dropdown.
         self.reader_dropdown = QComboBox()
         for _, label in self.READER_OPTIONS:
-            self.reader_dropdown.addItem(label)
+            self.reader_dropdown.addItem(words(label))
         saved_reader = _config.get("avibase", "source_format", fallback="avibase")
         for idx, (key, _) in enumerate(self.READER_OPTIONS):
             if key == saved_reader:
@@ -3485,7 +3490,7 @@ class ConvertAvibaseDialog(BaseTripModuleDialog):
         # First-column language dropdown — only meaningful for the phone layout.
         self.first_lang_dropdown = QComboBox()
         for _, label in self.LANG_OPTIONS:
-            self.first_lang_dropdown.addItem(label)
+            self.first_lang_dropdown.addItem(words(label))
         saved_lang = _config.get("avibase", "first_column_lang", fallback="nl").strip().lower()
         for idx, (key, _) in enumerate(self.LANG_OPTIONS):
             if key == saved_lang:
@@ -3689,7 +3694,7 @@ class PhotoMechanicDialog(BaseTripModuleDialog):
             menu_spec,
             title="Create PhotoMechanic keyword files for next trip.",
             info_text=(
-                "Writes two PhotoMechanic keyword files — one with Dutch names, "
+                f"Writes two PhotoMechanic keyword files — one with {second_name()} names, "
                 "one with English — into the PhotoMechanic keywords folder. They "
                 "hold the names from every list ticked below, so one keyword set "
                 "covers the whole trip."

@@ -20,6 +20,7 @@ from PyQt6.QtGui import QColor
 
 from engine.avibaselib import (ROLE_KEYS, ROLE_LABELS, load_source_rows,
                               guess_columns, column_title, describe_roles)
+from utils.languages import second_name, words
 
 logger = logging.getLogger("speciesviewer")
 
@@ -73,7 +74,7 @@ class ColumnMappingDialog(QDialog):
         layout.addWidget(QLabel(f"<b>{os.path.basename(path)}</b>"))
         self.hint = QLabel(
             "Mark what each column holds. A column left as “not used” is "
-            "ignored, so the day boxes and the empty columns do no harm. Dutch "
+            f"ignored, so the day boxes and the empty columns do no harm. {second_name()} "
             "names are optional — missing ones are filled in from the species "
             "database."
         )
@@ -172,7 +173,7 @@ class ColumnMappingDialog(QDialog):
             combo = QComboBox()
             combo.addItem(NOT_USED, None)
             for key in ROLE_KEYS:
-                combo.addItem(ROLE_LABELS[key], key)
+                combo.addItem(words(ROLE_LABELS[key]), key)
             role = self.roles.get(col)
             if role in ROLE_KEYS:
                 combo.setCurrentIndex(1 + ROLE_KEYS.index(role))
@@ -227,7 +228,7 @@ class ColumnMappingDialog(QDialog):
     def _on_accept(self):
         if not any(role in ("en", "nl", "sc") for role in self.roles.values()):
             self.status_label.setText(
-                "❌ Mark at least one name column — English, Dutch or "
+                f"❌ Mark at least one name column — English, {second_name()} or "
                 "scientific. Without a name there is nothing to look species up by."
             )
             return

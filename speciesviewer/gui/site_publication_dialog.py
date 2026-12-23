@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
 )
 
 from utils.config import _config
+from utils.languages import words
 
 logger = logging.getLogger("speciesviewer")
 
@@ -60,7 +61,7 @@ def filter_trip_admin(text, drop_names):
 class SitePublicationDialog(QDialog):
     COLUMNS = [
         ("trip_name", "Trip / Album"),
-        ("title_nl",  "Title (NL)"),
+        ("title_nl",  "Title ({L2S})"),
         ("_period",   "Period"),
         ("created",   "Listed"),
     ]
@@ -109,7 +110,7 @@ class SitePublicationDialog(QDialog):
         # is removed at a time, so selection is single-row.
         self.table = QTableWidget()
         self.table.setColumnCount(len(self.COLUMNS) + 1)
-        self.table.setHorizontalHeaderLabels(["✓"] + [h for _, h in self.COLUMNS])
+        self.table.setHorizontalHeaderLabels(["✓"] + [words(h) for _, h in self.COLUMNS])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)

@@ -144,6 +144,14 @@ def type_ahead_to_top(combo: QComboBox) -> QComboBox:
 SPECIES_SEARCH_MIN = 3      # same minimum as the Biota Browser's search
 
 
+def species_search_min() -> int:
+    """Letters to type before the list opens: 3, or fewer for a second language
+    whose names are short (Japanese: 1 — a name is often two or three signs)."""
+    from utils.languages import info, second
+    code = second()
+    return min(SPECIES_SEARCH_MIN, info(code).min_letters) if code else SPECIES_SEARCH_MIN
+
+
 class SpeciesPicker(QObject):
     """One species picker for the Trip, Album and Master Species Viewers.
 
@@ -204,7 +212,7 @@ class SpeciesPicker(QObject):
 
     def _matches(self, text: str) -> list:
         q = text.strip().casefold()
-        if len(q) < SPECIES_SEARCH_MIN:
+        if len(q) < species_search_min():
             return []
         ranked = []
         for row, popup, names in self._entries:
@@ -286,12 +294,16 @@ class SpeciesPicker(QObject):
 
 
 def species_picker(combo: QComboBox,
-                   placeholder: str = "Type 3 letters of a Dutch, English or "
-                                      "scientific name…") -> SpeciesPicker:
+                   placeholder: str | None = None) -> SpeciesPicker:
     """Make `combo` the shared species picker (see SpeciesPicker); call
     `combo._species_picker.set_names(...)` after every refill. The reference is
     kept on the combo — a bare QObject filter whose wrapper is collected silently
     stops working (same trap as type_ahead_to_top)."""
+    if placeholder is None:
+        from utils.languages import second_name
+        n = species_search_min()
+        placeholder = (f"Type {n} letter{'s' if n != 1 else ''} of a {second_name()}, "
+                       f"English or scientific name…")
     combo._species_picker = SpeciesPicker(combo, placeholder)
     return combo._species_picker
 

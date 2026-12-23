@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
 )
 from gui.link_insert import add_link_editing
 from utils.ini_io import read_ini
+from utils.languages import second_name
 
 logger = logging.getLogger("speciesviewer")
 
@@ -137,7 +138,7 @@ class _DayTab(QWidget):
             layout.addWidget(self._banner)
 
         # Dutch
-        layout.addWidget(self._section_label("Dutch"))
+        layout.addWidget(self._section_label(f"{second_name()}"))
         layout.addWidget(QLabel("Title:"))
         self.titel_nl = QLineEdit(self._data["titel_nl"])
         layout.addWidget(self.titel_nl)
@@ -162,12 +163,12 @@ class _DayTab(QWidget):
         trans_row = QHBoxLayout()
         trans_row.addStretch()
         nl_to_en_btn = QPushButton("↓  NL → EN")
-        nl_to_en_btn.setToolTip("Translate Dutch title and message to English")
+        nl_to_en_btn.setToolTip(f"Translate {second_name()} title and message to English")
         nl_to_en_btn.setFixedWidth(130)
         nl_to_en_btn.setStyleSheet("QPushButton { padding: 4px 0px; }")
         nl_to_en_btn.clicked.connect(lambda: self._translate("nl"))
         en_to_nl_btn = QPushButton("↑  EN → NL")
-        en_to_nl_btn.setToolTip("Translate English title and message to Dutch")
+        en_to_nl_btn.setToolTip(f"Translate English title and message to {second_name()}")
         en_to_nl_btn.setFixedWidth(130)
         en_to_nl_btn.setStyleSheet("QPushButton { padding: 4px 0px; }")
         en_to_nl_btn.clicked.connect(lambda: self._translate("en"))

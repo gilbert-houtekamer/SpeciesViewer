@@ -150,6 +150,38 @@ def write_setting(master_dir, code: str) -> Path:
     return path
 
 
+def second_name(master_dir=None) -> str:
+    """The window's name for the second slot: 'Dutch', 'German', … For an
+    English-only master (whose second-language fields are hidden) a neutral
+    'Second language', so a label that is still shown never reads empty."""
+    code_ = second(master_dir)
+    return language_name(code_) if code_ else "Second language"
+
+
+def words(text: str, master_dir=None) -> str:
+    """Fill the second language into a label kept as data (a class-level column
+    list, an option list): "{L2}" → 'Dutch', "{L2S}" → 'NL'. Used where the label
+    is SHOWN, so the language is read when the window opens, not at import."""
+    if "{L2" not in text:
+        return text
+    return (text.replace("{L2S}", slot_short(L2, master_dir))
+                .replace("{L2}", second_name(master_dir)))
+
+
+def slot_name(lang: str, master_dir=None) -> str:
+    """The window's name of a slot language or 'sci': English / German / Scientific."""
+    return {EN: "English", "sci": "Scientific"}.get(lang) or second_name(master_dir)
+
+
+def slot_short(lang: str, master_dir=None) -> str:
+    """Two letters for a compact combo: EN, DE, Sci."""
+    if lang == EN:
+        return "EN"
+    if lang == "sci":
+        return "Sci"
+    return (second(master_dir) or "L2").upper()
+
+
 # ── slot ↔ real language ──────────────────────────────────────────────────────
 
 def site_languages(master_dir=None) -> list[str]:

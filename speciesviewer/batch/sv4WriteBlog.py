@@ -28,6 +28,7 @@ import engine.triplib
 from engine import SVException
 from utils.ini_io import read_ini
 from utils.runtime_files import svconfig_path
+from utils.languages import second_name
 
 logger = logging.getLogger("speciesviewer")
 
@@ -154,7 +155,7 @@ def main(args, config):
         MyProject.setSkipJPGs(False)
 
         blog.write_BlogAdmin()
-        logger.info("Blog written in Dutch and English.")
+        logger.info(f"Blog written in {second_name()} and English.")
         logger.debug(f"""Blog folder: "{MyProject.getBiotaBlogWeb() + blog.getBlogDay() + '/'}".""")
         blog.updateIndexPage()
 

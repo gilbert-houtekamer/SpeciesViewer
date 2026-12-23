@@ -37,6 +37,7 @@ from gui import theme
 from gui.widgets import wrapped
 from utils.raw_extensions import PICTURE, bare
 from utils import site_config
+from utils.languages import second_name
 
 logger = logging.getLogger("speciesviewer")
 
@@ -1619,7 +1620,7 @@ class MapView(QDialog):
         combo.addItems(names)
         combo.setCurrentIndex(-1)
         combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
-        combo.lineEdit().setPlaceholderText("Type a Dutch, English or scientific name…")
+        combo.lineEdit().setPlaceholderText(f"Type a {second_name()}, English or scientific name…")
         comp = QCompleter(names, dlg)
         comp.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         comp.setFilterMode(Qt.MatchFlag.MatchContains)

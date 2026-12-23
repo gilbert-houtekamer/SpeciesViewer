@@ -31,11 +31,12 @@ from engine import species_aliases as sa
 from gui import theme as _th
 from gui.widgets import wrapped
 from utils.config import _config
+from utils.languages import second_name, words
 
 logger = logging.getLogger("speciesviewer")
 
-COLUMNS = ["Other name", "Language", "Means", "English", "Dutch", "Kind", "From", "Removed"]
-_LANG = {"local": "local", "sci": "scientific", "en": "English", "nl": "Dutch"}
+COLUMNS = ["Other name", "Language", "Means", "English", "{L2}", "Kind", "From", "Removed"]
+_LANG = {"local": "local", "sci": "scientific", "en": "English", "nl": "{L2}"}   # {L2}: languages.words()
 
 
 def table_paths():
@@ -72,7 +73,7 @@ class SpeciesNamesDialog(QDialog):
         lay = QVBoxLayout(self)
         lay.addWidget(wrapped(
             "Other names that lead to a species: local names a guide used, and the "
-            "old scientific and Dutch names the taxonomy update left behind. They are "
+            f"old scientific and {second_name()} names the taxonomy update left behind. They are "
             "only used to find the species when you type a name — never shown on a "
             "website. Right-click a row to remove a wrong name; a removed name stays "
             "listed, greyed, so it cannot come back from a trip or the laptop."))
@@ -94,7 +95,7 @@ class SpeciesNamesDialog(QDialog):
         lay.addLayout(top)
 
         self._table = QTableWidget(0, len(COLUMNS))
-        self._table.setHorizontalHeaderLabels(COLUMNS)
+        self._table.setHorizontalHeaderLabels([words(c) for c in COLUMNS])
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self._table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
@@ -150,7 +151,7 @@ class SpeciesNamesDialog(QDialog):
         for i, r in enumerate(shown):
             sci = (r.get("PointsTo") or "").strip().lower()
             en, nl = self._names.get(sci, ("", ""))
-            vals = [r.get("Name") or "", _LANG.get(r.get("Language") or "", r.get("Language") or ""),
+            vals = [r.get("Name") or "", words(_LANG.get(r.get("Language") or "", r.get("Language") or "")),
                     sci, en, nl, r.get("Kind") or "", r.get("Source") or "",
                     r.get("Removed") or ""]
             for c, v in enumerate(vals):

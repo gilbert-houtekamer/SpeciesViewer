@@ -7,6 +7,7 @@ from utils.config import _config, persist_config
 from utils.name_profile import (profile_keys, profile_label, global_profile,
                                 set_global_profile)
 import logging
+from utils.languages import second_name
 
 class GlobalSettingsDialog(QDialog):
     def __init__(self, parent):
@@ -54,9 +55,9 @@ class GlobalSettingsDialog(QDialog):
         if _ni >= 0:
             self.names_combo.setCurrentIndex(_ni)
         self.names_combo.setToolTip(
-            "Which of Dutch / English / Scientific reads out as the label under "
+            f"Which of {second_name()} / English / Scientific reads out as the label under "
             "each picture, tried in order — so 'English / Scientific' never shows "
-            "Dutch. The window size is not set here: the app remembers it.")
+            f"{second_name()}. The window size is not set here: the app remembers it.")
         names_form.addRow("Shown under each picture", self.names_combo)
         # Read by engine/translatelib.py (Google's Cloud Translation API, tried
         # first). Until 0.5.0 it could only be typed into the .ini.

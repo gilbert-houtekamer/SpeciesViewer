@@ -46,6 +46,7 @@ from gui.label_colors import COLORS, COLOR_HEX, COLOR_SCHEMES  # noqa: F401
 from utils.raw_extensions import RAW
 from utils.keynames import key_text
 from utils.day_folders import is_day
+from utils.languages import second_name
 
 # Framed-card palette (the Biota-browser look) — sourced from the shared theme
 # so light/dark and the app-wide olive stay in one place.
@@ -2099,7 +2100,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         from gui.widgets import species_picker, type_ahead_to_top
         species_picker(self._species_combo)
         self._species_combo.setToolTip(
-            "Species to view — type at least 3 letters of a Dutch, English or "
+            f"Species to view — type at least 3 letters of a {second_name()}, English or "
             "scientific name, then pick one (or press Enter for the top match). "
             "▾ shows the whole list.")
         # Browsing the open ▾ list: a typed letter puts its first name at the top.
@@ -5154,7 +5155,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         combo.addItems(names)
         combo.setCurrentIndex(-1)
         combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
-        combo.lineEdit().setPlaceholderText("Type a Dutch, English or scientific name…")
+        combo.lineEdit().setPlaceholderText(f"Type a {second_name()}, English or scientific name…")
         # A dedicated popup (dropdown) completer — NOT the combo's built-in inline
         # one, whose inline completion garbles the field under MatchContains
         # (it appends the match instead of replacing: "dwergaals" → "dwergaalse

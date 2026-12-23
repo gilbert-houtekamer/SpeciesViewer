@@ -165,6 +165,19 @@ Each package can be tested and committed on its own. For a Dutch master, phases 
   English only and the names lists work would be a misleading affordance.
 
 ### Phase 2 — The window says the right language name
+- **BUILT 2026-12-23 (awaiting your test).** `languages.second_name()` ("Dutch", "German") for
+  labels made while a window opens. `languages.words()` fills `{L2}` / `{L2S}` into labels kept as
+  data (class-level column and option lists), at the place they are shown, so nothing is read at
+  import. Name profiles build their label from the chain ("English / German", short "DE/EN").
+  Report and Excel columns (Count Species, album species table, trip registry) are headed with the
+  language name. The Netherlands Biodiversity API button shows only in a Dutch master. The search
+  threshold comes from `min letters` (`gui.widgets.species_search_min()`). The audit rule
+  "'Dutch' on screen" now holds: docstrings and lines marked `# lang-ok: why` are skipped, and
+  `engine/websupport.py` waits for phase 6. Golden build identical; pytest 992 passed.
+- Visible change in a **Dutch** master: the blog text tab said "Titel (NL):" / "Beschrijving (NL):"
+  (Dutch words in an English window). It now says "Title (NL):" / "Description (NL):", the
+  same form as the English tab's "Title (EN):" ("Title (DE):" in a German master).
+- Left for later phases: the translate buttons still translate as Dutch (phase 5).
 - About 70 on-screen strings: "Dutch" → `language_name(l2())`. The biggest are
   `gui/trip_process.py` (trip text tab, "Translate to Dutch", the species-names dialog columns),
   `gui/virttrip_process.py`, `gui/blog_day_tab.py`, `gui/species_editor.py` (`name_type`

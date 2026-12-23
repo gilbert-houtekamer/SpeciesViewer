@@ -69,3 +69,50 @@ def test_write_setting_refuses_a_non_second_language(tmp_path, bad):
 def test_code_refuses_a_real_code():
     with pytest.raises(ValueError):
         L.code("de", "")
+
+
+# ── phase 2: the window names the master's second language ────────────────────
+
+@pytest.fixture
+def german_master(tmp_path, monkeypatch):
+    L.write_setting(tmp_path, "de")
+    monkeypatch.setattr(L, "_active_master", lambda: str(tmp_path))
+    return tmp_path
+
+
+def test_second_name_and_words(german_master):
+    assert L.second_name() == "German"
+    assert L.words("{L2} name") == "German name"
+    assert L.words("Title ({L2S})") == "Title (DE)"
+    assert L.words("no placeholder") == "no placeholder"
+
+
+def test_second_name_for_dutch_and_english_only(tmp_path, monkeypatch):
+    monkeypatch.setattr(L, "_active_master", lambda: str(tmp_path))
+    assert L.second_name() == "Dutch" and L.words("Title ({L2S})") == "Title (NL)"
+    L.write_setting(tmp_path, L.NONE)
+    assert L.second_name() == "Second language"
+
+
+def test_profile_labels_follow_the_master(german_master):
+    from utils import name_profile as NP
+    assert NP.profile_label("en_nl") == "English / German"
+    assert NP.profile_label("nl_en_sci") == "German / English / Scientific"
+    assert NP.profile_short_label("sci_nl") == "Sci/DE"
+    assert NP.profile_label("sci") == "Scientific / English"       # legacy alias
+
+
+def test_profile_labels_unchanged_for_a_dutch_master(tmp_path, monkeypatch):
+    monkeypatch.setattr(L, "_active_master", lambda: str(tmp_path))
+    from utils import name_profile as NP
+    assert NP.profile_label("en_nl") == "English / Dutch"
+    assert NP.profile_short_label("nl_en") == "NL/EN"
+    assert NP.profile_keys()[0] == "nl_en"          # A-Z on the label, as before
+
+
+def test_search_minimum(tmp_path, monkeypatch):
+    from gui.widgets import species_search_min
+    monkeypatch.setattr(L, "_active_master", lambda: str(tmp_path))
+    assert species_search_min() == 3
+    L.write_setting(tmp_path, "ja")
+    assert species_search_min() == 1

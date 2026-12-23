@@ -23,6 +23,7 @@ from engine.avibaselib import (add_species_info, read_list_file,
                               selected_list_files)
 from utils.ini_io import read_ini
 from utils.runtime_files import svconfig_path
+from utils.languages import second_name
 
 logger = logging.getLogger("speciesviewer")
 
@@ -189,14 +190,14 @@ def main(args, config):
     logger.info(
         f"PhotoMechanic snap files created in {totaltime:.1f}s from "
         f"{len(sources)} species list{'s' if len(sources) != 1 else ''}: "
-        f"{len(set(dutch_names))} Dutch, {len(set(english_names))} English keywords."
+        f"{len(set(dutch_names))} {second_name()}, {len(set(english_names))} English keywords."
     )
     if not dutch_names:
         # Worth saying out loud: a keyword file with no Dutch names in it looks
         # exactly like a working one until it is loaded in PhotoMechanic.
         logger.warning(
-            "No Dutch names in this list, so the Dutch keyword file is empty. "
-            "Mark a Dutch name column in Utilities ▸ AviBase ▸ Columns…, or use "
+            f"No {second_name()} names in this list, so the {second_name()} keyword file is empty. "
+            f"Mark a {second_name()} name column in Utilities ▸ AviBase ▸ Columns…, or use "
             "a list that carries one."
         )
 

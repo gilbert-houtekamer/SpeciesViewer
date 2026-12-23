@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
 from gui.master_cleanup import master_writable
 from gui.widgets import wrapped
 from utils.config import get_trips_root, get_virttrips_root
+from utils.languages import second_name
 
 logger = logging.getLogger("speciesviewer")
 
@@ -278,12 +279,12 @@ class SpeciesSplitWindow(QDialog):
             logger.warning(f"Split a Species: could not read the species: {e}")
         lay.addWidget(QLabel("The species you split (a species of your master):"))
         self._old_edit = QLineEdit()
-        self._old_edit.setPlaceholderText("type a scientific, Dutch or English name")
+        self._old_edit.setPlaceholderText(f"type a scientific, {second_name()} or English name")
         self._old_edit.setCompleter(self._completer(old_choices))
         self._old_edit.editingFinished.connect(self._show_old_in_full)
         lay.addWidget(self._old_edit)
         lay.addWidget(QLabel("Into (species from your species list — add them there "
-                             "first, with a Dutch and an English name):"))
+                             f"first, with a {second_name()} and an English name):"))
         row = QHBoxLayout()
         self._new_edit = QLineEdit()
         self._new_edit.setPlaceholderText("type a name, then Add")
@@ -360,7 +361,7 @@ class SpeciesSplitWindow(QDialog):
         if sci not in self._names:
             QMessageBox.information(self, "Split a Species",
                                     f"“{sci}” is not in your species list. Add it there "
-                                    "first (with its Dutch and English name).")
+                                    f"first (with its {second_name()} and English name).")
             return
         if sci == self.old or sci in self.new:
             return
@@ -423,7 +424,7 @@ class SpeciesSplitWindow(QDialog):
             self._where_sum.setText(
                 f"Your master has no pictures of “{self.old}”. Choose the species you "
                 "split in step 1 — from the list that opens while you type, or by its "
-                "scientific, Dutch or English name.")
+                f"scientific, {second_name()} or English name.")
             return
         self._place_table.setRowCount(0)
         for country, pics in sorted(by_place.items(), key=lambda kv: -len(kv[1])):

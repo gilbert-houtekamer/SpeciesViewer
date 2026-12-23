@@ -20,8 +20,9 @@ utils.name_profile also knows the pipeline's NLSoortNaam… spellings).
 
 from PyQt6.QtWidgets import QApplication, QLabel, QMenu
 from PyQt6.QtCore import Qt
+from utils.languages import words
 
-_LANGS = (("Dutch", "nl"), ("English", "en"), ("Scientific", "sci"))
+_LANGS = (("{L2}", "nl"), ("English", "en"), ("Scientific", "sci"))   # {L2}: languages.words()
 
 
 def copy_plain(text: str) -> None:
@@ -36,7 +37,7 @@ def node_names(node) -> list:
     for label, field in _LANGS:
         v = (node.get(field) or "").strip()
         if v:
-            out.append((label, v))
+            out.append((words(label), v))
     return out
 
 

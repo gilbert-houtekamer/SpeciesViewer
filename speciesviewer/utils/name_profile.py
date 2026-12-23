@@ -31,15 +31,17 @@ from utils.config import get_setting, set_setting
 # key -> (menu label, ordered list of language lines to render)
 # Order matters: it is the top-to-bottom line order on the card, and the first
 # entry is the primary (largest) line / the single name used where only one fits.
+# The label is built from the chain (profile_label): "nl" is the second-language
+# SLOT (utils/languages.py), so in a German master "en_nl" reads "English / German".
 NAME_PROFILES = {
-    "en_nl":     ("English / Dutch",              ["en", "nl"]),
-    "nl_en":     ("Dutch / English",              ["nl", "en"]),
-    "nl_en_sci": ("Dutch / English / Scientific", ["nl", "en", "sci"]),
-    "en_nl_sci": ("English / Dutch / Scientific", ["en", "nl", "sci"]),
-    "en_sci":    ("English / Scientific",         ["en", "sci"]),
-    "nl_sci":    ("Dutch / Scientific",           ["nl", "sci"]),
-    "sci_en":    ("Scientific / English",         ["sci", "en"]),
-    "sci_nl":    ("Scientific / Dutch",           ["sci", "nl"]),
+    "en_nl":     (None, ["en", "nl"]),
+    "nl_en":     (None, ["nl", "en"]),
+    "nl_en_sci": (None, ["nl", "en", "sci"]),
+    "en_nl_sci": (None, ["en", "nl", "sci"]),
+    "en_sci":    (None, ["en", "sci"]),
+    "nl_sci":    (None, ["nl", "sci"]),
+    "sci_en":    (None, ["sci", "en"]),
+    "sci_nl":    (None, ["sci", "nl"]),
 }
 DEFAULT_PROFILE = "en_nl"
 
@@ -67,13 +69,15 @@ def _norm(key: str) -> str:
 
 
 def profile_label(key: str) -> str:
-    return NAME_PROFILES[_norm(key)][0]
+    """'English / Dutch' — in the master's second language ('English / German')."""
+    from utils.languages import slot_name
+    return " / ".join(slot_name(c) for c in _chain(key))
 
 
 def profile_short_label(key: str) -> str:
     """Compact label for a toolbar combo, e.g. 'EN/NL'."""
-    chain = _chain(key)
-    return "/".join({"nl": "NL", "en": "EN", "sci": "Sci"}[c] for c in chain)
+    from utils.languages import slot_short
+    return "/".join(slot_short(c) for c in _chain(key))
 
 
 def profile_keys() -> list:
@@ -81,7 +85,7 @@ def profile_keys() -> list:
     dropdown that offers them (Global Settings, Species Settings, Create Trip /
     Album, the viewers' own combo) lists them the same, findable way. The
     NAME_PROFILES definition order is free to stay grouped by language."""
-    return sorted(NAME_PROFILES, key=lambda k: NAME_PROFILES[k][0].casefold())
+    return sorted(NAME_PROFILES, key=lambda k: profile_label(k).casefold())
 
 
 def _chain(key: str) -> list:
