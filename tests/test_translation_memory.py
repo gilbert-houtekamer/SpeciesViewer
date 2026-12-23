@@ -141,3 +141,68 @@ def test_long_run_saves_along_the_way(tmp_path, shared, monkeypatch):
     for i in range(4):
         tr.cachedTranslate(f"text {i}", language="en")
     assert len(_read_cache_file(str(tmp_path / "r" / "admin" / "TransCache.csv"))) == 3
+
+
+# ── More than two languages (second-language plan, phase 5) ──────────────────
+
+def _stub_live_codes(monkeypatch):
+    """_live_translate answers '<to>:<text>' and records the real codes asked."""
+    asked = []
+
+    def fake(self, text, from_lang, to_lang):
+        asked.append((from_lang, to_lang))
+        return f"{to_lang}:{text}"
+    monkeypatch.setattr(CachedTranslate, "_live_translate", fake)
+    return asked
+
+
+def test_each_language_pair_has_its_own_memory(tmp_path, shared, monkeypatch):
+    monkeypatch.setattr(translatelib, "_pair_memories", {})
+    asked = _stub_live_codes(monkeypatch)
+    nl = CachedTranslate(str(_repo(tmp_path, "nl")))                 # no master: Dutch
+    de = CachedTranslate(str(_repo(tmp_path, "de")), second="de")
+    assert nl.cachedTranslate("A sea eagle", language="en") == "nl:A sea eagle"
+    assert de.cachedTranslate("A sea eagle", language="en") == "de:A sea eagle"   # not the Dutch one
+    assert asked == [("en", "nl"), ("en", "de")]                     # the services get real codes
+    assert de.cachedTranslate("Ein Seeadler", language="nl") == "en:Ein Seeadler"   # slot nl = German
+    nl.writeTranslationCache()
+    de.writeTranslationCache()
+    assert (tmp_path / "de" / "admin" / "TransCache-de.csv").exists()
+    assert not (tmp_path / "de" / "admin" / "TransCache.csv").exists()
+    assert len(_read_cache_file(str(tmp_path / "nl" / "admin" / "TransCache.csv"))) == 1
+    assert len(_read_cache_file(shared._path)) == 1                  # the Dutch memory: Dutch only
+
+
+def test_use_pair_switches_files(tmp_path, shared, monkeypatch):
+    monkeypatch.setattr(translatelib, "_pair_memories", {})
+    _stub_live_codes(monkeypatch)
+    tr = CachedTranslate(str(_repo(tmp_path, "trip")))
+    tr.use_pair("de")
+    assert tr.cachefile == "TransCache-de.csv"
+    assert tr.cachedTranslate("A fox", language="en") == "de:A fox"
+
+
+def test_english_only_translates_nothing(tmp_path, shared, monkeypatch):
+    asked = _stub_live_codes(monkeypatch)
+    tr = CachedTranslate(str(_repo(tmp_path, "en")), second="")
+    assert tr.cachedTranslate("A fox", language="en") == "A fox" and asked == []
+
+
+def test_detection_is_limited_to_the_pair(tmp_path, shared, monkeypatch):
+    class C:
+        def __init__(self, lang, prob):
+            self.lang, self.prob = lang, prob
+    monkeypatch.setattr(translatelib, "_langdetect_langs",
+                        lambda text: [C("af", 0.6), C("nl", 0.3), C("en", 0.1)])
+    nl = CachedTranslate(str(_repo(tmp_path, "nl")))
+    assert nl.detectLanguage("Een kleine tekst").lang == "nl"        # Afrikaans is not a choice
+    de = CachedTranslate(str(_repo(tmp_path, "de")), second="de")
+    assert de.detectLanguage("Een kleine tekst").lang == "en"        # of en/de only English is a candidate
+    monkeypatch.setattr(translatelib, "_langdetect_langs", lambda text: [C("af", 1.0)])
+    assert nl.detectLanguage("x") is None
+
+
+def test_mymemory_region_comes_from_the_table():
+    assert CachedTranslate._mymem_region("en") == "en-GB"
+    assert CachedTranslate._mymem_region("pt") == "pt-BR"
+    assert CachedTranslate._mymem_region("nl") == "nl-NL"

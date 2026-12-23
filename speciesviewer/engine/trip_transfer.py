@@ -61,7 +61,12 @@ MACHINE_LOCAL_KEYS = ("master_repository_disk", "picture_root", "created")
 COLLECTION_REL = "metadata/active/speciescollection.csv"
 BASELINE_REL   = "metadata/initialize/master_species_baseline.csv"
 ALIASES_REL    = "metadata/active/speciesnames.csv"
-TRANSCACHE_REL = "admin/TransCache.csv"
+TRANSCACHE_REL = "admin/TransCache.csv"          # English <-> Dutch
+
+
+def _is_transcache(rel: str) -> bool:
+    """Any language pair's memory: admin/TransCache.csv, admin/TransCache-de.csv, …"""
+    return rel.startswith("admin/TransCache") and rel.endswith(".csv") and rel.count("/") == 1
 
 # TransCache.csv is written by engine/translatelib.py — that module owns the
 # format; these two constants only let us merge two of them without constructing
@@ -233,6 +238,11 @@ def export_trip(trip_root, target_dir, master_root="", machine="", master_web_ro
 
     # The images are whatever trip.ini NAMES — never hardcode tripbanner.jpg.
     wanted = [TRIP_INI_REL, COLLECTION_REL, ALIASES_REL, BASELINE_REL, TRANSCACHE_REL]
+    # The memories of other language pairs (a trip of a German master).
+    admin = os.path.join(trip_root, "admin")
+    if os.path.isdir(admin):
+        wanted += sorted(f"admin/{n}" for n in os.listdir(admin)
+                         if _is_transcache(f"admin/{n}") and f"admin/{n}" != TRANSCACHE_REL)
     for key in ("trip_picture", "trip_banner"):
         rel = (trip_data.get(key) or "").strip().replace("\\", "/")
         if rel and rel not in wanted:
@@ -285,7 +295,7 @@ def inspect_zip(zip_path):
     flat["_names"] = names
     flat["_has_collection"] = COLLECTION_REL in names
     flat["_has_baseline"] = BASELINE_REL in names
-    flat["_has_transcache"] = TRANSCACHE_REL in names
+    flat["_has_transcache"] = any(_is_transcache(n) for n in names)
     flat["_images"] = [n for n in names
                        if "/" not in n and n.lower().endswith((".jpg", ".jpeg", ".png"))]
     return flat
@@ -534,16 +544,25 @@ def _read_transcache(path_or_bytes):
 
 
 def merge_transcache(zip_path, dest_root):
-    """Merge the trip's own translation cache. ZIP wins — EXCEPT that a
-    hand-`verified` entry is never downgraded by an unverified one, in either
-    direction. Losing a verification is losing work a person actually did.
-    Returns a dict of counts, or None when the ZIP carries no cache."""
+    """Merge the trip's own translation caches (one per language pair). ZIP
+    wins — EXCEPT that a hand-`verified` entry is never downgraded by an
+    unverified one, in either direction. Losing a verification is losing work a
+    person actually did. Returns a dict of counts, or None when the ZIP carries
+    no cache."""
     with zipfile.ZipFile(zip_path, "r") as zf:
-        if TRANSCACHE_REL not in zf.namelist():
-            return None
-        incoming = _read_transcache(zf.read(TRANSCACHE_REL))
+        rels = [n for n in zf.namelist() if _is_transcache(n)]
+        incoming = {rel: _read_transcache(zf.read(rel)) for rel in rels}
+    if not rels:
+        return None
+    total = {"added": 0, "updated": 0, "kept_verified": 0, "total": 0}
+    for rel in rels:
+        for k, v in _merge_one_transcache(incoming[rel], dest_root, rel).items():
+            total[k] += v
+    return total
 
-    dest = os.path.join(dest_root, TRANSCACHE_REL.replace("/", os.sep))
+
+def _merge_one_transcache(incoming, dest_root, rel):
+    dest = os.path.join(dest_root, rel.replace("/", os.sep))
     local = _read_transcache(dest)
 
     merged = dict(local)
@@ -562,7 +581,7 @@ def merge_transcache(zip_path, dest_root):
             updated += 1
 
     if os.path.isfile(dest):
-        _backup(dest_root, TRANSCACHE_REL)
+        _backup(dest_root, rel)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     with open(dest, "w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=_TC_FIELDS,

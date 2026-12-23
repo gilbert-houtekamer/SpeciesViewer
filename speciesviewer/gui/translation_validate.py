@@ -12,7 +12,13 @@ from engine.translatelib import CachedTranslate
 
 logger = logging.getLogger("speciesviewer")
 
-OTHER = {'nl': 'en', 'en': 'nl'}
+OTHER = {'nl': 'en', 'en': 'nl'}      # slot keys: 'nl' is the master's second language
+
+
+def _short(slot: str) -> str:
+    """'EN', 'DE' (the real second language), '?' for unknown."""
+    from utils.languages import slot_short
+    return slot_short(slot) if slot in ("nl", "en") else "?"
 
 
 def _cache_text(kind, raw):
@@ -187,7 +193,7 @@ class TranslationValidateDialog(QDialog):
         v = QVBoxLayout(frame)
         title = QLabel(
             f"<b>{upn_name}</b> — {kind} "
-            f"<span style='color:#888'>({src_lang or '?'} &rarr; {OTHER.get(src_lang, '?')})</span>"
+            f"<span style='color:#888'>({_short(src_lang)} &rarr; {_short(OTHER.get(src_lang, ''))})</span>"
         )
         title.setTextFormat(Qt.TextFormat.RichText)
         v.addWidget(title)

@@ -289,6 +289,20 @@ A language is only usable if the species list has names in it. Today's sources, 
   language. Allow ~1 hour of review per language for the birds; the rest is spot checks.
 
 ### Phase 5 — Translation memory for more than two languages
+- **BUILT 2026-12-23 (awaiting your test).** Changed from the plan below: **one memory file per
+  language pair** instead of a `target_lang` column. `TransCache.csv` stays English ↔ Dutch,
+  untouched (no migration, no guessed targets, nothing at risk for verified translations);
+  a German master uses `TransCache-de.csv`, in each repository's admin and in app-data. Inside
+  a file `source_lang` keeps its slot meaning ('en' or 'nl' = the second language).
+  - `CachedTranslate(…, second=)`: the services get the real codes (`de`, `pt-BR` for MyMemory
+    from the language table); the Project follows its own master (`use_pair` once the master is
+    known). English only: nothing is translated.
+  - Detection is limited to the pair (langdetect's candidates, the higher of `en` and the second
+    language); it returns slot keys, so callers did not change.
+  - Trip export/import carries and merges every pair file (verified entries kept); the master
+    backup gzips them; the trip overview counts the pair of the open master; the translation
+    check window shows "EN → DE".
+  - Checks: tests for pairs, detection, regions and the trip merge; a Dutch build is identical.
 - **Problem 1, the cache key.** `TransCache.csv` is keyed by `crc32(source text)` alone, and the
   target is "the other one". The app-data cache is **shared by all masters**. A Dutch master and a
   German master would then read each other's translations of the same English sentence. Fix: add

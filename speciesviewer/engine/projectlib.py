@@ -130,7 +130,10 @@ class Project:
         if self.online:
             # patient: a pipeline step may ask thousands of texts — wait and retry
             # when the services refuse instead of publishing them untranslated.
-            self.ct = engine.translatelib.CachedTranslate(self.Repository, patient=True)
+            # The pair is English and THIS project's master's second language.
+            from utils.languages import second
+            self.ct = engine.translatelib.CachedTranslate(
+                self.Repository, patient=True, second=second(self.getMasterRepository()))
         # build site
         self.addTemplate("vogelordepage-nl.html")    
         self.addTemplate("vogelordepage-en.html")
@@ -229,6 +232,13 @@ class Project:
         return os.path.join(self.Repository, 'metadata' , 'review', self.projectName, 'frozen')
     def setMasterRepository(self, directory):
         self.MasterRepository = directory
+        self._follow_master_language()
+    def _follow_master_language(self):
+        """The translator's pair follows this project's master (known only
+        once the master is set, after the translator was made)."""
+        if getattr(self, "ct", None) is not None:
+            from utils.languages import second
+            self.ct.use_pair(second(self.getMasterRepository()))
     def getMasterRepository(self):
         if self.MasterRepository == '':
             return self.getRepositoryPath()
@@ -355,6 +365,7 @@ class Project:
             self.MasterRepository = config.get("master","MasterBiotaDatabase")
         except:
             self.MasterRepository = ""
+        self._follow_master_language()
         # if this is a sub-repository, read trip.ini
         if self.MasterRepository != "":
             # Imported HERE, not at module level: engine.triplib imports

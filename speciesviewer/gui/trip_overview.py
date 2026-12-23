@@ -202,7 +202,9 @@ def _verified_crc_set(trip_root):
     """crc32 keys whose translation a human has verified, read straight from the
     per-trip cache (NOT the GUI's master translator) so the count reflects THIS
     trip. Matches CachedTranslate.getCRC32 (crc32.aixm of the utf-8 text)."""
-    cachefile = trip_root / "admin" / "TransCache.csv"
+    from engine.translatelib import memory_file
+    from utils.languages import second
+    cachefile = trip_root / "admin" / memory_file(second())     # the open master's language pair
     verified = set()
     if not cachefile.exists():
         return verified

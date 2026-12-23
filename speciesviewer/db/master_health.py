@@ -387,7 +387,9 @@ def backup_extras(master_root, dest) -> dict:
     out = {}
     root = Path(master_root)
     xdir = Path(dest) / EXTRA_DIR
-    for folder, name in _EXTRAS:
+    # The translation memories of other language pairs (TransCache-de.csv, …).
+    pairs = tuple(("admin", f.name) for f in sorted((root / "admin").glob("TransCache-*.csv")))
+    for folder, name in _EXTRAS + pairs:
         src = root / folder / name
         if not src.is_file():
             continue
