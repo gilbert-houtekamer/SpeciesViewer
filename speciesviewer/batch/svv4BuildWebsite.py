@@ -219,7 +219,8 @@ def main(args, config):
     # enabling a single put_r_portable upload instead of two separate trees.
     # (An album extract has iPicturesWithJPGsThisRun>0 for every species, so "New"
     # already re-renders every taxon/species page — no force-all needed here.)
-    for language in ("nl", "en"):
+    from utils.languages import site_languages
+    for language in site_languages():
         project.setLanguage(language)
         project.makeWebDirectories("biota", "New")
         seeded = _seed_empty_kingdom_stubs(project)
@@ -291,7 +292,8 @@ def main(args, config):
         logger.warning(f"  frozen/biota/ not found — species pages may not have been built: {frozen_biota}")
 
     # 2. Upload all-species overview pages from web/summaries/
-    for lang in ("nl", "en"):
+    from utils.languages import site_languages
+    for lang in site_languages():
         src = os.path.join(biota_dir, "summaries", f"all biota species-{lang}.html")
         if os.path.isfile(src):
             sftp.cachedUpload(src, prefix + bio_web + f"summaries/all biota species-{lang}.html",
@@ -301,7 +303,8 @@ def main(args, config):
     # 2b. Upload the intro pages built above (sv7WriteCommit does the same for a
     # regular trip). Without this the album's "Biota: wat is dat?" page keeps
     # whatever was uploaded when the repository was created.
-    for lang in ("nl", "en"):
+    from utils.languages import site_languages
+    for lang in site_languages():
         src = os.path.join(biota_dir, f"intro-{lang}.html")
         if os.path.isfile(src):
             sftp.cachedUpload(src, prefix + bio_web + f"intro-{lang}.html",

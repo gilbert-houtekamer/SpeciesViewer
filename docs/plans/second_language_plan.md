@@ -1,6 +1,6 @@
 # Second language: any language in the place of Dutch
 
-**Status:** plan, 2026-12-23. Nothing built. Decisions in §2 answered on 2026-12-23, except D4
+**Status:** phase 1 built 2026-12-23 (see its section). Decisions in §2 answered on 2026-12-23, except D4
 (open until phase 6). Work happens on its own branch, `SecondLanguage`, so it stays apart from
 the support work on `SpeciesViewer04`.
 
@@ -41,7 +41,7 @@ which assumes only two languages exist, **(c) the website templates**, which hol
 
 | # | Question | Decision | Why |
 |---|---|---|---|
-| D1 | Where is the second language set: per master, or once per machine? | **Per master**, in `speciesviewer-master.ini` (it goes with the master's folder). Trips and albums take it from their master. | The names in `DutchName` belong to the master. Two masters on one machine (yours in Dutch, a demo master in German) must both work. |
+| D1 | Where is the second language set: per master, or once per machine? | **Per master**, in its own small file in the master's collection folder, `speciesviewer-language.ini` (it goes with the master's folder; see §3 for why not the export file). Trips and albums take it from their master. | The names in `DutchName` belong to the master. Two masters on one machine (yours in Dutch, a demo master in German) must both work. |
 | D2 | One extra slot, or a column for every language? | **One slot.** | The data already has one slot. More columns means every CSV, dialog and page grows. If more languages are ever needed, they can be added later as alias rows (`speciesnames.csv` already has a `Language` column). |
 | D3 | Rename `DutchName`, `NLSoortNaam`, `title_nl` … in the data? | **No.** The column and key names stay; they now mean "second-language name". In code, the slot gets one constant and one function (see §3). | Frozen CSVs are re-headed by position, trip exports, old ZIPs and every published site use these names. Renaming them risks data for no gain to the user. |
 | D4 | Website texts: one template copy per language, or one template plus a word list per language? | **Open: decide at phase 6.** Concern raised: sentence order differs between languages. See the answer to that below this table. | Copies are safe but multiply maintenance (70 files for seven languages). A word list is one file per language, but it must not force English word order. |
@@ -49,6 +49,7 @@ which assumes only two languages exist, **(c) the website templates**, which hol
 | D6 | Can a master change its second language later? | **No.** The language is chosen **before the master is created** (part of the Create Master steps). Changing it later is very unlikely to be needed, so no tool is built now. If the need ever comes, it goes to the backlog as a dry run → review → apply tool. | A changed language would leave stale pages on the server and mixed names in frozen trips. |
 | D7 | First languages to support | **German, French, Spanish, Italian, Portuguese (Brazilian), and Japanese.** Korean and Arabic: **not feasible** for now. In IOC 15.2 everything after Ukrainian in the column order (which includes Korean and Arabic) is mostly empty. | Spanish: see the note below this table. |
 | D8 | Is English always the first language? | **Yes**, because the window is English. | Supporting "German + French without English" would touch every `'en'` as well. Out of scope. |
+| D9 | Page file names on a German site: `turdus merula-de.html`, or keep `-nl.html`? | **`-de.html`** (decided 2026-12-23), done in phase 6 with the templates. | The suffix is written in ~300 places (123 in the templates, 124 literals, 54 built from the language). For a Dutch master nothing changes either way. Keeping `-nl` saves about a session, but a German visitor would see "-nl" in every address. |
 
 **D4 and word order.** In a word list, each entry is a **whole sentence or heading with named
 gaps**, never a word to glue onto others. For example:
@@ -76,16 +77,18 @@ could offer as a choice. A user who knows the local name can already add it with
 
 ## 3. The core: one language slot, named once
 
-New module `utils/languages.py`. **ONE JOB:** say which language fills the second slot and
-everything about that language. **INVARIANT:** no other module spells out a language code, except
-`'en'`.
+Module `utils/languages.py` (built in phase 1). **ONE JOB:** say which language fills the second
+slot and everything about that language.
 
 ```python
-L2 = "nl"                       # the SLOT key, as used in data and code (never changes)
+EN, L2 = "en", "nl"             # L2 is the NAME of the slot in data and code (never changes)
 
-def l2() -> str | None:         # the real ISO 639-1 code: "nl", "de", "ja" … or None = English only
-def l2_info(code=None) -> Lang  # one row of the table below
-def language_name(code) -> str  # "German" — for the window (which stays English)
+second(master_dir=None) -> str  # the real code: "nl", "de", "ja" … or "" = English only
+site_languages() -> list        # the SLOT languages content is made in: ["nl", "en"] or ["en"]
+code(lang) -> str               # slot → real: code("nl") == "de" in a German master
+info(code) -> Language          # one row of the table below
+language_name(code) -> str      # "German" — for the window (which stays English)
+write_setting(master_dir, code) # for a NEW master only
 ```
 
 A table of languages (a CSV in `assets/`, so a language can be added without code):
@@ -109,42 +112,57 @@ Esperanto, Finnish, Lithuanian, Norwegian, Polish, Russian, Serbian, Slovak, Swe
 Ukrainian). Any of them can be added later as one row in this table plus a names pack. The columns
 after Ukrainian (Afrikaans … Thai, including Korean and Arabic) are mostly empty.
 
-The setting: `speciesviewer-master.ini` → `[names] second_language = nl` (`none` = English only).
-A missing setting means `nl`, so your master and every existing trip read exactly as today. A new
-trip records the code in `trip.ini` when it is made, so a trip opened on its own (laptop, export
-ZIP) still knows its language.
+**The setting** is `<collection>/speciesviewer-language.ini` → `[language] second = nl` (`none` =
+English only). A missing file means `nl`, so your master and every existing trip read exactly as
+today. It is a file of its own, not a section of `speciesviewer-master.ini`. Export rewrites that
+file completely, and a master that has never been exported has none. Open from Folder treats a
+present file as the full description of the folders, so a partial one written at creation would
+break its fallback. A trip opened on its own (laptop, export ZIP) gets the code in `trip.ini`. That
+comes with the trip export work (phase 8).
 
-**The rule for code**, one meaning per spelling:
-- `L2` where `'nl'` means **the slot**: `lang == L2`, `row["DutchName"]`, `title_nl`, profile keys
-  `en_nl`. Data and config stay as they are.
-- `l2()` where it means **the real language**: page file names (`-de.html`), `<html lang>`,
-  translation calls, GBIF/eBird/Wikipedia codes, language detection.
+**The rule for code (revised 2026-12-23, phase 1).** The first idea was to replace every `'nl'` by
+`L2` or `l2()`. That is ~220 edits in 60 files that change nothing, because `L2 == "nl"`. Instead:
+- **`'nl'` in code is the slot.** It stays as it is wherever it is a key (`row["nl"]`,
+  `NLSoortNaam`, `title_nl`, profile `en_nl`, `setLanguage('nl')`), just like the column names (D3).
+- **Where the language leaves the program, convert at the border** with `code(lang)`: translation
+  calls and the translation memory, language detection, GBIF/eBird/Wikipedia codes, `<html lang>`,
+  `accept-language`, page file names (D9). There are a few dozen such places, each in a
+  module that talks to the outside. They are converted in the phase that touches that subject.
+- **Which languages exist is never written out:** loops use `site_languages()`.
 
-**Guard tool:** `tools/svr_language_audit.py`, in the style of `svr_extension_audit.py`. It fails on
-a bare `'nl'`, `"Dutch"` or `'nld'` outside `utils/languages.py` and the word lists, apart from a
-short allow-list (comments, the `DutchName`/`NLSoortNaam` column names). Add it to pytest so the
-rule holds after the work is done.
+**Guard tool:** `tools/svr_language_audit.py` (built). It counts per kind what still names Dutch or
+the pair, as the progress report, and fails when a kind that a finished phase brought to zero comes
+back. `tests/test_language_audit.py` runs it. After phase 1 the rule is: no loop over a hard-coded
+`('nl', 'en')`.
+
+| kind | after phase 1 | brought to zero by |
+|---|---|---|
+| loop over `('nl','en')` | **0 (rule)** | phase 1 |
+| test against the pair | 6 | phase 5 (translation), phase 8 (checklists) |
+| `'nl'` string | 194 | stays mostly: the slot. The border ones go in phases 4–8 |
+| `"Dutch"` in a string | 79 | phase 2 |
+| `'nld'` | 2 | phase 4 |
+| `-nl.html` | 71 | phase 6 (D9) |
+| `.capitalize()` | 100 | phase 4 (names) and 6 (site words) |
 
 ## 4. Work packages
 
 Each package can be tested and committed on its own. For a Dutch master, phases 1–5 must produce
 **exactly what they produce today**. That is the main test (see §7).
 
-### Phase 1 — The slot and the setting (no visible change)
-- `utils/languages.py` + `assets/languages.csv` + reading `second_language` from the master
-  manifest (`engine/master_transfer.py` owns `speciesviewer-master.ini`). Trip copy in `trip.ini`.
-- **Choosing the language (D6):** a "Second language" choice in the Create Master steps
-  (`engine/master_create.py`, `gui/master_switch.py`): the D7 languages plus "English only". The
-  choice is written to the manifest once and shown read-only afterwards. Until phase 4 delivers
-  the names packs, only Dutch and English only are offered.
-- Replace the literals mechanically: `'nl'` → `L2` or `l2()`, depending on the meaning (§3). The 11
-  `for language in ('nl','en')` loops become `for language in site_languages()` (= `['en']` or
-  `[L2, 'en']`, in today's order).
-- `engine/weburl.py` `species_page_path(..., lang=)` and the other `'-' + language + '.html'`
-  builders (projectlib 496/577/614/651, breadcrumb) take the **real** code from one helper
-  `page_suffix(lang)`. Its result is `-nl` for nl, so existing URLs and published sites don't change.
-- Audit tool + tests. **Size: 1–2 sessions.** Mostly mechanical; the risk is a slot/real mix-up,
-  which the golden test (§7) catches.
+### Phase 1 — The slot and the setting (no visible change) — BUILT 2026-12-23
+- Done: `utils/languages.py` + `assets/languages.csv`; the setting file (§3); a new master gets
+  `second = nl` written by `engine/master_create.make_collection`; the 10 loops over `('nl','en')`
+  (sv1, sv5, sv7, svMasterRebuildWeb ×2, svv4 ×3, regenerate_species, trip_site_send) use
+  `site_languages()`; audit tool and tests (`tests/test_languages.py`, `tests/test_language_audit.py`);
+  the golden tool `tools/svr_site_golden.py` (§7).
+- Checked: the golden build after phase 1 is identical to the one before it. A build with the
+  setting on English only drops exactly the loop-made Dutch pages, which shows the setting reaches the
+  builds. The Brazil album's Dutch species summary then became a "no photos yet" page; phase 3 must
+  cover that. Full pytest: 987 passed.
+- Moved out of phase 1: the literal replacement (see the revised rule in §3) and the page suffix
+  (D9). **The "Second language" choice in Create Master moves to phase 3.** Offering a choice before
+  English only and the names lists work would be a misleading affordance.
 
 ### Phase 2 — The window says the right language name
 - About 70 on-screen strings: "Dutch" → `language_name(l2())`. The biggest are
@@ -163,6 +181,14 @@ Each package can be tested and committed on its own. For a Dutch master, phases 
 - **Size: 1 session.**
 
 ### Phase 3 — English only
+- **The "Second language" choice in the Create Master steps** (`engine/master_create.py`,
+  `gui/master_switch.py`, moved here from phase 1). It is written once with
+  `languages.write_setting` and shown read-only afterwards. It offers Dutch and English only; each
+  further language appears once its names list exists (phase 4).
+- The single-language calls `setLanguage('nl')` + `makeIntro(…, 'nl')` / `makeAllSpeciesPage(…, 'nl')`
+  / `makeRunSummaryPost(…, 'nl')` / `updateTripIndexPage('nl')` (sv1, sv4, sv5, sv6, svr4, svr9,
+  svv3, svv5, svv6, svrRepublishTripList, publish_index, site_publication_dialog) are skipped when
+  the slot is empty. Then no Dutch stand-in page appears in its place (seen in the phase 1 check).
 - `second_language = none`: build only `-en` pages, leave out the language button, hide the
   second-language tabs in Create Trip / Album / Blog Day, and hide the second-language column in
   the species dialogs. The data columns stay and are left empty.
@@ -311,10 +337,15 @@ is the reference that proves them right.
 
 ## 7. How we test it
 
-- **Golden website test (before phase 1):** build a small trip and album site and the Biota
-  pages from a fixed test master in nl+en, and store the HTML. After every phase the build must be
-  **byte-identical**, apart from a short, listed set of intended fixes (for example `<html lang="nl">`).
-  This is the guardrail for the whole plan.
+- **Golden website test (built):** `tools/svr_site_golden.py` copies the demo set once
+  (`copy --demo "K:/SpeciesViewer Demo" --work D:/sv-golden`). Each `build <name>` rebuilds the master
+  site and all four album sites (pages and blogs) with fresh settings in `<work>/appdata-<name>` and
+  the network switched off, in about 40 s, and keeps every file of the local website (4,754, of
+  which 2,373 are text). `compare <a> <b>` lists added, removed and changed files. Build times inside
+  files are masked; two builds of the same code are identical. Reference snapshot: `before` (the
+  code at 99b2fac). After every phase the build must be **identical**, apart from a short, listed
+  set of intended fixes (for example `<html lang="nl">`). Not covered: trip sites (a rebuild only
+  re-sends them). This is the guardrail for the whole plan.
 - **Unit tests:** `languages` table and setting, `display_name` (German multi-word, Japanese
   unchanged), translation cache with two masters of different languages, detection restricted to
   two languages, `page_suffix`, the audit tool as a test.

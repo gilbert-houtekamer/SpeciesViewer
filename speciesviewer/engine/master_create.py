@@ -62,6 +62,12 @@ def make_collection(folder) -> None:
     cfg["websettings"] = {"Sftppwd": ""}
     cfg["utilities"] = {"build_only": "yes"}
     sv1MakeReposity.main(None, cfg)
+    # The second language goes with the collection (utils/languages.py). Dutch
+    # until the choice in the Create Master steps exists (second-language plan,
+    # phase 3/4); written now so a new master says so instead of relying on the
+    # default.
+    from utils.languages import write_setting
+    write_setting(folder, "nl")
     logger.info(f"New master collection created in {folder}.")
 
 

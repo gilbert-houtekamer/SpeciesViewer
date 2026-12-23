@@ -90,7 +90,8 @@ def standinPages(MyProject, language):
 
 
 def makeIntroPages(MyProject):
-    for language in ('nl', 'en'):
+    from utils.languages import site_languages
+    for language in site_languages():
         MyProject.setLanguage(language)
         MyProject.makeIntro('intro', language)
         MyProject.makeIntro('intro-link', language)

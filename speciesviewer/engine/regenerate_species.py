@@ -319,7 +319,8 @@ def regenerate_species_page(scientific_name, master_db, progress_cb=None, upload
     MyProject.setSkipJPGs(False)
     MyProject.setAllOrNew("All")   # render straight into Repository/web/
     urls = []
-    for lang in ("nl", "en"):
+    from utils.languages import site_languages
+    for lang in site_languages():
         _p(f"Rendering the {lang.upper()} page…")
         MyProject.setLanguage(lang)
         MyProject.makeSpeciesWebDirectory(leaf, "All")

@@ -57,7 +57,8 @@ def trip_site_files(trip_dir) -> dict:
         _walk(os.path.join(review, day, "frozen", "biota"), "biota/", out)
     # Until a trip has its own species summary, the site has the link page
     # in its place (as Create Trip puts it there), so the menu link works.
-    for lang in ("nl", "en"):
+    from utils.languages import site_languages
+    for lang in site_languages():
         page = f"summaries/all biota species-{lang}.html"
         link = os.path.join(trip_dir, "web", f"intro-link-{lang}.html")
         if page not in out and os.path.isfile(link):

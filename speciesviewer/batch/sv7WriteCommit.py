@@ -181,7 +181,8 @@ def putStandinPages(MyProject, sftp, fromdisk, toweb):
     real page for that group: a real page is never replaced by a stand-in."""
     from batch.sv5BuildWebsite import standinPages
     web = MyProject.getBiotaDir()
-    for language in ('nl', 'en'):
+    from utils.languages import site_languages
+    for language in site_languages():
         try:
             pages = standinPages(MyProject, language)
         except Exception as e:

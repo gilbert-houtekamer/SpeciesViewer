@@ -232,7 +232,8 @@ def main(args, config):
         # site's Trips link was a 404 until a trip was advertised (Gilbert,
         # 2026-10-12).
         from engine.triplib import write_trip_index
-        for language in ('nl', 'en'):
+        from utils.languages import site_languages
+        for language in site_languages():
             write_trip_index(MyProject, language, os.path.join(NEW_DB_TREE, "web"))
 
     # The local web/ tree above is always made; the server copy only when a
