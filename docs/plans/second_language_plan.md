@@ -44,7 +44,7 @@ which assumes only two languages exist, **(c) the website templates**, which hol
 | D1 | Where is the second language set: per master, or once per machine? | **Per master**, in its own small file in the master's collection folder, `speciesviewer-language.ini` (it goes with the master's folder; see §3 for why not the export file). Trips and albums take it from their master. | The names in `DutchName` belong to the master. Two masters on one machine (yours in Dutch, a demo master in German) must both work. |
 | D2 | One extra slot, or a column for every language? | **One slot.** | The data already has one slot. More columns means every CSV, dialog and page grows. If more languages are ever needed, they can be added later as alias rows (`speciesnames.csv` already has a `Language` column). |
 | D3 | Rename `DutchName`, `NLSoortNaam`, `title_nl` … in the data? | **No.** The column and key names stay; they now mean "second-language name". In code, the slot gets one constant and one function (see §3). | Frozen CSVs are re-headed by position, trip exports, old ZIPs and every published site use these names. Renaming them risks data for no gain to the user. |
-| D4 | Website texts: one template copy per language, or one template plus a word list per language? | **Open: decide at phase 6.** Concern raised: sentence order differs between languages. See the answer to that below this table. | Copies are safe but multiply maintenance (70 files for seven languages). A word list is one file per language, but it must not force English word order. |
+| D4 | Website texts: one template copy per language, or one template plus a word list per language? | **Word list + copies** (decided 2026-12-23): one template with words per language; a page that is mostly prose (the intro) keeps a full copy per language, and any page can be overridden by a copy. Was: Concern raised: sentence order differs between languages. See the answer to that below this table. | Copies are safe but multiply maintenance (70 files for seven languages). A word list is one file per language, but it must not force English word order. |
 | D5 | Offer "English only" (no second language)? | **Yes, but not first.** In Europe most users want their own language plus English; "English only" is mainly for American users (who may want Spanish as the second language instead). Built as phase 3 because it is small and falls out of phase 1. | — |
 | D6 | Can a master change its second language later? | **No.** The language is chosen **before the master is created** (part of the Create Master steps). Changing it later is very unlikely to be needed, so no tool is built now. If the need ever comes, it goes to the backlog as a dry run → review → apply tool. | A changed language would leave stale pages on the server and mixed names in frozen trips. |
 | D7 | First languages to support | **German, French, Spanish, Italian, Portuguese (Brazilian), and Japanese.** Korean and Arabic: **not feasible** for now. In IOC 15.2 everything after Ukrainian in the column order (which includes Korean and Arabic) is mostly empty. | Spanish: see the note below this table. |
@@ -319,6 +319,16 @@ A language is only usable if the species list has names in it. Today's sources, 
 - **Size: 1 session.** Tests extend `tests/test_translation_memory.py`.
 
 ### Phase 6 — The website in another language
+- **6a BUILT 2026-12-23 (templates, D4 = word list + copies).** `tools/svr_templates_unify.py` merged the
+  nine `-nl`/`-en` pairs into one `HTMLtemplates/<page>.html` each, with gaps filled from
+  `HTMLtemplates/words/<code>.ini` (50 words). It checked that every page renders back to both old files
+  before writing. `engine/webtemplates.py` picks the template: a full copy `<page>-<code>.html` first
+  (the intro stays a copy per language; any page can be overridden this way), then the template plus
+  words, then the English copy. `words/de.ini` is machine-translated by `tools/svr_words_translate.py`
+  (from the Dutch list, with a fixed glossary for rank names and the search-box script) and is marked
+  NOT CHECKED. Golden build: only white space differs (and times in `blog_admin.csv`). pytest 1017 passed.
+  Still to do: 6b websupport texts, 6c `webwiki.WORDS` and small tables, 6d `-de.html` names (D9) and
+  `<html lang>`; word lists for fr/es/it/pt/ja; intro copies for new languages (English until then).
 - **Templates (D4):** merge each `-en` / `-nl` pair into one template that gets its words from
   `HTMLtemplates/words/<lang>.ini` (`%%w:blog_index_title%%`). In the pair I compared (blogindex), the two
   files differ in words, link suffixes and the nl/en token numbers (`%%150%%` vs `%%151%%`), so the

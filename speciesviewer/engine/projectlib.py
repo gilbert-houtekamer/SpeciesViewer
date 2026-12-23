@@ -288,13 +288,20 @@ class Project:
     # Templates for HTML pages
     # Add one file per call
     def addTemplate(self, template_file_name):
-        templatefile = open(self.modpath + "/HTMLtemplates/" + template_file_name, "r", encoding='UTF-8')
-        soort_template_lines = templatefile.readlines()
-        templatefile.close()
-        self.templates_dict[template_file_name] = soort_template_lines
+        # Only named here; read on first use (engine/webtemplates.py), when this
+        # project's master — and so its second language — is known.
+        self.templates_dict.setdefault(template_file_name, {})
     # 
     def getTemplateLines(self, template_file_name):
-        lines = self.templates_dict[template_file_name]
+        from engine.webtemplates import template_lines
+        from utils.languages import second, page_suffix
+        master = self.getMasterRepository()
+        lang = second(master)
+        cache = self.templates_dict.setdefault(template_file_name, {})
+        if lang not in cache:
+            cache[lang] = template_lines(template_file_name, lang,
+                                         lambda slot: page_suffix(slot, master))
+        lines = cache[lang]
         if not self.has_second():
             # English only: no language switch on the page (its NL button would
             # point at a page that is never made, and EN at the page itself).

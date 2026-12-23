@@ -261,6 +261,13 @@ def first_page(master_dir=None) -> str:
     return L2 if second(master_dir) else EN
 
 
+def page_suffix(lang: str, master_dir=None) -> str:
+    """The language part of a page's file name: 'turdus merula-<this>.html'.
+    Still the slot ('nl' / 'en') for every master; the switch to the real code
+    for a German site (-de.html, plan D9) is made HERE, in phase 6d."""
+    return lang
+
+
 def code(lang: str, master_dir=None) -> str:
     """The real language behind a slot language: EN → 'en', L2 → the master's
     second language ('nl', 'de', …; '' for English only)."""

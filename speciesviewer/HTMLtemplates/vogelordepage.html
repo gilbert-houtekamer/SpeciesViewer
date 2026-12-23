@@ -22,7 +22,7 @@
         text-align: center;
 		line-height: 0.9;
       }
-	/* cdreadcrumb based on 3School */
+		/* cdreadcrumb based on 3School */
 		ul.breadcrumb {
 			padding: 0px 16px;
 			list-style: none;
@@ -65,14 +65,14 @@
 <!-- Navigation (Stays on Top) -->
 <div class="w3-bar w3-win8-olive">
 	<a href="/" class="w3-bar-item w3-button">Home</a>
-	<a href="%%90%%intro-en.html" class="w3-bar-item w3-button">Biota: what is it?</a>
-	<a href="%%90%%biota/animalia/animalia-en.html" class="w3-bar-item w3-button">Animals</a>
-	<a href="%%90%%biota/plantae/plantae-en.html" class="w3-bar-item w3-button">Plants</a>
-	<a href="%%90%%biota/animalia/chordata/mammalia/mammalia-en.html" class="w3-bar-item w3-button">Mammals</a>
-	<a href="%%90%%biota/animalia/chordata/aves/aves-en.html" class="w3-bar-item w3-button">Birds</a>
-	<a href="%%90%%biota/animalia/arthropoda/insecta/insecta-en.html" class="w3-bar-item w3-button">Insects</a>
-	<a href="%%94%%-nl.html" class="w3-bar-item w3-button w3-right">NL</a>
-	<a href="%%94%%-en.html" class="w3-bar-item w3-button w3-right">EN</a>	
+	<a href="%%90%%intro-%%page%%.html" class="w3-bar-item w3-button">%%w:biota_what_is_it%%</a>
+	<a href="%%90%%biota/animalia/animalia-%%page%%.html" class="w3-bar-item w3-button">%%w:animals%%</a>
+	<a href="%%90%%biota/plantae/plantae-%%page%%.html" class="w3-bar-item w3-button">%%w:plants%%</a>
+	<a href="%%90%%biota/animalia/chordata/mammalia/mammalia-%%page%%.html" class="w3-bar-item w3-button">%%w:mammals%%</a>
+	<a href="%%90%%biota/animalia/chordata/aves/aves-%%page%%.html" class="w3-bar-item w3-button">%%w:birds%%</a>
+	<a href="%%90%%biota/animalia/arthropoda/insecta/insecta-%%page%%.html" class="w3-bar-item w3-button">%%w:insects%%</a>
+	<a href="%%94%%-%%slot%%.html" class="w3-bar-item w3-button w3-right">%%SLOT%%</a>
+	<a href="%%94%%-en.html" class="w3-bar-item w3-button w3-right">EN</a>		
 </div>
 %%170%%
 
@@ -81,11 +81,11 @@
 <!-- Names and family -->
 	<div class="w3-container">
 		<div class="header">
-			<h3>Photos from %%35%%.</h3>
+			<h3>%%w:photos_from%%</h3>
 		</div>
 		<div class="content">
-			<p>Below is an overview of all %%38%% that I have photos of in my %%151%% collection. Click on the images for more about the selected %%32%%.</p>
-			<input type="search" id="speciesFilter" placeholder="Search by name…"
+			<p>%%w:below_is_an_overview_of_all_that_i_have_%%</p>
+			%%w:input_type_search_id_speciesfilter_place_2%%
 				       oninput="filterSpecies()" autocomplete="off"
 				       style="width:100%;max-width:420px;padding:8px;margin-bottom:6px;font-size:14px;box-sizing:border-box;">
 				<span id="filterCount" style="font-size:13px;color:#555;margin-left:8px;"></span>
@@ -112,7 +112,7 @@ function filterSpecies() {
     if (match) shown++;
   }
   document.getElementById('filterCount').textContent =
-    (q === '') ? '' : (shown + ' of ' + cards.length);
+    %%w:q_shown_of_cards_length%%
 }
 // Hide the search box on short lists where it adds nothing.
 (function () {

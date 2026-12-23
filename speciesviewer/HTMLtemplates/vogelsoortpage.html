@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="UTF-8">
-<title>%%1%% - %%11%%</title>
+<title>%%t:1:3%% - %%t:11:13%%</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
 <link rel="stylesheet" href="https://www.w3schools.com/lib/w3-colors-win8.css">
@@ -66,13 +66,13 @@
 	<!-- Navigation (Stays on Top) -->
 	<div class="w3-bar w3-win8-olive">
 		<a href="/" class="w3-bar-item w3-button">Home</a>
-		<a href="%%90%%intro-nl.html" class="w3-bar-item w3-button">Biota: wat is dat?</a>
-		<a href="%%90%%biota/animalia/animalia-nl.html" class="w3-bar-item w3-button">Dieren</a>
-		<a href="%%90%%biota/plantae/plantae-nl.html" class="w3-bar-item w3-button">Planten</a>
-		<a href="%%90%%biota/animalia/chordata/mammalia/mammalia-nl.html" class="w3-bar-item w3-button">Zoogdieren</a>
-		<a href="%%90%%biota/animalia/chordata/aves/aves-nl.html" class="w3-bar-item w3-button">Vogels</a>
-		<a href="%%90%%biota/animalia/arthropoda/insecta/insecta-nl.html" class="w3-bar-item w3-button">Insecten</a>
-		<a href="%%95%%-nl.html" class="w3-bar-item w3-button w3-right">NL</a>
+		<a href="%%90%%intro-%%page%%.html" class="w3-bar-item w3-button">%%w:biota_what_is_it%%</a>
+		<a href="%%90%%biota/animalia/animalia-%%page%%.html" class="w3-bar-item w3-button">%%w:animals%%</a>
+		<a href="%%90%%biota/plantae/plantae-%%page%%.html" class="w3-bar-item w3-button">%%w:plants%%</a>
+		<a href="%%90%%biota/animalia/chordata/mammalia/mammalia-%%page%%.html" class="w3-bar-item w3-button">%%w:mammals%%</a>
+		<a href="%%90%%biota/animalia/chordata/aves/aves-%%page%%.html" class="w3-bar-item w3-button">%%w:birds%%</a>
+		<a href="%%90%%biota/animalia/arthropoda/insecta/insecta-%%page%%.html" class="w3-bar-item w3-button">%%w:insects%%</a>
+		<a href="%%95%%-%%slot%%.html" class="w3-bar-item w3-button w3-right">%%SLOT%%</a>
 		<a href="%%95%%-en.html" class="w3-bar-item w3-button w3-right">EN</a>			
 	</div>
 	%%170%%
@@ -84,17 +84,25 @@
 				<h3>%%25%%</h3>
 		
 				<TABLE class="w3-table-all w3-hoverable">
-				  <CAPTION><em>Nederlandse, Engelse en Wetenschappelijke namen.</em></CAPTION>
+				  <CAPTION><em>%%w:english_dutch_and_scientific_names%%</em></CAPTION>
 				  <thead>
 					<tr class="w3-light-grey">					    
-						<Th>Soort/Species</th>
-						<Th>Familie/Family</Th>
-						<Th>Orde/Order</Th>
-						<Th>Klasse/Class</Th>
-						<Th>Stam/Phylum</Th>
-						<Th>Rijk/Kingdom</Th>									
+						<Th>%%w:species_soort%%</th>
+						<Th>%%w:family_familie%%</Th>
+						<Th>%%w:order_orde%%</Th>
+						<Th>%%w:class_klasse%%</Th>
+						<Th>%%w:phylum_stam%%</Th>
+						<Th>%%w:kingdom_rijk%%</Th>									
 					<tr>
 				  </thead>
+				  %%only:en%%<TR>
+					%%only:en%%<TD>%%23%%</TD>
+					%%only:en%%<TD>%%13%%</TD>
+					%%only:en%%<TD>%%3%%</TD>
+					%%only:en%%<TD>%%73%%</TD>
+					%%only:en%%<TD>%%78%%</TD>
+					%%only:en%%<TD>%%83%%</TD>
+				  %%only:en%%</TR>
 				  <TR>
 					<TD>%%21%%</TD>
 					<TD>%%11%%</TD>
@@ -102,14 +110,14 @@
 					<TD>%%71%%</TD>
 					<TD>%%76%%</TD>
 					<TD>%%81%%</TD>
-					</TR>
-				  <TR>
-					<TD>%%23%%</TD>
-					<TD>%%13%%</TD>
-					<TD>%%3%%</TD>
-					<TD>%%73%%</TD>
-					<TD>%%78%%</TD>
-					<TD>%%83%%</TD>
+					%%only:slot%%</TR>
+				  %%only:slot%%<TR>
+					%%only:slot%%<TD>%%23%%</TD>
+					%%only:slot%%<TD>%%13%%</TD>
+					%%only:slot%%<TD>%%3%%</TD>
+					%%only:slot%%<TD>%%73%%</TD>
+					%%only:slot%%<TD>%%78%%</TD>
+					%%only:slot%%<TD>%%83%%</TD>
 					</TR>					
 				  <TR>
 					<TD>%%22%%</TD>
@@ -131,7 +139,7 @@
 			<div class="w3-panel">
 			  %%185%%
 			</div>
-			<!-- Waarnemingskaart: leeg voor beschermde soorten en soorten zonder GPS -->
+			%%w:vogelsoortpage_line%%
 			<div class="w3-panel">
 			  %%180%%
 			</div>
@@ -139,13 +147,13 @@
 
 		<div class="w3-col" style="width:20%">
 			%%91%%
-			<h4>%%11%%</h4>
+			<h4>%%t:11:13%%</h4>
 			<div class="content">
 				<ul class="w3-ul w3-hoverable">
 					%%18%%
 				</ul>
 			</div>
-			<h4>Orden met foto's</h4>
+			<h4>%%w:orders_with_photos%%</h4>
 			<div class="content">
 				<ul class="w3-ul w3-hoverable">
 					%%7%%
