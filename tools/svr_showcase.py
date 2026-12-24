@@ -107,15 +107,19 @@ def _sv_path():
 
 def _english_names() -> dict:
     """{any known name (lower case): English name} from the starter list: a
-    keyword in Dutch, English or Latin becomes the English name."""
+    keyword in Dutch, English or Latin becomes the English name (the
+    scientific name when the list has no English one)."""
     import csv
     out = {}
     path = SV / "dist" / "installation files" / "initial_speciescollection.csv"
     with open(path, encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f, delimiter=";"):
-            if row["Level"] != "Level.SPECIES" or not row["EnglishName"]:
+            if row["Level"] != "Level.SPECIES":
                 continue
-            english = row["EnglishName"][:1].upper() + row["EnglishName"][1:]
+            # No English name (some insects, plants): the scientific name,
+            # which every language's master recognises too.
+            english = row["EnglishName"] or row["ScientificName"]
+            english = english[:1].upper() + english[1:]
             for key in (row["ScientificName"], row["DutchName"], row["EnglishName"]):
                 if key:
                     out.setdefault(key.strip().lower(), english)
@@ -198,7 +202,11 @@ def _bootstrap(short: Path, force: bool) -> int:
         print(f"{part}: reading {folder} …")
         pictures = _read_pictures(folder)
         out += [f"[{part}]", f"name = {_q(spec['name'])}", f"pictures = {_q(str(folder))}",
-                f"banner = {_q(spec.get('banner') or pictures[0]['file'])}", ""]
+                f"banner = {_q(spec.get('banner') or pictures[0]['file'])}"]
+        for key in ("banner_focus", "trip_picture", "file_prefix"):
+            if key in spec:
+                out.append(f"{key} = {_q(spec[key])}")
+        out.append("")
         for key in ("title", "text"):
             print(f"  translating the {part} {key} …")
             out += [f"[{part}.{key}]", _texts(
@@ -251,7 +259,7 @@ def _prepare(recipe: dict, work: Path) -> int:
         dst.mkdir(parents=True)
         items = []
         for p in spec["picture"]:
-            target = dst / p["file"]
+            target = dst / _named(spec, p["file"])
             shutil.copy2(src / p["file"], target)
             args = ["-XMP-dc:Subject=", "-IPTC:Keywords=", "-XMP-lr:HierarchicalSubject=",
                     *[a for k in [p["species"], *p.get("extra", [])]
@@ -259,7 +267,8 @@ def _prepare(recipe: dict, work: Path) -> int:
                     f"-XMP-iptcCore:Location={p.get('location', '')}",
                     f"-XMP-photoshop:City={p.get('city', '')}",
                     f"-XMP-photoshop:State={p.get('state', '')}",
-                    f"-XMP-photoshop:Country={p.get('country', '')}"]
+                    f"-XMP-photoshop:Country={p.get('country', '')}",
+                    f"-XMP-crs:RawFileName={target.name}"]
             if p.get("date"):
                 args.append(f"-DateTimeOriginal={p['date']}")
             if p.get("gps"):
@@ -272,7 +281,7 @@ def _prepare(recipe: dict, work: Path) -> int:
             ["-G0", "-XMP:Subject", "-XMP:Country", "-EXIF:DateTimeOriginal"],
             [t for t, _ in items])}
         for p in spec["picture"]:
-            r = back.get(p["file"], {})
+            r = back.get(_named(spec, p["file"]), {})
             got = r.get("XMP:Subject", "")
             got = got[0] if isinstance(got, list) else got
             if str(got) != p["species"] or not r.get("EXIF:DateTimeOriginal"):
@@ -431,25 +440,57 @@ def _text(table, code, slot):
     return table.get(code) or table.get("en", "")
 
 
-def _images(spec, pictures: Path, root: Path, name: str) -> tuple[str, str]:
-    """Banner (2000×270) and picture (600×450) cut from the recipe's banner
-    picture, saved in `root`."""
+def _named(spec, file: str) -> str:
+    """The copy's file name: with `file_prefix` the part before the first "-"
+    is replaced ("2025 Tanzania-NB1.jpg" → "2025 Kenya-NB1.jpg"). The
+    originals keep their names."""
+    prefix = spec.get("file_prefix")
+    if not prefix:
+        return file
+    return f"{prefix}-{file.split('-', 1)[1].strip() if '-' in file else file}"
+
+
+def _source(spec, pictures: Path, file: str) -> Path:
+    """A recipe picture: one of the trip's pictures (renamed copy), or a
+    file of its own (an absolute path, or a name in the pictures folder)."""
+    copy = pictures / _named(spec, file)
+    if copy.exists():
+        return copy
+    own = Path(file)
+    return own if own.is_absolute() else Path(spec["pictures"]) / file
+
+
+def _cut(src, w: int, h: int, focus: float):
+    """Fill w×h: scale, then cut; `focus` (0 top … 1 bottom) says where."""
     from PIL import Image
-    src = Image.open(pictures / spec["banner"]).convert("RGB")
-    out = []
-    for fname, (w, h) in ((f"banner_{name}.jpg", (2000, 270)), (f"picture_{name}.jpg", (600, 450))):
-        scale = max(w / src.width, h / src.height)
-        im = src.resize((round(src.width * scale), round(src.height * scale)), Image.LANCZOS)
-        left, top = (im.width - w) // 2, (im.height - h) // 2
-        im.crop((left, top, left + w, top + h)).save(root / fname, quality=88)
-        out.append(fname)
-    return out[0], out[1]
+    scale = max(w / src.width, h / src.height)
+    im = src.resize((round(src.width * scale), round(src.height * scale)), Image.LANCZOS)
+    left = (im.width - w) // 2
+    top = round((im.height - h) * min(max(focus, 0.0), 1.0))
+    return im.crop((left, top, left + w, top + h))
+
+
+def _images(spec, pictures: Path, root: Path, name: str) -> tuple[str, str]:
+    """Banner (2000×270) and trip picture (600×450), saved in `root`.
+    The banner is cut from `banner` at `banner_focus` (default the middle);
+    a ready-made wide banner is only resized. The picture is `trip_picture`
+    (default the banner's photo), cut around its middle."""
+    from PIL import Image
+    banner_src = Image.open(_source(spec, pictures, spec["banner"])).convert("RGB")
+    pic_src = Image.open(_source(spec, pictures, spec.get("trip_picture") or spec["banner"])).convert("RGB")
+    fb, fp = f"banner_{name}.jpg", f"picture_{name}.jpg"
+    focus = float(spec.get("banner_focus", 0.5))
+    if banner_src.width / banner_src.height > 5:
+        focus = 0.5
+    _cut(banner_src, 2000, 270, focus).save(root / fb, quality=88)
+    _cut(pic_src, 600, 450, 0.5).save(root / fp, quality=88)
+    return fb, fp
 
 
 def _days(spec):
     days = {}
     for p in spec["picture"]:
-        days.setdefault(p["date"][:10].replace(":", "-"), []).append(p["file"])
+        days.setdefault(p["date"][:10].replace(":", "-"), []).append(_named(spec, p["file"]))
     return dict(sorted(days.items()))
 
 

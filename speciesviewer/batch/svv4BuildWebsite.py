@@ -15,6 +15,7 @@ Upload steps (same as sv7WriteCommit.putRecursiveTreeWeb):
 """
 import csv
 import os
+import shutil
 import sys
 import configparser
 import logging
@@ -70,6 +71,31 @@ def _seed_empty_kingdom_stubs(project) -> int:
         # so we need a page even for kingdoms with iPicturesWithJPGsCollection==0.
         if int(sp.get("iPicturesWithJPGsThisRun", 0)) == 0:
             project.makeWebLevel(sp, "New")
+            count += 1
+    return count
+
+
+def _place_standin_pages(project) -> int:
+    """The intro page's group tiles (plants, fungi, dragonflies, …) link to a
+    page per group. A trip gets a "no photos of this group yet" page for each
+    group from sv1MakeReposity; an album never did, so an album without plants
+    linked to a missing page. Put the intro-link page where the build made no
+    page for that group. A real page is never replaced. Returns the count."""
+    from batch.sv5BuildWebsite import STANDIN_PAGES, STANDIN_ORDERS
+    web, frozen = project.getBiotaDir(), project.ReviewFrozen()
+    folders = list(STANDIN_PAGES) + [
+        "biota/animalia/arthropoda/insecta/" + project.introTaxonName(b) for b in STANDIN_ORDERS]
+    count = 0
+    for sfx in project.site_suffixes():
+        standin = os.path.join(web, f"intro-link-{sfx}.html")
+        if not os.path.isfile(standin):
+            continue
+        for folder in folders:
+            rel = os.path.join(folder, f"{os.path.basename(folder)}-{sfx}.html")
+            if os.path.isfile(os.path.join(frozen, rel)) or os.path.isfile(os.path.join(web, rel)):
+                continue
+            os.makedirs(os.path.dirname(os.path.join(frozen, rel)), exist_ok=True)
+            shutil.copy(standin, os.path.join(frozen, rel))
             count += 1
     return count
 
@@ -236,6 +262,9 @@ def main(args, config):
     from batch.sv5BuildWebsite import makeIntroPages
     makeIntroPages(project)
     logger.info("  Built intro pages (NL + EN).")
+    placed = _place_standin_pages(project)
+    if placed:
+        logger.debug(f"  Placed {placed} 'no photos of this group yet' page(s).")
 
     logger.info(f"BuildWebsite: local build complete ({days} day(s)).")
 
