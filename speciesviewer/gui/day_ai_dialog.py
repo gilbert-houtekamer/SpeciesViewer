@@ -40,7 +40,7 @@ from PyQt6.QtWidgets import (
 
 from gui import theme
 from gui.widgets import wrapped
-from utils.languages import words
+from utils.languages import has_second, words
 
 logger = logging.getLogger("speciesviewer")
 
@@ -385,7 +385,10 @@ class DayAiDialog(QDialog):
         self._label_groups()
 
         self._table = QTableWidget(0, len(self._COLUMNS))
-        self._table.setHorizontalHeaderLabels([words(c) for c in self._COLUMNS])
+        # English only: the second column shows the scientific name, so say so
+        self._table.setHorizontalHeaderLabels(
+            [words(c) if c != "{L2} name" or has_second() else "Scientific name"
+             for c in self._COLUMNS])
         self._table.verticalHeader().setVisible(False)
         self._table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self._table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)

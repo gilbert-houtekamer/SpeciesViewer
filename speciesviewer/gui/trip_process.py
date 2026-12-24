@@ -933,6 +933,17 @@ class ReadDirDialog(QDialog):
         runner.run(self.menu_spec)
 
 
+def _fit_height(dialog, label, width=600):
+    """Make `dialog` tall enough for the wrapped HTMLLabel `label` at `width`.
+    HTMLLabel's size policy drops Qt's height-for-width flag, so the dialog
+    could not ask how tall the text is; with a fixed height the Mac's wider
+    fonts cut the last lines off."""
+    policy = label.sizePolicy()
+    policy.setHeightForWidth(True)
+    label.setSizePolicy(policy)
+    dialog.resize(width, max(320, dialog.heightForWidth(width)))
+
+
 class ReadSummarizeDialog(QDialog):
     """Default trip ingest: run Read Directory (sv2) + Write Summary (sv3) as
     one step. Now that the EXIF cache makes re-reading cheap, fresh data is the
@@ -959,16 +970,13 @@ class ReadSummarizeDialog(QDialog):
 
         info_html = HTMLLabel(
             "<p><b>Read &amp; Summarize a folder of pictures</b><br>"
-            "This runs <b>Read Directory</b> and <b>Write Summary</b> back to "
-            "back. Read Directory extracts Exif metadata (cached, so re-reading "
-            "is fast); Write Summary enriches it with species information and "
-            "writes the per-picture data the blog, website and validation panels "
-            "use.<br>"
-            "Use this as the normal step after correcting species names, spelling "
-            "or translation source texts in Lightroom / DxO PhotoLab — both "
-            "stages must re-run for the fix to reach the reports.<br>"
-            "(The separate <b>Read Directory</b> / <b>Write Summary</b> items "
-            "remain available for a quick read-only refresh or debugging.)</p>"
+            "This step reads the Exif metadata of the pictures and adds the "
+            "species information: the data the blog, the website and the checks "
+            "use. What it reads is kept, so a second read is very fast, also "
+            "after you restart the program.<br>"
+            "Run it again after you have corrected names, spelling or translation "
+            "texts in another program, such as DxO PhotoLab or Adobe Lightroom "
+            "Classic.</p>"
         )
         layout.addWidget(info_html)
 
@@ -996,6 +1004,7 @@ class ReadSummarizeDialog(QDialog):
         self.close_btn.clicked.connect(self.close)
 
         self.update_subdirs()
+        _fit_height(self, info_html)
 
     def update_subdirs(self):
         base_path = Path(self.base_dir_field.get_path())
@@ -1081,16 +1090,21 @@ class PublishDayDialog(QDialog):
 
         layout = QVBoxLayout(self)
 
+        from utils import site_config
+        target = site_config.publish_target()
+        if target == site_config.SERVER:
+            website, when = ("uploads the website to your server",
+                             " — it requires an internet connection.")
+        elif target == site_config.LOCAL:
+            website, when = ("updates the website on this computer", ".")
+        else:                             # no website chosen yet (Setup Checklist)
+            website, when = ("updates the website once you have chosen where it goes", ".")
         info_html = HTMLLabel(
             "<p><b>Publish a day</b><br>"
-            "This runs <b>Freeze</b> and <b>Write Website Commit</b> back to back. "
-            "Freeze locks down the collected data and copies the pictures into the "
-            "repository; Write Website Commit promotes the frozen data to active, "
-            "uploads the website, and copies the tree into the master.<br>"
-            "Run this once a day's blog and website look right — it requires an "
-            "internet connection.<br>"
-            "(The separate <b>Freeze</b> / <b>Write Website Commit</b> items remain "
-            "under Trip ▸ Advanced for the freeze-only edge case or debugging.)</p>"
+            "Publishing first locks the day down: its data is fixed and its "
+            "pictures are copied into the trip. It then makes that the published "
+            f"version, {website}, and copies the day into the master.<br>"
+            f"Run this once the day's blog and website look right{when}</p>"
         )
         layout.addWidget(info_html)
 
@@ -1118,6 +1132,7 @@ class PublishDayDialog(QDialog):
         self.close_btn.clicked.connect(self.close)
 
         self.update_subdirs()
+        _fit_height(self, info_html)
 
     def update_subdirs(self):
         base_path = Path(self.base_dir_field.get_path())

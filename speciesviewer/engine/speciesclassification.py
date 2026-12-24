@@ -3,6 +3,7 @@ import io
 import csv
 import time
 import logging
+import unicodedata
 from pygbif import species
 
 from engine import COLUMN_NAMES, SELECTED_FIELDS, SPECIES_FIELDS
@@ -136,6 +137,14 @@ def _flatten_name_backbone(r):
 
 
 # Biota, Kingdom, Phylum, Class, Order, Family, Species
+
+def _nfc(text: str) -> str:
+    """One spelling per accented name. macOS can hand over "é" as "e" plus a
+    combining accent (NFD: a name pasted from a Finder file name, an HFS+
+    folder); the lists are stored composed (NFC). Without this, "héron
+    cendré" typed one way does not match the same name stored the other way."""
+    return unicodedata.normalize("NFC", text)
+
 class Level(Enum):
     SPECIES = auto()
     FAMILY = auto()
@@ -386,7 +395,7 @@ class SpeciesClassification:
                 if not donotaddLanguageIndices:
                     # add Nederlandse naam index — keyed in lower case: a German
                     # name keeps its capitals in the list, typed names are lowered
-                    dutchname = species['DutchName'].lower()
+                    dutchname = _nfc(species['DutchName'].lower())
                     if dutchname != "":
                         if dutchname not in self.dutch_dict:
                             self.dutch_dict[dutchname] = ScientificName
@@ -424,7 +433,7 @@ class SpeciesClassification:
             for row in csv.DictReader(f, delimiter=';'):
                 if (row.get('Removed') or "").strip():
                     continue                 # removed by hand (backlog 1.1)
-                name = (row.get('Name') or "").strip().lower()
+                name = _nfc((row.get('Name') or "").strip().lower())
                 to = (row.get('PointsTo') or "").strip().lower()
                 if name and to in self.sc_dict and name not in self.sc_dict:
                     targets.setdefault(name, set()).add(to)
@@ -1020,7 +1029,7 @@ class SpeciesClassification:
 
     def getSpecies(self, rawsubject, fuzzy=False):       
         # lower case
-        subject = rawsubject.lower().lstrip().rstrip()
+        subject = _nfc(rawsubject.lower().lstrip().rstrip())
         nested = False
 
         scientificname = self.getKnownSpecies(subject, nested, LookUpInGBIF=False)
