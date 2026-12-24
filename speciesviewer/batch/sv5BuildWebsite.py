@@ -59,7 +59,7 @@ def refreshStandinPages(MyProject, language):
     become /demo-nature/. A page that is no longer a stand-in (the group has
     pictures now) is left alone. Returns the number refreshed."""
     web = MyProject.getBiotaDir()
-    fresh = os.path.join(web, f"intro-link-{language}.html")
+    fresh = os.path.join(web, f"intro-link-{MyProject.sfx(language)}.html")
     try:
         with open(fresh, encoding="utf-8") as fh:
             text = fh.read()
@@ -86,7 +86,7 @@ def standinPages(MyProject, language):
     out = []
     titles = standinTitles()
     for folder in folders:
-        rel = f"{folder}/{os.path.basename(folder)}-{language}.html"
+        rel = f"{folder}/{os.path.basename(folder)}-{MyProject.sfx(language)}.html"
         try:
             with open(os.path.join(web, rel), encoding="utf-8") as fh:
                 text = fh.read()

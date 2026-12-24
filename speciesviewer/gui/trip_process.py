@@ -1905,8 +1905,8 @@ class CreateBlogDialog(QDialog):
             return base_url.rstrip("/") + relative_url
         except FileNotFoundError:
             trip_name = Path(_config.get("trip", "tripbiotawebroot", fallback="")).name
-            from utils.languages import first_page
-            return f"{base_url}trips/{trip_name}/biotablog/blog%20index-{first_page()}.html"
+            from utils.languages import first_suffix
+            return f"{base_url}trips/{trip_name}/biotablog/blog%20index-{first_suffix()}.html"
 
 
     def _create_default_ini(self):
@@ -2906,7 +2906,9 @@ class BlogAdminDialog(QDialog):
         """Remove the four HTML files and the picture folder for one blog
         key. Returns the count of successful filesystem removals."""
         count = 0
-        suffixes = ["-nl.html", "-en.html", "-slider-nl.html", "-slider-en.html"]
+        from utils.languages import page_suffix
+        langs = sorted({"nl", "en", page_suffix("nl")})
+        suffixes = [f"-{x}.html" for x in langs] + [f"-slider-{x}.html" for x in langs]
         for suffix in suffixes:
             target = os.path.join(self.biotablog_dir, blog_key + suffix)
             if os.path.isfile(target):

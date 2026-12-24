@@ -346,6 +346,20 @@ A language is only usable if the species list has names in it. Today's sources, 
   user. `tools/svr_words_translate.py --add` appends missing words; a glossary fixes ranks, dates and the
   short sentence pieces for German. Still English on every site: "Blog Index", "Click to open …".
   Left for 6c: `webwiki.WORDS`; 6d: `-de.html` (D9) and `<html lang>`.
+- **6c + 6d BUILT 2026-12-23/24 (not yet tested by hand).** 6c: the Wikipedia block's words, the blog
+  navigation sentence (Top / Previous / Next), the blog index tooltips (now Dutch on a Dutch site too:
+  "Klik om … te openen") and "Blog Index" come from the word lists. 6d (D9): `languages.page_suffix` gives
+  the real code, so a German site has `-de.html`; every place that names a page file or link asks
+  `Project.sfx()`, `site_suffixes()` or `first_suffix()` (template NAMES stay slot-based: they are keys).
+  Hand-written copies (the intro) have their `-nl.html` links and NL button rewritten to the real code.
+  `<html lang>` gives the real language (the templates all said "en"). The menu filter that hides groups
+  without pictures now recognises any language code. Checks: Dutch golden build differs only in
+  `<html lang="nl">`, the Dutch tooltips and "Blogs Index" → "Blog Index"; a German build and a new
+  German master (sandbox) have only `-de`/`-en` pages and no broken links beyond those the Dutch build
+  also has (and stand-in pages a Dutch demo copy was created with).
+  Still open: intro copies for new languages (English until then; the intro is to be rewritten anyway,
+  backlog §6), word lists for fr/es/it/pt/ja (`svr_words_translate.py --write`, then the short pieces by
+  hand), country names in German (countries table has nl/en only).
 - **websupport.py:** the ~32 `if language == 'nl'` branches with Dutch text (determination
   "waarschijnlijk/mogelijk", "Rijk/Stam/Klasse/Orde/Familie", "Ondersoorten", " foto's", " bij ",
   "Titel", table heads), the `ClassificationGroupNameNL*` tables, and `webwiki.WORDS` all move to

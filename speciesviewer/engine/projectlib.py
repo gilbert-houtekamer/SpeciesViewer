@@ -312,6 +312,14 @@ class Project:
     def site_languages(self):
         from utils.languages import site_languages
         return site_languages(self.getMasterRepository())
+    def first_suffix(self):
+        """The language part of the file name of the page that opens first."""
+        from utils.languages import first_suffix
+        return first_suffix(self.getMasterRepository())
+    def site_suffixes(self):
+        """The language parts of this site's page file names: ['de', 'en'], …"""
+        from utils.languages import site_suffixes
+        return site_suffixes(self.getMasterRepository())
     def has_second(self):
         from utils.languages import second
         return bool(second(self.getMasterRepository()))
@@ -321,14 +329,19 @@ class Project:
         return display_name(text, field, self.getMasterRepository())
     def _crumbStart(self, language):
         """The breadcrumb's first steps: Nature / (Trips / Trip species | All species)."""
-        self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-" + language + ".html", self.word("nature", language))
+        self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-" + self.sfx(language) + ".html", self.word("nature", language))
         if self.Trip:
-            self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-" + language + ".html", self.word("trips", language))
-            self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-" + language + ".html",
+            self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-" + self.sfx(language) + ".html", self.word("trips", language))
+            self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-" + self.sfx(language) + ".html",
                                         self.word("trip_species", language))
         else:
-            self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-" + language + ".html",
+            self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-" + self.sfx(language) + ".html",
                                         self.word("all_species_link", language))
+    def sfx(self, language=None):
+        """The language part of a page file name for slot `language` (default the
+        page being made): 'nl'/'de'/… for the second language, 'en' (languages.page_suffix)."""
+        from utils.languages import page_suffix
+        return page_suffix(language or self.getLanguage(), self.getMasterRepository())
     def word(self, key, language=None, **gaps):
         """A text the page code writes itself, in the page language (`language`
         'nl' = the second-language slot, 'en'; default the page being made),
@@ -548,7 +561,7 @@ class Project:
                 self.breadcrumb.appendLevelBC(species, self.masterWebRoot())
 
             templatefile = self.getTemplateLines("vogelordepage-" + language + ".html")
-            with open((directoryname + species['ScientificName'] + '-' + language + '.html').lower(), "w", encoding='UTF-8') as SpeciesHTMLfile:
+            with open((directoryname + species['ScientificName'] + '-' + self.sfx(language) + '.html').lower(), "w", encoding='UTF-8') as SpeciesHTMLfile:
                 for rawline in templatefile:
                     line = getTemplateOutputString(self, species, '', '', rawline.rstrip('\n'))
                     print(line, file=SpeciesHTMLfile)
@@ -617,7 +630,7 @@ class Project:
                 self.breadcrumb.appendLevelBC(species, self.masterWebRoot())
 
             vogelsoortpage_lines = self.getTemplateLines("vogelsoortpage-" + language + ".html")
-            with open((directoryname + species['ScientificName'] +'-' + language + '.html').lower(), "w", encoding='UTF-8') as SpeciesHTMLfile:
+            with open((directoryname + species['ScientificName'] + '-' + self.sfx(language) + '.html').lower(), "w", encoding='UTF-8') as SpeciesHTMLfile:
                 for rawline in vogelsoortpage_lines:
                     line = getTemplateOutputString(self, species, '', '', rawline.rstrip('\n'))
                     print(line, file=SpeciesHTMLfile)
@@ -643,7 +656,7 @@ class Project:
         #self.breadcrumb.appendLevelBC(self.sp.species_dict[speciesname], self.Trip.web_prefix + self.Trip.tripname)
 
         speciesOverview = self.getTemplateLines("allspecies-" + language + ".html")
-        outpath = os.path.join(biota, 'summaries', f'all {speciesname} species-{language}.html').lower()
+        outpath = os.path.join(biota, 'summaries', f'all {speciesname} species-{self.sfx(language)}.html').lower()
         with open(outpath, "w", encoding='UTF-8') as speciesOverviewFile:
             for templateline in speciesOverview:
                 line = getTemplateOutputString(self, self.sp.species_dict[speciesname], '', '', templateline.rstrip('\n'))
@@ -676,14 +689,15 @@ class Project:
         self.breadcrumb.clearBreadCrumb()        
         natuur = self.word("nature", language).lower()
         if simplepage == "intro":
-            self.breadcrumb.addBCsimple(self.masterWebRoot() + simplepage + '-' + language + ".html", natuur)
+            self.breadcrumb.addBCsimple(self.masterWebRoot() + simplepage + '-' + self.sfx(language) + ".html", natuur)
             if self.Trip:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-" + language + ".html", self.word("trips", language))
-                self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/" + simplepage + '-' + language + ".html", "Intro")
+                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-" + self.sfx(language) + ".html", self.word("trips", language))
+                self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/" + simplepage + '-' + self.sfx(language) + ".html", "Intro")
 
+        outname = simplepage + '-' + self.sfx(language)
         simplepage += '-' + language
         speciesOverview = self.getTemplateLines(simplepage + ".html")
-        with open((self.getBiotaDir() + simplepage + ".html").lower(), "w", encoding='UTF-8') as IntroFile:
+        with open((self.getBiotaDir() + outname + ".html").lower(), "w", encoding='UTF-8') as IntroFile:
             for templateline in speciesOverview:
                 species = self.sp.species_dict["biota"] if self.sp != None else ""
                 line = getTemplateOutputString(self, species, '', '', templateline.rstrip('\n'))
@@ -693,7 +707,7 @@ class Project:
         
             IntroFile.close()
 
-        logger.debug(f"""Written page webpage to "{(self.getBiotaDir() + simplepage + ".html").lower()}".""")
+        logger.debug(f"""Written page webpage to "{(self.getBiotaDir() + outname + ".html").lower()}".""")
         return
     
     # find the JPGs with highest Rating

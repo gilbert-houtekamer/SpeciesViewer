@@ -361,11 +361,11 @@ class Blog:
         MyProject.setLanguage('nl')
 
         MyProject.breadcrumb.clearBreadCrumb()
-        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-nl.html", MyProject.word("nature", "nl"))
-        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-nl.html", MyProject.word("trips", "nl"))
-        MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/blog index-nl.html", "Blogs Index")
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-" + MyProject.sfx("nl") + ".html", MyProject.word("nature", "nl"))
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-" + MyProject.sfx("nl") + ".html", MyProject.word("trips", "nl"))
+        MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/blog index-" + MyProject.sfx("nl") + ".html", MyProject.word("blog_index", "nl"))
 
-        with open((MyProject.getBiotaBlogDir() + "blog index-nl.html").lower(), "w", encoding='UTF-8') as fileBlogIndex:
+        with open((MyProject.getBiotaBlogDir() + "blog index-" + MyProject.sfx("nl") + ".html").lower(), "w", encoding='UTF-8') as fileBlogIndex:
             for templateline in speciesoftheday:
                 line = getTemplateOutputString(MyProject, None, '', '', templateline.rstrip('\n'))
                 print(line, file=fileBlogIndex)
@@ -379,7 +379,7 @@ class Blog:
         MyProject.breadcrumb.clearBreadCrumb()
         MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-en.html", "Nature")
         MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-en.html", "Trips")
-        MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/blog index-en.html", "Blogs Index")
+        MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/blog index-en.html", MyProject.word("blog_index", "en"))
 
         with open((MyProject.getBiotaBlogDir() + "blog index-en.html").lower(), "w", encoding='UTF-8') as fileBlogIndex:
             for templateline in speciesoftheday:
@@ -408,16 +408,16 @@ class Blog:
         if language.lower() == 'nl': 
             template = "blogtext-nl.html"
             slidertemplate = "blogslider-nl.html"
-            MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-nl.html", MyProject.word("nature", "nl"))
-            MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-nl.html", MyProject.word("trips", "nl"))
-            MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/blog index-nl.html", "Blog Index")
-            MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/" +  self.getBlogDay() + "-nl.html",  "Blog " + self.getBlogDay()[25:35] + ' - ' + MyProject.Blog.TitleNl)
+            MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-" + MyProject.sfx("nl") + ".html", MyProject.word("nature", "nl"))
+            MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-" + MyProject.sfx("nl") + ".html", MyProject.word("trips", "nl"))
+            MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/blog index-" + MyProject.sfx("nl") + ".html", MyProject.word("blog_index", "nl"))
+            MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/" +  self.getBlogDay() + "-" + MyProject.sfx("nl") + ".html",  "Blog " + self.getBlogDay()[25:35] + ' - ' + MyProject.Blog.TitleNl)
         else: 
             template = "blogtext-en.html"
             slidertemplate = "blogslider-en.html"
             MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-en.html", "Nature")
             MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-en.html", "Trips")
-            MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/blog index-en.html", "Blog Index")
+            MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/blog index-en.html", MyProject.word("blog_index", "en"))
             MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/" +  self.getBlogDay() + "-en.html",  "Blog " + self.getBlogDay()[25:35] + ' - ' + MyProject.Blog.TitleEn)
           
         self.CountJPG = 1
@@ -441,7 +441,7 @@ class Blog:
             from engine.specieslib import Level
             species_node = MyProject.sp.createSpeciesRecord(
                 Level.BIOTA, speciesname, "", "", "")
-        with open((biotablog + self.getBlogDay() + '-' + language + '.html'), "w", encoding='UTF-8') as fileSummaryPost:
+        with open((biotablog + self.getBlogDay() + '-' + MyProject.sfx(language) + '.html'), "w", encoding='UTF-8') as fileSummaryPost:
             for templateline in speciesoftheday:
                 line = getTemplateOutputString(MyProject, species_node, '', '', templateline.rstrip('\n'))
                 print(line, file=fileSummaryPost)
@@ -453,9 +453,9 @@ class Blog:
             titel = MyProject.Blog.TitleNl
         else:
             titel = MyProject.Blog.TitleEn            
-        MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/" +  self.getBlogDay() + "-slider-" + language + ".html",  "Slider")
+        MyProject.breadcrumb.addBCsimple(MyProject.Trip.web_prefix + MyProject.Trip.tripname + "/biotablog/" +  self.getBlogDay() + "-slider-" + MyProject.sfx(language) + ".html",  "Slider")
         sliders = MyProject.getTemplateLines(slidertemplate)
-        with open((biotablog + self.getBlogDay() + '-slider-' + language + '.html'), "w", encoding='UTF-8') as fileSlider:
+        with open((biotablog + self.getBlogDay() + '-slider-' + MyProject.sfx(language) + '.html'), "w", encoding='UTF-8') as fileSlider:
             for templateline in sliders:
                 line = getTemplateOutputString(MyProject, species_node, '', '', templateline.rstrip('\n'))
                 print(line, file=fileSlider)
@@ -480,7 +480,7 @@ class Blog:
     def uploadBlogIndex(self, sftp):
         MyProject = self.mp     
         biotablog = MyProject.getBiotaBlogDir()  
-        for lang in MyProject.site_languages():
+        for lang in MyProject.site_suffixes():
             page = f'blog index-{lang}.html'
             sftp.upload(biotablog + page, sftp.remotePrefix() + MyProject.getBiotaBlogWeb() + page)
         return        
@@ -491,7 +491,7 @@ class Blog:
         MyProject = self.mp     
         biotablog = MyProject.getBiotaBlogDir()
         logger.debug(f'Create HTML files for blog in slider and text versions.')
-        langs = MyProject.site_languages()
+        langs = MyProject.site_suffixes()
         for page in ([f'-{lang}.html' for lang in langs]
                      + [f'-slider-{lang}.html' for lang in langs]):
             sftp.upload(biotablog + self.getBlogDay() + page,
@@ -526,7 +526,8 @@ class Blog:
         a blog that the user just removed locally."""
         MyProject = self.mp
         web_root = sftp.remotePrefix() + MyProject.getBiotaBlogWeb()
-        for suffix in ("-nl.html", "-en.html", "-slider-nl.html", "-slider-en.html"):
+        langs = sorted({"nl", "en", MyProject.sfx("nl")})
+        for suffix in [f"-{x}.html" for x in langs] + [f"-slider-{x}.html" for x in langs]:
             sftp.remove(web_root + blog_key + suffix)
         sftp.rmtree(web_root + blog_key)
         return

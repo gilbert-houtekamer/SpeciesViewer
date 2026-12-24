@@ -57,15 +57,15 @@ def publish_skeleton(sftp, repo_dir, web_root):
         sftp.safeMkdir(createdpath + sub)
     web = os.path.join(repo_dir, "web")
     # The open master's languages: an English-only master has no -nl pages.
-    from utils.languages import site_languages
-    for lang in site_languages():
+    from utils.languages import site_suffixes
+    for lang in site_suffixes():
         sftp.upload(os.path.join(web, f"intro-{lang}.html"), createdpath + f"/intro-{lang}.html")
         sftp.upload(os.path.join(web, f"intro-link-{lang}.html"),
                     createdpath + f"/summaries/all biota species-{lang}.html")
     sftp.put_r_portable(os.path.join(web, "includes web") + "/", createdpath + '/includes web/', preserve_mtime=True)
     sftp.put_r_portable(os.path.join(web, "biota") + "/", createdpath + '/biota/', preserve_mtime=True)
     # A master's empty trip index — never over a real one on the site.
-    index_pages = [n for n in ("tripindex-nl.html", "tripindex-en.html")
+    index_pages = [n for n in [f"tripindex-{x}.html" for x in site_suffixes()]
                    if os.path.isfile(os.path.join(web, n))]
     if index_pages:
         try:
@@ -89,8 +89,8 @@ def ensure_skeleton(sftp, repo_dir, web_root) -> bool:
     nothing more."""
     web_root = (web_root or "").strip()
     # The first page: intro-nl, or intro-en for an English-only master.
-    from utils.languages import first_page
-    first = f"intro-{first_page()}.html"
+    from utils.languages import first_suffix
+    first = f"intro-{first_suffix()}.html"
     if not web_root or not os.path.isfile(os.path.join(repo_dir, "web", first)):
         return False
     try:
@@ -219,7 +219,7 @@ def main(args, config):
     def copyMissingLinkPages(directory, exist_ok=True):
         filename = os.path.basename(directory)
         os.makedirs(os.path.join(NEW_DB_TREE,"web",directory), exist_ok=True)
-        for lang in MyProject.site_languages():
+        for lang in MyProject.site_suffixes():
             shutil.copy(os.path.join(NEW_DB_TREE, "web", f"intro-link-{lang}.html"),
                         os.path.join(NEW_DB_TREE, "web", directory, f"{filename}-{lang}.html"))
         return

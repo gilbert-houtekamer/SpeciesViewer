@@ -396,7 +396,7 @@ class Trip:
         # # trip post and pictures
         MyProject = self.mp     
         # biotatrip = MyProject.getBiotaTripDir()
-        for lang in self.mp.site_languages():
+        for lang in self.mp.site_suffixes():
             page = f"tripindex-{lang}.html"
             fromfile = os.path.join(self.getMasterRepository(), page)
             sftp.upload(fromfile, sftp.remotePrefix() + self.getMasterBiotaWebRoot() + page)
@@ -422,18 +422,18 @@ def write_trip_index(MyProject, language, folder):
 
     # read all lines from the HTML template
     if language.lower() == 'nl': 
-        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-nl.html", MyProject.word("nature", "nl"))
-        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-nl.html", MyProject.word("trips", "nl"))
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-" + MyProject.sfx("nl") + ".html", MyProject.word("nature", "nl"))
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-" + MyProject.sfx("nl") + ".html", MyProject.word("trips", "nl"))
     else: 
         MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-en.html", "Nature")
         MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-en.html", "Trips")
 
     triptemplate = MyProject.getTemplateLines("tripindex-" + language + ".html")
-    with open(os.path.join(folder, "tripindex-" + language + ".html"), "w", encoding='UTF-8') as fileTripIndex:
+    with open(os.path.join(folder, "tripindex-" + MyProject.sfx(language) + ".html"), "w", encoding='UTF-8') as fileTripIndex:
         for templateline in triptemplate:
             line = getTemplateOutputString(MyProject, None, '', '', templateline.rstrip('\n'))
             print(line, file=fileTripIndex)
         fileTripIndex.close()
 
-    logger.debug(f'Trip index written to {os.path.join(folder, "tripindex-" + language + ".html")}.')
+    logger.debug(f'Trip index written to {os.path.join(folder, "tripindex-" + MyProject.sfx(language) + ".html")}.')
     return

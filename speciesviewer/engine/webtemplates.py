@@ -109,16 +109,35 @@ def template_lines(name: str, second: str, suffix_of) -> list:
     real = "en" if slot_lang == "en" else (second or "nl")
     copy = TEMPLATES / f"{page}-{real}.html"
     if copy.is_file():
-        return _read(copy)
+        return _copy_lines(_read(copy), real, suffix_of("nl"), second)
     one = TEMPLATES / f"{page}.html"
     if one.is_file():
         other_slot = "nl" if slot_lang == "en" else "en"
-        return render_lines(_read(one), slot_lang, words=words(real), fallback=words("en"),
-                            page=suffix_of(slot_lang), other=suffix_of(other_slot),
-                            slot=suffix_of("nl"), slot_label=(second or "nl").upper())
+        lines = render_lines(_read(one), slot_lang, words=words(real), fallback=words("en"),
+                             page=suffix_of(slot_lang), other=suffix_of(other_slot),
+                             slot=suffix_of("nl"), slot_label=(second or "nl").upper())
+        return _html_lang(lines, real)
     english = TEMPLATES / f"{page}-en.html"
     _warn_once(page, real)
-    return _read(english)
+    return _copy_lines(_read(english), "en", suffix_of("nl"), second)
+
+
+def _html_lang(lines, real):
+    """<html lang="…"> says the page's real language (the templates said "en")."""
+    return [ln.replace('<html lang="en">', f'<html lang="{real}">', 1) if '<html lang=' in ln else ln
+            for ln in lines]
+
+
+def _copy_lines(lines, real, slot_suffix, second):
+    """A full copy written by hand names the second language's pages -nl.html and
+    its button NL (the Dutch site it was written for): on a site whose second
+    language has another code they become -de.html and DE."""
+    lines = _html_lang(lines, real)
+    if slot_suffix == "nl":
+        return lines
+    label = (second or "nl").upper()
+    return [ln.replace("-nl.html", f"-{slot_suffix}.html").replace(">NL</a>", f">{label}</a>")
+            for ln in lines]
 
 
 @lru_cache(maxsize=None)

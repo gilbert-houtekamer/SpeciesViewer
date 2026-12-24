@@ -27,15 +27,21 @@ WIDE = 1.2             # width / height above this = a wide map
 SMALL = "font-size:13px;color:#666;margin:2px 0"   # credits: same size as the status line
 
 # The article stays English (one shared text); only the page's own words follow
-# the page language.
-WORDS = {
-    "en": {"from": "From Wikipedia, the free encyclopedia", "text": "text under",
-           "map": "Range map", "on_commons": " on Wikimedia Commons",
-           "status": "Conservation status (IUCN): "},
-    "nl": {"from": "Uit Wikipedia, de vrije encyclopedie", "text": "tekst onder",
-           "map": "Verspreidingskaart", "on_commons": " op Wikimedia Commons",
-           "status": "Beschermingsstatus (IUCN): "},
-}
+# the page language (HTMLtemplates/words/<code>.ini, keys wiki_*).
+WORD_KEYS = {"from": "wiki_from", "text": "wiki_text", "map": "wiki_map",
+             "on_commons": "wiki_on_commons", "status": "wiki_status"}
+
+
+def _words(MyProject) -> dict:
+    """The block's words in the page language. The two that are glued to what
+    follows keep their space (a word list trims its values)."""
+    from engine.webtemplates import word
+    from utils.languages import second
+    real = "en" if _language(MyProject) != "nl" else (second(_master_disk(MyProject) or None) or "nl")
+    w = {k: word(real, key) for k, key in WORD_KEYS.items()}
+    w["on_commons"] = " " + w["on_commons"]
+    w["status"] = w["status"] + " "
+    return w
 
 
 def _language(MyProject) -> str:
@@ -78,7 +84,7 @@ def species_block(MyProject, species: dict) -> str:
         return ""
     url = html.escape(row.get("Url", ""), quote=True)
     title = html.escape(row.get("Title", ""))
-    words = WORDS["nl" if _language(MyProject) == "nl" else "en"]
+    words = _words(MyProject)
     map_html = map_credit = ""
     path = wi.map_path(master, row) if row.get("MapFile") else None
     if path is not None:

@@ -219,7 +219,7 @@ def putRecursiveTreeWeb(MyProject, config):
     # sftp.connection.put(fromintro + 'summaries/all biota species-nl.html', tointro + 'summaries/all biota species-nl.html', preserve_mtime=True)
     # sftp.connection.put(fromintro + 'summaries/all biota species-en.html', tointro + 'summaries/all biota species-en.html', preserve_mtime=True)       
 
-    langs = MyProject.site_languages()
+    langs = MyProject.site_suffixes()
     for lang in langs:
         sftp.cachedUpload(os.path.join(fromintro, f'intro-{lang}.html'), tointro + f'intro-{lang}.html', preserve_mtime=True)
     for lang in langs:

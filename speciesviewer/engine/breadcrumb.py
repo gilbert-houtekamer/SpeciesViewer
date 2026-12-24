@@ -34,7 +34,7 @@ class Breadcrumb:
 
         # The page in the language being written: an English page's crumbs lead
         # to English pages (they always led to the Dutch ones, 2026-12-23).
-        url = prefix + '/' + speciesobj['TargetPath'] + speciesobj['ScientificName'] + '-' + (self.mp.getLanguage() or 'nl') + '.html'
+        url = prefix + '/' + speciesobj['TargetPath'] + speciesobj['ScientificName'] + '-' + self.mp.sfx(self.mp.getLanguage() or 'nl') + '.html'
         self.breadcrumb[speciesobj['ScientificName'].strip('0123456789 ').capitalize()] = (url, 
                     speciesobj['Level'].value,                                   
                     speciesobj['ScientificName'].strip('0123456789 ').capitalize(), 

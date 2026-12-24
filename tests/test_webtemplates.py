@@ -56,3 +56,26 @@ def test_shipped_word_lists_cover_dutch():
     assert nl
     for code in ("en", "de"):
         assert set(wt.words(code)) == set(nl), code
+
+
+def test_page_suffix_is_the_real_code(tmp_path):
+    from utils import languages as L
+    de, nl = tmp_path / "de", tmp_path / "nl"
+    de.mkdir(); nl.mkdir()
+    L.write_setting(de, "de")
+    assert L.page_suffix("nl", de) == "de" and L.page_suffix("en", de) == "en"
+    assert L.page_suffix("nl", nl) == "nl"                 # no setting file: Dutch, as always
+    assert L.site_suffixes(de) == ["de", "en"] and L.first_suffix(de) == "de"
+
+
+def test_copy_written_for_dutch_names_the_real_pages():
+    lines = ['<html lang="en">\n', '<a href="%%90%%intro-nl.html">NL</a>\n', '<a href="x-en.html">EN</a>\n']
+    assert wt._copy_lines(lines, "de", "de", "de") == [
+        '<html lang="de">\n', '<a href="%%90%%intro-de.html">DE</a>\n', '<a href="x-en.html">EN</a>\n']
+    assert wt._copy_lines(lines, "nl", "nl", "nl")[1:] == lines[1:]     # a Dutch site: as written
+
+
+def test_word_fills_gaps_and_falls_back_to_english():
+    assert "{" not in wt.word("de", "photo_taken").replace("{details}", "")
+    assert wt.word("xx", "map_title") == wt.word("en", "map_title")       # no list: English
+    assert wt.word("en", "no_such_key") == "no_such_key"

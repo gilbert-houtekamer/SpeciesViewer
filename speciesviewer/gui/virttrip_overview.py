@@ -592,8 +592,8 @@ def populate_virttrip_overview(self):
         _update_draft_label()
 
     # Website is built trip-wide (not per-day); detect from the all-species summary page.
-    from utils.languages import first_page
-    web_built = (virttrip_path / "web" / "summaries" / f"all biota species-{first_page()}.html").exists()
+    from utils.languages import first_suffix
+    web_built = (virttrip_path / "web" / "summaries" / f"all biota species-{first_suffix()}.html").exists()
 
     no_gps_by_day: dict = {}
     logger.info(f"Checking GPS status for {len(day_dirs)} day(s)...")

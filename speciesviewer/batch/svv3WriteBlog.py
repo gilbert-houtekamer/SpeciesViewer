@@ -696,7 +696,7 @@ def main(args, config):
         project.ct.writeTranslationCache()
 
     # Write the blog index URL so the GUI can open it in a browser after completion.
-    blog_index_url = project.getBiotaBlogWeb() + f"blog index-{project.first_page()}.html"
+    blog_index_url = project.getBiotaBlogWeb() + f"blog index-{project.first_suffix()}.html"
     from utils.runtime_files import LAST_BLOG_URL, runtime_path
     with open(runtime_path(LAST_BLOG_URL), "w") as f:
         f.write(blog_index_url)

@@ -81,7 +81,7 @@ def _subspecies_with_pages(MyProject, species):
 
 # A template line that is only a link to a group page: a menu item
 # (<a … class="w3-bar-item …">Birds</a>) or a list item (<li><a …>Birds</a></li>).
-_GROUP_LINK = re.compile(r'^\s*(?:<li>)?<a href="%%\d+%%biota/(?:[^"/]+/)*([^"/]+)-(?:en|nl)\.html"[^>]*>[^<]*</a>(?:</li>)?\s*$')
+_GROUP_LINK = re.compile(r'^\s*(?:<li>)?<a href="%%\d+%%biota/(?:[^"/]+/)*([^"/]+)-[a-z]{2}\.html"[^>]*>[^<]*</a>(?:</li>)?\s*$')
 
 
 def _group_has_pictures(MyProject, group):
@@ -230,7 +230,7 @@ def makeLinkScienticficName(MyProject, BiotaWebRoot, classification, workstr):
     if not has_page(classification):
         workstr +=  classification['ScientificName'].strip('0123456789 ').capitalize()
     else:
-        workstr +=  '<a href="' + BiotaWebRoot + classification["TargetPath"] + classification["ScientificName"] + '-' + MyProject.getLanguage() +  '.html\"' + '>\n'
+        workstr +=  '<a href="' + BiotaWebRoot + classification["TargetPath"] + classification["ScientificName"] + '-' + MyProject.sfx() +  '.html\"' + '>\n'
         workstr += '			         ' + classification['ScientificName'].strip('0123456789 ').capitalize() + '</a>'
     return workstr
 
@@ -239,7 +239,7 @@ def makeLinkSpeciesDisplay(MyProject, BiotaWebRoot, species, display_html):
     in a link to the species page within the current trip, if that page exists."""
     if not has_page(species):
         return display_html
-    url = BiotaWebRoot + species["TargetPath"] + species["ScientificName"] + '-' + MyProject.getLanguage() + '.html'
+    url = BiotaWebRoot + species["TargetPath"] + species["ScientificName"] + '-' + MyProject.sfx() + '.html'
     return '<a href="' + url + '">' + display_html + '</a>'
 
 
@@ -272,35 +272,22 @@ def buildBlogNavSentence(MyProject):
     """Closing sentence of a blog page with links to Top, Previous Blog and
     Next Blog."""
     language = MyProject.getLanguage()
+    W = MyProject.word
     biotablog_url = MyProject.getBiotaWebRoot() + 'biotablog/'
-    index_link = '<a href="' + biotablog_url + 'blog index-' + language + '.html">Top</a>'
+    index_link = '<a href="' + biotablog_url + 'blog index-' + MyProject.sfx(language) + '.html">' + W('nav_top') + '</a>'
     prev_blog, next_blog = getBlogNeighbours(MyProject)
 
     def nav_link(blogday, label):
-        return '<a href="' + blogday + '-' + language + '.html">' + label + '</a>'
+        return '<a href="' + blogday + '-' + MyProject.sfx(language) + '.html">' + label + '</a>'
 
-    if language == 'en':
-        parts = ['The link ' + index_link + ' will take you back to the top of this blog list']
-        if prev_blog:
-            parts.append(nav_link(prev_blog, 'Previous Blog') + ' to the previous day')
-        if next_blog:
-            parts.append(nav_link(next_blog, 'Next Blog') + ' to the next blog')
-        if len(parts) == 1:
-            return parts[0] + '.'
-        if len(parts) == 2:
-            return parts[0] + ' and ' + parts[1] + '.'
-        return parts[0] + ', ' + parts[1] + ' and ' + parts[2] + '.'
-    else:
-        parts = ['Met de link ' + index_link + ' kom je terug bovenaan de blog lijst']
-        if prev_blog:
-            parts.append(nav_link(prev_blog, 'Vorige Blog') + ' voor de vorige dag')
-        if next_blog:
-            parts.append(nav_link(next_blog, 'Volgende Blog') + ' voor de volgende')
-        if len(parts) == 1:
-            return parts[0] + '.'
-        if len(parts) == 2:
-            return parts[0] + ' en ' + parts[1] + '.'
-        return parts[0] + ', ' + parts[1] + ' en ' + parts[2] + '.'
+    parts = [W('nav_back', top=index_link)]
+    if prev_blog:
+        parts.append(W('nav_prev', link=nav_link(prev_blog, W('nav_prev_label'))))
+    if next_blog:
+        parts.append(W('nav_next', link=nav_link(next_blog, W('nav_next_label'))))
+    if len(parts) == 1:
+        return parts[0] + '.'
+    return ', '.join(parts[:-1]) + ' ' + W('word_and') + ' ' + parts[-1] + '.'
 
 
 def buildSliderNavSentence(MyProject):
@@ -310,24 +297,14 @@ def buildSliderNavSentence(MyProject):
     prev_blog, next_blog = getBlogNeighbours(MyProject)
 
     def nav_link(blogday, label):
-        return '<a href="' + blogday + '-slider-' + language + '.html">' + label + '</a>'
+        return '<a href="' + blogday + '-slider-' + MyProject.sfx(language) + '.html">' + label + '</a>'
 
-    if language == 'en':
-        if prev_blog and next_blog:
-            return nav_link(prev_blog, 'Previous Blog') + ' &nbsp;|&nbsp; ' + nav_link(next_blog, 'Next Blog')
-        if prev_blog:
-            return nav_link(prev_blog, 'Previous Blog')
-        if next_blog:
-            return nav_link(next_blog, 'Next Blog')
-        return ''
-    else:
-        if prev_blog and next_blog:
-            return nav_link(prev_blog, 'Vorige Blog') + ' &nbsp;|&nbsp; ' + nav_link(next_blog, 'Volgende Blog')
-        if prev_blog:
-            return nav_link(prev_blog, 'Vorige Blog')
-        if next_blog:
-            return nav_link(next_blog, 'Volgende Blog')
-        return ''
+    links = []
+    if prev_blog:
+        links.append(nav_link(prev_blog, MyProject.word('nav_prev_label')))
+    if next_blog:
+        links.append(nav_link(next_blog, MyProject.word('nav_next_label')))
+    return ' &nbsp;|&nbsp; '.join(links)
 
 # new csv files will have sexe
 def formatSexe(upn):
@@ -563,7 +540,7 @@ def getAltTextForJPG(MyProject, jpgname):
         sci_html = sci_display
         species = MyProject.sp.species_dict.get(upn['WetSoortNaam'])
         if species and has_page(species):
-            url = MyProject.getBiotaWebRoot() + species["TargetPath"] + species["ScientificName"] + '-' + MyProject.getLanguage() + '.html'
+            url = MyProject.getBiotaWebRoot() + species["TargetPath"] + species["ScientificName"] + '-' + MyProject.sfx() + '.html'
             sci_html = '<a href=&quot;' + url + '&quot;>' + sci_display + '</a>'
         names = sci_html + ' / ' + \
                 upn['EngSoortNaam'].replace(' ', '&nbsp;').replace('-', '&#8209;').capitalize() + ' / ' + \
@@ -693,8 +670,8 @@ def blogIndexHref(MyProject, BiotaWebRoot):
     master = masterWebRoot(MyProject, BiotaWebRoot)
     language = MyProject.getLanguage()
     if BiotaWebRoot.rstrip("/") == master.rstrip("/"):
-        return f"{master}tripindex-{language}.html"
-    return f"{BiotaWebRoot}biotablog/blog index-{language}.html"
+        return f"{master}tripindex-{MyProject.sfx(language)}.html"
+    return f"{BiotaWebRoot}biotablog/blog index-{MyProject.sfx(language)}.html"
 
 
 def masterWebRoot(MyProject, fallback=""):
@@ -812,7 +789,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                     if MyProject.hasWebPage(leaf_sp):
                         workstr += '			<li><a href="' + BiotaWebRoot + \
                             leaf_sp['TargetPath'] + \
-                            leaf_sp['ScientificName'] + '-' + language + '.html">' \
+                            leaf_sp['ScientificName'] + '-' + MyProject.sfx(language) + '.html">' \
                             + getSpeciesNameScientificDefault(MyProject, leaf, languageName) + "</a></li>\n"
                 return workstr
             else:
@@ -839,7 +816,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                     if MyProject.hasWebPage(leaf_sp):
                         workstr += "			<li><a href=""\"" + BiotaWebRoot + \
                             leaf_sp['TargetPath'] + \
-                            leaf_sp['ScientificName']  + '-' + language + '.html">' \
+                            leaf_sp['ScientificName']  + '-' + MyProject.sfx(language) + '.html">' \
                             + getSpeciesNameScientificDefault(MyProject, leaf, languageName) + "</a></li>\n"
                 return workstr
             else:
@@ -998,34 +975,34 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             workstr = "	<h4>Links</h4>\n	<div class=""\"content\""">\n		<ul class= ""\"w3-ul w3-hoverable\""">\n"
             workstr += '			<li class=""\"first\"""><a href="'+ blogIndexHref(MyProject, BiotaWebRoot) +'">' + MyProject.word('recent') + '</a></li>\n'
             if MyProject.Trip != None:
-                workstr += '            <li><a href="' + directory + 'tripindex-' + language + '.html">' + MyProject.word('trips') + '</a></li>'
+                workstr += '            <li><a href="' + directory + 'tripindex-' + MyProject.sfx(language) + '.html">' + MyProject.word('trips') + '</a></li>'
                 soorten = MyProject.word('trip_species')
                 biota = MyProject.word('trip_biota')
             else:
                 soorten = MyProject.word('all_species_link')
                 biota = MyProject.word('biota_life')
-            workstr += '			<li><a href= "'+ BiotaWebRoot +'summaries/all biota species-' + language + '.html">' + soorten + '</a></li>\n'
-            workstr += "			<li><a href= ""\"" + BiotaWebRoot + "biota/biota-" + language + ".html" + "\""">" + biota + "</a></li>\n"
+            workstr += '			<li><a href= "'+ BiotaWebRoot +'summaries/all biota species-' + MyProject.sfx(language) + '.html">' + soorten + '</a></li>\n'
+            workstr += "			<li><a href= ""\"" + BiotaWebRoot + "biota/biota-" + MyProject.sfx(language) + ".html" + "\""">" + biota + "</a></li>\n"
             languageName = 'DutchName' if language == 'nl' else 'EnglishName'
             if len(kingdom_local)>0: 
                 rijk = MyProject.word('rank_kingdom') + ': '
-                workstr += "			<li><a href= ""\"" + BiotaWebRoot + kingdom_local['TargetPath'] + kingdom_local['ScientificName'] + '-' + language + '.html">' + rijk + \
+                workstr += "			<li><a href= ""\"" + BiotaWebRoot + kingdom_local['TargetPath'] + kingdom_local['ScientificName'] + '-' + MyProject.sfx(language) + '.html">' + rijk + \
                     (MyProject.shown(kingdom_local[languageName], languageName) if kingdom_local[languageName] != "" else  kingdom_local['ScientificName'].capitalize()) + "</a></li>\n"
             if len(phylum_local)>0:
                 stam = MyProject.word('rank_phylum') + ': '
-                workstr += "			<li><a href= ""\"" + BiotaWebRoot + phylum_local['TargetPath'] + phylum_local['ScientificName']  + '-' + language + '.html">' + stam + \
+                workstr += "			<li><a href= ""\"" + BiotaWebRoot + phylum_local['TargetPath'] + phylum_local['ScientificName']  + '-' + MyProject.sfx(language) + '.html">' + stam + \
                     (MyProject.shown(phylum_local[languageName], languageName) if phylum_local[languageName] != "" else phylum_local['ScientificName'].capitalize()) + "</a></li>\n"
             if len(class_local)>0:
                 klasse = MyProject.word('rank_class') + ': '
-                workstr += "			<li><a href= ""\"" + BiotaWebRoot + class_local['TargetPath'] + class_local['ScientificName'] + '-' + language + '.html">' + klasse + \
+                workstr += "			<li><a href= ""\"" + BiotaWebRoot + class_local['TargetPath'] + class_local['ScientificName'] + '-' + MyProject.sfx(language) + '.html">' + klasse + \
                     (MyProject.shown(class_local[languageName], languageName) if class_local[languageName] != "" else class_local['ScientificName'].capitalize()) + "</a></li>\n"
             if len(order_local)>0:
                 orde = MyProject.word('rank_order') + ': '
-                workstr += "			<li><a href= ""\"" + BiotaWebRoot + order_local['TargetPath'] + order_local['ScientificName'] + '-' + language + '.html">' + orde + \
+                workstr += "			<li><a href= ""\"" + BiotaWebRoot + order_local['TargetPath'] + order_local['ScientificName'] + '-' + MyProject.sfx(language) + '.html">' + orde + \
                     (MyProject.shown(order_local[languageName], languageName) if order_local[languageName] != "" else order_local['ScientificName'].capitalize()) + "</a></li>\n"
             if len(family_local)>0:
                 fam = MyProject.word('rank_family') + ': '
-                workstr += "			<li><a href= ""\"" + BiotaWebRoot + family_local['TargetPath'] + family_local['ScientificName'] + '-' + language + '.html">' + fam + \
+                workstr += "			<li><a href= ""\"" + BiotaWebRoot + family_local['TargetPath'] + family_local['ScientificName'] + '-' + MyProject.sfx(language) + '.html">' + fam + \
                     (MyProject.shown(family_local[languageName], languageName) if family_local[languageName] != "" else family_local['ScientificName'].strip('0123456789 ').capitalize()) + "</a></li>\n"
             workstr += "		</ul>\n	</div>\n"
             return workstr
@@ -1038,7 +1015,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                 species = MyProject.sp.species_dict[speciesname]
                 if (int(species['iPicturesWithJPGsCollection']) + int(species['iPicturesWithJPGsThisRun'])) > 0:
                     workstr += "			  <div>\n"
-                    workstr += '			     <a href="' + BiotaWebRoot + species["TargetPath"] + species["ScientificName"] + '-' + language + '.html\"' + '>\n'
+                    workstr += '			     <a href="' + BiotaWebRoot + species["TargetPath"] + species["ScientificName"] + '-' + MyProject.sfx(language) + '.html\"' + '>\n'
                     if species['BestJPG'] != "" and species['BestJPGPathName'] != "":
                         # loading="lazy" defers off-screen image fetches so the all-species
                         # grid (~2k entries) doesn't trigger a 2k-request fetch storm at
@@ -1140,14 +1117,14 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                 workstr += '   <div class="w3-row" style="margin: 15px">\n'
                 workstr += '      <div class="w3-col w3-win8-olive" style="width:30%">\n'
                 if blog["BestJPGs"] == []:
-                    workstr += '          <p>(picture not found)</p>\n'
+                    workstr += '          <p>(' + MyProject.word('picture_not_found', language) + ')</p>\n'
                 elif blog["SelectedGroup"] == '':
                     # this is a reference to a blog index, not to a day/project
                     targetlink = webJoin(webParent(blog['BestJPGs']), 'biotablog',
-                                         'blog index-' + language + '.html')
+                                         'blog index-' + MyProject.sfx(language) + '.html')
                     workstr += f'          <a href="' + targetlink + '"><img\n'
                     workstr += '            src="' + blog['BestJPGs'] + '"\n'
-                    workstr += '            class="w3-border" style="padding:8px;max-width:100%" title="Click to go to ' + blog["title_" + language] + '"></a>\n'                    
+                    workstr += '            class="w3-border" style="padding:8px;max-width:100%" title="' + MyProject.word('click_to_go_to', language, title=blog["title_" + language]) + '"></a>\n'                    
                 else:
                     # pict the best picture from the current pictures in the blog
                     # The chosen cover only while it is still IN the blog — the
@@ -1158,9 +1135,9 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                     else:
                         bestjpg = str(MyProject.Blog.getBestJPGinList(logname))
                     altforjpg = getAltTextForJPG(MyProject, bestjpg)
-                    workstr += f'          <a href="{logname}-slider-' + language + '.html"><img\n'
+                    workstr += f'          <a href="{logname}-slider-' + MyProject.sfx(language) + '.html"><img\n'
                     workstr += '            src="' + logname + '/' +  bestjpg + '" alt="' + altforjpg + '"\n'
-                    workstr += '            class="w3-border" style="padding:8px;max-width:100%" title="Click to open ' + blog["title_" + language] + '"></a>\n'
+                    workstr += '            class="w3-border" style="padding:8px;max-width:100%" title="' + MyProject.word('click_to_open', language, title=blog["title_" + language]) + '"></a>\n'
                 workstr += '      </div>\n'
                 workstr += '      <div class="w3-col" style="width:70%">\n'
                 workstr += '        <div class="content" style="margin-left:10px">\n'
@@ -1174,7 +1151,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                     # holds no placeholder, while the '{logname}' sat in a plain
                     # literal beside it — so every day title on the blog index linked
                     # to the file "{logname}-nl.html", which cannot exist.
-                    daylink = f'{logname}-{language}.html'
+                    daylink = f'{logname}-{MyProject.sfx(language)}.html'
                     workstr += '              <th>' + title + '</th><td><a href="' + daylink + '">' + blog["title_" + language] + '</a></td>\n'
                 workstr += '            </tr>\n'
                 workstr += '            <tr>\n'
@@ -1280,12 +1257,12 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                 workstr += '   <div class="w3-row" style="margin: 15px">\n'
                 workstr += '      <div class="w3-col w3-win8-olive" style="width:25%">\n'
                 if trip['trip_name'] == "":
-                    workstr += '          <p>(picture not found)</p>\n'
+                    workstr += '          <p>(' + MyProject.word('picture_not_found', language) + ')</p>\n'
                 else:
                     picture = (trip.get("trip_picture") or "").strip()
                     src = TripWebRoot + '/' + picture if picture else default_picture
                     tip = html.escape(shown_title, quote=True)
-                    workstr += f'          <a href="'  + TripWebRoot + '/biotablog/blog index-' + language + '.html"><img\n'
+                    workstr += f'          <a href="'  + TripWebRoot + '/biotablog/blog index-' + MyProject.sfx(language) + '.html"><img\n'
                     workstr += '            src="' + src + '" alt="' + tip + '"\n'
                     workstr += '            class="w3-border" style="padding:8px;max-width:100%" title="' + tip + '"></a>\n'
                 workstr += '      </div>\n'
@@ -1293,8 +1270,8 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                 workstr += '        <div class="content" style="margin-left:10px">\n'
                 workstr += '          <table class="w3-table w3-hoverable">\n'
                 workstr += '            <tr class="w3-win8-olive">\n'
-                workstr += f'              <th>' + title + '</th><td><a href="' + TripWebRoot + '/biotablog/blog index-' + language + '.html">' + shown_title + '</a> '
-                workstr += f'<a href="' + TripWebRoot + '/biota/biota-' + language + '.html">(' + soorten + ')</a></td>\n'
+                workstr += f'              <th>' + title + '</th><td><a href="' + TripWebRoot + '/biotablog/blog index-' + MyProject.sfx(language) + '.html">' + shown_title + '</a> '
+                workstr += f'<a href="' + TripWebRoot + '/biota/biota-' + MyProject.sfx(language) + '.html">(' + soorten + ')</a></td>\n'
                 workstr += '            </tr>\n'
                 workstr += '            <tr>\n'
                 workstr += '              <th></th><td>' + trip["message_" + language] + '</td>\n'
@@ -1311,7 +1288,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
         elif tokenno == 148 or tokenno == 149:            # banner link
             language = 'nl' if tokenno == 148 else 'en'
             directory = masterWebRoot(MyProject, BiotaWebRoot)
-            workstr = '<li><a href="' + directory + 'tripindex-' + language + '.html">' + MyProject.word('trips', language) + '</a></li>'
+            workstr = '<li><a href="' + directory + 'tripindex-' + MyProject.sfx(language) + '.html">' + MyProject.word('trips', language) + '</a></li>'
             return workstr
         elif tokenno == 150 or tokenno == 151:
             language = 'nl' if tokenno == 150 else 'en'
@@ -1374,7 +1351,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                     groupsize = 8
                     return str(round((1/groupsize)*100, 1))
         elif tokenno == 163:    # link to blog slider
-            return MyProject.getBlogDateFromPictures() + '-slider-' + MyProject.getLanguage() + '.html?slide=' + str(MyProject.Blog.CountJPG)
+            return MyProject.getBlogDateFromPictures() + '-slider-' + MyProject.sfx() + '.html?slide=' + str(MyProject.Blog.CountJPG)
         elif tokenno == 164:    # All / Trip spacies
             language = MyProject.getLanguage()
             if MyProject.Trip == None:
@@ -1384,7 +1361,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                 directory = BiotaWebRoot
                 tripormaster = MyProject.word('trip_species')
                 
-            workstr = '<li><a href="' + directory + 'summaries/all biota species-' + language + '.html">' + tripormaster + '</a></li>'         
+            workstr = '<li><a href="' + directory + 'summaries/all biota species-' + MyProject.sfx(language) + '.html">' + tripormaster + '</a></li>'         
             return workstr        
         elif tokenno == 170:
             workstr = MyProject.breadcrumb.makeCrumb('test')
@@ -1406,7 +1383,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             for ssp in subspecies:
                 count = int(ssp['iPictureCollectionCount'] or 0) + int(ssp['iPictureThisRunCount'] or 0)
                 workstr += ('  <div>\n    <a href="' + BiotaWebRoot + ssp['TargetPath'] + ssp['ScientificName']
-                            + '-' + language + '.html">\n')
+                            + '-' + MyProject.sfx(language) + '.html">\n')
                 if ssp['BestJPG'] and ssp['BestJPGPathName']:
                     workstr += ('      <img src="' + BiotaWebRoot + ssp['BestJPGPathName'] + getSmallJPG(ssp['BestJPG'])
                                 + '" loading="lazy" decoding="async" style="width:100%">\n')
@@ -1442,7 +1419,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                        + ''.join('<th>' + h + '</th>' for h in heads) + '</tr></thead>\n')
             for n in rows:
                 count = int(n['iPictureCollectionCount'] or 0) + int(n['iPictureThisRunCount'] or 0)
-                href = BiotaWebRoot + n['TargetPath'] + n['ScientificName'] + '-' + language + '.html'
+                href = BiotaWebRoot + n['TargetPath'] + n['ScientificName'] + '-' + MyProject.sfx(language) + '.html'
                 workstr += ('  <tr><td><a href="' + href + '">' + MyProject.shown(n[first] or n['ScientificName'], first)
                             + '</a></td><td>' + MyProject.shown(n[second] or '', second) + '</td><td><i>'
                             + n['ScientificName'].capitalize() + '</i></td><td>' + str(count) + '</td></tr>\n')
@@ -1490,7 +1467,7 @@ def writeOneSpecies(MyProject, leaf, temptextfile):
             species_web_root = master_web
     try:
         print('                <div>\n			        <a href="' + \
-            species_web_root + species["TargetPath"] + species["ScientificName"] +  '-' + language + '.html' + '">\n', file=temptextfile)
+            species_web_root + species["TargetPath"] + species["ScientificName"] +  '-' + MyProject.sfx(language) + '.html' + '">\n', file=temptextfile)
         if species['BestJPG'] != "" and species['BestJPGPathName'] != "":
             print('			            <img src="' + species_web_root + \
             species['TargetPath'] + getSmallJPG(species['BestJPG']) + '" style=\"width:100%\">\n			        </a>', file=temptextfile)

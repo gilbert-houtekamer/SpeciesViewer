@@ -200,9 +200,9 @@ def main(args, config):
     # Write a URL so the GUI can open something after completion: the day's post
     # normally, or the blog index when the (empty) day was removed.
     if empty:
-        blog_url = MyProject.getBiotaBlogWeb() + f'blog index-{MyProject.first_page()}.html'
+        blog_url = MyProject.getBiotaBlogWeb() + f'blog index-{MyProject.first_suffix()}.html'
     else:
-        blog_url = MyProject.getBiotaBlogWeb() + blog.getBlogDay() + f'-{MyProject.first_page()}.html'
+        blog_url = MyProject.getBiotaBlogWeb() + blog.getBlogDay() + f'-{MyProject.first_suffix()}.html'
     from utils.runtime_files import LAST_BLOG_URL, runtime_path
     with open(runtime_path(LAST_BLOG_URL), "w") as f:
         f.write(blog_url)

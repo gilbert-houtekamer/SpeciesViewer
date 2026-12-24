@@ -255,6 +255,17 @@ def site_languages(master_dir=None) -> list[str]:
     return [L2, EN] if second(master_dir) else [EN]
 
 
+def first_suffix(master_dir=None) -> str:
+    """The language part of the file name of the page that opens first."""
+    return page_suffix(first_page(master_dir), master_dir)
+
+
+def site_suffixes(master_dir=None) -> list[str]:
+    """The language parts of the site's page file names, in site_languages order:
+    ['nl', 'en'] for a Dutch master, ['de', 'en'] for a German one, ['en']."""
+    return [page_suffix(lang, master_dir) for lang in site_languages(master_dir)]
+
+
 def first_page(master_dir=None) -> str:
     """The SLOT language of the page that opens first (a blog after Write Blog, a
     built-or-not check): L2 as always, EN for an English-only master."""
@@ -263,9 +274,12 @@ def first_page(master_dir=None) -> str:
 
 def page_suffix(lang: str, master_dir=None) -> str:
     """The language part of a page's file name: 'turdus merula-<this>.html'.
-    Still the slot ('nl' / 'en') for every master; the switch to the real code
-    for a German site (-de.html, plan D9) is made HERE, in phase 6d."""
-    return lang
+    `lang` is a slot ('nl' = the second language, 'en'): the second language's
+    pages carry its real code, so a German site has -de.html (plan D9) and a
+    Dutch one keeps -nl.html. English only: 'nl' (such pages are never made)."""
+    if lang == EN:
+        return EN
+    return second(master_dir) or L2
 
 
 def code(lang: str, master_dir=None) -> str:
