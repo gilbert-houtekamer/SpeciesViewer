@@ -375,7 +375,15 @@ A language is only usable if the species list has names in it. Today's sources, 
   not affected.
 - **Size: 2–3 sessions.** This is the biggest phase, and the one where the golden test matters most.
 
-### Phase 7 — Japanese
+### Phase 7 — Japanese — ON REQUEST (decided 2026-12-24)
+**Not offered until a first user of such a language asks** (it will be a while). Japanese is taken out
+of the Create Master choice (`languages.ON_REQUEST`); its names pack stays, so the work done is kept.
+**Support will be more limited** for languages in other scripts (Japanese, Chinese, Ukrainian, Russian
+…): an English website and window, with only the **species, families, orders and other group names**
+in the local language. **No sentences:** those depend on the language's structure and need a reader to
+get right. The bird names exist already (IOC has Chinese, Japanese, Russian … columns); mammals and the
+rest come from Wikidata. The notes below stay for when it happens.
+
 - **Japanese:**
   - Search threshold (phase 2).
   - Font stack in the site CSS (system CJK fonts; no download needed).

@@ -269,7 +269,8 @@ Albums arrive two ways:
 ## Species and their names
 
 Every picture is filed under a **species**, and every species has a scientific
-name, an English name and a Dutch name. The list of them belongs to the master:
+name, an English name and a name in the master's second language (see
+[Languages](#languages) below). The list of them belongs to the master:
 a new master starts with SpeciesViewer's starter list — birds and mammals in the
 order of the world lists — and learns each new species you name.
 
@@ -288,6 +289,34 @@ A few rules hold everywhere — in the viewers, the counts and on the website:
   separately.
 
 How to do each of these is in [10. The viewers](10-viewers.md#naming-a-picture).
+
+### Languages
+
+SpeciesViewer's windows are in English, but species can be named in a local
+language as well. Internally SpeciesViewer works with the **scientific name**;
+the common names are only how a species is shown. *Passer domesticus* is a
+House Sparrow in English, a huismus in Dutch, a Haussperling in German and a
+moineau domestique in French.
+
+SpeciesViewer has English names for nearly all birds and mammals, and for many
+other species. The local names come from the IOC world bird list for birds,
+which is complete for most languages of Europe and the Americas, and from
+Wikidata for mammals and the rest.
+
+The languages you can choose today are **Dutch, German, French, Spanish,
+Italian and Portuguese (Brazil)**. The website's own words (headings, sentences
+under the pictures) exist in Dutch and German so far; with the other languages
+the species names are local and the rest of the page is in English for now.
+
+- **The language is chosen when you create a master**, and cannot be changed
+  afterwards. *English only* is also a choice: the master then has no second
+  language, and its website one language.
+- **English is always the first language.** A master has English plus at most
+  one other language, so Dutch and Italian together is not possible.
+- **Trips can move between languages.** Export a trip from your master and
+  import it into a master with another language: the species then take that
+  master's names. This way a Dutch trip can be shared with an Italian friend.
+  The trip's own titles and texts stay as they were written.
 
 ---
 

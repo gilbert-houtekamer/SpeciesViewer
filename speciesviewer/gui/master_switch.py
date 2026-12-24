@@ -189,6 +189,8 @@ def _language_choice(parent, layout):
     combo = QComboBox(parent)
     for value, label in offered():
         combo.addItem(label, value)
+    # Wide enough for "Portuguese (Brazil)", which was cut short in the list.
+    combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
     row.addWidget(combo)
     row.addStretch(1)
     layout.addLayout(row)

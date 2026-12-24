@@ -192,3 +192,11 @@ def test_display_name_german_keeps_capitals(german_master):
 
 def test_english_only_has_no_gbif_code(english_only):
     assert L.gbif_code() == "" and not L.keeps_case()
+
+
+def test_japanese_waits_for_a_first_user(monkeypatch):
+    # A pack exists, but languages in other scripts are not offered (plan phase 7).
+    from engine import names_pack
+    monkeypatch.setattr(names_pack, "has_pack", lambda lang: True)
+    codes = [c for c, _ in L.offered()]
+    assert "ja" not in codes and "it" in codes

@@ -79,6 +79,11 @@ def table() -> dict[str, Language]:
     return out
 
 
+# Languages in other scripts wait for a first user who can check them (plan
+# phase 7): their names pack exists, but Create Master does not offer them.
+ON_REQUEST = {"ja"}
+
+
 def choices() -> list[Language]:
     """The languages that can fill the second slot (all but English)."""
     return [lang for code, lang in table().items() if code != EN]
@@ -87,9 +92,11 @@ def choices() -> list[Language]:
 def offered() -> list[tuple[str, str]]:
     """The Create Master choice: (setting value, label), Dutch first, English
     only last. A language is offered once its names pack exists (plan phase 4,
-    engine/names_pack.py): without it a new master would start without names."""
+    engine/names_pack.py): without it a new master would start without names.
+    ON_REQUEST languages have a pack but are not offered (plan phase 7)."""
     from engine.names_pack import has_pack
-    langs = [lang.code for lang in choices() if lang.code == "nl" or has_pack(lang.code)]
+    langs = [lang.code for lang in choices()
+             if lang.code not in ON_REQUEST and (lang.code == "nl" or has_pack(lang.code))]
     return [(c, language_name(c)) for c in langs] + [(NONE, "English only")]
 
 
