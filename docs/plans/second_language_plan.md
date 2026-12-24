@@ -375,6 +375,16 @@ A language is only usable if the species list has names in it. Today's sources, 
   not affected.
 - **Size: 2–3 sessions.** This is the biggest phase, and the one where the golden test matters most.
 
+### Phase 6e — Word lists for French, Spanish, Italian, Portuguese — BUILT 2026-12-24
+Written by hand (not machine-translated: the machine gave "Thysanoptera" for Trips), NOT CHECKED by
+native readers. Same rules as German: gaps from the Dutch list; articles inside the `kind_*` words;
+sentences around `{name}` and rank words avoid the noun's gender ("un individu juvénile : {name}");
+numeric dates (Python prints month names in English). Also: "Home" and "Links" became words (were
+English on every site), the photo tooltip in `vogelfoto.html` (a template without a language) became
+token 188 in the page's language, and two German faults went (token 60 put a Dutch article in a
+German sentence; a full stop broke "… Arten, davon …"). Dutch golden build: only the photo tooltip
+changed (English → Dutch); the four new builds have no unfilled gaps and no English sentences.
+
 ### Phase 7 — Japanese — ON REQUEST (decided 2026-12-24)
 **Not offered until a first user of such a language asks** (it will be a while). Japanese is taken out
 of the Create Master choice (`languages.ON_REQUEST`); its names pack stays, so the work done is kept.

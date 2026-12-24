@@ -137,20 +137,31 @@ def create(name: str, copy_machine_settings_from: Path | None = None) -> dict:
     `copy_machine_settings_from` (the main master's sv_config file) its config
     starts as a copy of that file minus COLLECTION_SECTIONS — DxO path,
     exiftool workers, window sizes, but no paths to data and no website.
-    Without it, the config is created empty on first start, exactly as for a
-    brand-new user. Never copies state/ or db/."""
+    Without it, the config starts with nothing but the website choice, as for
+    a brand-new user. Never copies state/ or db/.
+
+    Either way the new master's website is on this computer: the safe choice
+    (nothing is uploaded), and the setup checklist does not stop at it. A web
+    server is chosen later in Settings."""
+    import configparser
+    from utils.config import CONFIG_FILENAME
+    from utils.ini_io import read_ini
     entry = add(name)
+    cfg = configparser.ConfigParser()   # same parser settings as utils.config
     if copy_machine_settings_from:
-        import configparser
-        from utils.ini_io import read_ini
-        src = configparser.ConfigParser()   # same parser settings as utils.config
-        read_ini(src, copy_machine_settings_from)
+        read_ini(cfg, copy_machine_settings_from)
         for section in COLLECTION_SECTIONS:
-            src.remove_section(section)
-        dest = folder_of(entry) / "config" / Path(copy_machine_settings_from).name
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        with open(dest, "w", encoding="utf-8") as f:
-            src.write(f)
+            cfg.remove_section(section)
+    else:
+        # What utils.config writes for a master that has no config yet.
+        cfg.read_string("[Global]\nconfig_version=1.0\nusername=\n"
+                        "[Repositories]\nrepo_paths=\n")
+    cfg.add_section("websettings")
+    cfg.set("websettings", "publish_target", "local")
+    dest = folder_of(entry) / "config" / CONFIG_FILENAME
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with open(dest, "w", encoding="utf-8") as f:
+        cfg.write(f)
     return entry
 
 

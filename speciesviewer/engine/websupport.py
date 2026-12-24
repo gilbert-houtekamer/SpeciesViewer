@@ -972,7 +972,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             language = MyProject.getLanguage()
             if MyProject.Trip != None:
                 directory = MyProject.Trip.getMasterBiotaWebRoot()     # path to current main repository, NOT to trip also for subdirectories
-            workstr = "	<h4>Links</h4>\n	<div class=""\"content\""">\n		<ul class= ""\"w3-ul w3-hoverable\""">\n"
+            workstr = "	<h4>" + MyProject.word('links') + "</h4>\n	<div class=""\"content\""">\n		<ul class= ""\"w3-ul w3-hoverable\""">\n"
             workstr += '			<li class=""\"first\"""><a href="'+ blogIndexHref(MyProject, BiotaWebRoot) +'">' + MyProject.word('recent') + '</a></li>\n'
             if MyProject.Trip != None:
                 workstr += '            <li><a href="' + directory + 'tripindex-' + MyProject.sfx(language) + '.html">' + MyProject.word('trips') + '</a></li>'
@@ -1424,6 +1424,8 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                             + '</a></td><td>' + MyProject.shown(n[second] or '', second) + '</td><td><i>'
                             + n['ScientificName'].capitalize() + '</i></td><td>' + str(count) + '</td></tr>\n')
             return workstr + '</TABLE>\n'
+        elif tokenno == 188:         # vogelfoto.html (no language of its own): the photo's tooltip
+            return MyProject.word('open_full_size', MyProject.getLanguage())
         elif tokenno == 187:         # species page: the Wikipedia block (backlog 4.4)
             if species_param.get('Level') != Level.SPECIES:
                 return ""

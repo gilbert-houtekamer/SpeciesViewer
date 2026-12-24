@@ -304,9 +304,8 @@ which is complete for most languages of Europe and the Americas, and from
 Wikidata for mammals and the rest.
 
 The languages you can choose today are **Dutch, German, French, Spanish,
-Italian and Portuguese (Brazil)**. The website's own words (headings, sentences
-under the pictures) exist in Dutch and German so far; with the other languages
-the species names are local and the rest of the page is in English for now.
+Italian and Portuguese (Brazil)**, for the species names and for the website's
+own words (headings, the sentences under the pictures).
 
 - **The language is chosen when you create a master**, and cannot be changed
   afterwards. *English only* is also a choice: the master then has no second
