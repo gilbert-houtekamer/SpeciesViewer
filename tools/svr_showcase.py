@@ -35,7 +35,8 @@ The short recipe (TOML):
     [album]                                 # the same keys
     …
 
-The full recipe adds, per picture, `species` (English name), `date`, `gps`
+The full recipe adds, per picture, `species` (English name), `extra` (facts
+SpeciesViewer reads from keywords: female, juvenile, breeding …), `date`, `gps`
 and the place (`location`, `city`, `state`, `country` — only the country is
 translated on the website), and turns every text into a table per language.
 
@@ -64,6 +65,16 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SV = REPO / "speciesviewer"
+# Keywords SpeciesViewer reads as a fact about the animal, not as a species
+# (engine.specieslib.getBirdInfo, engine.species_count): kept beside the species.
+QUALIFIERS = {"male": "male", "man": "male", "female": "female", "vrouw": "female",
+              "couple": "couple", "paar": "couple", "paartje": "couple",
+              "juvenile": "juvenile", "juv.": "juvenile", "jong": "juvenile",
+              "immature": "immature", "onvolwassen": "immature",
+              "breeding": "breeding", "summer": "breeding", "zomer": "breeding",
+              "non-breeding": "non-breeding", "winter": "non-breeding",
+              "probable": "probable", "waarschijnlijk": "probable",
+              "possible": "possible", "mogelijk": "possible"}
 NAMES = {"en": "English", "nl": "Nederlands", "de": "Deutsch", "fr": "Français",
          "es": "Español", "it": "Italiano", "pt": "Português"}
 
@@ -128,6 +139,8 @@ def _read_pictures(folder: Path) -> list[dict]:
         kws = kw if isinstance(kw, list) else [kw]
         species = next((names[k.strip().lower()] for k in kws
                         if str(k).strip().lower() in names), "")
+        extra = sorted({QUALIFIERS[str(k).strip().lower()] for k in kws
+                        if str(k).strip().lower() in QUALIFIERS})
         gps = ([round(float(r["Composite:GPSLatitude"] if "Composite:GPSLatitude" in r
                             else r["EXIF:GPSLatitude"]), 6),
                 round(float(r["Composite:GPSLongitude"] if "Composite:GPSLongitude" in r
@@ -136,6 +149,7 @@ def _read_pictures(folder: Path) -> list[dict]:
         out.append({
             "file": p.name,
             "species": species,
+            "extra": extra,
             "keyword_was": ", ".join(str(k) for k in kws if k),
             "date": str(r.get("EXIF:DateTimeOriginal", "")),
             "gps": gps,
@@ -203,8 +217,8 @@ def _bootstrap(short: Path, force: bool) -> int:
             out.append("")
         for p in pictures:
             out.append(f"[[{part}.picture]]")
-            for key in ("file", "species", "date", "gps", "location", "city", "state",
-                        "country"):
+            for key in ("file", "species", "extra", "date", "gps", "location", "city",
+                        "state", "country"):
                 out.append(f"{key} = {_q(p[key])}")
             if not p["species"]:
                 out.append(f"# species not recognised; the keyword was: {p['keyword_was']}")
@@ -240,7 +254,8 @@ def _prepare(recipe: dict, work: Path) -> int:
             target = dst / p["file"]
             shutil.copy2(src / p["file"], target)
             args = ["-XMP-dc:Subject=", "-IPTC:Keywords=", "-XMP-lr:HierarchicalSubject=",
-                    f"-XMP-dc:Subject={p['species']}", f"-IPTC:Keywords={p['species']}",
+                    *[a for k in [p["species"], *p.get("extra", [])]
+                      for a in (f"-XMP-dc:Subject={k}", f"-IPTC:Keywords={k}")],
                     f"-XMP-iptcCore:Location={p.get('location', '')}",
                     f"-XMP-photoshop:City={p.get('city', '')}",
                     f"-XMP-photoshop:State={p.get('state', '')}",
@@ -258,7 +273,9 @@ def _prepare(recipe: dict, work: Path) -> int:
             [t for t, _ in items])}
         for p in spec["picture"]:
             r = back.get(p["file"], {})
-            if str(r.get("XMP:Subject", "")) != p["species"] or not r.get("EXIF:DateTimeOriginal"):
+            got = r.get("XMP:Subject", "")
+            got = got[0] if isinstance(got, list) else got
+            if str(got) != p["species"] or not r.get("EXIF:DateTimeOriginal"):
                 print(f"  ✗ {part}/{p['file']}: metadata did not arrive ({r})")
                 problems += 1
         print(f"{part}: {len(items)} pictures prepared in {dst}")
