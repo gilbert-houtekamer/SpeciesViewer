@@ -48,8 +48,9 @@ def words(real: str) -> dict:
     path = TEMPLATES / "words" / f"{real}.ini"
     if not path.is_file():
         return {}
+    from utils.ini_io import read_ini
     cp = configparser.ConfigParser(interpolation=None)
-    cp.read(path, encoding="utf-8")
+    read_ini(cp, path)
     return dict(cp["words"]) if cp.has_section("words") else {}
 
 

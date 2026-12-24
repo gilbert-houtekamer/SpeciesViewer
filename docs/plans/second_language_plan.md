@@ -495,6 +495,11 @@ is the reference that proves them right.
   German → write a blog → build the local website offline → check the pages. Same for English only.
 - **Mac:** nothing here depends on the platform, except fonts for Japanese. McClaude checks
   those on the Mac.
+  **Tested on the Mac 2026-12-24** (French and English-only throw-away masters): naming, blog,
+  local website in Safari, trip import from a Dutch master: all good; 1042 passed. Fixes in
+  cfa69fa: accented names compared in one form (NFC: macOS can pass "é" decomposed), the AI
+  dialog's column heading in an English-only master, Publish Day / Read & Summarize sized to
+  their text and worded plainly. Word lists now read with `read_ini`.
 
 ## 8. Risks
 
