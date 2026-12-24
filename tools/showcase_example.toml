@@ -1,0 +1,28 @@
+# The short recipe for tools/svr_showcase.py: English only. Then
+#   python tools/svr_showcase.py bootstrap tools/showcase_example.toml
+# writes showcase_example.full.toml with every picture and every language;
+# fix that file by hand, then
+#   python tools/svr_showcase.py build tools/showcase_example.full.toml --work D:/sv-showcase
+# and look at it with
+#   python -m http.server 8800 -d D:/sv-showcase/sites   →  http://127.0.0.1:8800/
+
+languages = ["en", "nl", "de", "fr", "es", "it", "pt"]   # "en" = an English-only master
+
+[trip]
+name = "kenya"                       # folder and web address: lower case, no spaces
+title = "Kenya, February 2025"
+text = "Ten days in the Rift Valley and the Masai Mara."
+pictures = "D:/showcase/kenya"       # 10 JPGs; relative paths start at this file
+banner = ""                          # the picture for the banner; empty = the first
+
+[[trip.day]]                         # one per day with a blog text; days without one get no text
+date = "2025-02-10"
+title = "Lake Nakuru"
+text = "Flamingos and pelicans along the shore."
+
+[album]
+name = "europe"
+title = "Spring in Europe"
+text = "A selection from spring 2025."
+pictures = "D:/showcase/europe"
+banner = ""

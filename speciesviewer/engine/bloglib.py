@@ -91,12 +91,14 @@ class Blog:
         # handle language versions
         # TODO allow user to edit proposed translation
         if self.mp.ct == None:
+            # Offline (no translator): each language keeps its own text; an
+            # empty English one shows the other language's. Until 2026-12-24
+            # the second-language page repeated the title as its text and the
+            # English page showed the second-language text.
             self.TitleNl = title_nl
-            if title_en == "": self.TitleEn = title_nl
-            else: self.TitleEn = title_en
-            self.MessageNl = title_nl
-            if message_en == "": self.MessageEn = message_nl
-            else: self.MessageEn = message_nl
+            self.TitleEn = title_en or title_nl
+            self.MessageNl = message_nl
+            self.MessageEn = message_en or message_nl
         else:
             self.TitleNl, self.TitleEn = self.mp.ct.getBothLanguages(title_nl, title_en)
             self.MessageNl, self.MessageEn = self.mp.ct.getBothLanguages(message_nl, message_en)

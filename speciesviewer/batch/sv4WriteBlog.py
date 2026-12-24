@@ -190,8 +190,10 @@ def main(args, config):
         sftp.closeFTPCache(location_cache)
         sftp.disconnect()
 
-    # remember translations
-    blog.mp.ct.writeTranslationCache()
+    # remember translations — offline there is no translator (projectlib makes
+    # one only when the network is up), as svv3WriteBlog already allows for.
+    if blog.mp.ct:
+        blog.mp.ct.writeTranslationCache()
 
     totaltime = time.time() - starttime
     logger.debug(f'Total time for all other work {totaltime:.1f} seconds.')
