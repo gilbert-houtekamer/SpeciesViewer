@@ -68,13 +68,16 @@ def _refuse_if_open(xlsx_path):
 
 
 # caller
-def createRawCSV(temp_csv_file):
+def createRawCSV(temp_csv_file, second_code="nl"):
+    """`second_code`: the real second language ('de'), which heads its column;
+    '' for an English-only master (the column stays, empty)."""
     groep = 0
     fotos = 0
     nieuwe = 0
 
     with open(temp_csv_file, 'w', encoding='utf-8') as f:
-        print("No;Engels;NL;Wet;seen?;New?;Known;Photo;Notes", file=f)
+        second_head = (second_code or "-").upper()
+        print(f"No;English;{second_head};Scientific;seen?;New?;Known;Photo;Notes", file=f)
 
         for enname in avibase_dict:
             listspecies = avibase_dict[enname]
@@ -588,12 +591,14 @@ def main(args, config):
 
         phone_layout = config.getboolean("avibase", "phone_layout", fallback=False)
         first_column_lang = config.get("avibase", "first_column_lang", fallback="nl").strip().lower()
-        if first_column_lang not in ("nl", "en"):
-            first_column_lang = "nl"
+        from utils.languages import second
+        second_code = second(MyProject.getMasterRepository())
+        if first_column_lang not in ("nl", "en") or not second_code:
+            first_column_lang = "nl" if second_code else "en"   # English only: English first
         avibase_dict.update(read_configured_list(MyProject.Repository, config))
         add_species_info(avibase_dict, sc, Reference_sp)
         temp_csv_file = os.path.join(MyProject.Repository, "soorten-temp.csv")
-        createRawCSV(temp_csv_file)
+        createRawCSV(temp_csv_file, second_code)
 
         fromdate_str = MyProject.Trip.trip_dict[trip_name]['fromdate']
         todate_str = MyProject.Trip.trip_dict[trip_name]['todate']

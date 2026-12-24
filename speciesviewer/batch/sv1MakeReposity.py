@@ -186,6 +186,12 @@ def main(args, config):
     # shared trip_admin.csv (Trip.readAndWriteTripAdmin) — that file lists every
     # published trip, so a machine restoring one trip must never author it.
     MyProject.initMasterAndTrip(config, inittrip=not restore_mode)
+    # A restored trip keeps the starter list written above (the ZIP's list is
+    # merged into it), so that list must carry the MASTER's language, not Dutch.
+    if restore_mode and not MyProject.isMasterRepository():
+        localise(os.path.join(NEW_DB_TREE, 'metadata/active/speciescollection.csv'),
+                 second(MyProject.getMasterRepository()),
+                 os.path.join(NEW_DB_TREE, 'metadata/active/speciesnames.csv'))
     # On a restore the ZIP already carries the trip's own species collection AND
     # its lifer baseline; re-seeding from THIS machine's master would be wrong,
     # since a laptop's master is partial and a fresh baseline would silently

@@ -332,6 +332,21 @@ _FRAGMENT_HINTS = {
 }
 
 
+def _fragment_hints():
+    """The header words per role, with the second-language column named in the
+    master's own language: "deutsch"/"german" for a German master."""
+    try:
+        from utils.languages import second, info
+        code = second()
+        if code and code != "nl":
+            lang = info(code)
+            names = {lang.name.lower().split(" (")[0], lang.native.lower().split(" (")[0]}
+            return {**_FRAGMENT_HINTS, "nl": tuple(sorted(names))}
+    except Exception:          # no master open (a test, a script): the Dutch words
+        pass
+    return _FRAGMENT_HINTS
+
+
 # ── guessing ────────────────────────────────────────────────────────────
 def guess_columns(rows, source="the list"):
     """A first stab at the map, so a familiar list needs one look and OK.
@@ -344,6 +359,7 @@ def guess_columns(rows, source="the list"):
     so a text column is only called Dutch when the header says so.
     """
     roles, first_row, from_header = {}, 1, False
+    hints = _fragment_hints()
 
     for r, row in enumerate(rows[:12], start=1):
         found = {}
@@ -354,7 +370,7 @@ def guess_columns(rows, source="the list"):
             for key, words in _EXACT_HINTS.items():
                 if text in words:
                     found.setdefault(col, key)
-            for key, words in _FRAGMENT_HINTS.items():
+            for key, words in hints.items():
                 if any(word in text for word in words):
                     found.setdefault(col, key)
         if len(found) >= 2:            # a real header row, not one stray word

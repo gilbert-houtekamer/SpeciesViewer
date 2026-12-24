@@ -152,11 +152,17 @@ def write_setting(master_dir, code: str) -> Path:
         raise ValueError(f"not a second language: {code!r}")
     path = setting_path(master_dir)
     with open(path, "w", encoding="utf-8") as f:
-        f.write("# The second language of this master's names, texts and website, beside\n"
-                "# English. Chosen when the master was made; changing it afterwards is\n"
-                "# not supported (old names and pages would stay in the old language).\n"
-                f"[{_SECTION}]\n{_KEY} = {code}\n")
+        f.write(setting_text(code))
     return path
+
+
+def setting_text(code: str) -> str:
+    """The setting file's text for `code` (a slot language or NONE). Also what a
+    SmallMaster ZIP carries, so the laptop's copy has the master's language."""
+    return ("# The second language of this master's names, texts and website, beside\n"
+            "# English. Chosen when the master was made; changing it afterwards is\n"
+            "# not supported (old names and pages would stay in the old language).\n"
+            f"[{_SECTION}]\n{_KEY} = {code}\n")
 
 
 def has_second(master_dir=None) -> bool:

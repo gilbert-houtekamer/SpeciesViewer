@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Generate Dutch and English PhotoMechanic keyword .snap files from an AviBase species list.
+# Generate PhotoMechanic keyword .snap files (second language and English) from an AviBase species list.
 
 import argparse
 import configparser
@@ -180,27 +180,28 @@ def main(args, config):
     # One set per trip, since the set now holds every list the trip has.
     trip_name = MyProject.Trip.tripname if MyProject.Trip else "trip"
 
-    nl_path = os.path.join(output_dir, f"{trip_name} nl.snap")
+    from utils.languages import second
+    real = second(MyProject.getMasterRepository())     # '' = English only: one file
     en_path = os.path.join(output_dir, f"{trip_name} en.snap")
-
-    write_photomechanic_snap(dutch_names, nl_path)
+    if real:
+        write_photomechanic_snap(dutch_names, os.path.join(output_dir, f"{trip_name} {real}.snap"))
     write_photomechanic_snap(english_names, en_path)
 
     totaltime = time.time() - starttime
+    counts = (f"{len(set(dutch_names))} {second_name()}, " if real else "") + \
+        f"{len(set(english_names))} English keywords."
     logger.info(
         f"PhotoMechanic snap files created in {totaltime:.1f}s from "
-        f"{len(sources)} species list{'s' if len(sources) != 1 else ''}: "
-        f"{len(set(dutch_names))} {second_name()}, {len(set(english_names))} English keywords."
+        f"{len(sources)} species list{'s' if len(sources) != 1 else ''}: {counts}"
     )
-    if not dutch_names:
-        # Worth saying out loud: a keyword file with no Dutch names in it looks
-        # exactly like a working one until it is loaded in PhotoMechanic.
+    if real and not dutch_names:
+        # Worth saying out loud: a keyword file with no second-language names in
+        # it looks exactly like a working one until it is loaded in PhotoMechanic.
         logger.warning(
             f"No {second_name()} names in this list, so the {second_name()} keyword file is empty. "
             f"Mark a {second_name()} name column in Utilities ▸ AviBase ▸ Columns…, or use "
             "a list that carries one."
         )
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="svu8PhotoMechanic")

@@ -11,6 +11,9 @@ Writes smallmaster.zip into the target directory containing:
   metadata/active/       all CSVs; data_files.csv paths are made root-relative
   metadata/wikipedia/    the species pages' Wikipedia texts and range maps
   smallmaster.json       when this snapshot was taken (engine/smallmaster_stamp)
+  speciesviewer-language.ini  the master's second language, always written (an
+                         old master without the file is Dutch), so the copy
+                         never shows one language's names under another's label
 RAWs, .dop, HTML and web/ output are excluded.
 
 Running twice is safe: the existing ZIP is overwritten.
@@ -259,6 +262,11 @@ def main(args, config):
                 except Exception as e:
                     logger.warning(f"  ZIP metadata failed {arc_name}: {e}")
                     errors += 1
+
+        # ── the master's second language ─────────────────────────────────────
+        from utils.languages import NONE, SETTING_FILE, second, setting_text
+        zf.writestr(SETTING_FILE, setting_text(second(source_root) or NONE),
+                    compress_type=zipfile.ZIP_DEFLATED)
 
         # ── the snapshot's own date, written LAST ────────────────────────────
         # On the laptop this copy answers "is this a lifer?" and feeds the

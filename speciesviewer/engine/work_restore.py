@@ -183,8 +183,12 @@ def restore_trip_identity(identity_zip, trip_root, logger_=None) -> dict:
 
     # Independent parts: one failing must not cost the others.
     try:
+        from utils.config import _config
+        from utils.languages import second
+        master_root = _config.get("master", "masterbiotadatabase", fallback="").strip("'\"")
         out["collection"] = trip_transfer.merge_species_collection(
-            str(identity_zip), str(trip_root))
+            str(identity_zip), str(trip_root),
+            target_language=second(master_root or None), master_root=master_root)
         c = out["collection"]
         if c:
             log.info(f"Restore: species list merged — {c['total']} species "

@@ -391,7 +391,25 @@ A language is only usable if the species list has names in it. Today's sources, 
   (`dir="rtl"`, mirrored bars, slider arrows, breadcrumbs, the photo grid) and Unicode isolation
   for mixed lines such as "name (scientific)". That is a project of its own, 2+ sessions.
 
-### Phase 8 — The rest of the program
+### Phase 8 — The rest of the program — BUILT 2026-12-24 (not yet tested by hand)
+- **Country names:** `countries.csv` has a column per language (de, fr, es, it, pt, ja; CLDR, at the
+  END). English and Dutch names unchanged (three newer CLDR spellings pinned, kept as aliases). A
+  German spelling ("Niederlande") resolves too. The windows' country language follows the slot.
+- **Keyword files:** `<trip> de.snap` for a German master; an English-only master gets only `en.snap`.
+- **Checklists:** header `No;English;DE;Scientific` (was `Engels;NL;Wet`); an English-only master puts
+  English first. Reading a list: the header guess knows "deutsch"/"german" for a German master.
+- **Place lookup:** Portuguese and Japanese added to its languages.
+- **Trip export/import:** the manifest carries `second_language` (old ZIPs = Dutch). Into a master
+  with another language: the master's names win (trip's own, else the master's list, else none);
+  the ZIP's Dutch alias rows stay out of a non-Dutch master; the user is told once. Simpler than
+  planned: the other language's names are NOT made aliases (they are still in their own master).
+- **Bug found:** Import Trip into a non-Dutch master kept the Dutch starter list's 26,800 names in the
+  trip. A restored trip's starter list now gets the master's language (sv1MakeReposity).
+- **SmallMaster:** the ZIP carries `speciesviewer-language.ini`, always (an old master = Dutch).
+- Not changed (already right): map pin tooltips, the trip registry (`second_name()` heading), the
+  index pages (6d).
+
+#### The original list
 Places that name the two languages and must follow the slot:
 
 | Place | What |

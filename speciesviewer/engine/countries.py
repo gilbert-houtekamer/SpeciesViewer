@@ -19,7 +19,7 @@ from functools import lru_cache
 from pathlib import Path
 
 _CSV = Path(__file__).resolve().parent.parent / "assets" / "countries.csv"
-LANGS = ("en", "nl")
+LANGS = ("en", "nl")   # the two name SLOTS of a profile; "nl" = the second language
 
 
 def _fold(text: str) -> str:
@@ -31,17 +31,25 @@ def _fold(text: str) -> str:
 
 @lru_cache(maxsize=1)
 def _table():
-    """({iso: {"en","nl","note"}}, {folded spelling: (iso, how)}).
-    `how` is "name" for an en/nl display name, "alias" for anything else."""
-    by_iso, by_name = {}, {}
+    """({iso: {"en", "nl", "note", and one key per other language}},
+    {folded spelling: (iso, how)}). `how` is "name" for a display name in any
+    language, "alias" for anything else. English and Dutch names win a clash."""
     with _CSV.open(encoding="utf-8", newline="") as f:
-        for r in csv.DictReader(f):
-            iso = r["iso"]
-            by_iso[iso] = {"en": r["en"], "nl": r["nl"], "note": r["note"]}
-            for a in filter(None, (r["aliases"] or "").split(";")):
-                by_name.setdefault(_fold(a), (iso, "alias"))
-            for n in (r["en"], r["nl"], iso):   # display names win over aliases
-                by_name[_fold(n)] = (iso, "name")
+        reader = csv.DictReader(f)
+        rows = list(reader)
+    more = [c for c in reader.fieldnames if c not in ("iso", "en", "nl", "aliases", "note")]
+    by_iso, by_name = {}, {}
+    for r in rows:
+        by_iso[r["iso"]] = {"en": r["en"], "nl": r["nl"], "note": r["note"],
+                            **{lang: r[lang] for lang in more}}
+        for a in filter(None, (r["aliases"] or "").split(";")):
+            by_name.setdefault(_fold(a), (r["iso"], "alias"))
+    for r in rows:                              # names in the other languages
+        for n in filter(None, (r[lang] for lang in more)):
+            by_name[_fold(n)] = (r["iso"], "name")
+    for r in rows:                              # English and Dutch win a clash
+        for n in (r["en"], r["nl"], r["iso"]):
+            by_name[_fold(n)] = (r["iso"], "name")
     return by_iso, by_name
 
 
@@ -52,7 +60,8 @@ def iso_of(text: str) -> str:
 
 
 def country_name(text: str, lang: str = "en") -> str:
-    """The display name of a stored Country (or ISO code) in `lang` ('en'/'nl').
+    """The display name of a stored Country (or ISO code) in `lang`, a REAL
+    language code ('en', 'nl', 'de' …). A language without a column gets English.
     Unknown text comes back unchanged; empty stays empty."""
     iso = iso_of(text)
     if not iso:
@@ -68,11 +77,17 @@ def all_countries(lang: str = "en") -> list[tuple[str, str]]:
 
 
 def gui_language(profile: str = "") -> str:
-    """'en' or 'nl' for the app's own windows: the first of the two in a names
-    profile (sci_en → en, nl_sci → nl). A window with its own Names: combo passes
-    that profile; otherwise the global Preferred names setting is used."""
+    """The real language code for country names in the app's own windows: the
+    first of English / the second language in a names profile (sci_en → en,
+    nl_sci → the master's second language, e.g. 'de'). A window with its own
+    Names: combo passes that profile; otherwise the global Preferred names
+    setting is used."""
     from utils.name_profile import effective_profile, _chain
-    return next((c for c in _chain(profile or effective_profile()) if c in LANGS), "en")
+    slot = next((c for c in _chain(profile or effective_profile()) if c in LANGS), "en")
+    if slot == "en":
+        return "en"
+    from utils.languages import second
+    return second() or "en"
 
 
 def inventory(counts: dict) -> list:

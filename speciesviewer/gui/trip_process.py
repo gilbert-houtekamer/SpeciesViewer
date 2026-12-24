@@ -4252,7 +4252,19 @@ class ImportTripDialog(QDialog):
 
             # 3. The payload: species list (ZIP wins), lifer baseline (never
             #    overwritten), translations (verified entries protected).
-            sc = merge_species_collection(zip_path, dest, backup=is_update)
+            from utils.languages import second, language_name
+            master_root = _config.get("master", "masterbiotadatabase", fallback="").strip("'\"")
+            target_language = second(master_root or None)
+            sc = merge_species_collection(zip_path, dest, backup=is_update,
+                                          target_language=target_language,
+                                          master_root=master_root)
+            if sc and sc.get("other_language") is not None:
+                theirs = language_name(sc["other_language"]) if sc["other_language"] else "English only"
+                ours = language_name(target_language) if target_language else "English only"
+                notes.append(f"This trip comes from a master with {theirs} names; yours has "
+                             f"{ours}. The species keep your master's names. The trip's own "
+                             f"titles and texts are as they were written; check them in "
+                             f"Manage Trip and the blog.")
             if sc:
                 if is_update and sc["overridden"]:
                     notes.append(f"Species list merged: {sc['total']} entries "
@@ -4265,12 +4277,11 @@ class ImportTripDialog(QDialog):
                           "kept": "Kept the lifer status already here.",
                           "absent": "No lifer status in the ZIP — Count Species will "
                                     "use the trip's start date."}[base])
-            names_added = merge_aliases(zip_path, dest)
+            names_added = merge_aliases(zip_path, dest, target_language)
             if names_added:
                 notes.append(f"Species names merged: {names_added} new.")
             try:
-                to_master = merge_aliases_to_master(
-                    zip_path, _config.get("master", "masterbiotadatabase", fallback="").strip("'\""))
+                to_master = merge_aliases_to_master(zip_path, master_root, target_language)
                 if to_master:
                     notes.append(f"Species names added to your master: {to_master}.")
             except Exception as e:

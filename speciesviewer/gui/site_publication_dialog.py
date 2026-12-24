@@ -90,9 +90,8 @@ class SitePublicationDialog(QDialog):
         layout = QVBoxLayout(self)
 
         info = QLabel(
-            "Everything currently listed on the site's trip index "
-            "(<code>tripindex-nl.html</code>) — trips and albums together, since "
-            "both write their row into the same <code>trip_admin.csv</code>. "
+            "Everything currently listed on the site's trip index: trips and "
+            "albums together, since both are listed on the same index. "
             "Select one and remove its listing. Its own pages and pictures stay "
             "online; only the link from the index goes.<br>"
             "<b>For the trip or album you have open, use Trips ▸ Manage Trip "
