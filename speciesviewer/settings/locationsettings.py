@@ -16,6 +16,7 @@ from gui.geolocate import load_geolocate_config, save_geolocate_config
 _LANGUAGES = [
     ("en", "English"), ("nl", "Nederlands"), ("de", "Deutsch"),
     ("fr", "Français"), ("es", "Español"), ("it", "Italiano"),
+    ("pt", "Português"), ("ja", "日本語"),
 ]
 
 

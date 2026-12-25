@@ -319,12 +319,12 @@ def regenerate_species_page(scientific_name, master_db, progress_cb=None, upload
     MyProject.setSkipJPGs(False)
     MyProject.setAllOrNew("All")   # render straight into Repository/web/
     urls = []
-    for lang in ("nl", "en"):
+    for lang in MyProject.site_languages():
         _p(f"Rendering the {lang.upper()} page…")
         MyProject.setLanguage(lang)
         MyProject.makeSpeciesWebDirectory(leaf, "All")
         urls.append(MyProject.getBiotaWebRoot() + target_path.replace("\\", "/")
-                    + species["ScientificName"] + "-" + lang + ".html")
+                    + species["ScientificName"] + "-" + MyProject.sfx(lang) + ".html")
 
     if upload:
         try:

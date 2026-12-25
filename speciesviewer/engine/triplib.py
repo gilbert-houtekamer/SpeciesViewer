@@ -376,6 +376,8 @@ class Trip:
 
     # create updated index page
     def updateTripIndexPage(self, language):
+        if not self.mp.makes(language):
+            return
         write_trip_index(self.mp, language, self.getMasterRepository())
 
 
@@ -394,12 +396,11 @@ class Trip:
         # # trip post and pictures
         MyProject = self.mp     
         # biotatrip = MyProject.getBiotaTripDir()
-        fromfile = os.path.join(self.getMasterRepository(), "tripindex-nl.html")
-        toweb = sftp.remotePrefix() + self.getMasterBiotaWebRoot() + "tripindex-nl.html"
-        sftp.upload(fromfile, toweb)
-        sftp.upload(fromfile.replace('-nl','-en'), toweb.replace('-nl','-en'))
-        print(f'Uploaded {fromfile} to {self.getMasterBiotaWebRoot() + "tripindex-nl.html"}')
-        print(f'Uploaded {fromfile.replace("-nl","-en")} to {self.getMasterBiotaWebRoot() + "tripindex-en.html"}')        
+        for lang in self.mp.site_suffixes():
+            page = f"tripindex-{lang}.html"
+            fromfile = os.path.join(self.getMasterRepository(), page)
+            sftp.upload(fromfile, sftp.remotePrefix() + self.getMasterBiotaWebRoot() + page)
+            print(f'Uploaded {fromfile} to {self.getMasterBiotaWebRoot() + page}')
         return
 
     def uploadTripAdmin(self, sftp, path):
@@ -413,6 +414,23 @@ class Trip:
         return
 
 
+# A group link in a template: '%%90%%biota/plantae/plantae-en.html'.
+_GROUP_PAGE = re.compile(r'%%\d+%%(biota/(?:[^"/]+/)*)([^"/]+)-[a-z]{2}\.html')
+
+
+def master_menu_groups(MyProject, template, language):
+    """The groups the template links to that have a real page in the master's
+    own page tree (<master>/biota/…, next to its pictures; the "no photos yet"
+    stand-ins live in web/, never there)."""
+    root = MyProject.getMasterRepository()
+    groups = set()
+    for line in template:
+        for folder, name in _GROUP_PAGE.findall(line):
+            if os.path.isfile(os.path.join(root, folder, f"{name}-{MyProject.sfx(language)}.html")):
+                groups.add(name)
+    return groups
+
+
 def write_trip_index(MyProject, language, folder):
     """Write tripindex-<language>.html into `folder`. With no trip loaded
     (MyProject.Trip None — a brand-new master) the page says there are no
@@ -421,18 +439,24 @@ def write_trip_index(MyProject, language, folder):
 
     # read all lines from the HTML template
     if language.lower() == 'nl': 
-        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-nl.html", "Natuur")
-        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-nl.html", "Trips")
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-" + MyProject.sfx("nl") + ".html", MyProject.word("nature", "nl"))
+        MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-" + MyProject.sfx("nl") + ".html", MyProject.word("trips", "nl"))
     else: 
         MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "intro-en.html", "Nature")
         MyProject.breadcrumb.addBCsimple(MyProject.masterWebRoot() + "tripindex-en.html", "Trips")
 
     triptemplate = MyProject.getTemplateLines("tripindex-" + language + ".html")
-    with open(os.path.join(folder, "tripindex-" + language + ".html"), "w", encoding='UTF-8') as fileTripIndex:
-        for templateline in triptemplate:
-            line = getTemplateOutputString(MyProject, None, '', '', templateline.rstrip('\n'))
-            print(line, file=fileTripIndex)
-        fileTripIndex.close()
+    # The trip list is a MASTER page: its menu shows the master's groups, which
+    # the project at hand (a trip, an album, or no species loaded) cannot tell.
+    had = getattr(MyProject, "menu_groups", None)
+    MyProject.menu_groups = master_menu_groups(MyProject, triptemplate, language)
+    try:
+        with open(os.path.join(folder, "tripindex-" + MyProject.sfx(language) + ".html"), "w", encoding='UTF-8') as fileTripIndex:
+            for templateline in triptemplate:
+                line = getTemplateOutputString(MyProject, None, '', '', templateline.rstrip('\n'))
+                print(line, file=fileTripIndex)
+    finally:
+        MyProject.menu_groups = had
 
-    logger.debug(f'Trip index written to {os.path.join(folder, "tripindex-" + language + ".html")}.')
+    logger.debug(f'Trip index written to {os.path.join(folder, "tripindex-" + MyProject.sfx(language) + ".html")}.')
     return

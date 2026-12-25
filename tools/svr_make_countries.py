@@ -1,5 +1,6 @@
 """Generate speciesviewer/assets/countries.csv — every ISO country with its English
-and Dutch name, plus the other spellings our pictures use. Dev-only; the app never
+and Dutch name, plus the other spellings our pictures use, and the name in every
+other website language (MORE, columns at the END). Dev-only; the app never
 runs this and does not need Babel.
 
     <venv with babel>/python tools/svr_make_countries.py
@@ -24,6 +25,10 @@ OUT = Path(__file__).resolve().parents[1] / "speciesviewer" / "assets" / "countr
 # CLDR two-letter codes that are regions or placeholders, not countries.
 NOT_COUNTRIES = {"EU", "EZ", "UN", "ZZ", "QO", "XA", "XB"}
 
+# The other second languages (assets/languages.csv), one column each after `note`.
+# CLDR "pt" is Brazilian Portuguese, as in languages.csv.
+MORE = ("de", "fr", "es", "it", "pt", "ja")
+
 # iso -> (en or None, nl or None, [aliases], note). None = keep the CLDR name.
 OURS = {
     "BE": (None, None, ["Belgie", "Belgique"], ""),
@@ -37,12 +42,15 @@ OURS = {
                                       "Scotland", "Wales", "Northern Ireland",
                                       "Engeland", "Schotland"], ""),
     "GM": ("The Gambia", None, ["Gambia"], ""),
+    "HM": ("Heard & McDonald Islands", None, [], ""),   # newer CLDR: longer names
     "MA": (None, None, ["Maroc"], ""),
     "MM": (None, None, ["Burma"], ""),
     "NL": (None, None, ["Holland", "Nederland", "The Netherlands",
                         "Friesland", "Oostvoorne"],
            "Friesland and Oostvoorne are places, not countries"),
+    "SH": ("St. Helena", None, [], ""),
     "SZ": (None, None, ["Swaziland"], "former name Swaziland"),
+    "TF": ("French Southern Territories", None, [], ""),
     "TR": (None, None, ["Turkey", "Turkije"], ""),
     "TZ": (None, None, ["Tanzania, United Republic of"], ""),
     "US": (None, None, ["USA", "US", "VS", "Verenigde Staten van Amerika",
@@ -54,6 +62,7 @@ OURS = {
 def main():
     en = Locale("en").territories
     nl = Locale("nl").territories
+    more = {lang: Locale(lang).territories for lang in MORE}
     rows = []
     for iso in sorted(k for k in en if re.fullmatch("[A-Z]{2}", k)):
         if iso in NOT_COUNTRIES:
@@ -67,12 +76,21 @@ def main():
             if a not in seen:
                 seen.add(a)
                 alias_out.append(a)
-        rows.append((iso, name_en, name_nl, ";".join(alias_out), note))
+        rows.append((iso, name_en, name_nl, ";".join(alias_out), note,
+                     *(more[lang].get(iso, name_en) for lang in MORE)))
     with OUT.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(("iso", "en", "nl", "aliases", "note"))
+        w.writerow(("iso", "en", "nl", "aliases", "note", *MORE))
         w.writerows(rows)
     print(f"{len(rows)} countries -> {OUT}")
+    # A name that is another country's name in some language would be ambiguous.
+    owner = {}
+    for r in rows:
+        for n in {r[1], r[2], *r[5:]}:
+            owner.setdefault(n.casefold(), set()).add(r[0])
+    for n, isos in sorted(owner.items()):
+        if len(isos) > 1:
+            print(f"  ambiguous: {n!r} names {sorted(isos)}")
 
 
 if __name__ == "__main__":

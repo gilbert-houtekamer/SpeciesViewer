@@ -111,7 +111,7 @@ def getCorrectionScopeOptions(file_path: Path) -> dict[str, list[Path]]:
 
 
 def get_best_species_suggestions(input_name, fpr, max_suggestions=5):
-    all_types = ["Scientific", "English", "Dutch"]
+    all_types = ["Scientific", "English", "Dutch"]   # lang-ok: internal keys ("Dutch" = the second slot)
     best_match = []
     best_score = 0
 
@@ -127,9 +127,10 @@ def get_best_species_suggestions(input_name, fpr, max_suggestions=5):
 def get_species_candidates(name_type, fpr):
     sc_dict = fpr.sc.sc_dict
 
-    if name_type == "Dutch":
-        return [name for name in fpr.sc.dutch_dict.keys()
-                if sc_dict.get(fpr.sc.dutch_dict[name], {}).get("Level") == Level.SPECIES]
+    if name_type == "Dutch":                          # lang-ok: internal key
+        # As stored (a German name keeps its capitals); the index keys are lower case.
+        return [sc_dict[sci].get("DutchName") or name for name, sci in fpr.sc.dutch_dict.items()
+                if sc_dict.get(sci, {}).get("Level") == Level.SPECIES]
     elif name_type == "English":
         return [name for name in fpr.sc.english_dict.keys()
                 if sc_dict.get(fpr.sc.english_dict[name], {}).get("Level") == Level.SPECIES]

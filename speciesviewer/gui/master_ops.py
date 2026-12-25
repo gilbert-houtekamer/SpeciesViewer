@@ -31,6 +31,7 @@ import logging
 from pathlib import Path
 
 from engine.exif_writer import exiftool_write
+from utils.languages import typed_names
 
 logger = logging.getLogger("speciesviewer")
 
@@ -612,7 +613,7 @@ class MasterCardMenuMixin:
         combo.setCurrentIndex(-1)
         combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         combo.lineEdit().setPlaceholderText(
-            "Type a Dutch, English or scientific name (or D. jimela)…")
+            f"Type {typed_names()} (or D. jimela)…")
         from gui.widgets import ShortGenusCompleter
         own_sci = ((getattr(getattr(self, "_collection", None), "_master_upn", {}) or {})
                    .get(upn_key, {}).get("WetSoortNaam") or "")

@@ -181,7 +181,7 @@ def putStandinPages(MyProject, sftp, fromdisk, toweb):
     real page for that group: a real page is never replaced by a stand-in."""
     from batch.sv5BuildWebsite import standinPages
     web = MyProject.getBiotaDir()
-    for language in ('nl', 'en'):
+    for language in MyProject.site_languages():
         try:
             pages = standinPages(MyProject, language)
         except Exception as e:
@@ -190,6 +190,10 @@ def putStandinPages(MyProject, sftp, fromdisk, toweb):
         for rel in pages:
             if os.path.isfile(os.path.join(fromdisk, rel)):
                 continue                    # the group has a real page now
+            if os.path.isfile(os.path.join(MyProject.getRepositoryPath(), rel)):
+                # A real page from an EARLIER run: this run (pictures without
+                # mammals) made none, yet the site's Mammals page is real.
+                continue
             sftp.cachedUpload(os.path.join(web, rel), toweb + rel, preserve_mtime=True)
 
 
@@ -219,10 +223,12 @@ def putRecursiveTreeWeb(MyProject, config):
     # sftp.connection.put(fromintro + 'summaries/all biota species-nl.html', tointro + 'summaries/all biota species-nl.html', preserve_mtime=True)
     # sftp.connection.put(fromintro + 'summaries/all biota species-en.html', tointro + 'summaries/all biota species-en.html', preserve_mtime=True)       
 
-    sftp.cachedUpload(os.path.join(fromintro, 'intro-nl.html'),                          tointro + 'intro-nl.html', preserve_mtime=True)
-    sftp.cachedUpload(os.path.join(fromintro, 'intro-en.html'),                          tointro + 'intro-en.html', preserve_mtime=True)
-    sftp.cachedUpload(os.path.join(fromintro, 'summaries', 'all biota species-nl.html'), tointro + 'summaries/all biota species-nl.html', preserve_mtime=True)
-    sftp.cachedUpload(os.path.join(fromintro, 'summaries', 'all biota species-en.html'), tointro + 'summaries/all biota species-en.html', preserve_mtime=True)
+    langs = MyProject.site_suffixes()
+    for lang in langs:
+        sftp.cachedUpload(os.path.join(fromintro, f'intro-{lang}.html'), tointro + f'intro-{lang}.html', preserve_mtime=True)
+    for lang in langs:
+        sftp.cachedUpload(os.path.join(fromintro, 'summaries', f'all biota species-{lang}.html'),
+                          tointro + f'summaries/all biota species-{lang}.html', preserve_mtime=True)
     putStandinPages(MyProject, sftp, fromdisk, tointro)
     # send small pictures voor all species
     with open(os.path.join(MyProject.ReviewFrozen(), "allspecies.csv"), mode="r", newline="", encoding='utf-8') as csvfile:

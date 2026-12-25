@@ -37,6 +37,7 @@ from gui import theme
 from gui.widgets import wrapped
 from utils.raw_extensions import PICTURE, bare
 from utils import site_config
+from utils.languages import typed_names
 
 logger = logging.getLogger("speciesviewer")
 
@@ -434,7 +435,7 @@ class TileMapView(QGraphicsView):
 
     @staticmethod
     def _pin_tip(count: int, nl: str, en: str) -> str:
-        """Pin tooltip: '<count>× <Dutch name>' then the English name on its own
+        """Pin tooltip: '<count>× <second-language name>' then the English name on its own
         line (count omitted when it's a single picture)."""
         head = (f"{count}× " if count > 1 else "") + (nl or "—")
         return f"{head}\n{en}" if (en and en.lower() != (nl or "").lower()) else head
@@ -1619,7 +1620,7 @@ class MapView(QDialog):
         combo.addItems(names)
         combo.setCurrentIndex(-1)
         combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
-        combo.lineEdit().setPlaceholderText("Type a Dutch, English or scientific name…")
+        combo.lineEdit().setPlaceholderText(f"Type {typed_names()}…")
         comp = QCompleter(names, dlg)
         comp.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         comp.setFilterMode(Qt.MatchFlag.MatchContains)

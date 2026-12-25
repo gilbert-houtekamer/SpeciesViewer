@@ -42,8 +42,14 @@ STANDIN_PAGES = ("biota", "biota/animalia", "biota/animalia/chordata/mammalia",
                  "biota/animalia/chordata/aves", "biota/animalia/arthropoda/insecta",
                  "biota/plantae", "biota/fungi", "summaries/all biota species")
 STANDIN_ORDERS = ("odonata", "lepidoptera")
-STANDIN_TITLES = {"nl": "<title>Onbekende groep</title>",
-                  "en": "<title>Unknown group</title>"}
+
+
+def standinTitles():
+    """The <title> of a stand-in page in every website language (words/<code>.ini
+    'unknown_group'): a page made in Dutch is still recognised on a German site."""
+    from engine.webtemplates import TEMPLATES, words
+    names = {words(p.stem).get("unknown_group") for p in (TEMPLATES / "words").glob("*.ini")}
+    return {f"<title>{n}</title>" for n in names if n}
 
 
 def refreshStandinPages(MyProject, language):
@@ -53,7 +59,7 @@ def refreshStandinPages(MyProject, language):
     become /demo-nature/. A page that is no longer a stand-in (the group has
     pictures now) is left alone. Returns the number refreshed."""
     web = MyProject.getBiotaDir()
-    fresh = os.path.join(web, f"intro-link-{language}.html")
+    fresh = os.path.join(web, f"intro-link-{MyProject.sfx(language)}.html")
     try:
         with open(fresh, encoding="utf-8") as fh:
             text = fh.read()
@@ -78,19 +84,21 @@ def standinPages(MyProject, language):
     folders = list(STANDIN_PAGES) + [
         "biota/animalia/arthropoda/insecta/" + MyProject.introTaxonName(b) for b in STANDIN_ORDERS]
     out = []
+    titles = standinTitles()
     for folder in folders:
-        rel = f"{folder}/{os.path.basename(folder)}-{language}.html"
+        rel = f"{folder}/{os.path.basename(folder)}-{MyProject.sfx(language)}.html"
         try:
             with open(os.path.join(web, rel), encoding="utf-8") as fh:
-                if STANDIN_TITLES[language] in fh.read():
-                    out.append(rel)
+                text = fh.read()
+            if any(t in text for t in titles):
+                out.append(rel)
         except OSError:
             continue
     return out
 
 
 def makeIntroPages(MyProject):
-    for language in ('nl', 'en'):
+    for language in MyProject.site_languages():
         MyProject.setLanguage(language)
         MyProject.makeIntro('intro', language)
         MyProject.makeIntro('intro-link', language)

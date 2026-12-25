@@ -3,6 +3,7 @@ import io
 import csv
 import time
 import logging
+import unicodedata
 from pygbif import species
 
 from engine import COLUMN_NAMES, SELECTED_FIELDS, SPECIES_FIELDS
@@ -136,6 +137,14 @@ def _flatten_name_backbone(r):
 
 
 # Biota, Kingdom, Phylum, Class, Order, Family, Species
+
+def _nfc(text: str) -> str:
+    """One spelling per accented name. macOS can hand over "é" as "e" plus a
+    combining accent (NFD: a name pasted from a Finder file name, an HFS+
+    folder); the lists are stored composed (NFC). Without this, "héron
+    cendré" typed one way does not match the same name stored the other way."""
+    return unicodedata.normalize("NFC", text)
+
 class Level(Enum):
     SPECIES = auto()
     FAMILY = auto()
@@ -187,7 +196,7 @@ def _master_collection(own_path: str):
 
 class SpeciesClassification:
     sc_dict = {}
-    dutch_dict = {}         # all species we have the Dutch name for, points to scientific name
+    dutch_dict = {}         # second-language name (lower case) -> scientific name
     english_dict = {}       # all species we have the English name for, points to scientific name
 
     DUMMYSPECIES = ['vogel', 'vogels', 'bird', 'libel', 'libellen', 'onbekend', 
@@ -281,7 +290,7 @@ class SpeciesClassification:
                 self.sc_dict[up]["Leaves"].append(new["ScientificName"])
             for col, index in (("DutchName", self.dutch_dict), ("EnglishName", self.english_dict)):
                 if new.get(col):
-                    index.setdefault(new[col], new["ScientificName"])
+                    index.setdefault(new[col].lower(), new["ScientificName"])
             self.learned.add(new["ScientificName"])
         if chain:
             logger.info(f'"{subject}" taken from your master\'s species list '
@@ -384,8 +393,9 @@ class SpeciesClassification:
                     self.sc_dict[UpName]['Leaves'].append(ScientificName)
 
                 if not donotaddLanguageIndices:
-                    # add Nederlandse naam index
-                    dutchname = species['DutchName']
+                    # add Nederlandse naam index — keyed in lower case: a German
+                    # name keeps its capitals in the list, typed names are lowered
+                    dutchname = _nfc(species['DutchName'].lower())
                     if dutchname != "":
                         if dutchname not in self.dutch_dict:
                             self.dutch_dict[dutchname] = ScientificName
@@ -423,7 +433,7 @@ class SpeciesClassification:
             for row in csv.DictReader(f, delimiter=';'):
                 if (row.get('Removed') or "").strip():
                     continue                 # removed by hand (backlog 1.1)
-                name = (row.get('Name') or "").strip().lower()
+                name = _nfc((row.get('Name') or "").strip().lower())
                 to = (row.get('PointsTo') or "").strip().lower()
                 if name and to in self.sc_dict and name not in self.sc_dict:
                     targets.setdefault(name, set()).add(to)
@@ -635,13 +645,17 @@ class SpeciesClassification:
         vernacularNames = species.name_usage(key=soort[key], data='vernacularNames', rank=rankname,
                                            timeout=GBIF_TIMEOUT)
 
-        # proposed from CoPilot ok
+        # Names are kept in lower case, except in a second language that keeps
+        # its capitals (German: "Großer Brachvogel"; utils/languages.py).
+        from utils.languages import gbif_code, keeps_case
+        keep = gbif_code() if keeps_case() else None
         for v in vernacularNames['results']:
             # Update the dictionary with the species name and language
             language_name = v['language']
             if language_name not in language_counts:
                 language_counts[language_name] = []
-            language_counts[language_name].append(v["vernacularName"].lower())
+            name = v["vernacularName"].strip()
+            language_counts[language_name].append(name if language_name == keep else name.lower())
 
         # Sort species lists by occurrence count (descending)
         # it gets tricky for CoPilot :-).  But together we make this 
@@ -679,8 +693,10 @@ class SpeciesClassification:
     #
     def getNldEngVernacularNames(self, soort, rankname):
         try:
+            from utils.languages import gbif_code
             names = self.getCommonVernacularNames(soort, rankname)
-            nederlands = names.get('nld', [''])[0]
+            # The second slot's language ('nld' for Dutch); none when English only.
+            nederlands = names.get(gbif_code(), [''])[0] if gbif_code() else ""
             engels = names.get('eng', [''])[0]
         except:
             nederlands = ""
@@ -712,6 +728,8 @@ class SpeciesClassification:
         return
 
     def getVernacularNames(self, soort, key):
+        from utils.languages import gbif_code, stored_name
+        second = gbif_code()                  # GBIF's code ('nld'); '' when English only
         engels = "" 
         nederlands = ""
         vernacularNames = species.name_usage(key=soort[key], data='vernacularNames',
@@ -720,11 +738,11 @@ class SpeciesClassification:
     #       print(f'{v["vernacularName"]} in taal {v["language"]}')
             if v["language"] == "eng" and engels == "":
                 engels = v["vernacularName"]
-            if v["language"] == "nld" and nederlands == "":
+            if second and v["language"] == second and nederlands == "":
                 nederlands = v["vernacularName"]
-            if engels != "" and nederlands != "":
+            if engels != "" and (nederlands != "" or not second):
                 break
-        return engels.lower(), nederlands.lower()
+        return engels.lower(), stored_name(nederlands)
 
     # add species based on metadata from GBIF
     def addSpecies(self, gbif):
@@ -1011,7 +1029,7 @@ class SpeciesClassification:
 
     def getSpecies(self, rawsubject, fuzzy=False):       
         # lower case
-        subject = rawsubject.lower().lstrip().rstrip()
+        subject = _nfc(rawsubject.lower().lstrip().rstrip())
         nested = False
 
         scientificname = self.getKnownSpecies(subject, nested, LookUpInGBIF=False)

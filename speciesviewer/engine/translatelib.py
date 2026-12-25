@@ -7,7 +7,7 @@ import time
 from collections import namedtuple
 from deep_translator import GoogleTranslator
 from deep_translator.exceptions import TooManyRequests
-from langdetect import detect as _langdetect_detect, DetectorFactory
+from langdetect import detect_langs as _langdetect_langs, DetectorFactory
 from fastcrc import crc32
 import logging
 logger = logging.getLogger("speciesviewer")
@@ -188,16 +188,45 @@ class _SharedTranslations:
             return True
 
 
-_shared = _SharedTranslations()
+_shared = _SharedTranslations()        # the English <-> Dutch memory (TransCache.csv)
+
+# ── One memory per language PAIR ────────────────────────────────────────────
+# A translation is "the other language" of its source, so a memory holds ONE
+# pair: TransCache.csv is English <-> Dutch (every memory made before the
+# second-language work, untouched), TransCache-de.csv English <-> German, …
+# Inside a file, source_lang 'nl' means "the second language of this pair" —
+# the slot (utils/languages.py), as everywhere in the program. A German master
+# and a Dutch one never read each other's translations of the same English text.
+_pair_memories = {}
 
 
-def shared_verified_crcs():
+def memory_file(second: str) -> str:
+    """The memory's file name for the pair English <-> `second` (a real code)."""
+    return "TransCache.csv" if second in ("nl", "") else f"TransCache-{second}.csv"
+
+
+def _shared_for(second: str) -> "_SharedTranslations":
+    if second in ("nl", ""):
+        return _shared                   # looked up at call time (tests swap it)
+    if second not in _pair_memories:
+        from utils.cache_paths import app_data_dir
+        _pair_memories[second] = _SharedTranslations(
+            str(app_data_dir() / "translations" / memory_file(second)))
+    return _pair_memories[second]
+
+
+def shared_verified_crcs(second=None):
     """crc keys a person has verified anywhere on this computer (the shared
-    memory, including ticks not yet saved). The validation panel shows these as
-    Verified, so an overview's count must include them too."""
-    with _shared._lock:
-        _shared._ensure()
-        return {crc for crc, e in _shared._entries.items() if e.get('verified')}
+    memory of the open master's pair, including ticks not yet saved). The
+    validation panel shows these as Verified, so an overview's count must
+    include them too."""
+    if second is None:
+        from utils.languages import second as _second
+        second = _second()
+    mem = _shared_for(second)
+    with mem._lock:
+        mem._ensure()
+        return {crc for crc, e in mem._entries.items() if e.get('verified')}
 
 # Every CachedTranslate holding unsaved translations, with the thread that made
 # the change, so a pipeline step's are saved when the step ends
@@ -222,6 +251,8 @@ def save_translators(this_thread_only=True):
         except Exception as e:
             logger.warning(f"Saving translations failed: {e}")
     _shared.save()
+    for mem in list(_pair_memories.values()):
+        mem.save()
 
 
 atexit.register(save_translators, this_thread_only=False)
@@ -237,7 +268,7 @@ class CachedTranslate:
     # and a cancel or crash must not throw the finished part away.
     _AUTOSAVE_EVERY = 50
 
-    def __init__(self, treedir, patient=False):
+    def __init__(self, treedir, patient=False, second=None):
         # Instance-level cache: separate CachedTranslate instances (e.g. the
         # GUI's master translator vs a per-trip one) must NOT share state, or
         # one would write the other's entries into the wrong TransCache.csv.
@@ -246,6 +277,15 @@ class CachedTranslate:
         # deep-translator is stateless/per-call (GoogleTranslator(source, target)),
         # so there is no persistent translator object to hold here.
         self.admindir = os.path.join(treedir, 'admin')
+        # The pair: English and the master's second language (a real code;
+        # '' = English only, nothing to translate). Default: the open master's.
+        # The Project passes its own master's (Create Master builds pages for
+        # a master that is not the open one).
+        if second is None:
+            from utils.languages import second as _second
+            second = _second()
+        self.second = second
+        self.cachefile = memory_file(second)
         self._dirty = False
         # patient: a bulk run (pipeline step) — when a service refuses, wait and
         # try again (see _paced_translate). A button click in the GUI is not.
@@ -260,7 +300,29 @@ class CachedTranslate:
         # Fold this repository into the shared memory; nothing is lost on a
         # tie, and a hand-verified entry wins either way.
         for crc, entry in self.translation_cache.items():
-            _shared.put(crc, entry, keep_existing=True)
+            self._shared.put(crc, entry, keep_existing=True)
+
+    def use_pair(self, second):
+        """Switch to the pair English <-> `second` (its own memory files). Only
+        before any work: unsaved translations of the old pair are saved first."""
+        if second == self.second:
+            return
+        if self._dirty:
+            self.writeTranslationCache()
+        self.second = second
+        self.cachefile = memory_file(second)
+        self.readTranslationache()
+        for crc, entry in self.translation_cache.items():
+            self._shared.put(crc, entry, keep_existing=True)
+
+    @property
+    def _shared(self):
+        """The computer-wide memory of this translator's language pair."""
+        return _shared_for(self.second)
+
+    def _real(self, slot):
+        """'en' stays 'en'; the slot 'nl' is the master's real second language."""
+        return 'en' if slot == 'en' else self.second
 
     @property
     def _dirty(self):
@@ -279,7 +341,7 @@ class CachedTranslate:
     def readTranslationache(self):
         # Backward compatible: old caches have only crctext^translatedtext;
         # source_lang/verified default to ''/False and get filled over time.
-        self.translation_cache = _read_cache_file(os.path.join(self.admindir, 'TransCache.csv'))
+        self.translation_cache = _read_cache_file(os.path.join(self.admindir, self.cachefile))
         self.cachedtranslations = len(self.translation_cache)
         self._dirty = False
 
@@ -289,7 +351,7 @@ class CachedTranslate:
         own file stays complete: trip export and the trip overview's verified
         count read that file."""
         own = self.translation_cache.get(crc)
-        best = _better(own, _shared.get(crc))
+        best = _better(own, self._shared.get(crc))
         if best is not own:
             best = dict(best)
             self.translation_cache[crc] = best
@@ -307,11 +369,11 @@ class CachedTranslate:
         "skip"` to let the user free the file and try again.
 
         The computer-wide memory is saved too; a failure there is only logged."""
-        _shared.save()
+        self._shared.save()
         self._new_since_save = 0
         if not self._dirty:
             return True
-        cachefile = os.path.join(self.admindir, 'TransCache.csv')
+        cachefile = os.path.join(self.admindir, self.cachefile)
         os.makedirs(self.admindir, exist_ok=True)
         while True:
             try:
@@ -330,16 +392,22 @@ class CachedTranslate:
                 # else loop and try again — the user has (hopefully) freed the file.
 
     def detectLanguage(self, text):
-        # Offline detection via langdetect. Returns a _Detected(lang=...) shim so
-        # callers keep using .lang. langdetect yields ISO codes ('nl', 'en', …);
-        # our callers only act on 'nl'/'en' and ignore anything else.
+        # Offline detection via langdetect, limited to the pair: of langdetect's
+        # candidates only English and the master's second language count (on a
+        # short text it takes Dutch for Afrikaans or German). Returns a
+        # _Detected(lang=...) shim with a SLOT key: 'en', 'nl' (= the second
+        # language, whatever it is), or None when neither is a candidate.
         if not text or not text.strip():
             return None
         try:
-            return _Detected(_langdetect_detect(text))
+            candidates = {c.lang: c.prob for c in _langdetect_langs(text)}
         except Exception as e:
             logger.warning(f"Language detection failed, leaving source unknown: {e}")
             return None
+        en, second = candidates.get('en', 0.0), candidates.get(self.second, 0.0) if self.second else 0.0
+        if not en and not second:
+            return None
+        return _Detected('en' if en >= second else 'nl')
 
     # convert text to crc32
     def getCRC32(self, text):
@@ -361,11 +429,14 @@ class CachedTranslate:
             if detected_language is None:
                 return text
             language = detected_language.lang
+        if not self.second:
+            return text                      # English only: there is no other language
         if language == 'nl':
             from_lang, to_lang = 'nl', 'en'
         else:
             from_lang, to_lang = 'en', 'nl'
-        translated = self._paced_translate(text, from_lang, to_lang)
+        # The services get the real languages; the memory keeps the slot.
+        translated = self._paced_translate(text, self._real(from_lang), self._real(to_lang))
         if not translated:
             logger.warning(f"Translation failed, returning original text: {self.last_error}")
             return text
@@ -375,7 +446,7 @@ class CachedTranslate:
         translatedText = restore_links(text, translatedText)
         entry = {'translation': translatedText, 'source_lang': from_lang, 'verified': False}
         self.translation_cache[int(crctext)] = entry
-        _shared.put(int(crctext), entry)
+        self._shared.put(int(crctext), entry)
         self._dirty = True
         self._new_since_save += 1
         if self._new_since_save >= self._AUTOSAVE_EVERY:
@@ -430,8 +501,15 @@ class CachedTranslate:
     _GOOGLE_BLOCKED_MSG = ("Google is blocking automatic translation from this "
                            "internet connection")
 
-    # MyMemory wants region-tagged codes and caps a request at 500 characters.
-    _MYMEM_REGION = {'nl': 'nl-NL', 'en': 'en-GB'}
+    # MyMemory wants region-tagged codes (assets/languages.csv: de-DE, pt-BR, …)
+    # and caps a request at 500 characters.
+    @staticmethod
+    def _mymem_region(lang):
+        if lang == 'en':
+            return 'en-GB'
+        from utils.languages import table
+        row = table().get(lang)
+        return row.mymemory if row and row.mymemory else lang
     _MYMEM_LIMIT = 480
     # MyMemory's daily quota: when it runs out it answers "OK" with the text
     # "MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY…",
@@ -515,8 +593,8 @@ class CachedTranslate:
             return ""
         try:
             from deep_translator import MyMemoryTranslator
-            mm = MyMemoryTranslator(source=self._MYMEM_REGION.get(from_lang, from_lang),
-                                    target=self._MYMEM_REGION.get(to_lang, to_lang))
+            mm = MyMemoryTranslator(source=self._mymem_region(from_lang),
+                                    target=self._mymem_region(to_lang))
             parts = self._split_for_limit(text, self._MYMEM_LIMIT)
             out = "".join(mm.translate(p) for p in parts)
             if "MYMEMORY WARNING" in out.upper():
@@ -593,7 +671,7 @@ class CachedTranslate:
         if entry and not entry.get('source_lang') and src in ('nl', 'en'):
             entry['source_lang'] = src
             self._dirty = True
-            _shared.put(crc, entry)
+            self._shared.put(crc, entry)
         if src == languagein:
             return text                              # already in the target language
         if src in ('nl', 'en'):
@@ -625,4 +703,4 @@ class CachedTranslate:
                 entry['source_lang'] = source_lang
             entry['verified'] = True
         self._dirty = True
-        _shared.put(int(crc), entry)
+        self._shared.put(int(crc), entry)

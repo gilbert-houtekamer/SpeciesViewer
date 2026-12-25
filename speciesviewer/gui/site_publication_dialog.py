@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
 )
 
 from utils.config import _config
+from utils.languages import shown_columns, words
 
 logger = logging.getLogger("speciesviewer")
 
@@ -60,7 +61,7 @@ def filter_trip_admin(text, drop_names):
 class SitePublicationDialog(QDialog):
     COLUMNS = [
         ("trip_name", "Trip / Album"),
-        ("title_nl",  "Title (NL)"),
+        ("title_nl",  "Title ({L2S})"),
         ("_period",   "Period"),
         ("created",   "Listed"),
     ]
@@ -68,6 +69,7 @@ class SitePublicationDialog(QDialog):
     def __init__(self, parent):
         super().__init__(parent)
         self.setWindowTitle("Manage Site Publication")
+        self.COLUMNS = shown_columns(self.COLUMNS)   # English only: the English title
         self.resize(900, 520)
         self.logger = logging.getLogger("speciesviewer")
 
@@ -88,9 +90,8 @@ class SitePublicationDialog(QDialog):
         layout = QVBoxLayout(self)
 
         info = QLabel(
-            "Everything currently listed on the site's trip index "
-            "(<code>tripindex-nl.html</code>) — trips and albums together, since "
-            "both write their row into the same <code>trip_admin.csv</code>. "
+            "Everything currently listed on the site's trip index: trips and "
+            "albums together, since both are listed on the same index. "
             "Select one and remove its listing. Its own pages and pictures stay "
             "online; only the link from the index goes.<br>"
             "<b>For the trip or album you have open, use Trips ▸ Manage Trip "
@@ -109,7 +110,7 @@ class SitePublicationDialog(QDialog):
         # is removed at a time, so selection is single-row.
         self.table = QTableWidget()
         self.table.setColumnCount(len(self.COLUMNS) + 1)
-        self.table.setHorizontalHeaderLabels(["✓"] + [h for _, h in self.COLUMNS])
+        self.table.setHorizontalHeaderLabels(["✓"] + [words(h) for _, h in self.COLUMNS])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)

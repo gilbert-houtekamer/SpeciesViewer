@@ -64,3 +64,23 @@ def test_check_range_counts_spellings_as_one_country():
            [{"City": "Leiden", "Country": "Netherlands"}] * 2 + \
            [{"City": "Paris", "Country": "France"}] * 3
     assert _place_of(pics).startswith("Leiden, ")   # 4 Leiden beat 3 Paris
+
+
+def test_names_in_the_other_languages():
+    assert country_name("Zuid-Afrika", "de") == "Südafrika"
+    assert country_name("Nederland", "fr") == "Pays-Bas"
+    assert country_name("Brazil", "ja") == "ブラジル"
+    assert iso_of("Niederlande") == "NL"            # a German spelling resolves too
+    assert country_name("ZA", "xx") == "South Africa"   # no column: English
+
+
+def test_window_country_language_follows_the_second_language(monkeypatch):
+    import engine.countries as countries
+    import utils.languages as languages
+    import utils.name_profile as name_profile
+    monkeypatch.setattr(name_profile, "effective_profile", lambda: "nl_sci")
+    monkeypatch.setattr(languages, "second", lambda master_dir=None: "de")
+    assert countries.gui_language() == "de"
+    assert countries.gui_language("sci_en") == "en"
+    monkeypatch.setattr(languages, "second", lambda master_dir=None: "")   # English only
+    assert countries.gui_language() == "en"

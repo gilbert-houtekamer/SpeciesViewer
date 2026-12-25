@@ -4,6 +4,7 @@ import csv
 import os
 import re
 import logging
+from utils.languages import second_name, words
 
 logger = logging.getLogger("speciesviewer")
 
@@ -15,7 +16,7 @@ ROLE_KEYS = ("seq", "en", "nl", "sc", "st")
 ROLE_LABELS = {
     "seq": "sequence number",
     "en":  "English name",
-    "nl":  "Dutch name",
+    "nl":  "{L2} name",             # filled in by languages.words() where shown
     "sc":  "scientific name",
     "st":  "status or note",
 }
@@ -312,7 +313,7 @@ def describe_roles(roles, first_data_row):
     """The map in one line for the step dialog: "A sequence number, C English…"."""
     if not roles:
         return "Not set yet — open Columns… to mark the columns."
-    parts = [f"{column_title(col)} {ROLE_LABELS[role]}"
+    parts = [f"{column_title(col)} {words(ROLE_LABELS[role])}"
              for col, role in sorted(roles.items()) if role in ROLE_KEYS]
     return f"{', '.join(parts)} — species from row {first_data_row}"
 
@@ -331,6 +332,21 @@ _FRAGMENT_HINTS = {
 }
 
 
+def _fragment_hints():
+    """The header words per role, with the second-language column named in the
+    master's own language: "deutsch"/"german" for a German master."""
+    try:
+        from utils.languages import second, info
+        code = second()
+        if code and code != "nl":
+            lang = info(code)
+            names = {lang.name.lower().split(" (")[0], lang.native.lower().split(" (")[0]}
+            return {**_FRAGMENT_HINTS, "nl": tuple(sorted(names))}
+    except Exception:          # no master open (a test, a script): the Dutch words
+        pass
+    return _FRAGMENT_HINTS
+
+
 # ── guessing ────────────────────────────────────────────────────────────
 def guess_columns(rows, source="the list"):
     """A first stab at the map, so a familiar list needs one look and OK.
@@ -343,6 +359,7 @@ def guess_columns(rows, source="the list"):
     so a text column is only called Dutch when the header says so.
     """
     roles, first_row, from_header = {}, 1, False
+    hints = _fragment_hints()
 
     for r, row in enumerate(rows[:12], start=1):
         found = {}
@@ -353,7 +370,7 @@ def guess_columns(rows, source="the list"):
             for key, words in _EXACT_HINTS.items():
                 if text in words:
                     found.setdefault(col, key)
-            for key, words in _FRAGMENT_HINTS.items():
+            for key, words in hints.items():
                 if any(word in text for word in words):
                     found.setdefault(col, key)
         if len(found) >= 2:            # a real header row, not one stray word
@@ -633,7 +650,7 @@ def parse_rows(rows, roles, first_data_row=1, source="the list"):
             # from a wider list can still name a column this file does not
             # have; letting that one win reads every name as blank, and the
             # whole list then looks like section headings.
-            ignored.append(f"{column_title(int(col))} {ROLE_LABELS[role]}")
+            ignored.append(f"{column_title(int(col))} {words(ROLE_LABELS[role])}")
             continue
         by_role[role] = int(col)
     if ignored:
@@ -642,7 +659,7 @@ def parse_rows(rows, roles, first_data_row=1, source="the list"):
     if not any(role in by_role for role in ("en", "nl", "sc")):
         raise ValueError(
             "No name column marked in the species list — open Columns… and say "
-            "which column holds the English, Dutch or scientific name."
+            f"which column holds the English, {second_name()} or scientific name."
         )
 
     def cell(row, role):

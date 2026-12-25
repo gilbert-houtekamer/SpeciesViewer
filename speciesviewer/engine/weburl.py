@@ -50,7 +50,8 @@ def species_page_path(target_path: str, sciname: str, lang: str = "nl") -> str:
     rel = (target_path or "").replace("\\", "/").lstrip("/")
     if rel and not rel.endswith("/"):
         rel += "/"
-    return f"{web_root()}{rel}{sciname}-{lang}.html"
+    from utils.languages import page_suffix
+    return f"{web_root()}{rel}{sciname}-{page_suffix(lang)}.html"
 
 
 def species_page_url(target_path: str, sciname: str, lang: str = "nl") -> str:

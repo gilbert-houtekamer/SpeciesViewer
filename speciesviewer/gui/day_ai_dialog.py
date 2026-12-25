@@ -40,6 +40,7 @@ from PyQt6.QtWidgets import (
 
 from gui import theme
 from gui.widgets import wrapped
+from utils.languages import has_second, words
 
 logger = logging.getLogger("speciesviewer")
 
@@ -384,7 +385,10 @@ class DayAiDialog(QDialog):
         self._label_groups()
 
         self._table = QTableWidget(0, len(self._COLUMNS))
-        self._table.setHorizontalHeaderLabels(self._COLUMNS)
+        # English only: the second column shows the scientific name, so say so
+        self._table.setHorizontalHeaderLabels(
+            [words(c) if c != "{L2} name" or has_second() else "Scientific name"
+             for c in self._COLUMNS])
         self._table.verticalHeader().setVisible(False)
         self._table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self._table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
@@ -710,7 +714,7 @@ class DayAiDialog(QDialog):
         self._table.sortItems(*self._sort)
         self._show_on_grid()
 
-    _COLUMNS = ["English name", "Dutch name", "", "Poses", "Pictures", "Best",
+    _COLUMNS = ["English name", "{L2} name", "", "Poses", "Pictures", "Best",
                 "Days in master", "Kept", ""]
     _COPY_COL = 2                       # ⎘: copy the scientific name, as Edit Species List
     _NAME_COL = 8                       # Name N: the AI's name on that species' pictures

@@ -64,6 +64,10 @@ to understand than it needs to be.
 
 - **Manual v2** — your review (chapters 5–10 never reviewed); `GH:` notes, then `tools/svr_manual_build.py --feedback`.
 - **Capabilities Added**: still no write-up for ch. 17–22.
+- **The intro page of the website ("Biota: what is it?") needs rewriting** (23 Dec). It no longer says
+  what you want it to say, and what it should become is open. At least it should mention SpeciesViewer,
+  the program that made the site. It is the one page kept as a full copy per language
+  (`HTMLtemplates/intro-nl.html`, `intro-en.html`), so a new text also means new copies for other languages. **M**
 - **DONE 19 Dec: Release checklist** — technical manual chapter 5 (`docs/technical/05-release-checklist.md`).
   Before every test version or release: check rawpy (LibRaw), ExifTool and pillow-heif for camera
   support, rerun the camera checklist (Appendix B), then tests, notes, builds, publish. Known gaps

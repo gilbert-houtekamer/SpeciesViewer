@@ -28,6 +28,7 @@ from widgets.trip_widgets import (LabeledTextFieldQt, DateRangeFieldQt,
 
 import batch.svv1MakeVirtualRepository
 from utils.ini_io import read_ini
+from utils.languages import has_second, second_name
 
 logger = logging.getLogger("speciesviewer")
 
@@ -349,10 +350,11 @@ class RetireTripDialog(QDialog):
         layout.addWidget(HTMLLabel(f"<p>{header}</p>"))
 
         self.title_nl_field = LabeledTextFieldQt(
-            "Display title (Dutch)", title_nl, multiline=False, inline=True)
+            f"Display title ({second_name()})", title_nl, multiline=False, inline=True)
         self.title_en_field = LabeledTextFieldQt(
             "Display title (English)", title_en, multiline=False, inline=True)
         layout.addWidget(self.title_nl_field)
+        self.title_nl_field.setVisible(has_second())
         layout.addWidget(self.title_en_field)
 
         def ro(label, value):
@@ -772,21 +774,22 @@ class VirtualTripCreationDialog(QDialog):
 
         dutch_tab = QWidget()
         dutch_layout = QVBoxLayout(dutch_tab)
-        self.title_nl_field = LabeledTextFieldQt("Album title (Dutch)", trip_data.get("title_nl", ""))
+        self.title_nl_field = LabeledTextFieldQt(f"Album title ({second_name()})", trip_data.get("title_nl", ""))
         self.message_nl_field = LabeledTextFieldQt(
-            "Album description (Dutch)", trip_data.get("message_nl", ""), multiline=True)
+            f"Album description ({second_name()})", trip_data.get("message_nl", ""), multiline=True)
         from gui.link_insert import add_link_editing
         add_link_editing(self.message_nl_field.field)   # Ctrl+K / right-click → <a href>
         translate_nl_btn = QPushButton("Translate to English")
         translate_nl_btn.clicked.connect(self.translate_dutch_to_english)
         dutch_layout.addWidget(translate_nl_btn)
         dutch_layout.addWidget(HTMLLabel(
-            "<p><b>Album title and description (Dutch)</b><br>"
+            f"<p><b>Album title and description ({second_name()})</b><br>"
             "Use the <i>Translate</i> button to generate an English version automatically.</p>"
         ))
         dutch_layout.addWidget(self.title_nl_field)
         dutch_layout.addWidget(self.message_nl_field)
-        sub_tabs.addTab(dutch_tab, "Dutch Text")
+        # English only: the tab stays (its fields are read on save) but is not shown.
+        sub_tabs.setTabVisible(sub_tabs.addTab(dutch_tab, f"{second_name()} Text"), has_second())
 
         english_tab = QWidget()
         english_layout = QVBoxLayout(english_tab)
@@ -795,16 +798,20 @@ class VirtualTripCreationDialog(QDialog):
             "Album description (English)", trip_data.get("message_en", ""), multiline=True)
         from gui.link_insert import add_link_editing
         add_link_editing(self.message_en_field.field)   # Ctrl+K / right-click → <a href>
-        translate_en_btn = QPushButton("Translate to Dutch")
+        translate_en_btn = QPushButton(f"Translate to {second_name()}")
         translate_en_btn.clicked.connect(self.translate_english_to_dutch)
         english_layout.addWidget(translate_en_btn)
+        translate_en_btn.setVisible(has_second())
         english_layout.addWidget(HTMLLabel(
             "<p><b>Album title and description (English)</b><br>"
-            "Use the <i>Translate</i> button to generate a Dutch version automatically.</p>"
+            + (f"Use the <i>Translate</i> button to generate a {second_name()} version automatically.</p>"
+               if has_second() else "</p>")
         ))
         english_layout.addWidget(self.title_en_field)
         english_layout.addWidget(self.message_en_field)
         sub_tabs.addTab(english_tab, "English Text")
+        if not has_second():
+            sub_tabs.setCurrentWidget(english_tab)   # a hidden current tab shows an empty page
 
         layout3.addWidget(sub_tabs)
         tabs.addTab(tab3, "Album Text")

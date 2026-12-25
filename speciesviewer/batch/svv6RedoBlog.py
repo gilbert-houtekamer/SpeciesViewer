@@ -311,7 +311,7 @@ def main(args, config):
     if project.ct:
         project.ct.writeTranslationCache()
 
-    blog_index_url = project.getBiotaBlogWeb() + "blog index-nl.html"
+    blog_index_url = project.getBiotaBlogWeb() + f"blog index-{project.first_suffix()}.html"
     from utils.runtime_files import LAST_BLOG_URL, runtime_path
     with open(runtime_path(LAST_BLOG_URL), "w") as f:
         f.write(blog_index_url)

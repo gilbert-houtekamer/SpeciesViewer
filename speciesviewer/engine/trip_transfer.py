@@ -24,6 +24,13 @@ What travels, and why (see docs/plans/trip_export_import_plan.md):
   export.ini                                the manifest (identity, publication,
                                             where the pictures should land)
 
+Language: the manifest says which second language the trip's names are in
+(`second_language`; an export from before the setting is Dutch). On import into
+a master with ANOTHER second language the master's names win: the trip's
+second-language names are not carried over (they are still in the master the
+trip came from), and the Dutch rows of the alias table are dropped for a
+non-Dutch master, as a new master does (engine/names_pack.py).
+
 What deliberately does NOT travel: admin/FTPcache.json (a foreign upload cache
 makes the target SKIP uploads it genuinely needs — 404s that never heal),
 biota/ and web/ (derived output), and metadata/review/ (see above).
@@ -61,7 +68,12 @@ MACHINE_LOCAL_KEYS = ("master_repository_disk", "picture_root", "created")
 COLLECTION_REL = "metadata/active/speciescollection.csv"
 BASELINE_REL   = "metadata/initialize/master_species_baseline.csv"
 ALIASES_REL    = "metadata/active/speciesnames.csv"
-TRANSCACHE_REL = "admin/TransCache.csv"
+TRANSCACHE_REL = "admin/TransCache.csv"          # English <-> Dutch
+
+
+def _is_transcache(rel: str) -> bool:
+    """Any language pair's memory: admin/TransCache.csv, admin/TransCache-de.csv, …"""
+    return rel.startswith("admin/TransCache") and rel.endswith(".csv") and rel.count("/") == 1
 
 # TransCache.csv is written by engine/translatelib.py — that module owns the
 # format; these two constants only let us merge two of them without constructing
@@ -152,6 +164,7 @@ def build_manifest(trip_root, master_root="", machine="", master_web_root=""):
         "title_nl": trip_data.get("title_nl", ""),
         "title_en": trip_data.get("title_en", ""),
         "name_profile": trip_data.get("name_profile", ""),
+        "second_language": _master_language(master_root),
     }
     # master_web_root travels so the target knows WHERE the shared trip index
     # lives, without having to guess it from its own (possibly unset) config.
@@ -185,6 +198,29 @@ def build_manifest(trip_root, master_root="", machine="", master_web_root=""):
         "folder": cfg["trip"]["folder"],
     }
     return cfg, info
+
+
+def _master_language(master_root=""):
+    """The second language of `master_root` (default: the open master) as
+    written in a manifest: 'nl', 'de' … or 'none' for English only."""
+    from utils.languages import second, NONE
+    return second(master_root or None) or NONE
+
+
+def zip_language(zip_path):
+    """The second language the ZIP's names are in: 'nl', 'de' … or '' for an
+    English-only master. A ZIP from before the setting is Dutch — every master
+    was. A ZIP without a manifest at all: Dutch as well."""
+    from utils.languages import NONE
+    try:
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            text = zf.read(MANIFEST_NAME).decode("utf-8")
+    except (KeyError, OSError, zipfile.BadZipFile):
+        return "nl"
+    cfg = ConfigParser(interpolation=None)
+    cfg.read_string(text)
+    value = (cfg.get("trip", "second_language", fallback="") or "nl").strip().lower()
+    return "" if value == NONE else value
 
 
 def copy_instruction(info, target_currentpictures_root=""):
@@ -233,6 +269,11 @@ def export_trip(trip_root, target_dir, master_root="", machine="", master_web_ro
 
     # The images are whatever trip.ini NAMES — never hardcode tripbanner.jpg.
     wanted = [TRIP_INI_REL, COLLECTION_REL, ALIASES_REL, BASELINE_REL, TRANSCACHE_REL]
+    # The memories of other language pairs (a trip of a German master).
+    admin = os.path.join(trip_root, "admin")
+    if os.path.isdir(admin):
+        wanted += sorted(f"admin/{n}" for n in os.listdir(admin)
+                         if _is_transcache(f"admin/{n}") and f"admin/{n}" != TRANSCACHE_REL)
     for key in ("trip_picture", "trip_banner"):
         rel = (trip_data.get(key) or "").strip().replace("\\", "/")
         if rel and rel not in wanted:
@@ -285,7 +326,7 @@ def inspect_zip(zip_path):
     flat["_names"] = names
     flat["_has_collection"] = COLLECTION_REL in names
     flat["_has_baseline"] = BASELINE_REL in names
-    flat["_has_transcache"] = TRANSCACHE_REL in names
+    flat["_has_transcache"] = any(_is_transcache(n) for n in names)
     flat["_images"] = [n for n in names
                        if "/" not in n and n.lower().endswith((".jpg", ".jpeg", ".png"))]
     return flat
@@ -366,7 +407,8 @@ def _comparable(record):
     return {k: v for k, v in record.items() if k != "Leaves"}
 
 
-def merge_species_collection(zip_path, dest_root, backup=True):
+def merge_species_collection(zip_path, dest_root, backup=True, target_language=None,
+                             master_root=""):
     """Merge the exported collection into the target's, ZIP WINS on conflict
     (D2) — it is the side the work was just done on. Returns a dict with the
     counts, or None when the ZIP carries no collection.
@@ -378,6 +420,13 @@ def merge_species_collection(zip_path, dest_root, backup=True):
     `backup=False` on a FRESH import: the only thing to back up there is the
     empty template sv1MakeReposity just wrote, and a .trash folder in a
     brand-new trip invites the question "what did I lose?" — nothing.
+
+    `target_language`: the second language of the master the trip lands in
+    ('' = English only; None = do not check). When the ZIP's names are in
+    another language, every second-language name keeps the local value, or the
+    name in `master_root`'s list (the target master), or none: a German name
+    must not land in a Dutch master's name column. The result then says
+    `other_language`.
     """
     from engine.speciesclassification import SpeciesClassification
 
@@ -402,10 +451,26 @@ def merge_species_collection(zip_path, dest_root, backup=True):
     from_zip = len(sc_zip.sc_dict)
     added = 0
     overridden = 0
+    source_language = zip_language(zip_path)
+    other_language = target_language is not None and source_language != target_language
+    sc_local = None
     if os.path.isfile(dest_csv):
         sc_local = SpeciesClassification(None)
         sc_local.clearDict()
         sc_local.readSpeciesCollection(dest_csv, donotaddLanguageIndices=True)
+    if other_language:
+        local = sc_local.sc_dict if sc_local else {}
+        master = {}
+        master_csv = os.path.join(master_root, COLLECTION_REL.replace("/", os.sep)) if master_root else ""
+        if master_csv and os.path.isfile(master_csv):
+            sc_master = SpeciesClassification(None)
+            sc_master.clearDict()
+            sc_master.readSpeciesCollection(master_csv, donotaddLanguageIndices=True)
+            master = sc_master.sc_dict
+        for key, record in sc_zip.sc_dict.items():
+            record["DutchName"] = ((local.get(key) or {}).get("DutchName")
+                                   or (master.get(key) or {}).get("DutchName") or "")
+    if sc_local is not None:
         zip_keys = set(sc_zip.sc_dict)
         added = sum(1 for k in sc_local.sc_dict if k not in zip_keys)
         # Same species, different content on the two sides: the ZIP's version is
@@ -422,30 +487,48 @@ def merge_species_collection(zip_path, dest_root, backup=True):
         sc_zip.mergeSpeciesCollections(sc_local.scCopy())
     sc_zip.writeSpeciesCollection(dest_csv)
     return {"from_zip": from_zip, "kept_local": added,
-            "overridden": overridden, "total": len(sc_zip.sc_dict)}
+            "overridden": overridden, "total": len(sc_zip.sc_dict),
+            "other_language": source_language if other_language else None}
 
 
-def merge_aliases(zip_path, dest_root):
+def merge_aliases(zip_path, dest_root, target_language=None):
     """Fold the exported alias table into the target's — a union, so a local
     name learned on either machine survives. Returns the number of names added,
-    or None when the ZIP carries no table (an export from before 0.5.1)."""
+    or None when the ZIP carries no table (an export from before 0.5.1).
+    `target_language` other than Dutch: the ZIP's Dutch rows stay out (see the
+    module docstring); None = do not check."""
     from engine.species_aliases import merge_alias_text
 
     with zipfile.ZipFile(zip_path, "r") as zf:
         if ALIASES_REL not in zf.namelist():
             return None
         text = zf.read(ALIASES_REL).decode("utf-8")
+    if target_language is not None and target_language != "nl" and zip_language(zip_path) == "nl":
+        text = _without_dutch_rows(text)
     return merge_alias_text(text, os.path.join(dest_root, ALIASES_REL.replace("/", os.sep)))
 
 
-def merge_aliases_to_master(zip_path, master_root):
+def _without_dutch_rows(text):
+    """The alias table `text` without its rows tagged Language = nl."""
+    rows = list(csv.DictReader(io.StringIO(text), delimiter=";"))
+    if not rows:
+        return text
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=list(rows[0].keys()), delimiter=";",
+                            lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(r for r in rows if (r.get("Language") or "").strip().lower() != "nl")
+    return out.getvalue()
+
+
+def merge_aliases_to_master(zip_path, master_root, target_language=None):
     """The same union into this machine's MASTER, right at import: a name
     learned on the laptop is then known here at once, not only after the trip's
     Publish Species Names. The master keeps its table at the same relative path.
     Returns the number of names added, or None without a master (or table)."""
     if not master_root or not os.path.isdir(os.path.join(master_root, "metadata", "active")):
         return None
-    return merge_aliases(zip_path, master_root)
+    return merge_aliases(zip_path, master_root, target_language)
 
 
 def restore_baseline(zip_path, dest_root):
@@ -534,16 +617,25 @@ def _read_transcache(path_or_bytes):
 
 
 def merge_transcache(zip_path, dest_root):
-    """Merge the trip's own translation cache. ZIP wins — EXCEPT that a
-    hand-`verified` entry is never downgraded by an unverified one, in either
-    direction. Losing a verification is losing work a person actually did.
-    Returns a dict of counts, or None when the ZIP carries no cache."""
+    """Merge the trip's own translation caches (one per language pair). ZIP
+    wins — EXCEPT that a hand-`verified` entry is never downgraded by an
+    unverified one, in either direction. Losing a verification is losing work a
+    person actually did. Returns a dict of counts, or None when the ZIP carries
+    no cache."""
     with zipfile.ZipFile(zip_path, "r") as zf:
-        if TRANSCACHE_REL not in zf.namelist():
-            return None
-        incoming = _read_transcache(zf.read(TRANSCACHE_REL))
+        rels = [n for n in zf.namelist() if _is_transcache(n)]
+        incoming = {rel: _read_transcache(zf.read(rel)) for rel in rels}
+    if not rels:
+        return None
+    total = {"added": 0, "updated": 0, "kept_verified": 0, "total": 0}
+    for rel in rels:
+        for k, v in _merge_one_transcache(incoming[rel], dest_root, rel).items():
+            total[k] += v
+    return total
 
-    dest = os.path.join(dest_root, TRANSCACHE_REL.replace("/", os.sep))
+
+def _merge_one_transcache(incoming, dest_root, rel):
+    dest = os.path.join(dest_root, rel.replace("/", os.sep))
     local = _read_transcache(dest)
 
     merged = dict(local)
@@ -562,7 +654,7 @@ def merge_transcache(zip_path, dest_root):
             updated += 1
 
     if os.path.isfile(dest):
-        _backup(dest_root, TRANSCACHE_REL)
+        _backup(dest_root, rel)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     with open(dest, "w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=_TC_FIELDS,

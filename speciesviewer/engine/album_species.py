@@ -20,6 +20,7 @@ from pathlib import Path
 from engine.specieslib import Level
 from engine.subspecies import species_of
 from engine.species_count import counts_as_species
+from utils.languages import second_name
 
 COLOUR_COLUMNS = ["Red", "Yellow", "Green", "Blue", "Purple", "No colour"]
 _NOT_KEPT = {"Blue", "Purple"}          # marked for deletion: not counted in Pics
@@ -96,7 +97,7 @@ def species_table(sc_dict, by_day: dict):
             sci = f"{parts[0]} {parts[1]} ssp. {parts[2]}"
         row = {"Nr": "" if repeat else nr[group], "Group": group,
                "English": rec.get("EnglishName") or f"*{sci}*",
-               "Dutch": rec.get("DutchName") or f"*{sci}*",
+               second_name(): rec.get("DutchName") or f"*{sci}*",
                "Scientific": sci}
         best = pics = 0
         any_jpg = False
@@ -134,6 +135,8 @@ def write_report(reports_dir, title: str, fromdate: str, todate: str,
     reports_dir = Path(reports_dir)
     reports_dir.mkdir(parents=True, exist_ok=True)
 
+    l2 = second_name()                  # the second-language column (Dutch, German, …)
+
     def header():
         line = " ".ljust(76) + "  ★ "
         for d in days:
@@ -142,7 +145,7 @@ def write_report(reports_dir, title: str, fromdate: str, todate: str,
 
     def line(r):
         nr = str(r["Nr"]).rjust(3) if r["Nr"] != "" else "   "
-        s = f"{nr} {r['English'][:31].ljust(32)}{r['Dutch'][:39].ljust(40)}"
+        s = f"{nr} {r['English'][:31].ljust(32)}{r[l2][:39].ljust(40)}"
         s += f"{str(r['Stars']).rjust(3)} "
         for d in days:
             s += (r.get(d) or ".").ljust(3)
@@ -180,7 +183,7 @@ def write_report(reports_dir, title: str, fromdate: str, todate: str,
               + (f", {no_jpg} without a JPG." if no_jpg else ", every one with a JPG."),
               file=f)
 
-    columns = (["Nr", "Group", "English", "Dutch", "Scientific", "Stars"] + days
+    columns = (["Nr", "Group", "English", l2, "Scientific", "Stars"] + days
                + ["Days", "Pics", "JPG"] + COLOUR_COLUMNS + ["Total"])
     csv_path = reports_dir / "Species overview.csv"
     with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:

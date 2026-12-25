@@ -236,22 +236,12 @@ def speciesOccurrenceMap(MyProject, species, language: str) -> str:
 
         pictures = sum(s["n"] for s in spots)
         n_spots = len(spots)
-        if language == "nl":
-            title = "Waar ik deze soort zag"
-            lead = (f"In de database zijn {pictures} foto"
-                    f"{chr(39) + 's' if pictures != 1 else ''} op {n_spots} "
-                    f"locatie{'s' if n_spots != 1 else ''}. "
-                    f"Klik op een stip voor plaats en datum; met + en − zoom je in "
-                    f"en uit, en door te slepen verschuif je de kaart.")
-            one, many = "foto", "foto's"
-        else:
-            title = "Where I have seen this species"
-            lead = (f"The database holds {pictures} picture"
-                    f"{'s' if pictures != 1 else ''} at {n_spots} "
-                    f"location{'s' if n_spots != 1 else ''}. "
-                    f"Click a dot for the place and date; use + and − to zoom in and "
-                    f"out, and drag the map to move around.")
-            one, many = "picture", "pictures"
+        W = MyProject.word
+        title = W("map_title", language)
+        lead = W("map_lead", language,
+                 photos=W("map_photos_one" if pictures == 1 else "map_photos_other", language, n=pictures),
+                 spots=W("map_spots_one" if n_spots == 1 else "map_spots_other", language, n=n_spots))
+        one, many = W("photo_one", language), W("photo_other", language)
 
         web_root = MyProject.getBiotaWebRoot()
         data = json.dumps(spots, ensure_ascii=False)

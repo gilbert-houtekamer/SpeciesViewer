@@ -27,6 +27,7 @@ from engine.species_count import CERTAINTY_MARK, CERTAINTY_WORDS, POSSIBLE, PROB
 from utils.config import _config, get_setting, set_setting
 from utils.gui_config import get_cache_gui_section, update_cache_gui_section
 from gui import theme
+from utils.languages import typed_names
 
 logger = logging.getLogger("speciesviewer")
 
@@ -1054,7 +1055,7 @@ class CullingSpeciesWidget(QWidget):
             note.setWordWrap(True)
             note.setStyleSheet(f"color:{theme.WARN};")
             layout.addWidget(note)
-        _hint = QLabel("Type a Dutch, English or scientific name")
+        _hint = QLabel(f"Type {typed_names()}")
         _hint.setStyleSheet(f"color:{theme.INK_SOFT}; font-size:11px;")
         layout.addWidget(_hint)
 

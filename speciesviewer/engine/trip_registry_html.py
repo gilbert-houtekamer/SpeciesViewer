@@ -13,6 +13,7 @@ import os
 import html
 import logging
 from datetime import datetime
+from utils.languages import second_name
 
 logger = logging.getLogger("speciesviewer")
 
@@ -263,7 +264,7 @@ def _missing_table(items, thumb_map):
     items = sorted(items, key=lambda m: (
         m.get("phylum", ""), m.get("cls", ""),
         _taxon(m.get("order", "")), _taxon(m.get("family", "")), m["sci"]))
-    head = ["", "Phylum", "Class", "Order", "Family", "Scientific", "English", "Dutch", "Image"]
+    head = ["", "Phylum", "Class", "Order", "Family", "Scientific", "English", second_name(), "Image"]
     th = "".join(f"<th>{_e(h)}</th>" for h in head)
     trs = []
     for m in items:

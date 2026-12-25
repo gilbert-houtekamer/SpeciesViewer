@@ -28,6 +28,35 @@ _RAW_TYPES = frozenset(e.upper() for e in bare(RAW))
 _INTRO_TILE = re.compile(r"biota/animalia/arthropoda/insecta/\d+ (odonata|lepidoptera)/\d+ \1")
 
 
+# A tile on the intro page sits between '<!-- group: plantae -->' and
+# '<!-- /group -->' in the template.
+_TILE_START = re.compile(r"^\s*<!-- group: (\S+) -->\s*$")
+_TILE_END = re.compile(r"^\s*<!-- /group -->\s*$")
+
+
+def _without_empty_tiles(project, lines):
+    """The intro template's lines without the tiles of groups this site has no
+    pictures of: a tile led to a "no photos of this group yet" page. Uses the
+    menu's own test (websupport._group_has_pictures), so tiles and menu agree;
+    when that cannot tell (no species tree yet) every tile stays."""
+    from engine.websupport import _group_has_pictures
+    out, skipping = [], False
+    for line in lines:
+        start = _TILE_START.match(line)
+        if start:
+            group = start.group(1)
+            if group in ("odonata", "lepidoptera"):
+                group = project.introTaxonName(group)
+            skipping = not _group_has_pictures(project, group)
+            continue
+        if _TILE_END.match(line):
+            skipping = False
+            continue
+        if not skipping:
+            out.append(line)
+    return out
+
+
 def intro_taxon_name(names, bare):
     """'003 odonata' when the list still numbers it, else 'odonata'."""
     numbered = sorted(n for n in names if n != bare and n.lstrip("0123456789 ") == bare)
@@ -74,6 +103,9 @@ def _same_file_on_disk(src, dst):
 
 # provide easy access to all the locations that are referenced without
 # globals
+# The NL / EN buttons at the top right of every page template.
+_LANGUAGE_BUTTON = re.compile(r'class="w3-bar-item w3-button w3-right">(NL|EN)</a>')
+
 class Project:
     # environment
     scriptpath = os.path.dirname(__file__).replace('"', "").replace("'", "")
@@ -127,7 +159,10 @@ class Project:
         if self.online:
             # patient: a pipeline step may ask thousands of texts — wait and retry
             # when the services refuse instead of publishing them untranslated.
-            self.ct = engine.translatelib.CachedTranslate(self.Repository, patient=True)
+            # The pair is English and THIS project's master's second language.
+            from utils.languages import second
+            self.ct = engine.translatelib.CachedTranslate(
+                self.Repository, patient=True, second=second(self.getMasterRepository()))
         # build site
         self.addTemplate("vogelordepage-nl.html")    
         self.addTemplate("vogelordepage-en.html")
@@ -226,6 +261,13 @@ class Project:
         return os.path.join(self.Repository, 'metadata' , 'review', self.projectName, 'frozen')
     def setMasterRepository(self, directory):
         self.MasterRepository = directory
+        self._follow_master_language()
+    def _follow_master_language(self):
+        """The translator's pair follows this project's master (known only
+        once the master is set, after the translator was made)."""
+        if getattr(self, "ct", None) is not None:
+            from utils.languages import second
+            self.ct.use_pair(second(self.getMasterRepository()))
     def getMasterRepository(self):
         if self.MasterRepository == '':
             return self.getRepositoryPath()
@@ -275,13 +317,79 @@ class Project:
     # Templates for HTML pages
     # Add one file per call
     def addTemplate(self, template_file_name):
-        templatefile = open(self.modpath + "/HTMLtemplates/" + template_file_name, "r", encoding='UTF-8')
-        soort_template_lines = templatefile.readlines()
-        templatefile.close()
-        self.templates_dict[template_file_name] = soort_template_lines
+        # Only named here; read on first use (engine/webtemplates.py), when this
+        # project's master — and so its second language — is known.
+        self.templates_dict.setdefault(template_file_name, {})
     # 
     def getTemplateLines(self, template_file_name):
-        return self.templates_dict[template_file_name]
+        from engine.webtemplates import template_lines
+        from utils.languages import second, page_suffix
+        master = self.getMasterRepository()
+        lang = second(master)
+        cache = self.templates_dict.setdefault(template_file_name, {})
+        if lang not in cache:
+            cache[lang] = template_lines(template_file_name, lang,
+                                         lambda slot: page_suffix(slot, master))
+        lines = cache[lang]
+        if not self.has_second():
+            # English only: no language switch on the page (its NL button would
+            # point at a page that is never made, and EN at the page itself).
+            lines = [ln for ln in lines if not _LANGUAGE_BUTTON.search(ln)]
+        return lines
+    # The master's languages (utils/languages.py). Asked of the PROJECT's master,
+    # not the open one: Create Master builds the starter pages of a new master.
+    def site_languages(self):
+        from utils.languages import site_languages
+        return site_languages(self.getMasterRepository())
+    def first_suffix(self):
+        """The language part of the file name of the page that opens first."""
+        from utils.languages import first_suffix
+        return first_suffix(self.getMasterRepository())
+    def site_suffixes(self):
+        """The language parts of this site's page file names: ['de', 'en'], …"""
+        from utils.languages import site_suffixes
+        return site_suffixes(self.getMasterRepository())
+    def has_second(self):
+        from utils.languages import second
+        return bool(second(self.getMasterRepository()))
+    def shown(self, text, field):
+        """A name as printed on this project's pages (languages.display_name)."""
+        from utils.languages import display_name
+        return display_name(text, field, self.getMasterRepository())
+    def _crumbStart(self, language):
+        """The breadcrumb's first steps: Nature / (Trips / Trip species | All species)."""
+        self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-" + self.sfx(language) + ".html", self.word("nature", language))
+        if self.Trip:
+            self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-" + self.sfx(language) + ".html", self.word("trips", language))
+            self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-" + self.sfx(language) + ".html",
+                                        self.word("trip_species", language))
+        else:
+            self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-" + self.sfx(language) + ".html",
+                                        self.word("all_species_link", language))
+    def sfx(self, language=None):
+        """The language part of a page file name for slot `language` (default the
+        page being made): 'nl'/'de'/… for the second language, 'en' (languages.page_suffix)."""
+        from utils.languages import page_suffix
+        return page_suffix(language or self.getLanguage(), self.getMasterRepository())
+    def word(self, key, language=None, **gaps):
+        """A text the page code writes itself, in the page language (`language`
+        'nl' = the second-language slot, 'en'; default the page being made),
+        from HTMLtemplates/words/<code>.ini. `gaps` fill its {name} gaps."""
+        from engine.webtemplates import word
+        from utils.languages import second
+        language = language or self.getLanguage()
+        real = "en" if language == "en" else (second(self.getMasterRepository()) or "nl")
+        text = word(real, key)
+        for name, value in gaps.items():
+            text = text.replace("{" + name + "}", str(value))
+        return text
+    def first_page(self):
+        from utils.languages import first_page
+        return first_page(self.getMasterRepository())
+    def makes(self, language):
+        """False for a page in the second language of an English-only master:
+        the page makers below then make nothing, whoever calls them."""
+        return language != 'nl' or self.has_second()
     def setLanguage(self, language):
         self.language = language
     def getLanguage(self):
@@ -328,6 +436,7 @@ class Project:
             self.MasterRepository = config.get("master","MasterBiotaDatabase")
         except:
             self.MasterRepository = ""
+        self._follow_master_language()
         # if this is a sub-repository, read trip.ini
         if self.MasterRepository != "":
             # Imported HERE, not at module level: engine.triplib imports
@@ -474,27 +583,14 @@ class Project:
             language = self.getLanguage()
             # breadcrumb for the group pages, from kingdom to family
             self.breadcrumb.clearBreadCrumb()
-            if language == 'nl':
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-nl.html", "Natuur")
-                if self.Trip:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-nl.html", "Trips")
-                    self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-nl.html", "Trip soorten")
-                else:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-nl.html", "Alle soorten")
-            else:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-en.html", "Nature")
-                if self.Trip:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-en.html", "Trips")
-                    self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-en.html", "Trip species")
-                else:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-en.html", "All species")
+            self._crumbStart(language)
             if self.Trip:
                 self.breadcrumb.appendLevelBC(species, self.Trip.web_prefix + self.Trip.tripname + "/")
             else:
                 self.breadcrumb.appendLevelBC(species, self.masterWebRoot())
 
             templatefile = self.getTemplateLines("vogelordepage-" + language + ".html")
-            with open((directoryname + species['ScientificName'] + '-' + language + '.html').lower(), "w", encoding='UTF-8') as SpeciesHTMLfile:
+            with open((directoryname + species['ScientificName'] + '-' + self.sfx(language) + '.html').lower(), "w", encoding='UTF-8') as SpeciesHTMLfile:
                 for rawline in templatefile:
                     line = getTemplateOutputString(self, species, '', '', rawline.rstrip('\n'))
                     print(line, file=SpeciesHTMLfile)
@@ -515,6 +611,8 @@ class Project:
     # for long full re-renders (the master has thousands of species). Optional, so
     # normal trip/album builds are unaffected.
     def makeWebDirectories(self, speciesname, all_or_new, force_all=False, progress_cb=None):
+        if not self.makes(self.getLanguage()):
+            return
         if speciesname not in self.sp.species_dict:
             logger.warning(f"makeWebDirectories: '{speciesname}' not found in species data, skipping.")
             return
@@ -554,27 +652,14 @@ class Project:
             # breadcrumb for the species pages
             # breadcrumb
             self.breadcrumb.clearBreadCrumb()
-            if language == 'nl':
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-nl.html", "Natuur")
-                if self.Trip:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-nl.html", "Trips")
-                    self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-nl.html", "Trip soorten")
-                else:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-nl.html", "Alle soorten")
-            else:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-en.html", "Nature")
-                if self.Trip:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-en.html", "Trips")
-                    self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-en.html", "Trip species")
-                else:
-                    self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-en.html", "All species")
+            self._crumbStart(language)
             if self.Trip:
                 self.breadcrumb.appendLevelBC(species, self.Trip.web_prefix + self.Trip.tripname + "/")
             else:
                 self.breadcrumb.appendLevelBC(species, self.masterWebRoot())
 
             vogelsoortpage_lines = self.getTemplateLines("vogelsoortpage-" + language + ".html")
-            with open((directoryname + species['ScientificName'] +'-' + language + '.html').lower(), "w", encoding='UTF-8') as SpeciesHTMLfile:
+            with open((directoryname + species['ScientificName'] + '-' + self.sfx(language) + '.html').lower(), "w", encoding='UTF-8') as SpeciesHTMLfile:
                 for rawline in vogelsoortpage_lines:
                     line = getTemplateOutputString(self, species, '', '', rawline.rstrip('\n'))
                     print(line, file=SpeciesHTMLfile)
@@ -586,6 +671,8 @@ class Project:
         return
 
     def makeAllSpeciesPage(self, speciesname, language):
+        if not self.makes(language):
+            return
         biota = self.getBiotaDir()
         self.setLanguage(language)
         directorytouse = os.path.join(biota, 'summaries')
@@ -593,25 +680,12 @@ class Project:
 
         # breadcrumb
         self.breadcrumb.clearBreadCrumb()
-        if language == 'nl':
-            self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-nl.html", "Natuur")
-            if self.Trip:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-nl.html", "Trips")
-                self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-nl.html", "Trip soorten")
-            else:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-nl.html", "Alle soorten")
-        else:
-            self.breadcrumb.addBCsimple(self.masterWebRoot() + "intro-en.html", "Nature")
-            if self.Trip:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-en.html", "Trips")
-                self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/summaries/all biota species-en.html", "Trip species")
-            else:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "summaries/all biota species-en.html", "All species")
+        self._crumbStart(language)
         #biota is implied, do not show this
         #self.breadcrumb.appendLevelBC(self.sp.species_dict[speciesname], self.Trip.web_prefix + self.Trip.tripname)
 
         speciesOverview = self.getTemplateLines("allspecies-" + language + ".html")
-        outpath = os.path.join(biota, 'summaries', f'all {speciesname} species-{language}.html').lower()
+        outpath = os.path.join(biota, 'summaries', f'all {speciesname} species-{self.sfx(language)}.html').lower()
         with open(outpath, "w", encoding='UTF-8') as speciesOverviewFile:
             for templateline in speciesOverview:
                 line = getTemplateOutputString(self, self.sp.species_dict[speciesname], '', '', templateline.rstrip('\n'))
@@ -638,20 +712,22 @@ class Project:
         return intro_taxon_name(names, bare)
 
     def makeIntro(self, simplepage, language):
+        if not self.makes(language):
+            return
         # beadcrumb
         self.breadcrumb.clearBreadCrumb()        
-        if language == 'nl': natuur = 'natuur' 
-        else:  natuur = 'nature'
+        natuur = self.word("nature", language).lower()
         if simplepage == "intro":
-            self.breadcrumb.addBCsimple(self.masterWebRoot() + simplepage + '-' + language + ".html", natuur)
+            self.breadcrumb.addBCsimple(self.masterWebRoot() + simplepage + '-' + self.sfx(language) + ".html", natuur)
             if self.Trip:
-                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-" + language + ".html", "Trips")
-                self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/" + simplepage + '-' + language + ".html", "Intro")
+                self.breadcrumb.addBCsimple(self.masterWebRoot() + "tripindex-" + self.sfx(language) + ".html", self.word("trips", language))
+                self.breadcrumb.addBCsimple(self.Trip.web_prefix + self.Trip.tripname + "/" + simplepage + '-' + self.sfx(language) + ".html", "Intro")
 
+        outname = simplepage + '-' + self.sfx(language)
         simplepage += '-' + language
         speciesOverview = self.getTemplateLines(simplepage + ".html")
-        with open((self.getBiotaDir() + simplepage + ".html").lower(), "w", encoding='UTF-8') as IntroFile:
-            for templateline in speciesOverview:
+        with open((self.getBiotaDir() + outname + ".html").lower(), "w", encoding='UTF-8') as IntroFile:
+            for templateline in _without_empty_tiles(self, speciesOverview):
                 species = self.sp.species_dict["biota"] if self.sp != None else ""
                 line = getTemplateOutputString(self, species, '', '', templateline.rstrip('\n'))
                 line = _INTRO_TILE.sub(lambda m: "biota/animalia/arthropoda/insecta/{0}/{0}".format(
@@ -660,12 +736,15 @@ class Project:
         
             IntroFile.close()
 
-        logger.debug(f"""Written page webpage to "{(self.getBiotaDir() + simplepage + ".html").lower()}".""")
+        logger.debug(f"""Written page webpage to "{(self.getBiotaDir() + outname + ".html").lower()}".""")
         return
     
     # find the JPGs with highest Rating
     def getBestJPGinList(self, list):
-        BestJPG = ""
+        # The first picture until a better one is found: when every picture
+        # rates 0 (JPGs without a RAW), "" made the blog index show an empty
+        # picture for that day.
+        BestJPG = list[0] if list else ""
         BestRating = 0
         try:
             for jpg in list:

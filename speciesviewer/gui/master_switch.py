@@ -114,6 +114,8 @@ class NewMasterDialog(QDialog):
         row.addWidget(self.folder, 1)
         row.addWidget(browse)
         layout.addLayout(row)
+        self.language = _language_choice(self, layout)
+        self.with_collection.toggled.connect(self.language.setEnabled)
         # The folder follows the name (<base>/<name>/nature) until it is
         # edited; with a folder named "nature" the master also gets its own
         # trips, albums and pictures folders beside it — masters do not share.
@@ -177,6 +179,42 @@ class NewMasterDialog(QDialog):
         self.accept()
 
 
+def _language_choice(parent, layout):
+    """The second-language choice of a new collection: a label and a list, added
+    to `layout`. Chosen once (utils/languages.py); the default is first."""
+    from PyQt6.QtWidgets import QComboBox, QHBoxLayout, QLabel
+    from utils.languages import offered
+    row = QHBoxLayout()
+    row.addWidget(QLabel("Language of names, texts and website, besides English:"))
+    combo = QComboBox(parent)
+    for value, label in offered():
+        combo.addItem(label, value)
+    # Wide enough for "Portuguese (Brazil)", which was cut short in the list.
+    combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+    row.addWidget(combo)
+    row.addStretch(1)
+    layout.addLayout(row)
+    layout.addWidget(wrapped(
+        "This is chosen once, now: the master's species names and web pages are "
+        "made in it, and it cannot be changed later.", parent))
+    return combo
+
+
+def _ask_language(main_window):
+    """Ask the second language for a new collection; None if cancelled."""
+    from PyQt6.QtWidgets import QInputDialog
+    from utils.languages import offered
+    choices = offered()
+    label, ok = QInputDialog.getItem(
+        main_window, "Create Master Collection",
+        "Which language should the species names, trip texts and website use,\n"
+        "besides English? This is chosen once and cannot be changed later.",
+        [lab for _, lab in choices], 0, False)
+    if not ok:
+        return None
+    return dict((lab, value) for value, lab in choices)[label]
+
+
 def _new_master(main_window) -> None:
     from pathlib import Path
     from PyQt6.QtCore import Qt
@@ -196,7 +234,7 @@ def _new_master(main_window) -> None:
     if folder:
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            make_collection(folder)
+            make_collection(folder, dlg.language.currentData())
         except Exception as e:
             QApplication.restoreOverrideCursor()
             main_window.logger.warning(f"New Master: collection failed: {e}")
@@ -421,9 +459,12 @@ def create_collection(main_window, folder=None) -> None:
     except CreateMasterError as e:
         QMessageBox.warning(main_window, "Create Master Collection", str(e))
         return
+    second = _ask_language(main_window)
+    if second is None:
+        return
     QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
     try:
-        create_master_collection(folder)
+        create_master_collection(folder, second)
     except Exception as e:
         QApplication.restoreOverrideCursor()
         main_window.logger.warning(f"Create Master Collection failed: {e}")

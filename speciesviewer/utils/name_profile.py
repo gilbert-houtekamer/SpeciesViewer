@@ -31,17 +31,20 @@ from utils.config import get_setting, set_setting
 # key -> (menu label, ordered list of language lines to render)
 # Order matters: it is the top-to-bottom line order on the card, and the first
 # entry is the primary (largest) line / the single name used where only one fits.
+# The label is built from the chain (profile_label): "nl" is the second-language
+# SLOT (utils/languages.py), so in a German master "en_nl" reads "English / German".
 NAME_PROFILES = {
-    "en_nl":     ("English / Dutch",              ["en", "nl"]),
-    "nl_en":     ("Dutch / English",              ["nl", "en"]),
-    "nl_en_sci": ("Dutch / English / Scientific", ["nl", "en", "sci"]),
-    "en_nl_sci": ("English / Dutch / Scientific", ["en", "nl", "sci"]),
-    "en_sci":    ("English / Scientific",         ["en", "sci"]),
-    "nl_sci":    ("Dutch / Scientific",           ["nl", "sci"]),
-    "sci_en":    ("Scientific / English",         ["sci", "en"]),
-    "sci_nl":    ("Scientific / Dutch",           ["sci", "nl"]),
+    "en_nl":     (None, ["en", "nl"]),
+    "nl_en":     (None, ["nl", "en"]),
+    "nl_en_sci": (None, ["nl", "en", "sci"]),
+    "en_nl_sci": (None, ["en", "nl", "sci"]),
+    "en_sci":    (None, ["en", "sci"]),
+    "nl_sci":    (None, ["nl", "sci"]),
+    "sci_en":    (None, ["sci", "en"]),
+    "sci_nl":    (None, ["sci", "nl"]),
 }
 DEFAULT_PROFILE = "en_nl"
+ENGLISH_ONLY_PROFILE = "en_sci"      # the stand-in in a master without a second language
 
 # Legacy stored keys → their nearest current equivalent. The old plain "sci"
 # (Scientific only) is gone; "sci_en" is the sensible successor (it collapses to
@@ -67,21 +70,26 @@ def _norm(key: str) -> str:
 
 
 def profile_label(key: str) -> str:
-    return NAME_PROFILES[_norm(key)][0]
+    """'English / Dutch' — in the master's second language ('English / German')."""
+    from utils.languages import slot_name
+    return " / ".join(slot_name(c) for c in _chain(key))
 
 
 def profile_short_label(key: str) -> str:
     """Compact label for a toolbar combo, e.g. 'EN/NL'."""
-    chain = _chain(key)
-    return "/".join({"nl": "NL", "en": "EN", "sci": "Sci"}[c] for c in chain)
+    from utils.languages import slot_short
+    return "/".join(slot_short(c) for c in _chain(key))
 
 
 def profile_keys() -> list:
     """Profile keys in menu order — sorted A-Z on the menu label, so every
     dropdown that offers them (Global Settings, Species Settings, Create Trip /
     Album, the viewers' own combo) lists them the same, findable way. The
-    NAME_PROFILES definition order is free to stay grouped by language."""
-    return sorted(NAME_PROFILES, key=lambda k: NAME_PROFILES[k][0].casefold())
+    NAME_PROFILES definition order is free to stay grouped by language.
+    An English-only master offers none with the second language."""
+    from utils.languages import has_second
+    keys = [k for k in NAME_PROFILES if has_second() or "nl" not in _chain(k)]
+    return sorted(keys, key=lambda k: profile_label(k).casefold())
 
 
 def _chain(key: str) -> list:
@@ -89,8 +97,13 @@ def _chain(key: str) -> list:
 
 
 def global_profile() -> str:
-    """The machine-wide default (Global Settings ▸ Preferred names)."""
-    return _norm(get_setting("Global", "names_profile", fallback=DEFAULT_PROFILE))
+    """The machine-wide default (Global Settings ▸ Preferred names). In an
+    English-only master a profile with the second language reads as English /
+    Scientific; the setting itself is left alone (it is per computer, and
+    another master may have a second language)."""
+    from utils.languages import has_second
+    key = _norm(get_setting("Global", "names_profile", fallback=DEFAULT_PROFILE))
+    return key if has_second() or "nl" not in _chain(key) else ENGLISH_ONLY_PROFILE
 
 
 def set_global_profile(key: str) -> None:

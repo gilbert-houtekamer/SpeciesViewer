@@ -382,7 +382,7 @@ class ReadSDCardDialog(QDialog):
         # deliberately go full-screen for a big card instead of the dialog
         # having to guess a size that works for every case.
         self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowMinMaxButtonsHint)
-        self.resize(700, 320)
+        self.resize(910, 320)   # 30% wider: the AI column and the notes read in full (2026-12-23)
 
         # Two tabs instead of one ever-growing column: "Input" (source, dest,
         # prefix, options — set once, rarely revisited) and "SD card" (the day
@@ -925,7 +925,7 @@ class ReadSDCardDialog(QDialog):
         if self.trip_mode:
             self._lock_for_trip()
 
-        # Without this the dialog opens at the hardcoded resize(700, 320)
+        # Without this the dialog opens at the hardcoded resize(910, 320)
         # above and stays there until something else (Scan, a tab switch)
         # happens to trigger a resize — the Input tab's fields and checkboxes
         # don't actually fit in 320px, so it opened clipped every time.

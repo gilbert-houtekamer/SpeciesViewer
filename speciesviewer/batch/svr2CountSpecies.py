@@ -31,6 +31,7 @@ import engine.species_baseline
 import engine.topics
 from utils.ini_io import read_ini
 from utils.runtime_files import svconfig_path
+from utils.languages import second_name
 
 logger = logging.getLogger("speciesviewer")
 result_dict = {}
@@ -295,7 +296,7 @@ def scanSpecies(sc, speciesname, report):
                 # report stays the thing to read; this one is for filtering.
                 row = {"Nr": row_nr,
                        "Group": "Other" if subheaderdone else "Birds",
-                       "English": english, "Dutch": dutch, "Scientific": sci,
+                       "English": english, second_name(): dutch, "Scientific": sci,
                        "New": row_new}
                 for header in headers:
                     row[header] = day_marks.get(header, "")
@@ -498,7 +499,7 @@ def main(args, config):
 
     # The species table as a CSV next to the text report, for the dialog's
     # "Save Species Table (Excel / CSV)" button. utf-8-sig so Excel reads the accents right.
-    columns = (["Nr", "Group", "English", "Dutch", "Scientific", "New"]
+    columns = (["Nr", "Group", "English", second_name(), "Scientific", "New"]
                + headers + ["Days", "Pics", "Best", "JPG"] + COLOUR_COLUMNS + ["Total"])
     with open(reports_dir / "Species overview.csv", "w", encoding="utf-8-sig",
               newline="") as f:

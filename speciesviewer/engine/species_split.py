@@ -27,6 +27,7 @@ import re
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
+from utils.languages import second_name
 
 logger = logging.getLogger("speciesviewer")
 csv.field_size_limit(2 ** 31 - 1)
@@ -89,7 +90,7 @@ def check(master, old: str, new: list[str], trips_root: str = "",
             continue
         nl, en = (r.get("DutchName") or "").strip(), (r.get("EnglishName") or "").strip()
         if s in new and not (nl and en):
-            say(TODO, f"{s}: missing a name — Dutch {nl!r}, English {en!r}")
+            say(TODO, f"{s}: missing a name — {second_name()} {nl!r}, English {en!r}")
         else:
             say(OK, f"{s}: {nl or '—'} / {en or '—'}" + ("   (the old species)" if s == old else ""))
     for s in every:
@@ -99,7 +100,7 @@ def check(master, old: str, new: list[str], trips_root: str = "",
         if r is None:
             say(TODO, f"{s}: not in species.csv yet (it comes with its first picture)")
         elif not (r.get("DutchName") or "").strip() and (sc.get(s, {}).get("DutchName") or "").strip():
-            say(TODO, f"{s}: species.csv has no Dutch name, the species list does "
+            say(TODO, f"{s}: species.csv has no {second_name()} name, the species list does "
                       f"({sc[s]['DutchName']!r}) — the Dutch website shows none")
 
     sec[0] = "2  Pictures in the master"
@@ -150,7 +151,7 @@ def check(master, old: str, new: list[str], trips_root: str = "",
         if per[s].get(NO_COUNTRY):
             say(NOTE, f"{per[s][NO_COUNTRY]} without a country: placed by hand? Look at them once.")
     for (s, col), n in sorted(stale_names.items()):
-        what = "Dutch" if col == "NLSoortNaam" else "English"
+        what = f"{second_name()}" if col == "NLSoortNaam" else "English"
         say(TODO, f"{s}: the {what} name on {n} picture row(s) is not the species list's "
                   f"→ tools/svr_species_name_copies.py")
 

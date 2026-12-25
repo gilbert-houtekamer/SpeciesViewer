@@ -28,6 +28,7 @@ import engine.triplib
 from engine import SVException
 from utils.ini_io import read_ini
 from utils.runtime_files import svconfig_path
+from utils.languages import second_name
 
 logger = logging.getLogger("speciesviewer")
 
@@ -148,13 +149,16 @@ def main(args, config):
         result_msg = engine.statemachine.nothing_to_do(note)
     else:
         # make them
-        blog.makeRunSummaryPost('biota', 'nl')
-        MyProject.setSkipJPGs(True)
+        # The first language copies the pictures, the second reuses them. In an
+        # English-only master English is the first (and only) one.
+        if MyProject.has_second():
+            blog.makeRunSummaryPost('biota', 'nl')
+            MyProject.setSkipJPGs(True)
         blog.makeRunSummaryPost('biota', 'en')
         MyProject.setSkipJPGs(False)
 
         blog.write_BlogAdmin()
-        logger.info("Blog written in Dutch and English.")
+        logger.info(f"Blog written in {second_name()} and English.")
         logger.debug(f"""Blog folder: "{MyProject.getBiotaBlogWeb() + blog.getBlogDay() + '/'}".""")
         blog.updateIndexPage()
 
@@ -186,8 +190,10 @@ def main(args, config):
         sftp.closeFTPCache(location_cache)
         sftp.disconnect()
 
-    # remember translations
-    blog.mp.ct.writeTranslationCache()
+    # remember translations — offline there is no translator (projectlib makes
+    # one only when the network is up), as svv3WriteBlog already allows for.
+    if blog.mp.ct:
+        blog.mp.ct.writeTranslationCache()
 
     totaltime = time.time() - starttime
     logger.debug(f'Total time for all other work {totaltime:.1f} seconds.')
@@ -196,9 +202,9 @@ def main(args, config):
     # Write a URL so the GUI can open something after completion: the day's post
     # normally, or the blog index when the (empty) day was removed.
     if empty:
-        blog_url = MyProject.getBiotaBlogWeb() + 'blog index-nl.html'
+        blog_url = MyProject.getBiotaBlogWeb() + f'blog index-{MyProject.first_suffix()}.html'
     else:
-        blog_url = MyProject.getBiotaBlogWeb() + blog.getBlogDay() + '-nl.html'
+        blog_url = MyProject.getBiotaBlogWeb() + blog.getBlogDay() + f'-{MyProject.first_suffix()}.html'
     from utils.runtime_files import LAST_BLOG_URL, runtime_path
     with open(runtime_path(LAST_BLOG_URL), "w") as f:
         f.write(blog_url)
