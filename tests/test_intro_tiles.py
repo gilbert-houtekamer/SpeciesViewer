@@ -1,0 +1,61 @@
+"""The intro page shows a tile only for groups the site has pictures of, and an
+album gets the "no photos of this group yet" pages a trip gets."""
+from types import SimpleNamespace
+
+from engine.projectlib import _without_empty_tiles
+from engine.webtemplates import TEMPLATES
+
+
+TEMPLATE = [
+    "<p>top</p>\n",
+    "\t<!-- group: aves -->\n", "\t<div>birds tile</div>\n", "\t<!-- /group -->\n",
+    "\t<!-- group: plantae -->\n", "\t<div>plants tile</div>\n", "\t<!-- /group -->\n",
+    "\t<!-- group: odonata -->\n", "\t<div>dragonflies tile</div>\n", "\t<!-- /group -->\n",
+    "<p>bottom</p>\n",
+]
+
+
+def _project(groups):
+    return SimpleNamespace(menu_groups=set(groups), introTaxonName=lambda bare: "003 " + bare)
+
+
+def test_a_group_without_pictures_loses_its_tile():
+    out = "".join(_without_empty_tiles(_project({"aves"}), TEMPLATE))
+    assert "birds tile" in out
+    assert "plants tile" not in out and "dragonflies tile" not in out
+    assert "top" in out and "bottom" in out
+    assert "<!--" not in out
+
+
+def test_the_order_tile_follows_the_list_name():
+    out = "".join(_without_empty_tiles(_project({"003 odonata"}), TEMPLATE))
+    assert "dragonflies tile" in out and "birds tile" not in out
+
+
+def test_no_species_tree_keeps_every_tile():
+    project = SimpleNamespace(sp=None, introTaxonName=lambda bare: bare)
+    out = "".join(_without_empty_tiles(project, TEMPLATE))
+    assert all(t in out for t in ("birds tile", "plants tile", "dragonflies tile"))
+
+
+def test_both_intro_templates_mark_their_six_tiles():
+    for name in ("intro-en.html", "intro-nl.html"):
+        text = (TEMPLATES / name).read_text(encoding="utf-8")
+        assert text.count("<!-- group: ") == 6 == text.count("<!-- /group -->"), name
+
+
+def test_an_album_gets_stand_in_pages_but_keeps_real_ones(tmp_path):
+    from batch.svv4BuildWebsite import _place_standin_pages
+    web, frozen = tmp_path / "web", tmp_path / "frozen"
+    web.mkdir()
+    (web / "intro-link-en.html").write_text("stand-in", encoding="utf-8")
+    real = frozen / "biota" / "animalia" / "chordata" / "aves" / "aves-en.html"
+    real.parent.mkdir(parents=True)
+    real.write_text("real birds page", encoding="utf-8")
+    project = SimpleNamespace(getBiotaDir=lambda: str(web) + "/", ReviewFrozen=lambda: str(frozen) + "/",
+                              site_suffixes=lambda: ["en"], introTaxonName=lambda bare: bare)
+    placed = _place_standin_pages(project)
+    assert (frozen / "biota" / "plantae" / "plantae-en.html").read_text(encoding="utf-8") == "stand-in"
+    assert (frozen / "biota" / "animalia" / "arthropoda" / "insecta" / "odonata" / "odonata-en.html").is_file()
+    assert real.read_text(encoding="utf-8") == "real birds page"
+    assert placed == 9

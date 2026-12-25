@@ -402,17 +402,23 @@ def _child(full: Path, work: Path, code: str, exiftool: str, online: bool) -> in
 
 def _export(site: Path, dest: Path, code: str) -> None:
     """Copy the local website to <work>/sites/<code>/. Its links start at the
-    top of the site (/nature/…, /trips/…); in the copy they start at /<code>/,
-    so the languages share one folder and one web server. Only the copy is
-    changed; "/" (Home) leads to the showcase's own front page."""
+    top of the site (/nature/…, /trips/…, Home = "/"); in the copy they become
+    relative ("../../nature/…", Home = the showcase's front page), so the
+    folder opens straight from disk, without a web server, and can be handed
+    on as it is. Only the copy is changed."""
+    import os
     import re
     shutil.rmtree(dest, ignore_errors=True)
     shutil.copytree(site, dest)
-    pattern = re.compile(r"""(["'(])/(nature|trips)/""")
+    sites = dest.parent
+    pattern = re.compile(r"""(["'(])/(nature|trips)/+""")
+    home = re.compile(r"""href=(["'])/\1""")
     for p in dest.rglob("*"):
         if p.suffix.lower() in (".html", ".js", ".css"):
             text = p.read_text(encoding="utf-8")
-            new = pattern.sub(lambda m: f"{m.group(1)}/{code}/{m.group(2)}/", text)
+            up = Path(os.path.relpath(sites, p.parent)).as_posix() + "/"
+            new = pattern.sub(lambda m: f"{m.group(1)}{up}{code}/{m.group(2)}/", text)
+            new = home.sub(lambda m: f"href={m.group(1)}{up}index.html{m.group(1)}", new)
             if new != text:
                 p.write_text(new, encoding="utf-8")
 

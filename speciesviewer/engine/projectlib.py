@@ -28,6 +28,35 @@ _RAW_TYPES = frozenset(e.upper() for e in bare(RAW))
 _INTRO_TILE = re.compile(r"biota/animalia/arthropoda/insecta/\d+ (odonata|lepidoptera)/\d+ \1")
 
 
+# A tile on the intro page sits between '<!-- group: plantae -->' and
+# '<!-- /group -->' in the template.
+_TILE_START = re.compile(r"^\s*<!-- group: (\S+) -->\s*$")
+_TILE_END = re.compile(r"^\s*<!-- /group -->\s*$")
+
+
+def _without_empty_tiles(project, lines):
+    """The intro template's lines without the tiles of groups this site has no
+    pictures of: a tile led to a "no photos of this group yet" page. Uses the
+    menu's own test (websupport._group_has_pictures), so tiles and menu agree;
+    when that cannot tell (no species tree yet) every tile stays."""
+    from engine.websupport import _group_has_pictures
+    out, skipping = [], False
+    for line in lines:
+        start = _TILE_START.match(line)
+        if start:
+            group = start.group(1)
+            if group in ("odonata", "lepidoptera"):
+                group = project.introTaxonName(group)
+            skipping = not _group_has_pictures(project, group)
+            continue
+        if _TILE_END.match(line):
+            skipping = False
+            continue
+        if not skipping:
+            out.append(line)
+    return out
+
+
 def intro_taxon_name(names, bare):
     """'003 odonata' when the list still numbers it, else 'odonata'."""
     numbered = sorted(n for n in names if n != bare and n.lstrip("0123456789 ") == bare)
@@ -698,7 +727,7 @@ class Project:
         simplepage += '-' + language
         speciesOverview = self.getTemplateLines(simplepage + ".html")
         with open((self.getBiotaDir() + outname + ".html").lower(), "w", encoding='UTF-8') as IntroFile:
-            for templateline in speciesOverview:
+            for templateline in _without_empty_tiles(self, speciesOverview):
                 species = self.sp.species_dict["biota"] if self.sp != None else ""
                 line = getTemplateOutputString(self, species, '', '', templateline.rstrip('\n'))
                 line = _INTRO_TILE.sub(lambda m: "biota/animalia/arthropoda/insecta/{0}/{0}".format(
