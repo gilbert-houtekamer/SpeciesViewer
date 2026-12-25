@@ -190,6 +190,10 @@ def putStandinPages(MyProject, sftp, fromdisk, toweb):
         for rel in pages:
             if os.path.isfile(os.path.join(fromdisk, rel)):
                 continue                    # the group has a real page now
+            if os.path.isfile(os.path.join(MyProject.getRepositoryPath(), rel)):
+                # A real page from an EARLIER run: this run (pictures without
+                # mammals) made none, yet the site's Mammals page is real.
+                continue
             sftp.cachedUpload(os.path.join(web, rel), toweb + rel, preserve_mtime=True)
 
 

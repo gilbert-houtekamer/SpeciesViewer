@@ -852,17 +852,25 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                 return groupname + ': ' + MyProject.shown(species_param[languageName], languageName)
             else:
                 return groupname + ': ' + formatSubspecies(species_param['ScientificName'].strip('0123456789 ')).capitalize()
-        elif tokenno == 34:                                 # meervoud voor de children, dus 1 extra er af daarom -2                   
-            return MyProject.word(RANKS_WORDS[species_param['Level'].value-2], 'nl').lower()
+        elif tokenno == 34:
+            # The children's rank, plural ("phyla"), in the PAGE language; in
+            # running text, so lower case, except German, whose nouns keep a capital.
+            from utils.languages import second
+            ranks = MyProject.word(RANKS_WORDS[species_param['Level'].value-2])
+            real = "en" if MyProject.getLanguage() == "en" else second(MyProject.getMasterRepository())
+            return ranks if real == "de" else ranks.lower()
         elif tokenno == 35:
-            workstr = MyProject.word(RANK_WORDS[species_param['Level'].value-1], 'nl')
-            workstr +=  ' ' + formatSubspecies(species_param['ScientificName'].strip('0123456789 ')).capitalize()
+            # "Kingdom Animalia (Animals)" in the PAGE language; the name in
+            # brackets only when this language has one.
+            scientific = formatSubspecies(species_param['ScientificName'].strip('0123456789 ')).capitalize()
+            if scientific.lower() == 'biota':
+                return MyProject.word('all_life')
+            workstr = MyProject.word(RANK_WORDS[species_param['Level'].value-1]) + ' ' + scientific
             languageName = 'DutchName' if MyProject.getLanguage() == "nl" else 'EnglishName'
-            if species_param[languageName] != "":
-                workstr += ' (' + MyProject.shown(species_param['DutchName'], 'DutchName') + ')'
-            if workstr == 'Biota Biota (Biota)':
-                workstr = MyProject.word('all_life')
-            return workstr            
+            name = MyProject.shown(species_param[languageName], languageName)
+            if name:
+                workstr += ' (' + name + ')'
+            return workstr
         elif tokenno == 36:
             # Dutch → English → scientific, so the blog photo title= never
             # collapses to a blank when the Dutch name is missing.
