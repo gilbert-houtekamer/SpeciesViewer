@@ -741,7 +741,10 @@ class Project:
     
     # find the JPGs with highest Rating
     def getBestJPGinList(self, list):
-        BestJPG = ""
+        # The first picture until a better one is found: when every picture
+        # rates 0 (JPGs without a RAW), "" made the blog index show an empty
+        # picture for that day.
+        BestJPG = list[0] if list else ""
         BestRating = 0
         try:
             for jpg in list:

@@ -411,8 +411,10 @@ def _export(site: Path, dest: Path, code: str) -> None:
     shutil.rmtree(dest, ignore_errors=True)
     shutil.copytree(site, dest)
     sites = dest.parent
-    pattern = re.compile(r"""(["'(])/(nature|trips)/+""")
-    home = re.compile(r"""href=(["'])/\1""")
+    # &quot; too: the slider keeps each caption, links and all, inside an
+    # attribute, so its quotes are written as &quot;.
+    pattern = re.compile(r"""(["'(]|&quot;)/(nature|trips)/+""")
+    home = re.compile(r"""href=(["']|&quot;)/\1""")
     for p in dest.rglob("*"):
         if p.suffix.lower() in (".html", ".js", ".css"):
             text = p.read_text(encoding="utf-8")
