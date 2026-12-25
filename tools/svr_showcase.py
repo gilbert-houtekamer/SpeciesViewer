@@ -326,22 +326,135 @@ def _build(full: Path, work: Path, only: list[str], online: bool) -> int:
     return 1 if failed else 0
 
 
+_FRONT_STYLE = """
+  :root { --bg:#F4EDE1; --card:#FBF7F0; --ink:#2E2A24; --muted:#6B6257; --accent:#B4532A; --line:#DCCFBA; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#23201C; --card:#2E2924; --ink:#EEE6D8; --muted:#B3A795; --accent:#E58A55; --line:#4A4239; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:48px 16px 64px; }
+  header { text-align:center; margin-bottom:36px; }
+  header img { width:112px; height:112px; }
+  h1 { font-size:2.6rem; margin:12px 0 4px; letter-spacing:-0.01em; }
+  .motto { color:var(--muted); font-size:1.15rem; margin:0; }
+  .intro { max-width:680px; margin:0 auto 32px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start; }
+  @media (max-width:720px) { .two { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .card img { width:100%; height:auto; display:block; }
+  .card div { padding:14px 18px 18px; }
+  .card h2 { font-size:1.25rem; margin:0 0 2px; }
+  .kind { color:var(--muted); font-size:.9rem; margin:0 0 8px; }
+  .card p { margin:0; font-size:.95rem; }
+  h2.languages { font-size:1.4rem; margin:48px 0 12px; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:10px 8px; border-bottom:1px solid var(--line); }
+  td:first-child { font-weight:600; }
+  a { color:var(--accent); }
+  footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line);
+           color:var(--muted); font-size:.9rem; text-align:center; }
+"""
+
+
+def _first_page(site: Path, folder: str, code: str) -> str:
+    """The trip's own intro page in this language, else its blog list."""
+    for rel in (f"{folder}/intro-{code}.html", f"{folder}/biotablog/blog index-{code}.html"):
+        if (site / rel).is_file():
+            return rel
+    return ""
+
+
+def _word(code: str, key: str) -> str:
+    """A text from the app's word list for this language; English, else the key."""
+    import configparser
+    words = Path(__file__).resolve().parent.parent / "speciesviewer" / "HTMLtemplates" / "words"
+    for c in (code, "en"):
+        cp = configparser.ConfigParser(interpolation=None)
+        cp.read(words / f"{c}.ini", encoding="utf-8")
+        if cp.has_option("words", key):
+            return cp.get("words", key)
+    return key
+
+
 def _index(work: Path, recipe: dict) -> None:
+    """The showcase's front page (in the style of speciesviewer.com): a card for
+    the trip and the album, and a row per language with its links."""
+    import html
     sites = work / "sites"
     if not sites.is_dir():
         return
+    icons = Path(__file__).resolve().parent.parent / "speciesviewer" / "assets" / "icon"
+    for src, name in (("speciesviewer_256.png", "icon.png"), ("speciesviewer_32.png", "favicon.png")):
+        if (icons / src).is_file():
+            shutil.copy2(icons / src, sites / name)
+    trip, album = recipe.get("trip", {}), recipe.get("album", {})
+    first = next((c for c in recipe["languages"] if (sites / c).is_dir()), "en")
+    esc = html.escape
+
+    def card(part, kind):
+        name = part.get("name", "")
+        if not name:
+            return ""
+        folder = f"{first}/trips/{name}"
+        link = _first_page(sites / first, f"trips/{name}", first)
+        img = f'<img src="{folder}/picture_{name}.jpg" alt="">' if (sites / folder / f"picture_{name}.jpg").is_file() else ""
+        if link:
+            img = f'<a href="{first}/{link}">{img}</a>'
+        title = esc(part.get("title", {}).get("en", name))
+        text = esc(part.get("text", {}).get("en", ""))
+        return (f'<section class="card">{img}<div><h2>{title}</h2><p class="kind">{kind}</p>'
+                f'<p>{text}</p></div></section>')
+
     rows = []
     for code in recipe["languages"]:
         site = sites / code
-        page = f"tripindex-{'en' if code == 'en' else code}.html"
-        if (site / "nature" / page).is_file():
-            rows.append(f'<li><a href="{code}/nature/{page}">{NAMES.get(code, code)}</a></li>')
-    title = recipe.get("trip", {}).get("title", {}).get("en", "SpeciesViewer")
-    (sites / "index.html").write_text(
-        "<!DOCTYPE html><html lang=\"en\"><meta charset=\"utf-8\">"
-        f"<title>SpeciesViewer showcase</title><h1>{title}</h1>"
-        "<p>The same pictures, published by SpeciesViewer in each language.</p>"
-        f"<ul>{''.join(rows)}</ul></html>", encoding="utf-8")
+        page = f"nature/tripindex-{code}.html"
+        if not (site / page).is_file():
+            continue
+        cells = [f'<td>{NAMES.get(code, code)}</td>', f'<td><a href="{code}/{page}">{esc(_word(code, "trips"))}</a></td>']
+        for part in (trip, album):
+            name = part.get("name", "")
+            link = _first_page(site, f"trips/{name}", code) if name else ""
+            label = esc(part.get("title", {}).get(code) or part.get("title", {}).get("en", name))
+            cells.append(f'<td><a href="{code}/{link}">{label}</a></td>' if link else "<td></td>")
+        rows.append("<tr>" + "".join(cells) + "</tr>")
+
+    page = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpeciesViewer demo</title>
+<link rel="icon" href="favicon.png">
+<style>{_FRONT_STYLE}</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="SpeciesViewer icon: an African Pygmy-goose">
+    <h1>SpeciesViewer demo</h1>
+    <p class="motto">Two small nature websites, made by SpeciesViewer, in seven languages.</p>
+  </header>
+  <p class="intro">A trip and an album of three days each, published straight from the pictures.
+  SpeciesViewer wrote every page: a story per day, a slide show of the day's pictures,
+  and a page for every species, sorted from kingdom down to species.
+  The pictures are the same in every language; the texts and species names follow the language.</p>
+  <div class="two">
+    {card(trip, "A trip: the pictures of one journey")}
+    {card(album, "An album: pictures from the collection, chosen by date")}
+  </div>
+  <h2 class="languages">Choose a language</h2>
+  <table>
+{chr(10).join("    " + r for r in rows)}
+  </table>
+  <footer><a href="https://speciesviewer.com/">speciesviewer.com</a></footer>
+</main>
+</body>
+</html>
+"""
+    (sites / "index.html").write_text(page, encoding="utf-8")
 
 
 # ── build: the child (one language, sealed settings) ─────────────────────────
