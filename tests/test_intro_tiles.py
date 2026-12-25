@@ -38,10 +38,10 @@ def test_no_species_tree_keeps_every_tile():
     assert all(t in out for t in ("birds tile", "plants tile", "dragonflies tile"))
 
 
-def test_both_intro_templates_mark_their_six_tiles():
+def test_both_intro_templates_mark_their_seven_tiles():
     for name in ("intro-en.html", "intro-nl.html"):
         text = (TEMPLATES / name).read_text(encoding="utf-8")
-        assert text.count("<!-- group: ") == 6 == text.count("<!-- /group -->"), name
+        assert text.count("<!-- group: ") == 7 == text.count("<!-- /group -->"), name
 
 
 def test_an_album_gets_stand_in_pages_but_keeps_real_ones(tmp_path):
