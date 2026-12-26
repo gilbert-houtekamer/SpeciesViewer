@@ -144,7 +144,8 @@ def measure_day(pics: list[dict], region: str = "", master_root=None, *,
                     yardstick=yard, name=False, box=box))
             except Exception as e:
                 logger.warning(f"Day AI: {p['src'].name}: {e}")
-                p.update({"box": None, "names": [], "px": 0, "sharp_pct": 0.0})
+                p.update({"box": None, "names": [], "px": 0, "sharp_pct": 0.0,
+                          "ai_failed": True})      # not "no animal": not saved
         with clock.part("starting the detector"):
             start_early(ai_models.detector, "ai-detector")(
                 note=lambda: progress(slow_note("the animal finder"), 0, 0))

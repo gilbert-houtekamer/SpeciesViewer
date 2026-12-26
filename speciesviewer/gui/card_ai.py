@@ -135,6 +135,8 @@ class CardAiWorker(QThread):
                 if self._stop:
                     self.state.emit(day, "stopped")
                     break
+                import engine.ai_saved as ai_saved
+                ai_saved.save(pics)
                 animals = sum(1 for p in pics if p.get("box"))
                 seen[0] += len(pics)
                 seen[1] += animals

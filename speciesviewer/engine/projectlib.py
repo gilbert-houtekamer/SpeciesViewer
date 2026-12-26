@@ -933,6 +933,9 @@ class Project:
             "summerwinter":     "",
             "certainty":        "",
             "errormessage":     "",
+            "AIBox":            "",
+            "AISharpPct":       "",
+            "AIMeasured":       "",
         }
         return PictureRecord
 
@@ -1001,8 +1004,28 @@ class Project:
         upn["summerwinter"] = ""    
         upn["certainty"] = ""
         upn["errormessage"] = ""
+        self._copy_ai_measurement(upn, files)
 
         return upn
+
+    def _copy_ai_measurement(self, upn, files):
+        """What the AI measured, from the day folder's file (engine/ai_saved.py).
+        Only ADDS: without a saved row (a master, a picture never measured) the
+        picture keeps the values it has."""
+        import engine.ai_saved as ai_saved
+        if getattr(self, "_ai_days", None) is None:
+            self._ai_days = ai_saved.DayFiles()
+        for file in files:
+            fd = self.files_dict.get(file)
+            if not fd:
+                continue
+            wfn = fd.get("WindowsFileName", "")
+            directory = fd.get("File:Directory") or (str(Path(wfn).parent) if wfn else "")
+            row = self._ai_days.row(directory, upn["UniquePictureName"])
+            if row:
+                for col in ai_saved.COLUMNS:
+                    upn[col] = row.get(col, "")
+                return
 
 
     # not too many decimals, no more than 3 significant digits

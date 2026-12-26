@@ -223,6 +223,8 @@ class _Measure(QThread):
                 stopped=lambda: self._stop, clock=self.clock, timing=self.timing)
             if self._stop:
                 return
+            import engine.ai_saved as ai_saved
+            ai_saved.save(self.pics)
             t0 = time.time()
             self.progress.emit("Looking in your master", len(self.pics), len(self.pics))
             self.master_days = master_days(self.master_root, self.pics)

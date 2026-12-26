@@ -1,6 +1,6 @@
 # AI points in the picture score — plan
 
-Status: **step 1 done** (c0aa5c2), the two per-picture scores merged into engine/picture_rate.py (229dd04); next: step 2 (2026-12-26). The decisions below are Gilbert's.
+Status: **step 1 done** (c0aa5c2), the two per-picture scores merged into engine/picture_rate.py (229dd04); **step 2 written**, awaiting the MacBook → BigBoy test (2026-12-26). The decisions below are Gilbert's.
 
 ## Why
 
@@ -64,8 +64,18 @@ measurements to a small file **in the day folder**, which moves with the
 pictures, and `Project.UpdatePicture` copies them into the picture row. From
 there they go with the trip into the master, like every other column.
 
-**Open:** the name and form of the day file (one CSV per day, keyed by file
-name, is the simplest).
+**The day file** (step 2, `engine/ai_saved.py`): `<day folder>/.sv_ai.csv`,
+`Picture;AIBox;AISharpPct;AIMeasured`, keyed by the picture name (as the
+pipeline derives it from the file name). Measuring again replaces that
+picture's row; the file is replaced through a temp file. `AIMeasured` is
+`MDV5A/4` today (the animal finder / the score version). The columns sit just
+before `Headline`, which stays the last column. `UpdatePicture` only adds:
+without a day file (a master) the values a picture has stay.
+
+**Gap:** a picture measured while still **on its card** (its preview is
+measured, not a file in a day folder) is not saved; it counts as neutral until
+it is measured again in culling, or by the master run of step 5. A failed
+measurement is not saved either (it is not "no animal").
 
 ## One score, three places, kept apart on purpose
 

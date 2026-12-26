@@ -212,6 +212,13 @@ PICTURE_FIELDS = [
     # (engine/species_count.py). Mirrors a keyword word, like malefemale does.
     # Only a certain picture counts as a species. Same placement as above.
     "certainty",
+    # What the AI saw: the animal's box ("x0 y0 x1 y1", fractions of the upright
+    # camera frame; empty = no animal found), its sharpness percentile 0-100, and
+    # which finder/score version measured it ("" = never measured). Copied from
+    # the day folder's .sv_ai.csv (engine/ai_saved.py); feeds engine/ai_points.py.
+    "AIBox",
+    "AISharpPct",
+    "AIMeasured",
     # Headline LAST on purpose — so a trailing column drifts off a stale master header harmlessly.
     # Blog extras (the only Headline carriers) are excluded from the master,
     # so a trailing column drifts off the stale master header harmlessly
