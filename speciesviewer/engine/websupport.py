@@ -226,8 +226,25 @@ def has_page(node) -> bool:
             + n('iSpeciesCollectionCount') + n('iSpeciesThisRunCount')) > 0
 
 
+def linked(MyProject, node) -> bool:
+    """Should a text link to this taxon's page? When it has one (has_page) —
+    but while WriteBlog writes a day's blog, only when the page is ALREADY on
+    the site (published days, the Collection counts): the pages of the day being
+    written come with Freeze, and "Make the Blogs Clickable" adds those links
+    afterwards. Counting this run too (since 2026-11-16) made the new blog link
+    to pages that did not exist yet."""
+    if getattr(MyProject, 'links_published_only', False):
+        def n(col):
+            try:
+                return int(node.get(col, 0) or 0)
+            except (TypeError, ValueError):
+                return 0
+        return n('iPictureCollectionCount') + n('iSpeciesCollectionCount') > 0
+    return has_page(node)
+
+
 def makeLinkScienticficName(MyProject, BiotaWebRoot, classification, workstr):
-    if not has_page(classification):
+    if not linked(MyProject, classification):
         workstr +=  classification['ScientificName'].strip('0123456789 ').capitalize()
     else:
         workstr +=  '<a href="' + BiotaWebRoot + classification["TargetPath"] + classification["ScientificName"] + '-' + MyProject.sfx() +  '.html\"' + '>\n'
@@ -237,7 +254,7 @@ def makeLinkScienticficName(MyProject, BiotaWebRoot, classification, workstr):
 def makeLinkSpeciesDisplay(MyProject, BiotaWebRoot, species, display_html):
     """Wrap an already-formatted HTML fragment (e.g. '<i>Saxicola rubicola</i>')
     in a link to the species page within the current trip, if that page exists."""
-    if not has_page(species):
+    if not linked(MyProject, species):
         return display_html
     url = BiotaWebRoot + species["TargetPath"] + species["ScientificName"] + '-' + MyProject.sfx() + '.html'
     return '<a href="' + url + '">' + display_html + '</a>'
@@ -539,7 +556,7 @@ def getAltTextForJPG(MyProject, jpgname):
         # use &quot; for the href's delimiters.
         sci_html = sci_display
         species = MyProject.sp.species_dict.get(upn['WetSoortNaam'])
-        if species and has_page(species):
+        if species and linked(MyProject, species):
             url = MyProject.getBiotaWebRoot() + species["TargetPath"] + species["ScientificName"] + '-' + MyProject.sfx() + '.html'
             sci_html = '<a href=&quot;' + url + '&quot;>' + sci_display + '</a>'
         names = sci_html + ' / ' + \

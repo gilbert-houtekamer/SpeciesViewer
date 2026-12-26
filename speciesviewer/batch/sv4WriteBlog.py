@@ -109,6 +109,10 @@ def main(args, config):
         message = "Hier komt het verhaaltje"
         titel_en = ""
         message_en = ""
+    # Link only to pages already on the site: this day's species pages come
+    # with Freeze, and "Make the Blogs Clickable" links them then
+    # (engine.websupport.linked).
+    MyProject.links_published_only = True
     blog = engine.bloglib.Blog(MyProject)
     blog.initBlog(titel, titel_en, message, message_en, blogjpg, selectspecies, only_new, minimum_score,
                   max_per_species)
