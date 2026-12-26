@@ -11,9 +11,12 @@ No Qt, no files: a row in, a number out (docs/plans/ai_rating_points_plan.md).
                    Madagascar trip, 2026-12-26.
   sharpness  0–5   5 × the sharpness percentile on the animal (against your
                    own pictures from the same camera)
-  neutral    7     not measured, or the AI found no animal (a landscape, a
-                   plant): older and plant pictures are not ranked below the
-                   measured animals
+  neutral    7     not measured, or not an animal: a plant or a fungus (its
+                   Kingdom known and not Animalia) is never ranked by the AI
+  no animal  3     an animal (or a picture not named yet) where the finder saw
+                   nothing: most likely a below-average picture (hidden, blurred,
+                   too small), and a miss should not beat a found dragonfly
+                   (median 6 on the master's first 500; Gilbert, 2026-12-26)
 
 INVARIANT: never more than 14, so the AI orders pictures WITHIN a star level
 (a star is 15 points) and never lifts one past a picture with a star more.
@@ -25,6 +28,7 @@ from __future__ import annotations
 
 MAX_POINTS = 14
 NEUTRAL = 7
+NO_ANIMAL = 3
 SIZE_FULL_AT = 0.90         # 9 points at 90 % of the frame …
 SIZE_PENALTY_STEP = 0.015   # … then one point less per 1.5 % more
 SHARP_MAX = 5
@@ -62,9 +66,12 @@ def ai_points(row: dict) -> int:
     """The AI's points for one picture row (0–14)."""
     if not str(row.get("AIMeasured", "") or "").strip():
         return NEUTRAL
+    kingdom = str(row.get("Kingdom", "") or "").strip().lower()
+    if kingdom and kingdom != "animalia":
+        return NEUTRAL                       # plants and fungi: the AI does not rank them
     box = _box(row.get("AIBox", ""))
     if box is None:
-        return NEUTRAL
+        return NO_ANIMAL
     x0, y0, x1, y1 = box
     share = max(x1 - x0, y1 - y0)
     points = size_points(share) + sharp_points(row.get("AISharpPct"))

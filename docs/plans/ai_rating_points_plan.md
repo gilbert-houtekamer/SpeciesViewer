@@ -122,5 +122,15 @@ animal's real size in the picture as taken, not in the crop.
   chose 1.5 %: the owl that just does not fit (and often an elephant) should
   lose a little more than with 2 %.
 
+**After the master trial (500 pictures, all dragonflies and two spiders):** the
+animal finder found the insect in 300 of 498; a miss scored the neutral 7 and so
+beat the found ones (median 6) in 2 of 20 species. Gilbert's rules since:
+
+- **No animal found = 3**: an animal (or a picture not named yet) where the
+  finder saw nothing is most likely a below-average picture.
+- **Plants and fungi = 7**, always: their Kingdom is known and not Animalia,
+  so the AI never ranks them. The master tool does not measure them.
+- **Not measured = 7**, as before.
+
 The website recomputes `Rate` when it builds a page, so the effect shows on
 the next website build; no separate recompute is needed.

@@ -7,6 +7,8 @@ Step 5 of docs/plans/ai_rating_points_plan.md. Pictures that reach the master
 through a trip bring their measurement along (the day folder's .sv_ai.csv);
 the pictures already in it were never measured and count as neutral (7).
 
+Plants and fungi are skipped: the AI does not rank them (they keep 7).
+
 DRY RUN = the measuring. It looks at each picture's camera frame (the RAW's
 embedded JPEG; a JPG only for pictures without a RAW), in parts of 500, and
 writes every result to a report in app-data (reports/ai_master_<name>.csv).
@@ -15,7 +17,8 @@ cache makes the pictures already measured go fast.
 
 --apply (only for the master that is active in SpeciesViewer, whose pending
 writes it uses) reads that report and writes, for each picture in it, the three AI
-columns and its Rate recomputed with the AI points (MasterDB.
+columns and its Rate recomputed with the AI points (with the formula of the day it is
+applied, not the report's) (MasterDB.
 apply_ai_measurement, one journal entry per 2,000 pictures), after a copy of
 data_pictures.csv in metadata/active/backup. Only those four columns change.
 
@@ -100,7 +103,15 @@ def source_of(files: list[str], files_rows: dict, master: Path) -> Path | None:
 def todo(pictures: list[dict], redo: bool) -> list[dict]:
     from engine.ai_saved import measured_by
     now = measured_by()
-    return [p for p in pictures if redo or (p.get("AIMeasured") or "") != now]
+    return [p for p in pictures
+            if (redo or (p.get("AIMeasured") or "") != now) and not not_ranked(p)]
+
+
+def not_ranked(p: dict) -> bool:
+    """A plant or a fungus: the AI does not rank it (engine/ai_points.py), so
+    measuring it would only cost time."""
+    k = (p.get("Kingdom") or "").strip().lower()
+    return bool(k) and k != "animalia"
 
 
 def measure(master: Path, pictures: list[dict], files_rows: dict, limit: int | None,
@@ -180,8 +191,20 @@ def apply(master: Path, report: Path) -> int:
     if not rows:
         print("The report is empty: nothing to write.")
         return 1
+    from engine.picture_rate import picture_rate
     pics_csv = master / ACTIVE / "data_pictures.csv"
-    n_before = len(_rows(pics_csv))
+    pictures = {p["UniquePictureName"]: p for p in _rows(pics_csv)}
+    n_before = len(pictures)
+    files_rows = {r["File:FileName"]: r for r in _rows(master / ACTIVE / "data_files.csv")}
+
+    def rate(r):
+        """The Rate with today's formula (the report's may be older)."""
+        p = pictures.get(r["Picture"])
+        if p is None:
+            return r["RateAfter"]
+        fl = _files_of(p)
+        return picture_rate({**p, "Files": fl, **{k: r[k] for k in ("AIBox", "AISharpPct", "AIMeasured")}},
+                            {f: dict(files_rows[f]) for f in fl if f in files_rows})
     backup = master / ACTIVE / "backup" / f"data_pictures.before-ai-{datetime.now():%Y%m%d-%H%M%S}.csv"
     backup.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(pics_csv, backup)
@@ -191,7 +214,7 @@ def apply(master: Path, report: Path) -> int:
     written = 0
     for i in range(0, len(rows), APPLY_BATCH):
         part = {r["Picture"]: {"AIBox": r["AIBox"], "AISharpPct": r["AISharpPct"],
-                               "AIMeasured": r["AIMeasured"], "Rate": r["RateAfter"]}
+                               "AIMeasured": r["AIMeasured"], "Rate": rate(r)}
                 for r in rows[i:i + APPLY_BATCH]}
         written += db.apply_ai_measurement(part)
         print(f"  {min(i + APPLY_BATCH, len(rows))}/{len(rows)}", flush=True)

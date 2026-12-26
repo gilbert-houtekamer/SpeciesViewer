@@ -107,6 +107,8 @@ def test_apply_writes_the_report_with_a_backup(master, tmp_path, monkeypatch):
          "AIMeasured": "MDV5A/4", "RateBefore": 37, "RateAfter": 42, "Source": "orf"}])
     assert tool.apply(root, report) == 0
     rows = {r["UniquePictureName"]: r for r in _read(root / "metadata/active/data_pictures.csv")}
-    assert rows["a2"]["AIMeasured"] == "MDV5A/4" and rows["a2"]["Rate"] == "42"
+    # Rate recomputed with today's formula, not the report's 42: the picture's
+    # file rows are absent here (0 for stars), AI = size 7 + sharpness 2.5 -> 10
+    assert rows["a2"]["AIMeasured"] == "MDV5A/4" and rows["a2"]["Rate"] == "10"
     assert rows["a1"]["AIMeasured"] == "" and len(rows) == 2
     assert list((root / "metadata/active/backup").glob("data_pictures.before-ai-*.csv"))

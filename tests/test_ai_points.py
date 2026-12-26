@@ -1,6 +1,6 @@
 """AI points: size 0-9 (penalty above 90 % of the frame), sharpness 0-5,
-neutral 7 when not measured or no animal; never more than 14."""
-from engine.ai_points import MAX_POINTS, NEUTRAL, ai_points, size_points
+neutral 7 when not measured or a plant, 3 when no animal was found; never more than 14."""
+from engine.ai_points import MAX_POINTS, NEUTRAL, NO_ANIMAL, ai_points, size_points
 
 
 def row(box="", pct="", measured="md/4"):
@@ -31,11 +31,18 @@ def test_never_more_than_fourteen():
     assert ai_points(row("0.05 0.05 0.95 0.5", 100)) == MAX_POINTS
 
 
-def test_not_measured_and_no_animal_are_neutral():
+def test_not_measured_is_neutral_and_no_animal_a_little_less():
     assert ai_points(row(measured="")) == NEUTRAL
-    assert ai_points(row(box="", pct=80)) == NEUTRAL
     assert ai_points({}) == NEUTRAL
-    assert ai_points(row(box="garbage")) == NEUTRAL
+    assert ai_points(row(box="", pct=80)) == NO_ANIMAL
+    assert ai_points(row(box="garbage")) == NO_ANIMAL
+
+
+def test_plants_and_fungi_are_never_ranked_by_the_ai():
+    for kingdom in ("plantae", "Fungi"):
+        assert ai_points({**row(box="", pct=80), "Kingdom": kingdom}) == NEUTRAL
+        assert ai_points({**row("0.1 0.1 0.9 0.9", 100), "Kingdom": kingdom}) == NEUTRAL
+    assert ai_points({**row(box="", pct=80), "Kingdom": "animalia"}) == NO_ANIMAL
 
 
 def test_unknown_sharpness_counts_as_the_middle():
