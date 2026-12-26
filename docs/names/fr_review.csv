@@ -1,306 +1,306 @@
 ﻿Action;ScientificName;Level;Group;EnglishName;Name;Source;Note
-check;animalia;kingdom;;animals;animal;Wikidata;starts like the scientific name
-check;arthropoda;phylum;;arthropoda;arthropodes;Wikidata;starts like the scientific name
-check;ascomycota;phylum;;ascomycete fungi;ascomycètes;GBIF (2x);starts like the scientific name
-check;basidiomycota;phylum;;club fungi;basidiomycètes;GBIF;"starts like the scientific name; one GBIF source"
-check;bryophyta;phylum;;bryophytes;mousses;GBIF;"one GBIF source; GBIF also: Bryophytes"
-check;chordata;phylum;;chordate;cordés;GBIF;"one GBIF source; GBIF also: Chordés"
-check;mollusca;phylum;;molluscs;mollusques;Wikidata;starts like the scientific name
-check;plantae;kingdom;;plants;plante;Wikidata;"starts like the scientific name; GBIF: plantes (2x)"
-check;tracheophyta;phylum;;vascular plants;trachéophytes, plantes vasculaires;GBIF;"starts like the scientific name; more than one name?; one GBIF source"
-check;agaricaceae;family;agaricomycetes;agaric;agaricacées;GBIF;"starts like the scientific name; one GBIF source"
+fill;animalia;kingdom;;animals;animaux;Wikidata;"starts like the scientific name; pictured species: GBIF"
+fill;arthropoda;phylum;;arthropoda;arthropodes;Wikidata;"starts like the scientific name; pictured species"
+fill;ascomycota;phylum;;ascomycete fungi;ascomycètes;GBIF (2x);"starts like the scientific name; pictured species"
+fill;basidiomycota;phylum;;club fungi;basidiomycètes;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;bryophyta;phylum;;bryophytes;mousses;GBIF;"one GBIF source; GBIF also: Bryophytes; pictured species"
+fill;chordata;phylum;;chordate;chordés;GBIF;"one GBIF source; GBIF also: Chordés; pictured species: GBIF"
+fill;mollusca;phylum;;molluscs;mollusques;Wikidata;"starts like the scientific name; pictured species"
+fill;plantae;kingdom;;plants;plantes;Wikidata;"starts like the scientific name; GBIF: plantes (2x); pictured species: GBIF"
+fill;tracheophyta;phylum;;vascular plants;plantes vasculaires;GBIF;"starts like the scientific name; more than one name?; one GBIF source; pictured species: GBIF"
+fill;agaricaceae;family;agaricomycetes;agaric;agaricacées;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;clitocybe nebularis;species;agaricomycetes;clouded funnel;clitocybe nébuleux;Wikidata;"starts like the scientific name; pictured species"
 fill;coprinopsis atramentaria;species;agaricomycetes;common inkcap;coprin noir d'encre;Wikidata;"starts like the scientific name; pictured species"
 fill;coprinus comatus;species;agaricomycetes;lawyer's wig;coprin chevelu;Wikidata;"starts like the scientific name; pictured species"
-check;entolomataceae;family;agaricomycetes;;entolomatacées;GBIF;"starts like the scientific name; one GBIF source"
+fill;entolomataceae;family;agaricomycetes;;entolomatacées;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;ganoderma resinaceum;species;agaricomycetes;;ganoderme résineux;GBIF;"more than one name?; one GBIF source; pictured species: GBIF"
 check;heterobasidion annosum;species;agaricomycetes;root fomes;polypore du pin;Wikidata;GBIF: polypore du rond des pins (2x)
-check;hydnangiaceae;family;agaricomycetes;;hydnangiacées;GBIF;"starts like the scientific name; one GBIF source"
+fill;hydnangiaceae;family;agaricomycetes;;hydnangiacées;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;laccaria laccata;species;agaricomycetes;deceiver;clitocybe laqué;GBIF;"one GBIF source; pictured species"
 fill;lactarius pubescens;species;agaricomycetes;bearded milkcap;lactaire pubescent;GBIF (2x);"starts like the scientific name; pictured species"
 fill;mycena galericulata;species;agaricomycetes;common bonnet;mycène casquée;GBIF;"one GBIF source; GBIF also: Mycène en casque; pictured species"
-check;mycenaceae;family;agaricomycetes;;mycénacées;GBIF;one GBIF source
+fill;mycenaceae;family;agaricomycetes;;mycénacées;GBIF;"one GBIF source; pictured species"
 fill;pholiota populnea;species;agaricomycetes;;pholiote destructice;GBIF;"starts like the scientific name; one GBIF source; pictured species"
-check;psathyrellaceae;family;agaricomycetes;;psathyrellacées;GBIF;"starts like the scientific name; one GBIF source"
+fill;psathyrellaceae;family;agaricomycetes;;psathyrellacées;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;scleroderma citrinum;species;agaricomycetes;common earthball;scléroderme citron;GBIF;"one GBIF source; GBIF also: Scléroderme commun, Scléroderme vulgaire, Scléroderme vulgaire, Scléroderme commun, Scléroderme citron, Scléroderme orangé; pictured species"
-check;sclerodermataceae;family;agaricomycetes;;sclérodermatacées;GBIF;one GBIF source
-check;strophariaceae;family;agaricomycetes;;strophariacées;GBIF;"starts like the scientific name; one GBIF source"
+fill;sclerodermataceae;family;agaricomycetes;;sclérodermatacées;GBIF;"one GBIF source; pictured species"
+fill;strophariaceae;family;agaricomycetes;;strophariacées;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;trametes versicolor;species;agaricomycetes;turkeytail;tramète versicolore;GBIF;"more than one name?; one GBIF source; pictured species: GBIF"
 fill;tricholoma sulphureum;species;agaricomycetes;stinky knight;tricholome soufré;GBIF (2x);"starts like the scientific name; pictured species"
-check;tricholomataceae;family;agaricomycetes;;tricholomatacées;GBIF;"starts like the scientific name; one GBIF source"
-check;amphibia;class;amphibia;amphibians;amphibiens;Wikidata;starts like the scientific name
-check;bufonidae;family;amphibia;bufonids;bufonidés;GBIF (3x);"starts like the scientific name; GBIF also: crapauds"
+fill;tricholomataceae;family;agaricomycetes;;tricholomatacées;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;amphibia;class;amphibia;amphibians;amphibiens;Wikidata;"starts like the scientific name; pictured species"
+fill;bufonidae;family;amphibia;bufonids;bufonidés;GBIF (3x);"starts like the scientific name; GBIF also: crapauds; pictured species"
 fill;hyla orientalis;species;amphibia;caucasian treefrog;rainette orientale;GBIF;"one GBIF source; pictured species"
-check;hylidae;family;amphibia;hylid frogs;hylidés;GBIF (3x);"starts like the scientific name; GBIF also: hylidés arboricoles"
-check;phyllomedusidae;family;amphibia;new world leaf-nosed bats;phyllomédusidés;GBIF (2x);starts like the scientific name
-check;arachnida;class;arachnida;arachnids;araignées;GBIF;"one GBIF source; GBIF also: Arachnides"
-check;araneae;order;arachnida;spiders;araignée;Wikidata;GBIF: araignées (2x)
+fill;hylidae;family;amphibia;hylid frogs;hylidés;GBIF (3x);"starts like the scientific name; GBIF also: hylidés arboricoles; pictured species"
+fill;phyllomedusidae;family;amphibia;new world leaf-nosed bats;phyllomédusidés;GBIF (2x);"starts like the scientific name; pictured species"
+fill;arachnida;class;arachnida;arachnids;araignées;GBIF;"one GBIF source; GBIF also: Arachnides; pictured species"
+fill;araneae;order;arachnida;spiders;araignée;Wikidata;"GBIF: araignées (2x); pictured species"
 fill;araneus diadematus;species;arachnida;cross orbweaver;aranea diadematus;Wikidata;"starts like the scientific name; GBIF: épeire diadème (2x); pictured species"
 fill;macaroeris nidicolens;species;arachnida;;saltique nidicole;GBIF;"one GBIF source; GBIF also: Saltique à sourcils; pictured species"
 fill;neriene montana;species;arachnida;;neriene à pattes annelées;GBIF;"starts like the scientific name; one GBIF source; pictured species"
-check;opiliones;order;arachnida;harvestmen;opilions, faucheux, faucheurs;GBIF;"starts like the scientific name; more than one name?; one GBIF source"
+fill;opiliones;order;arachnida;harvestmen;opilions;GBIF;"starts like the scientific name; more than one name?; one GBIF source; pictured species: GBIF"
 fill;philodromus dispar;species;arachnida;;philodrome disparate;GBIF (2x);"starts like the scientific name; pictured species"
-check;salticidae;family;arachnida;jumping spiders;saltiques;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Salticides"
+fill;salticidae;family;arachnida;jumping spiders;saltiques;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Salticides; pictured species"
 fill;salticus scenicus;species;arachnida;zebra jumper;saltique chevronné;Wikidata;"starts like the scientific name; GBIF: saltique arlequin (2x); pictured species"
-check;segestriidae;family;arachnida;tunnel spiders;segestriidae;GBIF;"starts like the scientific name; one GBIF source"
+fill;segestriidae;family;arachnida;tunnel spiders;ségestriidés;GBIF;"starts like the scientific name; one GBIF source; pictured species: GBIF"
 check;acanthisittidae;family;aves;new zealand wrens;xéniques;GBIF;one GBIF source
 check;acanthizidae;family;aves;australasian warblers;acanthizes et gérygones;GBIF;"starts like the scientific name; one GBIF source"
-check;accipitridae;family;aves;kites, hawks and eagles;buses;GBIF (2x);GBIF also: Autour, aigles, éperviers
-check;acrocephalidae;family;aves;reed warblers and allies;rousserolles et hypolaïs;GBIF;one GBIF source
-check;aegithalidae;family;aves;bushtits;orites;GBIF;"one GBIF source; GBIF also: Aegithalidés"
+fill;accipitridae;family;aves;kites, hawks and eagles;buses;GBIF (2x);"GBIF also: Autour, aigles, éperviers; pictured species"
+fill;acrocephalidae;family;aves;reed warblers and allies;rousserolles et hypolaïs;GBIF;"one GBIF source; pictured species"
+fill;aegithalidae;family;aves;bushtits;orites;GBIF;"one GBIF source; GBIF also: Aegithalidés; pictured species"
 check;aegothelidae;family;aves;owlet-nightjars;égothèles;GBIF;one GBIF source
-check;alaudidae;family;aves;larks;alouette (alaudidés);GBIF;"more than one name?; one GBIF source; GBIF also: Alouettes et cochevis"
-check;alcedinidae;family;aves;kingfishers;martins-pêcheurs & martins-chasseurs;GBIF;one GBIF source
-check;alcidae;family;aves;auks;guillemots;GBIF (2x);GBIF also: Alques, Macareux, Guillemots, Pingouins
+fill;alaudidae;family;aves;larks;alaudidés;GBIF;"more than one name?; one GBIF source; GBIF also: Alouettes et cochevis; pictured species: GBIF"
+fill;alcedinidae;family;aves;kingfishers;martins-pêcheurs & martins-chasseurs;GBIF;"one GBIF source; pictured species"
+fill;alcidae;family;aves;auks;guillemots;GBIF (2x);"GBIF also: Alques, Macareux, Guillemots, Pingouins; pictured species"
 fill;anas crecca carolinensis;species;aves;american green-winged teal;sarcelle à ailes vertes;GBIF (2x);"GBIF also: Canard à ailes vertes, Sarcelle à ailes vertes, Sarcelle de la Caroline, sarcelle dhiver damérique; pictured species"
-check;anatidae;family;aves;ducks, geese and swans;oies;GBIF (3x);GBIF also: Anatidés, Canards barboteurs, Canards de surface, canards
-check;anhimidae;family;aves;screamers;kamichis;GBIF;"one GBIF source; GBIF also: Anhimidés"
-check;anhingidae;family;aves;anhingas, darters;anhinga;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Anhingas, Oiseaux-serpent"
+fill;anatidae;family;aves;ducks, geese and swans;oies;GBIF (3x);"GBIF also: Anatidés, Canards barboteurs, Canards de surface, canards; pictured species"
+fill;anhimidae;family;aves;screamers;kamichis;GBIF;"one GBIF source; GBIF also: Anhimidés; pictured species"
+fill;anhingidae;family;aves;anhingas, darters;anhinga;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Anhingas, Oiseaux-serpent; pictured species"
 check;anseranatidae;family;aves;magpie goose;canaroie;GBIF;"one GBIF source; GBIF also: Anséranatidés"
-check;anseriformes;order;aves;duck, geese, and relatives;oies;GBIF (2x);GBIF also: Canards, Oies, Cygnes, canards, cygnes, sauvagine
-check;apodidae;family;aves;swifts;apodidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Martinets et Salanganes"
-check;apodiformes;order;aves;swifts and hummingbirds;martinets;GBIF;one GBIF source
-check;aramidae;family;aves;limpkin;courlans;GBIF;one GBIF source
-check;ardeidae;family;aves;herons, bitterns;hérons;GBIF (2x);GBIF also: Ardéidés, Hérons et Aigrettes
-check;artamidae;family;aves;woodswallows;artamidées;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Cassicans et Langrayens"
+fill;anseriformes;order;aves;duck, geese, and relatives;oies;GBIF (2x);"GBIF also: Canards, Oies, Cygnes, canards, cygnes, sauvagine; pictured species"
+fill;apodidae;family;aves;swifts;apodidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Martinets et Salanganes; pictured species"
+fill;apodiformes;order;aves;swifts and hummingbirds;martinets;GBIF;"one GBIF source; pictured species"
+fill;aramidae;family;aves;limpkin;courlans;GBIF;"one GBIF source; pictured species"
+fill;ardeidae;family;aves;herons, bitterns;hérons;GBIF (2x);"GBIF also: Ardéidés, Hérons et Aigrettes; pictured species"
+fill;artamidae;family;aves;woodswallows;artamidées;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Cassicans et Langrayens; pictured species"
 check;atrichornithidae;family;aves;scrubbirds;atrichorne;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Atrichornes"
-check;aves;class;aves;birds;oiseau;Wikidata;GBIF: oiseaux (3x)
+fill;aves;class;aves;birds;oiseaux;Wikidata;"GBIF: oiseaux (3x); pictured species: GBIF"
 check;balaenicipitidae;family;aves;shoebill;bec-en-sabot;GBIF;one GBIF source
-check;bombycillidae;family;aves;waxwings;jaseurs;GBIF;one GBIF source
+fill;bombycillidae;family;aves;waxwings;jaseurs;GBIF;"one GBIF source; pictured species"
 check;brachypteraciidae;family;aves;ground rollers;brachyptérolles;GBIF;"starts like the scientific name; one GBIF source"
-check;bucconidae;family;aves;puffbirds;tamatias et barbacous;GBIF;one GBIF source
-check;bucerotidae;family;aves;hornbills;calaos et bucorves;GBIF;one GBIF source
-check;buphagidae;family;aves;oxpeckers;piquebœufs;GBIF;one GBIF source
-check;burhinidae;family;aves;stone-curlews, thick-knees;œdicnèmes;GBIF;one GBIF source
+fill;bucconidae;family;aves;puffbirds;tamatias et barbacous;GBIF;"one GBIF source; pictured species"
+fill;bucerotidae;family;aves;hornbills;calaos et bucorves;GBIF;"one GBIF source; pictured species"
+fill;buphagidae;family;aves;oxpeckers;piquebœufs;GBIF;"one GBIF source; pictured species"
+fill;burhinidae;family;aves;stone-curlews, thick-knees;œdicnèmes;GBIF;"one GBIF source; pictured species"
 fill;buteo rufinus cirtensis;species;aves;long-legged buzzard (ssp cirtensis);buse du maghreb;GBIF;"one GBIF source; GBIF also: Buse féroce de l'Atlas; pictured species"
 check;cacatuidae;family;aves;cockatoos;kakatoès;Wikidata;GBIF: cacatoès (3x)
-check;calcariidae;family;aves;longspurs, snow buntings;plectrophanes;GBIF;one GBIF source
+fill;calcariidae;family;aves;longspurs, snow buntings;plectrophanes;GBIF;"one GBIF source; pictured species"
 check;calyptomenidae;family;aves;african and green broadbills;calyptomènes et smithornis;GBIF;"starts like the scientific name; one GBIF source"
 check;calyptophilidae;family;aves;chat-tanagers;konichons;GBIF;one GBIF source
 fill;camaroptera brachyura brevicaudata;species;aves;grey-backed camaroptera;camaroptère à dos gris;GBIF;"starts like the scientific name; one GBIF source; pictured species"
-check;campephagidae;family;aves;cuckooshrikes;échenilleurs;GBIF;"one GBIF source; GBIF also: Échenilleurs et Minivets"
+fill;campephagidae;family;aves;cuckooshrikes;échenilleurs;GBIF;"one GBIF source; GBIF also: Échenilleurs et Minivets; pictured species"
 check;campylopterus excellens;species;aves;long-tailed sabrewing;campyloptère de wetmore;Wikidata;starts like the scientific name
-check;capitonidae;family;aves;new world barbets;cabézons;GBIF;one GBIF source
-check;caprimulgidae;family;aves;nightjars;engoulevents;GBIF;one GBIF source
-check;caprimulgiformes;order;aves;goatsuckers, nighthawks, and allies;martinets, colibris;GBIF;"more than one name?; one GBIF source"
+fill;capitonidae;family;aves;new world barbets;cabézons;GBIF;"one GBIF source; pictured species"
+fill;caprimulgidae;family;aves;nightjars;engoulevents;GBIF;"one GBIF source; pictured species"
+fill;caprimulgiformes;order;aves;goatsuckers, nighthawks, and allies;caprimulgiformes;GBIF;"more than one name?; one GBIF source; pictured species: GBIF"
 fill;caracara plancus cheriway;species;aves;northern crested caracara;caracara du nord;GBIF (2x);"starts like the scientific name; pictured species"
-check;cardinalidae;family;aves;cardinals, grosbeaks and allies;cardinaux;GBIF;"starts like the scientific name; one GBIF source"
+fill;cardinalidae;family;aves;cardinals, grosbeaks and allies;cardinaux;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 check;cariamidae;family;aves;seriemas;cariamiformes;Wikidata;starts like the scientific name
-check;casuariidae;family;aves;cassowaries;casoar;GBIF;"one GBIF source; GBIF also: Casoars et émeu"
-check;cathartidae;family;aves;new world vultures;vautours du nouveau monde;GBIF (2x);GBIF also: Urubus et condors
-check;cettiidae;family;aves;cettia bush warblers and allies;bouscarles et apparentés;GBIF;one GBIF source
+fill;casuariidae;family;aves;cassowaries;casoar;GBIF;"one GBIF source; GBIF also: Casoars et émeu; pictured species"
+fill;cathartidae;family;aves;new world vultures;vautours du nouveau monde;GBIF (2x);"GBIF also: Urubus et condors; pictured species"
+fill;cettiidae;family;aves;cettia bush warblers and allies;bouscarles et apparentés;GBIF;"one GBIF source; pictured species"
 check;chaetopidae;family;aves;rockjumpers;chétopses;GBIF;one GBIF source
-check;charadriidae;family;aves;plovers;pluviers et vanneaux;GBIF;one GBIF source
-check;charadriiformes;order;aves;shorebirds, gulls, and relatives;alcidés;GBIF (2x);GBIF also: goélands, huîtriers
+fill;charadriidae;family;aves;plovers;pluviers et vanneaux;GBIF;"one GBIF source; pictured species"
+fill;charadriiformes;order;aves;shorebirds, gulls, and relatives;alcidés;GBIF (2x);"GBIF also: goélands, huîtriers; pictured species"
 check;chionidae;family;aves;sheathbills;chionis;GBIF;"starts like the scientific name; one GBIF source"
 check;chloropseidae;family;aves;leafbirds;verdins;GBIF;one GBIF source
 check;chlorospingus flavovirens;species;aves;yellow-green bush tanager;chlorospin jaune-vert;Wikidata;"starts like the scientific name; GBIF: tangara jaune-vert (2x)"
-check;ciconiidae;family;aves;storks;cigognes;GBIF (2x);GBIF also: Cigognes et apparentés
-check;cinclidae;family;aves;dippers;cincles;GBIF (2x);starts like the scientific name
+fill;ciconiidae;family;aves;storks;cigognes;GBIF (2x);"GBIF also: Cigognes et apparentés; pictured species"
+fill;cinclidae;family;aves;dippers;cincles;GBIF (2x);"starts like the scientific name; pictured species"
 check;cinclosomatidae;family;aves;jewel-babblers and quail-thrushes;cinclosomes;GBIF;"starts like the scientific name; one GBIF source"
 check;climacteridae;family;aves;australasian treecreepers;échelets;GBIF;one GBIF source
 check;cnemophilidae;family;aves;satinbirds;cnémophiles;GBIF;one GBIF source
-check;coliidae;family;aves;mousebirds;colious;GBIF;one GBIF source
-check;columbidae;family;aves;pigeons, doves;pigeons;GBIF (2x);GBIF also: Pigeon, Pigeons et tourterelles, colombes
-check;columbiformes;order;aves;pigeons, and doves;pigeons;GBIF (2x);GBIF also: Columbiformes, colombes
-check;conopophagidae;family;aves;gnateaters;conophages et pittasomes;GBIF;"starts like the scientific name; one GBIF source"
-check;coraciidae;family;aves;rollers;rolliers & rolles;GBIF;one GBIF source
-check;coraciiformes;order;aves;kingfishers;martins-pêcheurs;GBIF (2x);GBIF also: Guêpiers
+fill;coliidae;family;aves;mousebirds;colious;GBIF;"one GBIF source; pictured species"
+fill;columbidae;family;aves;pigeons, doves;pigeons;GBIF (2x);"GBIF also: Pigeon, Pigeons et tourterelles, colombes; pictured species"
+fill;columbiformes;order;aves;pigeons, and doves;pigeons;GBIF (2x);"GBIF also: Columbiformes, colombes; pictured species"
+fill;conopophagidae;family;aves;gnateaters;conophages et pittasomes;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;coraciidae;family;aves;rollers;rolliers & rolles;GBIF;"one GBIF source; pictured species"
+fill;coraciiformes;order;aves;kingfishers;martins-pêcheurs;GBIF (2x);"GBIF also: Guêpiers; pictured species"
 check;coracina cinerea;species;aves;madagascan cuckooshrike;echenilleur malgache;GBIF;"one GBIF source; GBIF also: Échenilleur malgache"
 check;coracina cucullata;species;aves;comoros cuckooshrike;échenilleur des comores;GBIF;one GBIF source
 check;coracina remota;species;aves;grey-capped cicadabird;échenilleur des bismarck;GBIF;one GBIF source
 check;corcoracidae;family;aves;australian mudnesters;corbicraves et apôtres;GBIF;one GBIF source
-check;corvidae;family;aves;crows, jays;pies;GBIF (2x);GBIF also: Corbeaux, Corneilles, Pies, Geais, Casse-noix, Corvidés, corneilles, geais
+fill;corvidae;family;aves;crows, jays;pies;GBIF (2x);"GBIF also: Corbeaux, Corneilles, Pies, Geais, Casse-noix, Corvidés, corneilles, geais; pictured species"
 fill;corvus corone cornix;species;aves;hooded crow;corneille mantelée;GBIF (3x);"GBIF also: Corbeau pigeon; pictured species"
-check;cotingidae;family;aves;cotingas;cotingas et apparentés;GBIF;"starts like the scientific name; one GBIF source"
-check;cracidae;family;aves;chachalacas, curassows and guans;pénélopes et hoccos;GBIF;one GBIF source
-check;cuculidae;family;aves;cuckoos;coucous et apparentés;GBIF;one GBIF source
-check;cuculiformes;order;aves;cuckoos;coucoua;GBIF (2x);GBIF also: Coucous
+fill;cotingidae;family;aves;cotingas;cotingas et apparentés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;cracidae;family;aves;chachalacas, curassows and guans;pénélopes et hoccos;GBIF;"one GBIF source; pictured species"
+fill;cuculidae;family;aves;cuckoos;coucous et apparentés;GBIF;"one GBIF source; pictured species"
+fill;cuculiformes;order;aves;cuckoos;coucoua;GBIF (2x);"GBIF also: Coucous; pictured species"
 check;dasyornithidae;family;aves;bristlebirds;dasyornes;GBIF;"starts like the scientific name; one GBIF source"
-check;dicaeidae;family;aves;flowerpeckers;dicées;GBIF;one GBIF source
+fill;dicaeidae;family;aves;flowerpeckers;dicées;GBIF;"one GBIF source; pictured species"
 check;diuca speculifera;species;aves;white-winged diuca finch;diuca leucoptère;Wikidata;"starts like the scientific name; GBIF: idiopsar leucoptère (2x)"
-check;donacobiidae;family;aves;black-capped donacobius;donacobe;GBIF;"starts like the scientific name; one GBIF source"
-check;dromadidae;family;aves;crab-plover;drome;GBIF;"one GBIF source; GBIF also: Drome ardéole"
+fill;donacobiidae;family;aves;black-capped donacobius;donacobe;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;dromadidae;family;aves;crab-plover;drome;GBIF;"one GBIF source; GBIF also: Drome ardéole; pictured species"
 check;dulidae;family;aves;palmchat;esclave;GBIF;one GBIF source
 check;elachuridae;family;aves;elachura;élachure;GBIF;one GBIF source
-check;emberizidae;family;aves;buntings, new world sparrows and allies;bruants;GBIF (2x);"GBIF also: Bruant ""Vrais"""
+fill;emberizidae;family;aves;buntings, new world sparrows and allies;bruants;GBIF (2x);"GBIF also: Bruant ""Vrais""; pictured species"
 check;erythrocercidae;family;aves;yellow flycatchers;érythrocerques;GBIF;one GBIF source
 check;eulacestomatidae;family;aves;ploughbill;écorceur;GBIF;one GBIF source
 check;eupetidae;family;aves;rail-babbler;eupète;GBIF;one GBIF source
 check;eurylaimidae;family;aves;broadbills;eurylaimes;GBIF;"starts like the scientific name; one GBIF source"
-check;eurypygidae;family;aves;sunbittern;caurale soleil;GBIF;one GBIF source
-check;falconidae;family;aves;caracaras, falcons;faucons et caracaras;GBIF;one GBIF source
-check;falconiformes;order;aves;hawks, eagles, falcons, etc.;faucons;GBIF (2x);GBIF also: Rapaces diurnes
+fill;eurypygidae;family;aves;sunbittern;caurale soleil;GBIF;"one GBIF source; pictured species"
+fill;falconidae;family;aves;caracaras, falcons;faucons et caracaras;GBIF;"one GBIF source; pictured species"
+fill;falconiformes;order;aves;hawks, eagles, falcons, etc.;faucons;GBIF (2x);"GBIF also: Rapaces diurnes; pictured species"
 check;falcunculidae;family;aves;shriketits;falconelles;GBIF;one GBIF source
 check;formicariidae;family;aves;antthrushes;tétémas;GBIF;one GBIF source
-check;fregatidae;family;aves;frigatebirds;frégates;GBIF;one GBIF source
-check;fringillidae;family;aves;finches;moineaux;GBIF (2x);GBIF also: Fringilles, Fringillidés, Pinsons, Becs-croisés, Linottes, gros-becs
-check;furnariidae;family;aves;ovenbirds;fourniers et grimpars;GBIF;one GBIF source
-check;galbuliformes;order;aves;;pic-bois;GBIF (2x);GBIF also: Pics
-check;galliformes;order;aves;grouse, pheasants, quail, turkeys, hoatzin, etc.;volaille;GBIF (2x);GBIF also: gallinacées
-check;glareolidae;family;aves;coursers, pratincoles;courvites et glaréoles;GBIF;one GBIF source
-check;grallariidae;family;aves;antpittas;grallaires;GBIF;"starts like the scientific name; one GBIF source"
-check;gruidae;family;aves;cranes;grue;GBIF;"one GBIF source; GBIF also: Grues"
-check;gruiformes;order;aves;cranes, rails, and relatives;grues;GBIF (4x);GBIF also: râles
+fill;fregatidae;family;aves;frigatebirds;frégates;GBIF;"one GBIF source; pictured species"
+fill;fringillidae;family;aves;finches;moineaux;GBIF (2x);"GBIF also: Fringilles, Fringillidés, Pinsons, Becs-croisés, Linottes, gros-becs; pictured species"
+fill;furnariidae;family;aves;ovenbirds;fourniers et grimpars;GBIF;"one GBIF source; pictured species"
+fill;galbuliformes;order;aves;;pic-bois;GBIF (2x);"GBIF also: Pics; pictured species"
+fill;galliformes;order;aves;grouse, pheasants, quail, turkeys, hoatzin, etc.;volaille;GBIF (2x);"GBIF also: gallinacées; pictured species"
+fill;glareolidae;family;aves;coursers, pratincoles;courvites et glaréoles;GBIF;"one GBIF source; pictured species"
+fill;grallariidae;family;aves;antpittas;grallaires;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;gruidae;family;aves;cranes;grue;GBIF;"one GBIF source; GBIF also: Grues; pictured species"
+fill;gruiformes;order;aves;cranes, rails, and relatives;grues;GBIF (4x);"GBIF also: râles; pictured species"
 check;gygis candida;species;aves;blue-billed white tern;gygis blanche, sterne blanche;GBIF;"starts like the scientific name; more than one name?; one GBIF source"
-check;haematopodidae;family;aves;oystercatchers;huîtriers;GBIF (2x);GBIF also: Huîtrier
-check;heliornithidae;family;aves;finfoots;grébifoulques;GBIF;one GBIF source
-check;hemiprocnidae;family;aves;treeswifts;hémiprocnés;GBIF;one GBIF source
+fill;haematopodidae;family;aves;oystercatchers;huîtriers;GBIF (2x);"GBIF also: Huîtrier; pictured species"
+fill;heliornithidae;family;aves;finfoots;grébifoulques;GBIF;"one GBIF source; pictured species"
+fill;hemiprocnidae;family;aves;treeswifts;hémiprocnés;GBIF;"one GBIF source; pictured species"
 check;hemispingus auricularis;species;aves;white-browed hemispingus;tangara à menton orangé;Wikidata;GBIF: tangara oreillard (2x)
 check;hyliidae;family;aves;hylias;hylia et mésangette;GBIF;one GBIF source
 check;hyliotidae;family;aves;hyliotas;hyliotes;GBIF;"starts like the scientific name; one GBIF source"
 check;hylocitreidae;family;aves;hylocitrea;siffleur;GBIF;one GBIF source
 check;ibidorhynchidae;family;aves;ibisbill;bec-d'ibis;GBIF;one GBIF source
-check;indicatoridae;family;aves;honeyguides;indicateurs;GBIF;"starts like the scientific name; one GBIF source"
-check;jacanidae;family;aves;jacanas;jacanidés;GBIF;"starts like the scientific name; one GBIF source"
-check;laniidae;family;aves;shrikes;pies-grièches;GBIF (2x);GBIF also: Pie-grièches et Eurocéphales
+fill;indicatoridae;family;aves;honeyguides;indicateurs;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;jacanidae;family;aves;jacanas;jacanidés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;laniidae;family;aves;shrikes;pies-grièches;GBIF (2x);"GBIF also: Pie-grièches et Eurocéphales; pictured species"
 fill;lanius excubitor pallidirostris;species;aves;steppe grey shrike;pie-grièche des steppes;GBIF;"one GBIF source; pictured species"
-check;laridae;family;aves;gulls, terns and skimmers;labbes;GBIF (2x);GBIF also: Goélands, Mouettes, Laridé, becs-en-ciseaux, goélands
+fill;laridae;family;aves;gulls, terns and skimmers;labbes;GBIF (2x);"GBIF also: Goélands, Mouettes, Laridé, becs-en-ciseaux, goélands; pictured species"
 check;leptosomidae;family;aves;cuckoo roller;courol;GBIF;one GBIF source
 check;lophozosterops javanicus;species;aves;mees's white-eye;zostérops javanais;GBIF;one GBIF source
-check;lybiidae;family;aves;african barbets;barbicans;GBIF;one GBIF source
+fill;lybiidae;family;aves;african barbets;barbicans;GBIF;"one GBIF source; pictured species"
 check;machaerirhynchidae;family;aves;boatbills;largebecs;GBIF;one GBIF source
 check;maluridae;family;aves;australasian wrens;mérions et amytis;GBIF;one GBIF source
-check;megalaimidae;family;aves;asian barbets;barbus;GBIF;one GBIF source
+fill;megalaimidae;family;aves;asian barbets;barbus;GBIF;"one GBIF source; pictured species"
 check;megapodiidae;family;aves;megapodes;mégapodes et talégalles;GBIF;one GBIF source
 check;melampittidae;family;aves;melampittas;mélampittes;GBIF;one GBIF source
 check;melanocharitidae;family;aves;berrypeckers, longbills;piquebaies et toxoramphes;GBIF;one GBIF source
 check;melanopareiidae;family;aves;crescentchests;cordons-noirs;GBIF;one GBIF source
 check;meliphagidae;family;aves;honeyeaters;meliphagidae;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Méliphages et Myzomèles"
 check;menuridae;family;aves;lyrebirds;ménures;GBIF;one GBIF source
-check;meropidae;family;aves;bee-eaters;guêpiers;GBIF;"one GBIF source; GBIF also: Méropidés"
+fill;meropidae;family;aves;bee-eaters;guêpiers;GBIF;"one GBIF source; GBIF also: Méropidés; pictured species"
 check;mesitornithidae;family;aves;mesites;mésites;GBIF;one GBIF source
 fill;milvus migrans aegyptius;species;aves;yellow-billed kite;milan d'afrique;GBIF (2x);"GBIF also: Milan d’Afrique; pictured species"
-check;mimidae;family;aves;mockingbirds, thrashers;moqueurs et trembleurs;GBIF;one GBIF source
+fill;mimidae;family;aves;mockingbirds, thrashers;moqueurs et trembleurs;GBIF;"one GBIF source; pictured species"
 check;mitrospingidae;family;aves;mitrospingid tanagers;mitrospins et lamprospizes;GBIF;"starts like the scientific name; one GBIF source"
 check;modulatricidae;family;aves;dapple-throat and allies;modulatrices et kakameg;GBIF;"starts like the scientific name; one GBIF source"
 check;mohoidae;family;aves;oos;kioéas et mohos;GBIF;one GBIF source
 check;mohouidae;family;aves;whiteheads;mohouas;GBIF;"starts like the scientific name; one GBIF source"
-check;monarchidae;family;aves;monarchs;monarques et tchitrecs;GBIF;"starts like the scientific name; one GBIF source"
+fill;monarchidae;family;aves;monarchs;monarques et tchitrecs;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;motacilla flava feldegg;species;aves;western yellow wagtail (ssp feldegg);bergeronnette des balkans;GBIF (2x);"GBIF also: Bergeronnette printanière des Balkans, Bergeronnette à tête noire; pictured species"
-check;motacillidae;family;aves;wagtails, pipits;bergeronnettes et pipits;GBIF;one GBIF source
+fill;motacillidae;family;aves;wagtails, pipits;bergeronnettes et pipits;GBIF;"one GBIF source; pictured species"
 check;muscicapa itombwensis;species;aves;itombwe flycatcher;gobemouche de l'itombwe;GBIF;one GBIF source
-check;muscicapidae;family;aves;chats, old world flycatchers;fauvettes, gobes-mouches;GBIF;"more than one name?; one GBIF source"
-check;musophagidae;family;aves;turacos;touracos;GBIF;one GBIF source
-check;nectariniidae;family;aves;sunbirds;souimangas et arachnothères;GBIF;one GBIF source
+fill;muscicapidae;family;aves;chats, old world flycatchers;muscicapidés;GBIF;"more than one name?; one GBIF source; pictured species: GBIF"
+fill;musophagidae;family;aves;turacos;touracos;GBIF;"one GBIF source; pictured species"
+fill;nectariniidae;family;aves;sunbirds;souimangas et arachnothères;GBIF;"one GBIF source; pictured species"
 check;neosittidae;family;aves;sittellas;néosittes;GBIF;one GBIF source
 check;notiomystidae;family;aves;stitchbird;hihi;GBIF;one GBIF source
-check;nyctibiidae;family;aves;potoos;ibijaux;GBIF;one GBIF source
-check;odontophoridae;family;aves;new world quail;colins et tocros;GBIF;one GBIF source
+fill;nyctibiidae;family;aves;potoos;ibijaux;GBIF;"one GBIF source; pictured species"
+fill;odontophoridae;family;aves;new world quail;colins et tocros;GBIF;"one GBIF source; pictured species"
 check;onychorhynchidae;family;aves;royal flycatchers and allies;barbichons et porte-éventails;GBIF;one GBIF source
 check;opisthocomidae;family;aves;hoatzin;hoazin;GBIF;one GBIF source
 check;oreoicidae;family;aves;australasian bellbirds;carillonneurs;GBIF;one GBIF source
 check;orthonychidae;family;aves;logrunners;orthonyx;GBIF;"starts like the scientific name; one GBIF source"
-check;otidiformes;order;aves;bustards;outardes;GBIF;one GBIF source
+fill;otidiformes;order;aves;bustards;outardes;GBIF;"one GBIF source; pictured species"
 check;oxyruncidae;family;aves;sharpbill;cotingas et apparentés;GBIF;one GBIF source
 check;pachycephalidae;family;aves;whistlers and allies;siffleurs;GBIF;one GBIF source
-check;pandionidae;family;aves;ospreys;aigles pêcheurs;GBIF (2x);GBIF also: Balbuzards
-check;panuridae;family;aves;nicators;panure;GBIF;"starts like the scientific name; one GBIF source"
-check;paradoxornithidae;family;aves;parrotbills and allies;paradoxornis et apparentés;GBIF;"starts like the scientific name; one GBIF source"
+fill;pandionidae;family;aves;ospreys;aigles pêcheurs;GBIF (2x);"GBIF also: Balbuzards; pictured species"
+fill;panuridae;family;aves;nicators;panure;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;paradoxornithidae;family;aves;parrotbills and allies;paradoxornis et apparentés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 check;paramythiidae;family;aves;painted berrypeckers;oréochare et paramythie;GBIF;one GBIF source
-check;paridae;family;aves;tits, chickadees;mésange;Wikidata;GBIF: mésanges (2x)
-check;parulidae;family;aves;new world warblers;parulines;GBIF;"starts like the scientific name; one GBIF source"
-check;passerellidae;family;aves;new world sparrows;bruants américains;GBIF;one GBIF source
-check;passeriformes;order;aves;perching birds;passereaux;Wikidata;starts like the scientific name
+fill;paridae;family;aves;tits, chickadees;mésange;Wikidata;"GBIF: mésanges (2x); pictured species"
+fill;parulidae;family;aves;new world warblers;parulines;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;passerellidae;family;aves;new world sparrows;bruants américains;GBIF;"one GBIF source; pictured species"
+fill;passeriformes;order;aves;perching birds;passereaux;Wikidata;"starts like the scientific name; pictured species"
 check;pedionomidae;family;aves;plains-wanderer;pédionome;GBIF;one GBIF source
-check;pelecanidae;family;aves;pelicans;pélicans;GBIF;one GBIF source
-check;pelecaniformes;order;aves;pelicans, cormorants, and relatives;ibis;GBIF (2x);GBIF also: hérons, pélicans
-check;pellorneidae;family;aves;fulvettas, ground babblers;akalats et apparentés;GBIF;one GBIF source
+fill;pelecanidae;family;aves;pelicans;pélicans;GBIF;"one GBIF source; pictured species"
+fill;pelecaniformes;order;aves;pelicans, cormorants, and relatives;ibis;GBIF (2x);"GBIF also: hérons, pélicans; pictured species"
+fill;pellorneidae;family;aves;fulvettas, ground babblers;akalats et apparentés;GBIF;"one GBIF source; pictured species"
 check;petroicidae;family;aves;australasian robins;miros et apparentés;GBIF;one GBIF source
 check;peucedramidae;family;aves;olive warbler;fauvine;GBIF;one GBIF source
 check;phaenicophilidae;family;aves;hispaniolan tanagers;zénas;GBIF;"one GBIF source; GBIF also: Pleureur"
-check;phaethontidae;family;aves;tropicbirds;phaétons;GBIF;one GBIF source
-check;phalacrocoracidae;family;aves;cormorants,shags;cormoran;Wikidata;GBIF: cormorans (2x)
-check;phasianidae;family;aves;pheasants and allies;tétras;GBIF (2x);GBIF also: cailles, faisans
+fill;phaethontidae;family;aves;tropicbirds;phaétons;GBIF;"one GBIF source; pictured species"
+fill;phalacrocoracidae;family;aves;cormorants,shags;cormoran;Wikidata;"GBIF: cormorans (2x); pictured species"
+fill;phasianidae;family;aves;pheasants and allies;tétras;GBIF (2x);"GBIF also: cailles, faisans; pictured species"
 check;philepittidae;family;aves;asities;philépittes;GBIF;one GBIF source
-check;phoenicopteridae;family;aves;flamingos;flamants;GBIF;one GBIF source
-check;phoeniculidae;family;aves;wood hoopoes;irrisor;GBIF;"one GBIF source; GBIF also: Irissors"
-check;phylloscopidae;family;aves;leaf warblers and allies;pouillots;GBIF;one GBIF source
-check;picidae;family;aves;woodpeckers;pic-bois;GBIF (2x);GBIF also: Picidés, Pics et Torcols, fourmiliers
-check;piciformes;order;aves;woodpeckers;pic-bois;GBIF (2x);GBIF also: Pics
+fill;phoenicopteridae;family;aves;flamingos;flamants;GBIF;"one GBIF source; pictured species"
+fill;phoeniculidae;family;aves;wood hoopoes;irrisor;GBIF;"one GBIF source; GBIF also: Irissors; pictured species"
+fill;phylloscopidae;family;aves;leaf warblers and allies;pouillots;GBIF;"one GBIF source; pictured species"
+fill;picidae;family;aves;woodpeckers;pic-bois;GBIF (2x);"GBIF also: Picidés, Pics et Torcols, fourmiliers; pictured species"
+fill;piciformes;order;aves;woodpeckers;pic-bois;GBIF (2x);"GBIF also: Pics; pictured species"
 check;picumnus nigropunctatus;species;aves;black-dotted piculet;picumne maculé;Wikidata;starts like the scientific name
-check;pittidae;family;aves;pittas;brève;GBIF;"one GBIF source; GBIF also: Brèves"
+fill;pittidae;family;aves;pittas;brève;GBIF;"one GBIF source; GBIF also: Brèves; pictured species"
 check;pityriasidae;family;aves;bristlehead;barite;GBIF;one GBIF source
 check;platylophidae;family;aves;jayshrike;platylophe;GBIF;"starts like the scientific name; one GBIF source"
-check;platysteiridae;family;aves;wattle-eyes, batises;pririts et lanielle;GBIF;one GBIF source
-check;ploceidae;family;aves;weavers, widowbirds;moineaux;GBIF (2x);GBIF also: Tisserins et Apparentés
+fill;platysteiridae;family;aves;wattle-eyes, batises;pririts et lanielle;GBIF;"one GBIF source; pictured species"
+fill;ploceidae;family;aves;weavers, widowbirds;moineaux;GBIF (2x);"GBIF also: Tisserins et Apparentés; pictured species"
 check;pluvianellidae;family;aves;magellanic plover;pluvianelle;GBIF;"starts like the scientific name; one GBIF source"
 check;pluvianidae;family;aves;egyptian plover;pluvian;GBIF;"starts like the scientific name; one GBIF source"
 check;pnoepygidae;family;aves;wren-babblers;microures;GBIF;one GBIF source
 check;podargidae;family;aves;frogmouths;podarges;GBIF;"starts like the scientific name; one GBIF source"
-check;polioptilidae;family;aves;gnatcatchers;gobe-mouches;GBIF (2x);GBIF also: Gobemoucherons et Microbates
+fill;polioptilidae;family;aves;gnatcatchers;gobe-mouches;GBIF (2x);"GBIF also: Gobemoucherons et Microbates; pictured species"
 check;pomatostomidae;family;aves;australasian babblers;pomatostomes;GBIF;"starts like the scientific name; one GBIF source"
-check;procellariidae;family;aves;petrels, shearwaters;fulmars;GBIF (2x);GBIF also: Pétrels et puffins, pétrels
-check;procellariiformes;order;aves;tube noses;pétrels;GBIF (2x);GBIF also: Pétrels tempêtes, Albatros, albatros, tubinares
+fill;procellariidae;family;aves;petrels, shearwaters;fulmars;GBIF (2x);"GBIF also: Pétrels et puffins, pétrels; pictured species"
+fill;procellariiformes;order;aves;tube noses;pétrels;GBIF (2x);"GBIF also: Pétrels tempêtes, Albatros, albatros, tubinares; pictured species"
 check;promeropidae;family;aves;sugarbirds;promerops;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Promérops"
-check;prunellidae;family;aves;accentors;accenteur;GBIF;"one GBIF source; GBIF also: Accenteurs"
-check;psittacidae;family;aves;parrots;aras;GBIF (2x);GBIF also: Aras et apparentés, Perroquet, perroquets
-check;psittaciformes;order;aves;parrots, macaws, parakeets, and lories;perroquets;GBIF (2x);GBIF also: Perroquets, perruches
-check;psittaculidae;family;aves;old world parrots;"perruches ""vraies"" et apparentés";GBIF;one GBIF source
+fill;prunellidae;family;aves;accentors;accenteur;GBIF;"one GBIF source; GBIF also: Accenteurs; pictured species"
+fill;psittacidae;family;aves;parrots;aras;GBIF (2x);"GBIF also: Aras et apparentés, Perroquet, perroquets; pictured species"
+fill;psittaciformes;order;aves;parrots, macaws, parakeets, and lories;perroquets;GBIF (2x);"GBIF also: Perroquets, perruches; pictured species"
+fill;psittaculidae;family;aves;old world parrots;"perruches ""vraies"" et apparentés";GBIF;"one GBIF source; pictured species"
 check;psophiidae;family;aves;trumpeters;agamis;GBIF;one GBIF source
 check;psophodidae;family;aves;whipbirds, jewel-babblers and quail-thrushes;psophodes et androphobe;GBIF;"starts like the scientific name; one GBIF source"
-check;pteroclidae;family;aves;sandgrouse;gangas;GBIF;"one GBIF source; GBIF also: Gangas et Syrrhaptes, Grouses des sables, Gangas"
+fill;pteroclidae;family;aves;sandgrouse;gangas;GBIF;"one GBIF source; GBIF also: Gangas et Syrrhaptes, Grouses des sables, Gangas; pictured species"
 check;ptilonorhynchidae;family;aves;bowerbirds, turnagra (2.6);jardiniers;GBIF;one GBIF source
 fill;pycnonotus barbatus tricolor;species;aves;dark-capped bulbul;bulbul tricolore;GBIF;"one GBIF source; pictured species"
-check;rallidae;family;aves;rails, crakes and coots;râles;GBIF (3x);GBIF also: Rallidés, foulques, gallinules
-check;recurvirostridae;family;aves;stilts, avocets;échasses et avocettes;GBIF;one GBIF source
-check;remizidae;family;aves;penduline tits;rémiz et auripare;GBIF;one GBIF source
+fill;rallidae;family;aves;rails, crakes and coots;râles;GBIF (3x);"GBIF also: Rallidés, foulques, gallinules; pictured species"
+fill;recurvirostridae;family;aves;stilts, avocets;échasses et avocettes;GBIF;"one GBIF source; pictured species"
+fill;remizidae;family;aves;penduline tits;rémiz et auripare;GBIF;"one GBIF source; pictured species"
 check;rhagologidae;family;aves;berryhunter;rhagologue;GBIF;"starts like the scientific name; one GBIF source"
-check;rheidae;family;aves;rheas;nandous;GBIF;one GBIF source
+fill;rheidae;family;aves;rheas;nandous;GBIF;"one GBIF source; pictured species"
 check;rhinocryptidae;family;aves;tapaculos;mérulaxes et tourcos;GBIF;one GBIF source
-check;rhipiduridae;family;aves;fantails;rhipidures et apparentés;GBIF;"starts like the scientific name; one GBIF source"
+fill;rhipiduridae;family;aves;fantails;rhipidures et apparentés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 check;rhodinocichlidae;family;aves;thrush-tanager;quéo;GBIF;one GBIF source
 check;rhynochetidae;family;aves;kagu;cagou;GBIF;one GBIF source
-check;rostratulidae;family;aves;painted-snipes;rhynchées;GBIF;one GBIF source
-check;scolopacidae;family;aves;sandpipers, snipes;bécasses;GBIF (2x);GBIF also: Bécasseaux et apparentés, bécasseaux
-check;scopidae;family;aves;hamerkop;ombrette;GBIF;one GBIF source
-check;sittidae;family;aves;nuthatches;sitelles;GBIF (2x);GBIF also: Sitta, Sittelles
+fill;rostratulidae;family;aves;painted-snipes;rhynchées;GBIF;"one GBIF source; pictured species"
+fill;scolopacidae;family;aves;sandpipers, snipes;bécasses;GBIF (2x);"GBIF also: Bécasseaux et apparentés, bécasseaux; pictured species"
+fill;scopidae;family;aves;hamerkop;ombrette;GBIF;"one GBIF source; pictured species"
+fill;sittidae;family;aves;nuthatches;sitelles;GBIF (2x);"GBIF also: Sitta, Sittelles; pictured species"
 check;steatornithidae;family;aves;oilbird;guacharos;GBIF;one GBIF source
-check;stercorariidae;family;aves;skuas;sternes;GBIF (2x);GBIF also: Labbes, Labbes (Stercoraires)
-check;strigidae;family;aves;owls;strigidés;Wikidata;starts like the scientific name
-check;strigiformes;order;aves;owls;hiboux;GBIF (2x);GBIF also: Rapaces nocturnes (Chouettes, Hiboux), chouettes, engoulevents
+fill;stercorariidae;family;aves;skuas;sternes;GBIF (2x);"GBIF also: Labbes, Labbes (Stercoraires); pictured species"
+fill;strigidae;family;aves;owls;strigidés;Wikidata;"starts like the scientific name; pictured species"
+fill;strigiformes;order;aves;owls;hiboux;GBIF (2x);"GBIF also: Rapaces nocturnes (Chouettes, Hiboux), chouettes, engoulevents; pictured species"
 check;strigopidae;family;aves;new zealand parrots;nestors et strigops;GBIF;one GBIF source
-check;struthionidae;family;aves;ostriches;autruches;GBIF;"one GBIF source; GBIF also: Struthionidés"
-check;sulidae;family;aves;gannets, boobies;fous;GBIF;one GBIF source
-check;sylviidae;family;aves;sylviid babblers, parrotbills, myzornis;fauvettes;GBIF;one GBIF source
+fill;struthionidae;family;aves;ostriches;autruches;GBIF;"one GBIF source; GBIF also: Struthionidés; pictured species"
+fill;sulidae;family;aves;gannets, boobies;fous;GBIF;"one GBIF source; pictured species"
+fill;sylviidae;family;aves;sylviid babblers, parrotbills, myzornis;fauvettes;GBIF;"one GBIF source; pictured species"
 check;teretistridae;family;aves;cuban warblers;chillinas;GBIF;one GBIF source
-check;thamnophilidae;family;aves;antbirds;bataras et apparentés;GBIF;one GBIF source
+fill;thamnophilidae;family;aves;antbirds;bataras et apparentés;GBIF;"one GBIF source; pictured species"
 check;thinocoridae;family;aves;seedsnipes;attagis et thinocores;GBIF;one GBIF source
-check;threskiornithidae;family;aves;ibises, spoonbills;ibis, spatules;GBIF;"more than one name?; one GBIF source; GBIF also: Ibis et Spatules, Threskiornithidae"
+fill;threskiornithidae;family;aves;ibises, spoonbills;threskiornithidés;GBIF;"more than one name?; one GBIF source; GBIF also: Ibis et Spatules, Threskiornithidae; pictured species: GBIF"
 check;tichodromidae;family;aves;wallcreeper;tichodrome;GBIF;"starts like the scientific name; one GBIF source"
-check;timaliidae;family;aves;babblers, scimitar babblers;timaliidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Timalies et Pomatorhins"
-check;tityridae;family;aves;sharpbill, tityras and becards;tityres et bécardes;GBIF;"starts like the scientific name; one GBIF source"
+fill;timaliidae;family;aves;babblers, scimitar babblers;timaliidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Timalies et Pomatorhins; pictured species"
+fill;tityridae;family;aves;sharpbill, tityras and becards;tityres et bécardes;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 check;todidae;family;aves;todies;todiers;GBIF;one GBIF source
 fill;trachyphonus darnaudii usambiro;species;aves;usambiro barbet;barbican masaï;GBIF;"one GBIF source; GBIF also: Barbican d'Usambiro; pictured species"
 check;trichoglossus iris;species;aves;iris lorikeet;loriquet iris;GBIF;one GBIF source
-check;trochilidae;family;aves;hummingbirds;oiseaux-mouches;GBIF (2x);GBIF also: Colibris, Oiseaux-mouches, Trochilidés
-check;troglodytidae;family;aves;wrens;troglodytes;GBIF;"starts like the scientific name; one GBIF source"
-check;trogonidae;family;aves;trogons;trogons et quetzals;GBIF;"starts like the scientific name; one GBIF source"
-check;turdidae;family;aves;thrushes;turdinae;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Merles, Rouges-gorges, Grives"
-check;turnicidae;family;aves;buttonquail;turnix;GBIF;"starts like the scientific name; one GBIF source"
-check;tyrannidae;family;aves;tyrant flycatchers;tyrans gobe-mouches;GBIF (2x);starts like the scientific name
-check;tytonidae;family;aves;barn owls;tytonidés;Wikidata;starts like the scientific name
+fill;trochilidae;family;aves;hummingbirds;oiseaux-mouches;GBIF (2x);"GBIF also: Colibris, Oiseaux-mouches, Trochilidés; pictured species"
+fill;troglodytidae;family;aves;wrens;troglodytes;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;trogonidae;family;aves;trogons;trogons et quetzals;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;turdidae;family;aves;thrushes;turdinae;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Merles, Rouges-gorges, Grives; pictured species"
+fill;turnicidae;family;aves;buttonquail;turnix;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;tyrannidae;family;aves;tyrant flycatchers;tyrans gobe-mouches;GBIF (2x);"starts like the scientific name; pictured species"
+fill;tytonidae;family;aves;barn owls;tytonidés;Wikidata;"starts like the scientific name; pictured species"
 check;urocynchramidae;family;aves;przevalski's finch;bruselin;GBIF;one GBIF source
-check;viduidae;family;aves;indigobirds, whydahs;combassoux et veuves;GBIF;one GBIF source
-check;vireonidae;family;aves;vireos, greenlets, shrike-babblers;viréos et apparentés;GBIF;one GBIF source
+fill;viduidae;family;aves;indigobirds, whydahs;combassoux et veuves;GBIF;"one GBIF source; pictured species"
+fill;vireonidae;family;aves;vireos, greenlets, shrike-babblers;viréos et apparentés;GBIF;"one GBIF source; pictured species"
 check;zeledoniidae;family;aves;wrenthrush;zélédonie;GBIF;one GBIF source
-check;zosteropidae;family;aves;white-eyes;zostérops et yuhinas;GBIF;one GBIF source
-check;bivalvia;class;bivalvia;bivalves;bivalves;GBIF (2x);"same as the English name; starts like the scientific name; GBIF also: palourdes"
-check;cardiidae;family;bivalvia;cockles;coques;GBIF (2x);GBIF also: Cardiidés
+fill;zosteropidae;family;aves;white-eyes;zostérops et yuhinas;GBIF;"one GBIF source; pictured species"
+fill;bivalvia;class;bivalvia;bivalves;bivalves;GBIF (2x);"same as the English name; starts like the scientific name; GBIF also: palourdes; pictured species"
+fill;cardiidae;family;bivalvia;cockles;coques;GBIF (2x);"GBIF also: Cardiidés; pictured species"
 fill;cerastoderma edule;species;bivalvia;common cockle;coque;GBIF (3x);"GBIF also: coque commune, rigadeau, sourdon; pictured species"
 fill;spisula subtruncata;species;bivalvia;cut trough shell;spisule tronquée;GBIF (2x);"starts like the scientific name; GBIF also: douceron triangulaire; pictured species"
 fill;lewinskya affinis;species;bryopsida;wood bristle-moss;houppe apparentée;GBIF;"one GBIF source; pictured species"
-check;chilopoda;class;chilopoda;centipedes;chilopodes;GBIF;"starts like the scientific name; one GBIF source"
+fill;chilopoda;class;chilopoda;centipedes;chilopodes;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;scolopendra cingulata;species;chilopoda;mediterranean banded centipede;scolopendre annelée;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Scolopendre ceinturée, Scolopendre ceinturée, Scolopendre annelée, Scolopendre méditerranéenne; pictured species"
 fill;alligator mississippiensis;species;crocodylia;american alligator;alligator d'amérique;Wikidata;"starts like the scientific name; pictured species"
-check;alligatoridae;family;crocodylia;caimans;alligators et caïmans;GBIF;"starts like the scientific name; one GBIF source"
+fill;alligatoridae;family;crocodylia;caimans;alligators et caïmans;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;caiman yacare;species;crocodylia;yacare caiman;jacara;GBIF;"one GBIF source; GBIF also: Caïman yacare; pictured species"
-check;crocodylidae;family;crocodylia;crocodile;crocodylidés;GBIF (2x);"starts like the scientific name; GBIF also: Crocodiles et Faux-gavials"
+fill;crocodylidae;family;crocodylia;crocodile;crocodylidés;GBIF (2x);"starts like the scientific name; GBIF also: Crocodiles et Faux-gavials; pictured species"
 fill;crocodylus niloticus;species;crocodylia;nile crocodile;crocodile du nil;Wikidata;"starts like the scientific name; GBIF: crocodil du nil (2x); pictured species"
 fill;cepaea nemoralis;species;gastropoda;grovesnail;escargot des bois;Wikidata;"GBIF: escargot des haies (2x); pictured species"
 fill;cornu aspersum;species;gastropoda;brown garden snail;escargot petit-gris;GBIF (2x);"GBIF also: Petit-gris; pictured species"
-check;gastropoda;class;gastropoda;snails;limaces;GBIF (2x);GBIF also: Gastéropodes, escargots
-check;limacidae;family;gastropoda;keelback slugs;limacidés;GBIF;"starts like the scientific name; one GBIF source"
+fill;gastropoda;class;gastropoda;snails;limaces;GBIF (2x);"GBIF also: Gastéropodes, escargots; pictured species"
+fill;limacidae;family;gastropoda;keelback slugs;limacidés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;trochulus hispidus;species;gastropoda;hairy snail;veloutée commune;GBIF (2x);"GBIF also: Veloutée des Préalpes, Veloutée déprimée; pictured species"
 check;achlyodes thraso;species;insecta;sickle-winged skipper;achlyodes mithridates;Wikidata;starts like the scientific name
 check;aeshna affinis;species;insecta;southern migrant hawker;aeschne affine;GBIF (4x);GBIF also: L'aeschne Affine, Æschne affine
@@ -325,7 +325,7 @@ check;aeshna tuberculifera;species;insecta;black-tipped darner;æschne tubercul�
 check;aeshna umbrosa;species;insecta;shadow darner;aeschne des pénombres;GBIF (3x);GBIF also: aeshne à taches jaunes, Æschne des pénombres
 check;aeshna verticalis;species;insecta;green-striped darner;æschne verticale;GBIF;"one GBIF source; GBIF also: aeschne verticale"
 check;aeshna viridis;species;insecta;;aeschne verte;GBIF (2x);GBIF also: Æschne verte
-check;aeshnidae;family;insecta;darners;æschnidés;GBIF;"one GBIF source; GBIF also: Aeschnidés"
+fill;aeshnidae;family;insecta;darners;æschnidés;GBIF;"one GBIF source; GBIF also: Aeschnidés; pictured species"
 check;aglais ichnusa;species;insecta;corsican or sardinian small tortoiseshell;petite tortue de corse;Wikidata;GBIF: petite tortue corse (2x)
 check;agriades glandon;species;insecta;arctic blue;azuré des soldanelles;GBIF (2x);GBIF also: Azuré des Soldanelles (L'), Argus gris-bleu (L')
 check;agriades zullichi;species;insecta;zullich´s blue;azuré de zullich;GBIF;one GBIF source
@@ -350,7 +350,7 @@ check;anax tristis;species;insecta;;anax noir;GBIF (3x);starts like the scientif
 fill;andrena barbilabris;species;insecta;sandpit mining bee;andrène barbue;GBIF;"one GBIF source; pictured species"
 fill;andrena dorsata;species;insecta;short-fringed mining bee;andrène dorsale;GBIF;"one GBIF source; pictured species"
 fill;andrena flavipes;species;insecta;yellow legged mining bee;andrène à pattes jaunes;GBIF;"one GBIF source; pictured species"
-check;andrenidae;family;insecta;andrenid bees;abeilles des sables;GBIF;one GBIF source
+fill;andrenidae;family;insecta;andrenid bees;abeilles des sables;GBIF;"one GBIF source; pictured species"
 fill;anomala dubia;species;insecta;dune chafer;rutelle verte;GBIF;"more than one name?; one GBIF source; pictured species: GBIF"
 check;anteos clorinde;species;insecta;white angled-sulphur;citron voltigeant;GBIF;one GBIF source
 check;anteos maerula;species;insecta;yellow angled-sulphur;grand citron;GBIF (2x);GBIF also: Papillon de soufre
@@ -381,7 +381,7 @@ check;aricia montensis;species;insecta;southern mountain argus;argus andalou;GBI
 check;arigomphus villosipes;species;insecta;;gomphe licorne;GBIF;one GBIF source
 fill;arma custos;species;insecta;;asope sentinelle;GBIF;"one GBIF source; GBIF also: Pentatome gardienne; pictured species"
 fill;ascia monuste;species;insecta;great southern white;piéride du tapier;Wikidata;"GBIF: piéride du tapier (la) (2x); pictured species"
-check;asilidae;family;insecta;robberflies;asilidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Mouches à toison"
+fill;asilidae;family;insecta;robberflies;asilidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Mouches à toison; pictured species"
 check;asterocampa clyton;species;insecta;tawny emperor;empereur fauve;GBIF;one GBIF source
 check;astraptes talus;species;insecta;green flasher;hespérie émeraude;GBIF;one GBIF source
 check;atrytonopsis hianna;species;insecta;dusted skipper;hespérie pointillée;GBIF;one GBIF source
@@ -395,7 +395,7 @@ check;berberia abdelkader;species;insecta;dark giant grayling;grand nègre berb�
 fill;biorhiza pallida;species;insecta;oak apple gall causer;galle du chêne;GBIF (2x);"GBIF also: Cynips de la pomme du chêne; pictured species"
 check;boloria bellona;species;insecta;meadow fritillary;boloria des prés;Wikidata;starts like the scientific name
 fill;bombus pascuorum;species;insecta;common carder bee;bourdon des champs;GBIF (2x);"GBIF also: Bourdon des bocages, Bourdon roux; pictured species"
-check;bombyliidae;family;insecta;bee fly;bombiles;GBIF;one GBIF source
+fill;bombyliidae;family;insecta;bee fly;bombiles;GBIF;"one GBIF source; pictured species"
 fill;bombylius major;species;insecta;bee fly;grand bombyle;GBIF;"one GBIF source; pictured species"
 check;borbo borbonica;species;insecta;zeller's skipper;hespérie de l'île bourbon;Wikidata;GBIF: hespérie de zeller (2x)
 check;boyeria cretensis;species;insecta;;spectre de crète;GBIF;one GBIF source
@@ -420,8 +420,8 @@ fill;calopteryx maculata;species;insecta;ebony jewelwing;caloptéryx bistré;GBI
 check;calopteryx splendens;species;insecta;banded demoiselle;caloptéryx éclatant;GBIF (4x);"starts like the scientific name; GBIF also: Caloptéryx de Capra, Caloptéryx hyalin, Caloptéryx pontique, Caloptéryx splendide"
 fill;calopteryx virgo;species;insecta;beautiful demoiselle;caloptéryx vierge;GBIF (4x);"starts like the scientific name; pictured species"
 check;calopteryx xanthostoma;species;insecta;;caloptéryx occitan;GBIF (3x);"starts like the scientific name; GBIF also: Caloptéryx ouest-mediterranéen, Caloptéryx ouest-méditerranéen"
-check;cantharidae;family;insecta;soldier beetles;cantharides;GBIF (2x);"starts like the scientific name; GBIF also: Cantharide"
-check;carabidae;family;insecta;ground beetles;carabes;GBIF (2x);"starts like the scientific name; GBIF also: carabidés"
+fill;cantharidae;family;insecta;soldier beetles;cantharides;GBIF (2x);"starts like the scientific name; GBIF also: Cantharide; pictured species"
+fill;carabidae;family;insecta;ground beetles;carabes;GBIF (2x);"starts like the scientific name; GBIF also: carabidés; pictured species"
 fill;carcharodus alceae;species;insecta;mallow skipper;hespérie de la passe-rose;Wikidata;"GBIF: grisette (4x); pictured species"
 check;carcharodus baeticus;species;insecta;southern marbled skipper;hespérie de la ballote;GBIF (3x);GBIF also: Hespérie de la Ballote (L'), l'Hespérie de la ballote
 check;carcharodus floccifera;species;insecta;tufted marbled skipper;l'hespérie du marrube;GBIF;"one GBIF source; GBIF also: Hespérie de la marrube, Hespérie de l´agripaume"
@@ -432,7 +432,7 @@ check;catopsilia florella;species;insecta;african migrant;piéride du cassier;Wi
 fill;celithemis eponina;species;insecta;halloween pennant;célithème géante;Wikidata;"same as the English name; GBIF: célithème géante (2x); pictured species: GBIF"
 check;celithemis fasciata;species;insecta;banded pennant;célithème fasciée;GBIF;one GBIF source
 check;celithemis martha;species;insecta;;célithème bleu-minuit;GBIF (2x);GBIF also: célithème de Mattie
-check;cerambycidae;family;insecta;longhorn beetles;longicornes;GBIF (3x);GBIF also: capricornes, cérambycidés
+fill;cerambycidae;family;insecta;longhorn beetles;longicornes;GBIF (3x);"GBIF also: capricornes, cérambycidés; pictured species"
 fill;cerceris arenaria;species;insecta;sand tailed digger wasp;cercéris des sables;GBIF;"one GBIF source; pictured species"
 fill;cerceris rybyensis;species;insecta;ornate tailed digger wasp;cercéris commun;GBIF;"one GBIF source; pictured species"
 check;cercyonis oetus;species;insecta;small wood-nymph;petit satyre;GBIF;one GBIF source
@@ -451,11 +451,11 @@ check;chlosyne acastus;species;insecta;sagebrush checkerspot;damier des prairies
 check;chlosyne hoffmanni;species;insecta;hoffmann's checkerspot;damier de hoffmann;GBIF;one GBIF source
 check;chlosyne palla;species;insecta;northern checkerspot;damier nordique;GBIF;one GBIF source
 check;chromagrion conditum;species;insecta;aurora damsel;agrion à tache jaune;GBIF (2x);GBIF also: chromagrion
-check;chrysomelidae;family;insecta;leaf beetles;chrysomèles;GBIF (3x);starts like the scientific name
+fill;chrysomelidae;family;insecta;leaf beetles;chrysomèles;GBIF (3x);"starts like the scientific name; pictured species"
 fill;cicindela campestris;species;insecta;green tiger beetle;cicindèle champêtre;Wikidata;"starts like the scientific name; pictured species"
 fill;cicindela hybrida;species;insecta;northern dune tiger beetle;cicindèle hybride;GBIF (2x);"starts like the scientific name; pictured species"
 fill;coccinella septempunctata;species;insecta;sevenspotted lady beetle;coccinelle à sept points;GBIF (3x);"starts like the scientific name; GBIF also: Bête à Bon Dieu, Coccinelle, Coccinelle à 7 points, Coccinelle, Bête à bon Dieu; pictured species"
-check;coccinellidae;family;insecta;indet. ladybird;coccinelles;GBIF (3x);"starts like the scientific name; GBIF also: Bêtes à bon Dieu, Coccinellidés"
+fill;coccinellidae;family;insecta;indet. ladybird;coccinelles;GBIF (3x);"starts like the scientific name; GBIF also: Bêtes à bon Dieu, Coccinellidés; pictured species"
 check;coenagriocnemis insularis;species;insecta;;coenagriocnemis insulare;Wikidata;starts like the scientific name
 check;coenagrion angulatum;species;insecta;;agrion trilobé;GBIF;one GBIF source
 check;coenagrion antiquum;species;insecta;;agrion porte-coupe;GBIF (4x);GBIF also: L’agrion Porte-coupe, Portecoupe du désert, Portecoupe holarctique
@@ -493,7 +493,7 @@ check;colias pelidne;species;insecta;pelidne sulphur;coliade commun du nord;Wiki
 check;colias phicomone;species;insecta;mountain clouded yellow;candide;GBIF (3x);GBIF also: Candide (Le), Soufré des montagnes (Le), le Candide
 check;colias philodice;species;insecta;clouded sulphur;coliade du trèfle;Wikidata;starts like the scientific name
 fill;colletes daviesanus;species;insecta;davies' colletes;collète commun;GBIF;"one GBIF source; GBIF also: Collète commune; pictured species"
-check;colletidae;family;insecta;colletid bees;abeilles masquées;GBIF;"one GBIF source; GBIF also: Abeilles plâtrières, Abeilles à face jaune"
+fill;colletidae;family;insecta;colletid bees;abeilles masquées;GBIF;"one GBIF source; GBIF also: Abeilles plâtrières, Abeilles à face jaune; pictured species"
 check;colotis evagore;species;insecta;desert orange-tip;piéride du câprier;Wikidata;GBIF: aurore érémicole (2x)
 fill;conocephalus fuscus;species;insecta;long-winged conehead;xiphidion brun;GBIF;"one GBIF source; GBIF also: Conocéphale bigarré, Conocéphale bigarré, Xiphidion Brun, Conocéphale commun; pictured species"
 check;cordulegaster bidentata;species;insecta;;cordulegastre bidenté;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Cordulégastre bidenté (Le)"
@@ -510,15 +510,15 @@ check;cordulegaster vanbrinkae;species;insecta;;cordulégastre caspien;GBIF;"sta
 fill;cordulia aenea;species;insecta;downy emerald;cordulie bronzée;GBIF (3x);"starts like the scientific name; GBIF also: Cordulie bronzée (La); pictured species"
 check;cordulia shurtleffii;species;insecta;american emerald;cordulie de shurtleffer;GBIF (2x);"starts like the scientific name; GBIF also: cordulie d'Amérique"
 check;corduliochlora borisi;species;insecta;;cordulie de bulgarie;Wikidata;starts like the scientific name
-check;coreidae;family;insecta;leaf-footed bugs;coréidés;GBIF;one GBIF source
+fill;coreidae;family;insecta;leaf-footed bugs;coréidés;GBIF;"one GBIF source; pictured species"
 fill;crocothemis erythraea;species;insecta;scarlet dragonfly;libellule écarlate;GBIF (2x);"GBIF also: Crocothémis écarlate, Crocothémis écarlate (Le); pictured species"
 check;crocothemis sanguinolenta;species;insecta;;crocothémis sanguinolent;GBIF;"starts like the scientific name; one GBIF source"
 check;crocothemis servilia;species;insecta;scarlet skimmer;crocothémis d'asie;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Libellule écarlate d'Orient, crocothème de Servilia"
 fill;cryptocephalus rugicollis;species;insecta;;cryptocéphale à corselet rugueux;GBIF (2x);"starts like the scientific name; pictured species"
-check;curculionidae;family;insecta;weevils;charançons;GBIF (3x);GBIF also: Curculionidés
+fill;curculionidae;family;insecta;weevils;charançons;GBIF (3x);"GBIF also: Curculionidés; pictured species"
 check;cyaniris semiargus;species;insecta;mazarine blue;demi-argus;GBIF (3x);GBIF also: Azuré des Anthyllides (L'), Demi-Argus (Le), Argus violet (L')
 check;cyclyrius webbianus;species;insecta;canary blue;azuré canarien;Wikidata;GBIF: azuré canaries (3x)
-check;cynipidae;family;insecta;gall wasps;guêpes à galle;GBIF;one GBIF source
+fill;cynipidae;family;insecta;gall wasps;guêpes à galle;GBIF;"one GBIF source; pictured species"
 fill;danaus gilippus;species;insecta;queen;papillon reine;GBIF;"one GBIF source; pictured species"
 fill;danaus plexippus;species;insecta;monarch;monarque;Wikidata;"more than one name?; GBIF: monarque (5x); pictured species: GBIF"
 fill;dasytes caeruleus;species;insecta;;dasyte bleu;GBIF (2x);"starts like the scientific name; pictured species"
@@ -608,12 +608,12 @@ check;euphyes dion;species;insecta;dion skipper;hespérie de dion;GBIF;"one GBIF
 check;euphyes dukesi;species;insecta;dukes' skipper;hespérie de dukes;GBIF;one GBIF source
 check;euphyes vestris;species;insecta;dun skipper;hespérie rurale;GBIF;one GBIF source
 check;eurema daira;species;insecta;barred yellow;soufré à trait arqué;GBIF;one GBIF source
-check;formicidae;family;insecta;ants;fourmis;GBIF (3x);GBIF also: Fourmi
+fill;formicidae;family;insecta;ants;fourmis;GBIF (3x);"GBIF also: Fourmi; pictured species"
 check;glaucopsyche melanops;species;insecta;black-eyed blue;azuré de la badasse;Wikidata;GBIF: azuré de la badasse (l') (2x)
 check;glaucopsyche piasus;species;insecta;arrowhead blue;bleu fléché;GBIF;one GBIF source
 check;glutophrissa drusilla;species;insecta;florida white;piéride soie;GBIF;"one GBIF source; GBIF also: Piéride de Floride"
 check;gomphaeschna furcillata;species;insecta;harlequin darner;aeschne pygmée;GBIF (2x);GBIF also: æschne pygmée
-check;gomphidae;family;insecta;clubtails;gomphidés;GBIF;"starts like the scientific name; one GBIF source"
+fill;gomphidae;family;insecta;clubtails;gomphidés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 check;gomphurus externus;species;insecta;plains clubtail;gomphe des prairies;GBIF;"starts like the scientific name; one GBIF source"
 check;gomphurus fraternus;species;insecta;;gomphe fraternel;GBIF (2x);starts like the scientific name
 check;gomphurus vastus;species;insecta;cobra clubtail;gomphe-cobra;GBIF (2x);"starts like the scientific name; GBIF also: gomphe cobra"
@@ -636,7 +636,7 @@ check;hamadryas feronia;species;insecta;variable cracker;craqueur variable;GBIF;
 check;helleia helle;species;insecta;violet copper;cuivré de la bistorte;GBIF;one GBIF source
 check;helocordulia uhleri;species;insecta;;épithèque d'uhler;GBIF (2x);GBIF also: épithèque safranée
 fill;helophilus trivittatus;species;insecta;;hélophile à bandes grises;GBIF;"one GBIF source; pictured species"
-check;hemiptera;order;insecta;true bugs;hémiptères;GBIF (2x);GBIF also: Cigales, Cochenilles, Pucerons, Punaises
+fill;hemiptera;order;insecta;true bugs;hémiptères;GBIF (2x);"GBIF also: Cigales, Cochenilles, Pucerons, Punaises; pictured species"
 fill;heriades truncorum;species;insecta;ridge-saddled carpenter bee;hériade des troncs;GBIF;"one GBIF source; pictured species"
 check;hesperia comma;species;insecta;common branded skipper;virgule;Wikidata;GBIF: comma (4x)
 check;hesperia juba;species;insecta;juba skipper;hespérie juba;GBIF;one GBIF source
@@ -646,7 +646,7 @@ check;hesperia ottoe;species;insecta;ottoe skipper;hespérie ottoé;GBIF;one GBI
 check;hesperia pahaska;species;insecta;pahaska skipper;hespérie pahaska;GBIF;one GBIF source
 check;hesperia sassacus;species;insecta;indian skipper;hespérie indienne;GBIF;one GBIF source
 check;hesperia uncas;species;insecta;uncas skipper;hespérie crochet;GBIF;one GBIF source
-check;hesperiidae;family;insecta;;hespéridés;GBIF;one GBIF source
+fill;hesperiidae;family;insecta;;hespéridés;GBIF;"one GBIF source; pictured species"
 check;hetaerina titia;species;insecta;smoky rubyspot;courtisane endeuillée;GBIF;one GBIF source
 fill;himacerus apterus;species;insecta;tree damsel bug;punaise aptère;GBIF;"one GBIF source; pictured species"
 check;hipparchia azorinus;species;insecta;azores grayling;agreste des açores;GBIF;one GBIF source
@@ -662,11 +662,11 @@ check;hylogomphus viridifrons;species;insecta;green-faced clubtail;gomphe ictér
 check;hypolimnas misippus;species;insecta;mimic;nymphale du pourpier;Wikidata;GBIF: faux-monarque (2x)
 check;hyponephele lupinus;species;insecta;oriental meadow brown;louvet;GBIF (2x);GBIF also: Louvet (Le), le Louvet
 check;hyponephele lycaon;species;insecta;dusky meadow brown;misis (papillon);Wikidata;"more than one name?; GBIF: misis (2x)"
-check;ichneumonidae;family;insecta;ichneumon wasps;ichneumons;GBIF (2x);"starts like the scientific name; GBIF also: Guêpes Ichneumonides, Ichneumonides"
+fill;ichneumonidae;family;insecta;ichneumon wasps;ichneumons;GBIF (2x);"starts like the scientific name; GBIF also: Guêpes Ichneumonides, Ichneumonides; pictured species"
 check;idionyx galeatus;species;insecta;;idionyx galeata;Wikidata;starts like the scientific name
 check;idionyx minimus;species;insecta;;idionyx minima;Wikidata;starts like the scientific name
 check;idionyx saffronatus;species;insecta;;idionyx saffronata;Wikidata;starts like the scientific name
-check;insecta;class;insecta;insects;insecte;Wikidata;"starts like the scientific name; GBIF: insectes (4x)"
+fill;insecta;class;insecta;insects;insectes;Wikidata;"starts like the scientific name; GBIF: insectes (4x); pictured species: GBIF"
 check;ischnura aralensis;species;insecta;;ischnure de l'aral;GBIF;"starts like the scientific name; one GBIF source"
 check;ischnura cervula;species;insecta;pacific forktail;agrion des rocheuses;GBIF;one GBIF source
 check;ischnura damula;species;insecta;plains forktail;agrion des heartlands;GBIF;one GBIF source
@@ -690,7 +690,7 @@ check;lanthus vernalis;species;insecta;southern pygmy clubtail;gomphe printanier
 fill;lasiommata megera;species;insecta;wall brown;mégère;GBIF (3x);"GBIF also: Mégère (La), Satyre (Le), Mégère ou Satyre, Satyre, la Mégère, le Satyre; pictured species"
 check;lasiommata paramegaera;species;insecta;corsican wall brown;mégère corse;GBIF (2x);GBIF also: Mégère corse (La), Satyre tyrrhénien (Le), Mégère tyrrhénienne
 fill;lasius fuliginosus;species;insecta;jet ant;fourmi fuligineuse;GBIF (2x);"GBIF also: Fourmi noire des bois; pictured species"
-check;lepidoptera;order;insecta;butterflies and moths;papillons;GBIF (2x);GBIF also: papillons de nuit
+fill;lepidoptera;order;insecta;butterflies and moths;papillons;GBIF (2x);"GBIF also: papillons de nuit; pictured species"
 check;leptidea sinapis;species;insecta;wood white;piéride de la moutarde;GBIF (5x);GBIF also: Piéride du Lotier, Piéride du Lotier (La), Piéride de la Moutarde (La), Blanc-de-lait (Le)
 fill;leptophyes punctatissima;species;insecta;speckled bush-cricket;sauterelle ponctuée;GBIF (2x);"GBIF also: La Sauterelle ponctuée, Leptophye ponctuée, Leptophye ponctuée, Sauterelle ponctuée, Barbitiste trèsponctué; pictured species"
 check;leptotes cassius;species;insecta;cassius blue;argus gris clair;GBIF;one GBIF source
@@ -733,7 +733,7 @@ check;libellula pontica;species;insecta;;libellule rouge-brique;GBIF;"starts lik
 fill;libellula pulchella;species;insecta;twelve-spotted skimmer;libellule gracieuse;Wikidata;"starts like the scientific name; GBIF: la gracieuse (2x); pictured species"
 fill;libellula quadrimaculata;species;insecta;four-spotted skimmer;libellule à quatre taches;Wikidata;"starts like the scientific name; GBIF: la quadrimaculée (2x); pictured species"
 check;libellula semifasciata;species;insecta;painted skimmer;chaleureuse;GBIF;"one GBIF source; GBIF also: la chaleureuse"
-check;libellulidae;family;insecta;common skimmers;libellulidés;GBIF (2x);"starts like the scientific name; GBIF also: Libellules ""vraies"""
+fill;libellulidae;family;insecta;common skimmers;libellulidés;GBIF (2x);"starts like the scientific name; GBIF also: Libellules ""vraies""; pictured species"
 check;libellulosoma minutum;species;insecta;;libellulosoma minuta;Wikidata;starts like the scientific name
 check;libythea celtis;species;insecta;nettle-tree butterfly;échancré;Wikidata;GBIF: echancré (2x)
 check;limenitis lorquini;species;insecta;lorquin's admiral;amiral de lorquin;GBIF;one GBIF source
@@ -747,8 +747,8 @@ check;lycaena dispar;species;insecta;large copper;cuivré des marais;GBIF (5x);G
 check;lycaena epixanthe;species;insecta;bog copper;cuivré des tourbières;Wikidata;GBIF: cuivre des tourbières (2x)
 check;lycaena rubidus;species;insecta;ruddy copper;lycaena rubida;Wikidata;starts like the scientific name
 check;lycaena virgaureae;species;insecta;scarce copper;cuivré de la verge-d'or;Wikidata;GBIF: argus satiné (2x)
-check;lycaenidae;family;insecta;blues;lycènes;GBIF (2x);GBIF also: Lycénidés
-check;lygaeidae;family;insecta;groundbugs;punaises des céréales;GBIF;one GBIF source
+fill;lycaenidae;family;insecta;blues;lycènes;GBIF (2x);"GBIF also: Lycénidés; pictured species"
+fill;lygaeidae;family;insecta;groundbugs;punaises des céréales;GBIF;"one GBIF source; pictured species"
 check;lysandra bellargus;species;insecta;adonis blue;azuré de chapman;GBIF;"one GBIF source; GBIF also: Argus bleu céleste, Azuré bleu céleste, Azuré bleu-céleste (L'), Bel-Argus (Le), Argus bleu céleste (L'), Lycène Bel-Argus (Le), Argus bleu ciel (L')"
 check;lysandra caelestissima;species;insecta;azure chalkhill blue;azuré de i´oxytropide;GBIF;one GBIF source
 fill;lysandra coridon;species;insecta;chalk-hill blue;argus bleu-nacré;GBIF (2x);"GBIF also: Argus bleu-nacré (L'), Bleu-nacré, Bleu-nacré de Corse, Azuré d´Austaut; pictured species"
@@ -779,12 +779,12 @@ fill;melitta nigricans;species;insecta;;mélitte de la salicaire;GBIF;"one GBIF 
 check;merogomphus pavici;species;insecta;;merogomphus paviei;Wikidata;starts like the scientific name
 check;mesocnemis robusta;species;insecta;;pseudagrion pruineux;GBIF;one GBIF source
 check;metagrion lamprostomum;species;insecta;;metagrion lamprostoma;Wikidata;starts like the scientific name
-check;miridae;family;insecta;capsid bugs;miridés;GBIF (2x);"starts like the scientific name; GBIF also: hétéroptères mirides, punaises"
+fill;miridae;family;insecta;capsid bugs;miridés;GBIF (2x);"starts like the scientific name; GBIF also: hétéroptères mirides, punaises; pictured species"
 fill;mononychus punctumalbum;species;insecta;iris weevil;charançon de l'iris;Wikidata;"starts like the scientific name; pictured species: GBIF"
 check;morpho polyphemus;species;insecta;white morpho;morpho blanc;GBIF;"starts like the scientific name; one GBIF source"
 fill;musca autumnalis;species;insecta;face fly;mouche faciale;GBIF (2x);"GBIF also: Mouche automnale, Mouche d'automne; pictured species"
 check;muschampia proto;species;insecta;sage skipper;hespérie de l'herbe-au-vent;Wikidata;GBIF: hespérie de l'herbe-au-vent (l') (2x)
-check;muscidae;family;insecta;house-flies;mouches;GBIF (2x);GBIF also: mouches communes, mouches d'étables, mouches des cornes, mouches faciales
+fill;muscidae;family;insecta;house-flies;mouches;GBIF (2x);"GBIF also: mouches communes, mouches d'étables, mouches des cornes, mouches faciales; pictured species"
 check;myscelia ethusa;species;insecta;mexican bluewing;myscélie à bandes noires;GBIF;one GBIF source
 check;nannothemis bella;species;insecta;elfin skimmer;nannothème d'elfe;GBIF (2x);"starts like the scientific name; GBIF also: l'elfe"
 check;nasiaeschna pentacantha;species;insecta;cyrano darner;aeschne cyrano;GBIF (2x);GBIF also: Le Cyrano
@@ -794,18 +794,18 @@ fill;nephrotoma appendiculata;species;insecta;;néphrotome de pierre;GBIF (2x);"
 check;neptis rivularis;species;insecta;hungarian glider;sylvain des spirées;GBIF (2x);GBIF also: Sylvain cénobite, Sylvain des Spirées (Le), Sylvain cénobite (Le), le Sylvain des spirées
 check;nesciothemis farinosa;species;insecta;;nesciothémis farineux;GBIF;"starts like the scientific name; one GBIF source"
 check;neurocordulia michaeli;species;insecta;broad-tailed shadowdragon;épithèque à queue large;GBIF (2x);GBIF also: épithèque de Brunelle
-check;noctuidae;family;insecta;noctuid moths;noctuelles;GBIF (3x);"starts like the scientific name; GBIF also: noctuidés, phalènes, vers gris"
+fill;noctuidae;family;insecta;noctuid moths;noctuelles;GBIF (3x);"starts like the scientific name; GBIF also: noctuidés, phalènes, vers gris; pictured species"
 fill;nomada fucata;species;insecta;painted nomad bee;nomade fardée;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;nomada marshamella;species;insecta;marsham's nomad bee;nomade de marsham;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 check;nyctelius nyctelius;species;insecta;violet-banded skipper;hespérie brun-beige à tache carrée;GBIF;one GBIF source
-check;nymphalidae;family;insecta;admirals;vanesses;GBIF (2x);GBIF also: nymphalidés
+fill;nymphalidae;family;insecta;admirals;vanesses;GBIF (2x);"GBIF also: nymphalidés; pictured species"
 check;nymphalis polychloros;species;insecta;large tortoiseshell;grande tortue;GBIF (5x);GBIF also: Grande Tortue (La), Vanesse de l'Orme (La), Grand-Renard (Le), Doré (Le), doré, grand-renard, la Grande Tortue
 check;oarisma garita;species;insecta;garita skipperling;hespérie la garita;GBIF;one GBIF source
 check;oarisma poweshiek;species;insecta;poweshiek skipperling;hespérie de poweshiek;GBIF;one GBIF source
 check;ochlodes sylvanoides;species;insecta;woodland skipper;hespérie sylvestre;GBIF;one GBIF source
 check;octogomphus specularis;species;insecta;grappletail;l'octogomphe;GBIF;one GBIF source
-check;odonata;order;insecta;dragonflies and damselflies;odonates;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Libellules (sens large), odonatoptères"
-check;oedemeridae;family;insecta;thick-legged flower beetles;oédémérides;GBIF;one GBIF source
+fill;odonata;order;insecta;dragonflies and damselflies;odonates;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Libellules (sens large), odonatoptères; pictured species"
+fill;oedemeridae;family;insecta;thick-legged flower beetles;oédémérides;GBIF;"one GBIF source; pictured species"
 check;oeneis alberta;species;insecta;alberta arctic;nordique albertain;GBIF;one GBIF source
 check;oeneis alpina;species;insecta;sentinel arctic;nordique sentinelle;GBIF;one GBIF source
 check;oeneis chryxus;species;insecta;chryxus arctic;nordique orangé;Wikidata;GBIF: nordique orange (2x)
@@ -843,7 +843,7 @@ check;orthetrum ransonnetii;species;insecta;;orthétrum des déserts;GBIF;one GB
 check;orthetrum sabina;species;insecta;;orthétrum en alêne;GBIF;one GBIF source
 check;orthetrum taeniolatum;species;insecta;;orthétrum aux yeux bruns;GBIF;one GBIF source
 check;orthetrum trinacria;species;insecta;;orthétrum de sicile;GBIF (3x);GBIF also: Orthétrum effilé
-check;orthoptera;order;insecta;grasshopper;locustes;GBIF;"one GBIF source; GBIF also: Criquets, Grillons, Sauterelles, criquet-locustes, sauterelles, orthoptères"
+fill;orthoptera;order;insecta;grasshopper;locustes;GBIF;"one GBIF source; GBIF also: Criquets, Grillons, Sauterelles, criquet-locustes, sauterelles, orthoptères; pictured species"
 fill;osmia bicornis;species;insecta;red mason bee;osmie rousse;GBIF (2x);"GBIF also: Osmie rouge, Osmie rousse commune; pictured species"
 fill;osmia spinulosa;species;insecta;spined mason bee;osmie épineuse des caricoles;GBIF;"one GBIF source; pictured species"
 check;oxygastra curtisii;species;insecta;orange-spotted emerald;cordulie à corps fin;GBIF (4x);GBIF also: Cordulie à corps fin (La), Oxycordulie à corps fin (L'), Oxycordulie à corps fin, Oxygastre à corps fin
@@ -877,7 +877,7 @@ check;pararge xiphioides;species;insecta;canary speckled wood;tircis canarien;Wi
 check;parnassius apollo;species;insecta;apollo;apollon;GBIF (3x);GBIF also: Apollon (L'), Parnassien apollon (Le), L'Apollon
 check;parnassius clodius;species;insecta;clodius parnassian;apollon claudius;GBIF;one GBIF source
 check;parnassius eversmanni;species;insecta;eversmann's parnassian;apollon d'eversmann;GBIF;one GBIF source
-check;pentatomidae;family;insecta;stink bugs;pentatomes;GBIF (2x);"starts like the scientific name; GBIF also: pentatomidés"
+fill;pentatomidae;family;insecta;stink bugs;pentatomes;GBIF (2x);"starts like the scientific name; GBIF also: pentatomidés; pictured species"
 check;phanogomphus exilis;species;insecta;lancet clubtail;gomphe exilé;GBIF (2x);GBIF also: gomphe menu
 check;phanogomphus graslinellus;species;insecta;pronghorn clubtail;gomphe élégant;GBIF;one GBIF source
 check;phanogomphus quadricolor;species;insecta;;gomphe des rapides;GBIF (2x);GBIF also: Gomphe des fosses
@@ -888,7 +888,7 @@ fill;phoebis sennae;species;insecta;cloudless sulphur;piéride jaune;GBIF;"one G
 check;pholisora catullus;species;insecta;common sootywing;hespérie fuligineuse;GBIF;one GBIF source
 check;phyciodes pallida;species;insecta;pale crescent;croissant pâle;GBIF;one GBIF source
 check;phyciodes selenis;species;insecta;northern crescent;croissant perlé;GBIF;one GBIF source
-check;pieridae;family;insecta;;piérides;GBIF (2x);GBIF also: Piéridés
+fill;pieridae;family;insecta;;piéridés;GBIF (2x);"GBIF also: Piéridés; pictured species: GBIF"
 check;pieris balcana;species;insecta;balkan green-veined white;piéride de lorkovic;GBIF;one GBIF source
 fill;pieris brassicae;species;insecta;large white;piéride du chou;GBIF (5x);"GBIF also: Piéride du Chou (La), Grande Piéride du Chou (La), Papillon du Chou (Le), la Piéride du Chou; pictured species"
 check;pieris bryoniae;species;insecta;mountain green-veined white;piéride de l'arabette;GBIF (2x);GBIF also: Piéride de l'Arabette (La), Piéride de la Bryone (La), Piéride brune (La), Veiné-de-noir (Le), Piéride de la bryone, la Piéride de la bryone
@@ -921,7 +921,7 @@ fill;polyommatus icarus;species;insecta;common blue;azuré commun;GBIF (4x);"GBI
 check;polyommatus nivescens;species;insecta;mother-of-pearl blue;azuré platiné;Wikidata;GBIF: azuré platiné (l') (2x)
 check;polyommatus ripartii;species;insecta;ripart's anomalous blue;sablé provençal;GBIF (2x);GBIF also: Sablé provençal (Le), le Sablé provençal
 check;polyommatus thersites;species;insecta;chapman's blue;azuré de l'esparcette;Wikidata;GBIF: azuré de chapman (2x)
-check;pompilidae;family;insecta;spider wasp;pompiles;GBIF;"starts like the scientific name; one GBIF source"
+fill;pompilidae;family;insecta;spider wasp;pompiles;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 check;pontia beckerii;species;insecta;becker's white;piéride de becker;GBIF;one GBIF source
 check;pontia daplidice;species;insecta;bath white;marbré de vert;GBIF (4x);GBIF also: La Marbré-de-vert, La Piéride De Réséda, Marbré-de-vert, Marbré-de-vert (Le), Piéride du Réséda (La), Marbré (Le), Piéride marbrée (La), Piéride du Radis (La)
 check;pontia edusa;species;insecta;eastern bath white;marbré vert oriental;Wikidata;GBIF: marbré de fabricius (3x)
@@ -966,11 +966,11 @@ check;satyrium behrii;species;insecta;behr's hairstreak;porte-queue de behr;GBIF
 check;satyrium w-album;species;insecta;white-letter hairstreak;thècle de l'orme;Wikidata;GBIF: thécla de lorme (2x)
 check;satyrodes appalachia;species;insecta;appalachian brown;satyre des appalaches;Wikidata;starts like the scientific name
 check;satyrus virbius;species;insecta;;grande coronide;GBIF (3x);GBIF also: Grande Coronide (La), Pupillé (Le), Semi-Actéon (Le), Pupillé, Semi-Actéon, la Grande Coronide
-check;scarabaeidae;family;insecta;dung beetles;scarabées;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Scarabéides, Scarabéidés"
+fill;scarabaeidae;family;insecta;dung beetles;scarabéidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Scarabéides, Scarabéidés; pictured species: GBIF"
 check;scolitantides orion;species;insecta;chequered blue;azuré des orpins;GBIF (3x);GBIF also: Azuré des Orpins (L'), Polyommate de l'Orpin (Le), Argus tigré (L'), Argus brun (L'), l'Azuré des orpins
 check;selysiothemis nigra;species;insecta;;sélysiothémis noir;GBIF;one GBIF source
 fill;sesia apiformis;species;insecta;hornet moth;sésie apiforme;Wikidata;"GBIF: sésie du peuplier (2x); pictured species"
-check;sesiidae;family;insecta;clearwing moths;sésies;GBIF;one GBIF source
+fill;sesiidae;family;insecta;clearwing moths;sésies;GBIF;"one GBIF source; pictured species"
 fill;sialis lutaria;species;insecta;;sialis de la vase;Wikidata;"starts like the scientific name; pictured species"
 fill;sicus ferrugineus;species;insecta;;sice ferrugineux;GBIF;"one GBIF source; GBIF also: Sicus ferrugineux; pictured species"
 check;sinolestes editus;species;insecta;;sinolestes edita;Wikidata;starts like the scientific name
@@ -1002,8 +1002,8 @@ check;somatochlora walshii;species;insecta;brush-tipped emerald;cordulie de wals
 check;somatochlora whitehousei;species;insecta;;cordulie de whitehouse;GBIF (2x);GBIF also: Chlorocordulie de Whitehouse, cordulie sinueuse
 check;somatochlora williamsoni;species;insecta;;cordulie de williamson;GBIF (2x);GBIF also: Chlorocordulie de Williamson, cordulie velue
 fill;sphaerophoria scripta;species;insecta;;sphaerophore notée;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Syrphe porte-plume; pictured species"
-check;sphingidae;family;insecta;hawk moths;sphinx;GBIF (2x);"starts like the scientific name; GBIF also: Sphingidés"
-check;stratiomyidae;family;insecta;soldier flies;stratiome;GBIF (2x);starts like the scientific name
+fill;sphingidae;family;insecta;hawk moths;sphinx;GBIF (2x);"starts like the scientific name; GBIF also: Sphingidés; pictured species"
+fill;stratiomyidae;family;insecta;soldier flies;stratiome;GBIF (2x);"starts like the scientific name; pictured species"
 check;stylogomphus albistylus;species;insecta;eastern least clubtail;gomphe à styles blancs;GBIF (2x);GBIF also: gomphule albistyle
 check;stylurus flavipes;species;insecta;yellow-legged dragonfly;gomphe à pattes jaunes;GBIF (2x);GBIF also: Gomphe à pattes jaunes (Le)
 check;stylurus intricatus;species;insecta;brimstone clubtail;gomphe soufré;GBIF;one GBIF source
@@ -1032,23 +1032,23 @@ check;sympetrum sinaiticum;species;insecta;;sympétrum du désert;GBIF (2x);GBIF
 check;sympetrum verum;species;insecta;;sympétrum noir;GBIF (3x);GBIF also: Sympétrum noir (Le)
 fill;sympetrum vulgatum;species;insecta;vagrant darter;sympétrum commun;Wikidata;"GBIF: sympétrum vulgaire (3x); pictured species"
 fill;syritta pipiens;species;insecta;hover fly;syritte piaulante;GBIF;"starts like the scientific name; one GBIF source; pictured species"
-check;syrphidae;family;insecta;hoverfly;syrphes;GBIF (3x);"starts like the scientific name; GBIF also: syrphides"
+fill;syrphidae;family;insecta;hoverfly;syrphes;GBIF (3x);"starts like the scientific name; GBIF also: syrphides; pictured species"
 fill;syrphus ribesii;species;insecta;common flower fly;syrphe du groseillier;GBIF (2x);"starts like the scientific name; pictured species"
 check;tanypteryx hageni;species;insecta;black petaltail;pétalure noir;GBIF;one GBIF source
-check;tephritidae;family;insecta;fruit flies;téphrites;GBIF (2x);GBIF also: Mouches des fruits
+fill;tephritidae;family;insecta;fruit flies;téphrites;GBIF (2x);"GBIF also: Mouches des fruits; pictured species"
 fill;tettigonia viridissima;species;insecta;great green bush-cricket;grande sauterelle verte;GBIF (2x);"GBIF also: Grande Sauterelle verte, Sauterelle verte (des prés), Tettigonie verte, Sauterelle à coutelas, La Grande Sauterelle verte; pictured species"
-check;tettigoniidae;family;insecta;katydids;sauterelles;GBIF;one GBIF source
+fill;tettigoniidae;family;insecta;katydids;sauterelles;GBIF;"one GBIF source; pictured species"
 check;thecla betulae;species;insecta;brown hairstreak;thècle du bouleau;Wikidata;GBIF: thécla du bouleau (4x)
 fill;thymelicus lineola;species;insecta;european skipper;hespérie du dactyle;GBIF (5x);"GBIF also: Hespérie du Dactyle (L'), Hespérie europénne (au Canada) (L'), Ligné (Le), Hespérie orangée (L'), Hespérie europénne, Hespérie orangée, Ligné; pictured species"
 fill;thymelicus sylvestris;species;insecta;small skipper;bande noire;GBIF (3x);"GBIF also: Hespérie de la Houque (L'), Thaumas (Le), Bande noire (La), Hespérie de la houque, la Bande noire; pictured species"
 check;tipula paludosa;species;insecta;european crane fly;tipule des prairies;GBIF (3x);"starts like the scientific name; GBIF also: Tipule des marais"
 fill;tipula vernalis;species;insecta;;tipule printanière;Wikidata;"starts like the scientific name; more than one name?; pictured species: GBIF"
-check;tipulidae;family;insecta;cranefly;cousins;GBIF (2x);GBIF also: tipules
+fill;tipulidae;family;insecta;cranefly;cousins;GBIF (2x);"GBIF also: tipules; pictured species"
 check;tramea calverti;species;insecta;striped saddlebags;traméa rayée;GBIF;one GBIF source
 check;tramea carolina;species;insecta;carolina saddlebags;traméa de la caroline;GBIF;one GBIF source
 fill;tramea onusta;species;insecta;red saddlebags;traméa mantelée;GBIF;"one GBIF source; pictured species"
 check;tramea transmarina;species;insecta;;libellule planeuse rouge;GBIF;one GBIF source
-check;trichoptera;order;insecta;caddisflies;phryganes;GBIF (2x);GBIF also: Phryganes, Porte-bois, porte-bois, trichoptères
+fill;trichoptera;order;insecta;caddisflies;phryganes;GBIF (2x);"GBIF also: Phryganes, Porte-bois, porte-bois, trichoptères; pictured species"
 check;trithemis annulata;species;insecta;;trithémis annelé;GBIF (2x);"starts like the scientific name; GBIF also: Trithémis annelé (Le), Trithémis pourpré"
 check;trithemis arteriosa;species;insecta;;trithémis écarlate;Wikidata;starts like the scientific name
 check;trithemis festiva;species;insecta;;trithémis indigo;GBIF;"starts like the scientific name; one GBIF source"
@@ -1062,7 +1062,7 @@ check;urothemis edwardsii;species;insecta;;urothémis prune;GBIF;"starts like th
 check;vanessa annabella;species;insecta;west coast lady;vanesse de l'ouest;GBIF;"starts like the scientific name; one GBIF source"
 fill;vanessa cardui;species;insecta;painted lady;belle dame;GBIF (6x);"GBIF also: Belle-dame, Vanesse des Chardons (La), Belle-Dame (La), Vanesse de L'Artichaut (La), Vanesse du Chardon (La), Nymphe des Chardons (La), Vanesse du chardon, la Belle-Dame; pictured species"
 check;vanessa virginiensis;species;insecta;american lady;vanesse des perlières;Wikidata;"starts like the scientific name; GBIF: belle américaine (2x)"
-check;vespidae;family;insecta;indet. wasp;guêpe;GBIF;"one GBIF source; GBIF also: Vespidés"
+fill;vespidae;family;insecta;indet. wasp;guêpe;GBIF;"one GBIF source; GBIF also: Vespidés; pictured species"
 fill;volucella pellucens;species;insecta;;volucelle à ventre blanc en devant;GBIF (2x);"starts like the scientific name; pictured species"
 fill;volucella zonaria;species;insecta;hornet hoverfly;volucelle zonée;GBIF (2x);"starts like the scientific name; pictured species"
 check;williamsonia fletcheri;species;insecta;;cordulie bistrée;GBIF (2x);GBIF also: corduliette bistrée
@@ -1072,28 +1072,28 @@ fill;xylota sylvarum;species;insecta;;xylote forestière;GBIF;"starts like the s
 check;zegris pyrothoe;species;insecta;flaming orange-tip;aurore zébrée;GBIF;one GBIF source
 check;zizeeria knysna;species;insecta;african grass blue;azuré de la surelle;Wikidata;GBIF: azuré de trimen (2x)
 fill;zygaena filipendulae;species;insecta;six-spot burnet;zygène de la filipendule;GBIF (2x);"GBIF also: Zygène de la spirée, Zygène des Lotiers, Zygène du Pied-de-Poule (La), Zygène des Lotiers (La), Zygène de la Filipendule (La), Zygène du pied-de-poule; pictured species"
-check;zygaenidae;family;insecta;burnet moths;zygènes;GBIF (2x);GBIF also: Zygénidé
+fill;zygaenidae;family;insecta;burnet moths;zygènes;GBIF (2x);"GBIF also: Zygénidé; pictured species"
 check;zygonyx torridus;species;insecta;;zygonyx du désert;GBIF (2x);"starts like the scientific name; GBIF also: Cascatelle annelée"
-check;parmeliaceae;family;lecanoromycetes;shield lichens and allies;parmeliacées;GBIF;"starts like the scientific name; one GBIF source"
+fill;parmeliaceae;family;lecanoromycetes;shield lichens and allies;parmeliacées;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;physcia adscendens;species;lecanoromycetes;hooded rosette lichen;physcie grimpante;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;xanthoria parietina;species;lecanoromycetes;common orange lichen;parmélie des murailles;GBIF;"more than one name?; one GBIF source; pictured species: GBIF"
-check;alismatales;order;liliopsida;water plantains and allies;alismatales;GBIF;"starts like the scientific name; one GBIF source"
-check;amaryllidaceae;family;liliopsida;amaryllis family;amaryllidacées;GBIF (3x);starts like the scientific name
+fill;alismatales;order;liliopsida;water plantains and allies;alismatales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;amaryllidaceae;family;liliopsida;amaryllis family;amaryllidacées;GBIF (3x);"starts like the scientific name; pictured species"
 fill;anacamptis collina;species;liliopsida;fan-lipped orchid;orchis feu;GBIF;"one GBIF source; GBIF also: Anacamptide des collines, Anacamptide des collines, Anacamptis des collines, Orchis à bourses, Orchis feu, Orchis des collines, Anacamptide collinéenne, Anacamptis collinéen, Orchis des collines, Orchis à bourse; pictured species"
 fill;anacamptis papilionacea;species;liliopsida;pink-butterfly orchid;orchis papillon;GBIF;"one GBIF source; GBIF also: Anacamptide papilionacée, Anacamptide papilionacée, Anacamptis papilionacé, Orchis papillon, Anacamptis papillon, Orchis papillon et apparentés; pictured species"
 fill;anacamptis pyramidalis;species;liliopsida;pyramidal orchid;orchis pyramidal;GBIF (6x);"GBIF also: Anacamptide pyramidale, Anacamptide pyramidale, Orchis pyramidal, Anacamptis pyramidal, Anacamptide en pyramide, Anacamptis en pyramide; pictured species"
-check;arecales;order;liliopsida;;arécales;GBIF;one GBIF source
+fill;arecales;order;liliopsida;;arécales;GBIF;"one GBIF source; pictured species"
 fill;arrhenatherum elatius;species;liliopsida;tall oatgrass;fromental;Wikidata;"GBIF: fenasse (5x); pictured species"
-check;asparagaceae;family;liliopsida;asparagus family;asparagacées;GBIF (3x);starts like the scientific name
-check;asparagales;order;liliopsida;agaves, orchids, irises, and allies;asparagales;GBIF;"starts like the scientific name; one GBIF source"
-check;asphodelaceae;family;liliopsida;asphodel family;asphodélacées;GBIF (2x);"starts like the scientific name; GBIF also: Asphodèlacées"
+fill;asparagaceae;family;liliopsida;asparagus family;asparagacées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;asparagales;order;liliopsida;agaves, orchids, irises, and allies;asparagales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;asphodelaceae;family;liliopsida;asphodel family;asphodélacées;GBIF (2x);"starts like the scientific name; GBIF also: Asphodèlacées; pictured species"
 fill;asphodeline lutea;species;liliopsida;yellow asphodel;asphodèline jaune;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Asphodéline jaune, Asphodéline jaune, Bâton-de-Jacob; pictured species"
 fill;asphodelus fistulosus;species;liliopsida;onionweed;asphodèle fistuleux;GBIF (2x);"starts like the scientific name; GBIF also: Asphodèle fistuleuse; pictured species"
 fill;calla palustris;species;liliopsida;bog arum;calla des marais;Wikidata;"starts like the scientific name; pictured species"
-check;colchicaceae;family;liliopsida;meadow saffron family;colchicacées;GBIF (3x);starts like the scientific name
+fill;colchicaceae;family;liliopsida;meadow saffron family;colchicacées;GBIF (3x);"starts like the scientific name; pictured species"
 fill;colchicum montanum;species;liliopsida;;colchique des pyrénées;Wikidata;"starts like the scientific name; pictured species"
-check;commelinales;order;liliopsida;spiderworts and allies;commélinales;GBIF;one GBIF source
-check;cyperaceae;family;liliopsida;sedge family;cypéracées;GBIF (3x);GBIF also: foins coupants, laîches, rouches, rouchettes
+fill;commelinales;order;liliopsida;spiderworts and allies;commélinales;GBIF;"one GBIF source; pictured species"
+fill;cyperaceae;family;liliopsida;sedge family;cypéracées;GBIF (3x);"GBIF also: foins coupants, laîches, rouches, rouchettes; pictured species"
 fill;dactylis glomerata;species;liliopsida;cock's-foot;dactyle pelotonné;Wikidata;"starts like the scientific name; GBIF: dactyle aggloméré (4x); pictured species"
 fill;dactylorhiza majalis;species;liliopsida;marsh orchid;dactylorhize de mai;Wikidata;"starts like the scientific name; GBIF: orchis a feuilles larges (3x); pictured species"
 fill;epipactis palustris;species;liliopsida;marsh helleborine;épipactis des marais;Wikidata;"GBIF: epipactis des marais (6x); pictured species"
@@ -1101,12 +1101,12 @@ fill;eragrostis minor;species;liliopsida;little lovegrass;petite éragrostide;GB
 fill;galanthus nivalis;species;liliopsida;snowdrop;perce-neige;GBIF (7x);"GBIF also: Galantine d'Hiver, Goutte de lait, Niveole, Perce-neige, Goutte de lait, Clochette d'hiver, Galanthine, Galanthe des neiges, Galanthe perce-neige; pictured species"
 fill;gladiolus italicus;species;liliopsida;italian gladiolus;glaïeul des moissons;Wikidata;"GBIF: glaieul d'italie (3x); pictured species"
 fill;himantoglossum robertianum;species;liliopsida;giant orchid;orchis géant;Wikidata;"GBIF: orchis geant (3x); pictured species"
-check;iridaceae;family;liliopsida;iris family;iridacées;GBIF (3x);"starts like the scientific name; GBIF also: Iridées"
+fill;iridaceae;family;liliopsida;iris family;iridacées;GBIF (3x);"starts like the scientific name; GBIF also: Iridées; pictured species"
 fill;iris pseudacorus;species;liliopsida;yellow iris;iris jaune;GBIF (7x);"starts like the scientific name; GBIF also: Iris faux acore, Iris faux acore, Iris jaune, Flambe d'eau, Iris des marais, fleur-de-lis, iris des marais; pictured species"
 fill;iris tuberosa;species;liliopsida;snake's-head iris;iris tubéreux;GBIF (2x);"starts like the scientific name; GBIF also: Iris des serpents, Iris tubéreux, Iris tubéreux, Hermodactyle tubéreux; pictured species: GBIF"
 fill;iris unguicularis;species;liliopsida;algerian iris;iris d'algérie;GBIF (2x);"starts like the scientific name; GBIF also: Iris d'Alger, Iris d'Algérie, Iris d'Alger, Iris de Provence; pictured species"
-check;liliaceae;family;liliopsida;lily family;liliacées;GBIF (3x);starts like the scientific name
-check;liliales;order;liliopsida;lilies, supplejacks, and allies;liliales;GBIF;"starts like the scientific name; one GBIF source"
+fill;liliaceae;family;liliopsida;lily family;liliacées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;liliales;order;liliopsida;lilies, supplejacks, and allies;liliales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;moraea sisyrinchium;species;liliopsida;barbary nut iris;iris sisyrhinque;GBIF;"one GBIF source; GBIF also: Iris faux sisyrhinque, Moréa faux sisyrinchium, Moréa faux sisyrinchium, Iris Sisyrinque, Iris faux sisyrinque, Gynandiris faux sisyrinchium, Iris faux sisyrinchium; pictured species"
 fill;muscari armeniacum;species;liliopsida;garden grape-hyacinth;muscari d'arménie;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;muscari comosum;species;liliopsida;tassel hyacinth;muscari à toupet;Wikidata;"starts like the scientific name; pictured species"
@@ -1117,7 +1117,7 @@ fill;ophrys scolopax;species;liliopsida;woodcock orchid;ophrys bécasse;Wikidata
 fill;ophrys speculum;species;liliopsida;mirror orchid;ophrys miroir;Wikidata;"starts like the scientific name; pictured species"
 fill;ophrys sphegodes;species;liliopsida;early spider-orchid;ophrys araignée;Wikidata;"starts like the scientific name; GBIF: ophrys araignee (3x); pictured species"
 fill;ophrys tenthredinifera;species;liliopsida;sawfly orchid;ophrys guêpe;Wikidata;"starts like the scientific name; pictured species"
-check;orchidaceae;family;liliopsida;orchid family;orchidacées;GBIF (3x);"starts like the scientific name; GBIF also: orchidées"
+fill;orchidaceae;family;liliopsida;orchid family;orchidacées;GBIF (3x);"starts like the scientific name; GBIF also: orchidées; pictured species"
 fill;orchis anatolica;species;liliopsida;anatolian orchid;orchis d'anatolie;Wikidata;"starts like the scientific name; pictured species"
 fill;orchis italica;species;liliopsida;naked-man orchid;orchis d'italie;GBIF (2x);"starts like the scientific name; pictured species"
 fill;orchis purpurea;species;liliopsida;lady orchid;orchis pourpre;Wikidata;"starts like the scientific name; pictured species"
@@ -1128,54 +1128,54 @@ fill;oryza glaberrima;species;liliopsida;african rice;riz africain;GBIF (3x);"GB
 fill;phleum arenarium;species;liliopsida;sand cat's-tail;fléole des sables;GBIF (5x);"GBIF also: Phléole des sables; pictured species"
 fill;phoenix reclinata;species;liliopsida;senegal date palm;dattier du sénégal;GBIF (3x);"GBIF also: Dattier du Senegal, dattier du Ségégal; pictured species"
 fill;platanthera chlorantha;species;liliopsida;greater butterfly-orchid;platanthère à fleurs verdâtres;GBIF (3x);"starts like the scientific name; GBIF also: Orchis vert, Platanthère à fleurs verdâtres, Platanthère à fleurs verdâtres, Orchis vert, Orchis verdâtre, Plalatanthère des montagnes, Platanthère verdâtre, platanthère à fleurs vertes; pictured species: GBIF"
-check;poaceae;family;liliopsida;grass;poacées;GBIF (3x);GBIF also: Graminées
-check;poales;order;liliopsida;grasses, sedges, and allies;poales;GBIF;"starts like the scientific name; one GBIF source"
+fill;poaceae;family;liliopsida;grass;poacées;GBIF (3x);"GBIF also: Graminées; pictured species"
+fill;poales;order;liliopsida;grasses, sedges, and allies;poales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;pontederia crassipes;species;liliopsida;floating water-hyacinth;jacinthe d'eau;GBIF (2x);"GBIF also: Glaïeul bleu, Jacinthe d'eau, Eichhornie à pied épais, Pontédérie à pied épais; pictured species"
-check;pontederiaceae;family;liliopsida;pickerelweed family;pontédériacées;GBIF (3x);GBIF also: Pontéderiacées
+fill;pontederiaceae;family;liliopsida;pickerelweed family;pontédériacées;GBIF (3x);"GBIF also: Pontéderiacées; pictured species"
 fill;serapias lingua;species;liliopsida;tongue-orchid;sérapias langue;GBIF;"one GBIF source; GBIF also: Sérapias langue, Sérapias à languette; pictured species"
 fill;acer negundo;species;magnoliopsida;ashleaf maple;érable négundo;GBIF (4x);"GBIF also: Erable a feuilles de frene, Erable à feuille de frêne, aulne-buis, négondo; pictured species: GBIF"
 fill;acer pseudoplatanus;species;magnoliopsida;sycamore;érable sycomore;Wikidata;"GBIF: erable sycomore (4x); pictured species"
 fill;achillea millefolium;species;magnoliopsida;bloodwort;achillée millefeuille;Wikidata;"starts like the scientific name; pictured species"
 fill;adansonia digitata;species;magnoliopsida;baobab;baobab africain;Wikidata;"GBIF: pain de singe (2x); pictured species"
 fill;adenium obesum;species;magnoliopsida;desert-rose;rose du désert;GBIF (3x);"GBIF also: Baobab du chacal, baobab chacal, faux baobab, lis des impalas; pictured species"
-check;aizoaceae;family;magnoliopsida;dewplant family;aizoacées;GBIF;"starts like the scientific name; one GBIF source"
-check;anacardiaceae;family;magnoliopsida;cashew;anacardiacées;GBIF (3x);starts like the scientific name
+fill;aizoaceae;family;magnoliopsida;dewplant family;aizoacées;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;anacardiaceae;family;magnoliopsida;cashew;anacardiacées;GBIF (3x);"starts like the scientific name; pictured species"
 fill;anacardium occidentale;species;magnoliopsida;cashew;anacardier;Wikidata;"starts like the scientific name; GBIF: cajou (2x); pictured species"
 fill;anacyclus radiatus;species;magnoliopsida;;anacycle radié;GBIF (2x);"starts like the scientific name; GBIF also: Anacycle radié, Anthémide radié; pictured species"
 fill;anemone blanda;species;magnoliopsida;greek thimbleweed;anémone de grèce;Wikidata;"GBIF: anemone de grece (3x); pictured species"
 fill;anemone hortensis;species;magnoliopsida;broad-leaved anemone;anémone des jardins;GBIF (3x);"GBIF also: Oeil-de-paon; pictured species"
 fill;angelica archangelica;species;magnoliopsida;garden angelica;angélique officinale;Wikidata;"GBIF: angélique vraie (6x); pictured species"
 fill;anthemis arvensis;species;magnoliopsida;corn chamomile;anthémis des champs;GBIF (6x);"GBIF also: Anthemis des champs, Anthémide des champs, Anthémis des champs, Camomille sauvage, Fausse camomille, Camomille des champs, anthémis des champs, camomille des champs; pictured species: GBIF"
-check;apiaceae;family;magnoliopsida;carrot family;apiacées;GBIF (3x);"starts like the scientific name; GBIF also: Famille de la carotte, Ombellifères"
-check;apiales;order;magnoliopsida;carrots, ivies, and allies;apiales;GBIF;"starts like the scientific name; one GBIF source"
-check;apocynaceae;family;magnoliopsida;dogbane;apocynacées;GBIF (3x);"starts like the scientific name; GBIF also: apocyns"
+fill;apiaceae;family;magnoliopsida;carrot family;apiacées;GBIF (3x);"starts like the scientific name; GBIF also: Famille de la carotte, Ombellifères; pictured species"
+fill;apiales;order;magnoliopsida;carrots, ivies, and allies;apiales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;apocynaceae;family;magnoliopsida;dogbane;apocynacées;GBIF (3x);"starts like the scientific name; GBIF also: apocyns; pictured species"
 fill;argentina anserina;species;magnoliopsida;silverweed;potentille des oies;GBIF (3x);"GBIF also: Potentille ansérine, Ansérine, Argentine ansérine, Potentille des oies, argentine, potentille ansérine, richette; pictured species"
-check;asteraceae;family;magnoliopsida;composite;astéracées;GBIF (3x);GBIF also: Composées, famille des composées, tournesols
-check;asterales;order;magnoliopsida;sunflowers, bellflowers, fanflowers, and allies;astérales;GBIF;one GBIF source
+fill;asteraceae;family;magnoliopsida;composite;astéracées;GBIF (3x);"GBIF also: Composées, famille des composées, tournesols; pictured species"
+fill;asterales;order;magnoliopsida;sunflowers, bellflowers, fanflowers, and allies;astérales;GBIF;"one GBIF source; pictured species"
 fill;astragalus onobrychis;species;magnoliopsida;saintfoin milk vetch;astragale esparcette;GBIF (5x);"starts like the scientific name; GBIF also: Astragale esparcette, Fausse Esparcette, Astragale sainfoin; pictured species"
-check;balsaminaceae;family;magnoliopsida;balsam family;balsaminacées;GBIF (3x);starts like the scientific name
-check;berberidaceae;family;magnoliopsida;barberry family;berbéridacées;GBIF (3x);GBIF also: Berberidacées
+fill;balsaminaceae;family;magnoliopsida;balsam family;balsaminacées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;berberidaceae;family;magnoliopsida;barberry family;berbéridacées;GBIF (3x);"GBIF also: Berberidacées; pictured species"
 fill;berberis vulgaris;species;magnoliopsida;barberry;épine-vinette;Wikidata;"GBIF: epine-vinette (6x); pictured species"
 fill;betonica officinalis;species;magnoliopsida;betony;épiaire officinale;GBIF (2x);"GBIF also: Bétoine officinale, Épiaire officinal, Epiaire officinale, bétoine officinale, épiaire officinale; pictured species: GBIF"
-check;betulaceae;family;magnoliopsida;birch;bétulacées;GBIF (3x);GBIF also: Bétulacée
-check;bignoniaceae;family;magnoliopsida;bignonia family;bignoniacées;GBIF (3x);starts like the scientific name
+fill;betulaceae;family;magnoliopsida;birch;bétulacées;GBIF (3x);"GBIF also: Bétulacée; pictured species"
+fill;bignoniaceae;family;magnoliopsida;bignonia family;bignoniacées;GBIF (3x);"starts like the scientific name; pictured species"
 fill;bituminaria bituminosa;species;magnoliopsida;arabian pea;trèfle bitumeux;GBIF;"one GBIF source; GBIF also: Psoralée bitumineuse, Psoralée à odeur de bitume, Psoralée à odeur de bitume, Bitumineuse, Trèfle bitumeux, Trèfle bitumineux, Bituminaire bitumineuse; pictured species"
-check;boraginaceae;family;magnoliopsida;borage;boraginacées;GBIF (3x);"starts like the scientific name; GBIF also: Boragacées, bourraches"
-check;boraginales;order;magnoliopsida;;boraginales;GBIF;"starts like the scientific name; one GBIF source"
+fill;boraginaceae;family;magnoliopsida;borage;boraginacées;GBIF (3x);"starts like the scientific name; GBIF also: Boragacées, bourraches; pictured species"
+fill;boraginales;order;magnoliopsida;;boraginales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;brassica rapa;species;magnoliopsida;field mustard;navet;GBIF (5x);"GBIF also: Chou champêtre, Chou champêtre, Navette des champs, Chou navet, Chou navet, Navet, Navet potager; pictured species"
-check;brassicaceae;family;magnoliopsida;cabbage family;brassicacées;GBIF (3x);"starts like the scientific name; GBIF also: Crucifères, moutardes"
-check;brassicales;order;magnoliopsida;mustards, capers, and allies;brassicales;GBIF;"starts like the scientific name; one GBIF source"
+fill;brassicaceae;family;magnoliopsida;cabbage family;brassicacées;GBIF (3x);"starts like the scientific name; GBIF also: Crucifères, moutardes; pictured species"
+fill;brassicales;order;magnoliopsida;mustards, capers, and allies;brassicales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 check;cactaceae;family;magnoliopsida;cacti;cactacées;GBIF (3x);"starts like the scientific name; GBIF also: Cactées, cactus"
 fill;calicotome villosa;species;magnoliopsida;spiny broom;calicotome velu;GBIF (2x);"starts like the scientific name; pictured species"
 fill;callistemon citrinus;species;magnoliopsida;crimson bottlebrush;rince bouteille;GBIF;"one GBIF source; GBIF also: Callistémon jaune, Rince-bouteille jaune; pictured species"
 fill;caltha palustris;species;magnoliopsida;marsh marigold;populage des marais;Wikidata;"GBIF: populage (4x); pictured species"
-check;caprifoliaceae;family;magnoliopsida;honeysuckle family;caprifoliacées;GBIF (3x);"starts like the scientific name; GBIF also: chèvrefeuilles"
+fill;caprifoliaceae;family;magnoliopsida;honeysuckle family;caprifoliacées;GBIF (3x);"starts like the scientific name; GBIF also: chèvrefeuilles; pictured species"
 fill;cardamine flexuosa;species;magnoliopsida;woodland bittercress;cardamine flexueuse;GBIF (6x);"starts like the scientific name; GBIF also: Cardamine flexueuse, Cardamine des bois, cardamine des bois; pictured species"
 fill;cardamine pratensis;species;magnoliopsida;cuckoo flower;cardamine des prés;Wikidata;"starts like the scientific name; pictured species"
 fill;carduus crispus;species;magnoliopsida;welted thistle;chardon crépu;GBIF (7x);"GBIF also: Chardon crepu, chardon frisé; pictured species"
 fill;carpobrotus edulis;species;magnoliopsida;hottentot-fig;ficoïde doux;GBIF (2x);"GBIF also: Carpobrote comestible, Figue des Hottentots, Figue marine, Ficoide doux, Ficoïde douce, Griffe de sorcière, Figuier des Hottentots, Carpobrote doux, Ficoïde doux; pictured species: GBIF"
-check;caryophyllaceae;family;magnoliopsida;pink family;caryophyllacées;GBIF (3x);"starts like the scientific name; GBIF also: cariophyllacées"
-check;caryophyllales;order;magnoliopsida;pinks, cactuses, and allies;caryophyllales;GBIF;"starts like the scientific name; one GBIF source"
+fill;caryophyllaceae;family;magnoliopsida;pink family;caryophyllacées;GBIF (3x);"starts like the scientific name; GBIF also: cariophyllacées; pictured species"
+fill;caryophyllales;order;magnoliopsida;pinks, cactuses, and allies;caryophyllales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;centaurea cyanus;species;magnoliopsida;garden cornflower;bleuet des champs;Wikidata;"GBIF: bleuet (7x); pictured species"
 fill;centaurea jacea;species;magnoliopsida;brown knapweed;centaurée jacée;Wikidata;"starts like the scientific name; pictured species"
 fill;centranthus ruber;species;magnoliopsida;red valerian;centranthe rouge;Wikidata;"starts like the scientific name; pictured species"
@@ -1183,16 +1183,16 @@ fill;cerastium semidecandrum;species;magnoliopsida;little mouse-ear;céraiste à
 fill;chelidonium majus;species;magnoliopsida;greater celandine;chélidoine;GBIF (4x);"GBIF also: Chelidoine, chélidoine, Grande chélidoine, Chélidoine élevée, Herbe à la verrue, Éclaire, Grande éclaire, Chélidoine éclaire, Herbe aux verrues; pictured species: GBIF"
 fill;cichorium intybus;species;magnoliopsida;chicory;chicorée sauvage;GBIF (7x);"GBIF also: Barbe de capucin, Chicon, Chicoree sauvage, chicorée; pictured species"
 fill;cirsium vulgare;species;magnoliopsida;bull thistle;cirse commun;GBIF (7x);"GBIF also: Cirse commun, Cirse à feuilles lancéolées, Cirse lancéolé, chardon lancéolé, chardon vulgaire, circe commun; pictured species"
-check;cistaceae;family;magnoliopsida;rock-rose family;cistacées;GBIF (3x);starts like the scientific name
+fill;cistaceae;family;magnoliopsida;rock-rose family;cistacées;GBIF (3x);"starts like the scientific name; pictured species"
 fill;cistus creticus;species;magnoliopsida;cretan rockrose;ciste de crète;GBIF (3x);"GBIF also: Ciste de Crète, Ciste blanchâtre; pictured species"
 fill;cistus ladanifer;species;magnoliopsida;common gum cistus;ciste à gomme;GBIF;"one GBIF source; GBIF also: Ciste à gomme, Ciste ladanifère; pictured species"
 fill;cistus salviifolius;species;magnoliopsida;sage-leaved rock-rose;ciste à feuilles de sauge;GBIF (3x);"GBIF also: Ciste à feuilles de sauge, Ciste à feuilles de sauge, Mondré; pictured species: GBIF"
 fill;claytonia perfoliata;species;magnoliopsida;miner's lettuce;claytone de cuba;Wikidata;"starts like the scientific name; pictured species"
 check;combretaceae;family;magnoliopsida;buttonwood;combrétacées;GBIF;"starts like the scientific name; one GBIF source"
-check;convolvulaceae;family;magnoliopsida;bindweed family;convolvulacées;GBIF (3x);"starts like the scientific name; GBIF also: gloires du matin"
+fill;convolvulaceae;family;magnoliopsida;bindweed family;convolvulacées;GBIF (3x);"starts like the scientific name; GBIF also: gloires du matin; pictured species"
 fill;convolvulus althaeoides;species;magnoliopsida;mallow bindweed;liseron fausse mauve;GBIF (2x);"GBIF also: Liseron de Provence, Liseron fausse guimauve, Liseron fausse mauve, Liseron fausse guimauve, Liseron fausse-guimauve; pictured species"
 fill;corylus avellana;species;magnoliopsida;hazel;noisetier commun;Wikidata;"GBIF: noisetier (7x); pictured species"
-check;crassulaceae;family;magnoliopsida;stonecrop family;crassulacées;GBIF (3x);"starts like the scientific name; GBIF also: orpins"
+fill;crassulaceae;family;magnoliopsida;stonecrop family;crassulacées;GBIF (3x);"starts like the scientific name; GBIF also: orpins; pictured species"
 fill;crepis capillaris;species;magnoliopsida;smooth hawksbeard;crépide capillaire;GBIF (6x);"GBIF also: Crepide capillaire, Crépide capillaire, Crépide à tiges capillaires, Crépide verdâtre, Crépis capillaire, Crépide verdâtre, Crépide à tiges capillaires; pictured species"
 fill;cyclamen creticum;species;magnoliopsida;cretan sowbread;cyclamen de crète;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;cymbalaria muralis;species;magnoliopsida;ivy-leaved toadflax;cymbalaire des murs;Wikidata;"starts like the scientific name; GBIF: cymbalaire (7x); pictured species"
@@ -1201,12 +1201,12 @@ fill;cynoglossum creticum;species;magnoliopsida;blue hound's tongue;cynoglosse d
 fill;diplotaxis erucoides;species;magnoliopsida;white rocket;diplotaxis fausse roquette;Wikidata;"starts like the scientific name; GBIF: diplotaxis roquette (3x); pictured species"
 fill;diplotaxis muralis;species;magnoliopsida;annual wall-rocket;diplotaxis des murailles;GBIF (6x);"starts like the scientific name; GBIF also: diplotaxe des murs, Diplotaxe des murs, Roquette des murailles, Roquette des murs, Vélar des murs, Diplotaxis des murs, Diplotaxis des murs, Roquette des murailles; pictured species"
 fill;diplotaxis tenuifolia;species;magnoliopsida;perennial wall-rocket;diplotaxe vulgaire;GBIF (4x);"starts like the scientific name; GBIF also: Diplotaxe à feuilles ténues, Diplotaxe à feuilles étroites, Roquette sauvage, Diplotaxe vulgaire, Roquette jaune, Diplotaxis à feuilles ténues, Diplotaxis a feuilles tenues, Diplotaxis roquette jaune, Diplotaxis vulgaire; pictured species"
-check;dipsacales;order;magnoliopsida;honeysuckles, moschatels, and allies;dipsacales;GBIF;"starts like the scientific name; one GBIF source"
+fill;dipsacales;order;magnoliopsida;honeysuckles, moschatels, and allies;dipsacales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;echium angustifolium;species;magnoliopsida;narrow-leaved bugloss;vipérine à feuilles étroites;GBIF;"one GBIF source; pictured species"
 fill;echium plantagineum;species;magnoliopsida;purple viper's-bugloss;vipérine à feuilles de plantain;GBIF (3x);"GBIF also: Viperine a feuilles de plantain, vipérine à feuilles de plantain, Vipérine à feuilles de plantain, Vipérine faux plantain, Vipérine plantain; pictured species: GBIF"
 fill;epilobium hirsutum;species;magnoliopsida;great willowherb;épilobe à grandes fleurs;Wikidata;"GBIF: epilobe hérissé (4x); pictured species"
 fill;eranthis hyemalis;species;magnoliopsida;winter aconite;éranthe d'hiver;GBIF (5x);"starts like the scientific name; GBIF also: Ellébore d'hiver, Hellébore d'hiver, eranthe dhiver, Éranthe d'hiver, Éranthis d'hiver, Ellébore d'hiver; pictured species: GBIF"
-check;ericales;order;magnoliopsida;heathers, balsams, primroses, and allies;éricales;GBIF;one GBIF source
+fill;ericales;order;magnoliopsida;heathers, balsams, primroses, and allies;éricales;GBIF;"one GBIF source; pictured species"
 fill;erinus alpinus;species;magnoliopsida;fairy foxglove;érine des alpes;Wikidata;"GBIF: erine des alpes (5x); pictured species"
 fill;erodium cicutarium;species;magnoliopsida;common stork's-bill;bec de grue commun;GBIF (3x);"GBIF also: Bec-de-grue commun, Bec-de-grue des dunes, Erodium à feuilles de cigue, bec-de-cigogne commun; pictured species"
 fill;eruca vesicaria;species;magnoliopsida;garden rocket;roquette;GBIF (2x);"GBIF also: Roquette cultivée, Roquette cultivée, Roquette vésicaire; pictured species"
@@ -1216,20 +1216,20 @@ fill;eupatorium cannabinum;species;magnoliopsida;hemp agrimony;eupatoire à feui
 fill;euphorbia characias;species;magnoliopsida;mediterranean spurge;euphorbe characias;GBIF (2x);"starts like the scientific name; GBIF also: Euphorbe characias, Euphorbe des vallons, Euphorbe des vallons, euphorbe des garrigues; pictured species"
 fill;euphorbia cyparissias;species;magnoliopsida;cypress spurge;euphorbe petit-cyprès;Wikidata;"starts like the scientific name; pictured species"
 fill;euphorbia esula;species;magnoliopsida;leafy spurge;euphorbe ésule;GBIF (4x);"starts like the scientific name; GBIF also: Euphorbe esule, Euphorbe ésule, Euphorbe feuillue, Euphorbe âcre, euphorbe âcre; pictured species"
-check;euphorbiaceae;family;magnoliopsida;spurge family;euphorbiacées;GBIF (3x);"starts like the scientific name; GBIF also: euphorbes"
-check;fabaceae;family;magnoliopsida;bean;fabacées;GBIF (3x);starts like the scientific name
-check;fabales;order;magnoliopsida;legumes, milkworts, and allies;fabales;GBIF;"starts like the scientific name; one GBIF source"
-check;fagaceae;family;magnoliopsida;beech family;fagacées;GBIF (3x);"starts like the scientific name; GBIF also: Fagacée"
-check;fagales;order;magnoliopsida;beeches, oaks, walnuts, and allies;fagales;GBIF;"starts like the scientific name; one GBIF source"
+fill;euphorbiaceae;family;magnoliopsida;spurge family;euphorbiacées;GBIF (3x);"starts like the scientific name; GBIF also: euphorbes; pictured species"
+fill;fabaceae;family;magnoliopsida;bean;fabacées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;fabales;order;magnoliopsida;legumes, milkworts, and allies;fabales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;fagaceae;family;magnoliopsida;beech family;fagacées;GBIF (3x);"starts like the scientific name; GBIF also: Fagacée; pictured species"
+fill;fagales;order;magnoliopsida;beeches, oaks, walnuts, and allies;fagales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;fagopyrum esculentum;species;magnoliopsida;buckwheat;blé noir;GBIF (6x);"GBIF also: Ble noir, blé noir, sarrasin, Sarrasin commun, Sarrasin cultivé, blé noir; pictured species: GBIF"
 fill;ficus carica;species;magnoliopsida;fig;figuier;GBIF (5x);"GBIF also: figuier commun, Figuier commun, Figuier de Carie, Caprifiguier, Figuier, Figuier commun, Figuier de la Carie, Figuier ordinaire, Figuier d'Europe; pictured species"
 check;ficus sycomorus;species;magnoliopsida;sycamore fig;figuier sycomore;Wikidata;GBIF: figuier d'adam (2x)
 fill;galium mollugo;species;magnoliopsida;hedge bedstraw;caille-lait blanc;Wikidata;"GBIF: gaillet commun (5x); pictured species"
 fill;galium verum;species;magnoliopsida;lady's bedstraw;caille-lait jaune;Wikidata;"GBIF: gaillet jaune (7x); pictured species"
 fill;gentiana cruciata;species;magnoliopsida;cross gentian;gentiane croisette;Wikidata;"starts like the scientific name; pictured species"
-check;gentianaceae;family;magnoliopsida;gentian family;gentianacées;GBIF (3x);"starts like the scientific name; GBIF also: gentianes"
-check;gentianales;order;magnoliopsida;gentians, dogbanes, madders, and allies;gentianales;GBIF;"starts like the scientific name; one GBIF source"
-check;geraniales;order;magnoliopsida;geraniums, bridal wreaths, and allies;géraniales;GBIF;one GBIF source
+fill;gentianaceae;family;magnoliopsida;gentian family;gentianacées;GBIF (3x);"starts like the scientific name; GBIF also: gentianes; pictured species"
+fill;gentianales;order;magnoliopsida;gentians, dogbanes, madders, and allies;gentianales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;geraniales;order;magnoliopsida;geraniums, bridal wreaths, and allies;géraniales;GBIF;"one GBIF source; pictured species"
 fill;geranium molle;species;magnoliopsida;dove's-foot crane's-bill;géranium mou;GBIF (4x);"GBIF also: Geranium mou, Géranium mou, Géranium à feuilles molles, Géranium à feuilles molles, géranium fluet; pictured species"
 fill;geranium pyrenaicum;species;magnoliopsida;hedgerow crane's-bill;géranium des pyrénées;GBIF (6x);"GBIF also: Geranium des Pyrenees; pictured species"
 fill;geranium robertianum;species;magnoliopsida;herb-robert;herbe à robert;GBIF (4x);"GBIF also: Geranium herbe a Robert, Géranium Herbe à Robert, Géranium de Robert, Herbe à Robert, Géranium herbe à Robert, Géranium herbe-à-Robert, Géranium Robert, Herbe tangue; pictured species"
@@ -1237,8 +1237,8 @@ fill;glaucium flavum;species;magnoliopsida;yellow horned-poppy;glaucière jaune;
 fill;globularia vulgaris;species;magnoliopsida;;globulaire commune;Wikidata;"starts like the scientific name; pictured species"
 fill;helianthemum apenninum;species;magnoliopsida;white rock-rose;hélianthème des apennins;Wikidata;"GBIF: heliantheme des apennins (3x); pictured species"
 fill;jacobaea vulgaris;species;magnoliopsida;common ragwort;séneçon jacobée;GBIF (2x);"GBIF also: Herbe de Saint-Jacques, Herbe de saint Jacques, Jacobée commune, Séneçon jacobée, Herbe de Saint-Jacques, Séneçon de Jacob; pictured species"
-check;lamiaceae;family;magnoliopsida;mint family;lamiacées;GBIF (3x);"starts like the scientific name; GBIF also: Labiacées, Labiées, menthes"
-check;lamiales;order;magnoliopsida;mints, plantains, olives, and allies;lamiales;GBIF;"starts like the scientific name; one GBIF source"
+fill;lamiaceae;family;magnoliopsida;mint family;lamiacées;GBIF (3x);"starts like the scientific name; GBIF also: Labiacées, Labiées, menthes; pictured species"
+fill;lamiales;order;magnoliopsida;mints, plantains, olives, and allies;lamiales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;lamium amplexicaule;species;magnoliopsida;henbit dead-nettle;lamier amplexicaule;GBIF (4x);"GBIF also: Lamier a feuilles embrassantes, Lamier amplexicaule, Lamier à feuilles embrassantes, Lamier embrassant, Lamier à feuilles embrassantes; pictured species"
 fill;lamium hybridum;species;magnoliopsida;cut-leaved dead-nettle;lamier hybride;GBIF (7x);"GBIF also: lamier découpé; pictured species"
 fill;lamium maculatum;species;magnoliopsida;spotted dead-nettle;lamier maculé;GBIF (5x);"GBIF also: Lamier maculé, Lamier à feuilles panachées, Lamier tachete, lamier tacheté; pictured species"
@@ -1247,7 +1247,7 @@ fill;lapsana communis;species;magnoliopsida;nipplewort;lampsane commune;Wikidata
 fill;lathyrus cicera;species;magnoliopsida;red vetchling;gesse chiche;GBIF (6x);"GBIF also: Gesse pois-chiche, Gessette, Jarosse, Gessette, Jarosse; pictured species"
 fill;lathyrus clymenum;species;magnoliopsida;spanish vetchling;gesse pourpre;GBIF (3x);"GBIF also: Gesse climène, Gesse clymène, Gesse d'Espagne; pictured species"
 fill;lavandula pedunculata;species;magnoliopsida;french lavender;lavande pédonculée;GBIF (2x);"starts like the scientific name; pictured species"
-check;lentibulariaceae;family;magnoliopsida;bladderwort family;lentibulariacées;GBIF (3x);starts like the scientific name
+fill;lentibulariaceae;family;magnoliopsida;bladderwort family;lentibulariacées;GBIF (3x);"starts like the scientific name; pictured species"
 fill;linaria spartea;species;magnoliopsida;ballast toadflax;linaire sparte;GBIF;"more than one name?; one GBIF source; pictured species: GBIF"
 fill;lotus pedunculatus;species;magnoliopsida;big trefoil;lotier des marais;GBIF (4x);"GBIF also: Lotier des fanges, Lotier des fanges, Grand lotier, Lotier pédonculé, Lotier des marais, Lotus des marais; pictured species"
 fill;lunaria annua;species;magnoliopsida;honesty;monnaie du pape;GBIF (6x);"GBIF also: Herbe aux écus, Lunaire annuelle, Lunaire annuelle, Monnaie du Pape, Herbe aux écus, Médaille de Judas, Monnaie-du-Pape; pictured species"
@@ -1255,35 +1255,35 @@ fill;lupinus angustifolius;species;magnoliopsida;narrow-leaved lupin;lupin à fo
 fill;lupinus pilosus;species;magnoliopsida;blue lupine;lupin poilu;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;lycopus europaeus;species;magnoliopsida;european bugleweed;lycope d'europe;Wikidata;"starts like the scientific name; pictured species"
 fill;lysimachia vulgaris;species;magnoliopsida;yellow loosestrife;lysimaque commune;Wikidata;"starts like the scientific name; pictured species"
-check;lythraceae;family;magnoliopsida;mangrove apple;lythracées;GBIF (3x);starts like the scientific name
-check;malpighiales;order;magnoliopsida;nances, willows, and allies;malpighiales;GBIF;"starts like the scientific name; one GBIF source"
+fill;lythraceae;family;magnoliopsida;mangrove apple;lythracées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;malpighiales;order;magnoliopsida;nances, willows, and allies;malpighiales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;malva multiflora;species;magnoliopsida;cretan-hollyhock;lavatère de crète;GBIF (2x);"GBIF also: Mauve multiflore, Lavatère de Crète, Mauve de Linné; pictured species"
-check;malvaceae;family;magnoliopsida;mallow family;malvacées;GBIF (3x);"starts like the scientific name; GBIF also: Malvacée, mauves"
-check;malvales;order;magnoliopsida;mallows, rock-roses, and allies;malvales;GBIF;"starts like the scientific name; one GBIF source"
+fill;malvaceae;family;magnoliopsida;mallow family;malvacées;GBIF (3x);"starts like the scientific name; GBIF also: Malvacée, mauves; pictured species"
+fill;malvales;order;magnoliopsida;mallows, rock-roses, and allies;malvales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;medicago falcata;species;magnoliopsida;sickle medick;luzerne en faux;GBIF (5x);"GBIF also: Luzerne sauvage, Luzerne à fruits en faux; pictured species"
 fill;medicago sativa;species;magnoliopsida;alfalfa;luzerne cultivée;GBIF (4x);"GBIF also: Luzerne cultivee, luzerne, luzerne commune; pictured species"
-check;montiaceae;family;magnoliopsida;montia family;montiacées;GBIF (3x);starts like the scientific name
-check;moraceae;family;magnoliopsida;mulberries;moracées;GBIF (3x);starts like the scientific name
+fill;montiaceae;family;magnoliopsida;montia family;montiacées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;moraceae;family;magnoliopsida;mulberries;moracées;GBIF (3x);"starts like the scientific name; pictured species"
 fill;myosotis arvensis;species;magnoliopsida;field forget-me-not;myosotis des champs;GBIF (9x);"starts like the scientific name; pictured species"
 fill;myosotis sylvatica;species;magnoliopsida;wood forget-me-not;myosotis des forêts;GBIF (6x);"starts like the scientific name; GBIF also: Myosotis des forets, myosotis des Alpes, myosotis des bois, myosotis des parterres; pictured species"
-check;myrtaceae;family;magnoliopsida;myrtles;myrtacées;GBIF (3x);starts like the scientific name
-check;myrtales;order;magnoliopsida;myrtles, evening primroses, and allies;myrtales;GBIF;"starts like the scientific name; one GBIF source"
-check;nymphaeaceae;family;magnoliopsida;water-lily family;nymphéacées;GBIF (3x);"starts like the scientific name; GBIF also: Nymphæacées"
-check;nymphaeales;order;magnoliopsida;water-lilies, fanworts, and allies;nymphæales;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Nymphéales"
+fill;myrtaceae;family;magnoliopsida;myrtles;myrtacées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;myrtales;order;magnoliopsida;myrtles, evening primroses, and allies;myrtales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;nymphaeaceae;family;magnoliopsida;water-lily family;nymphéacées;GBIF (3x);"starts like the scientific name; GBIF also: Nymphæacées; pictured species"
+fill;nymphaeales;order;magnoliopsida;water-lilies, fanworts, and allies;nymphæales;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Nymphéales; pictured species"
 fill;odontites vernus;species;magnoliopsida;red bartsia;odontitès du printemps;GBIF (3x);"starts like the scientific name; GBIF also: Odontite printanier, Odontitès printanier, Odontite rouge, Euphraise rouge, Odontite rouge, Odontitès du printemps, odontite printanier; pictured species: GBIF"
-check;onagraceae;family;magnoliopsida;evening primroses;onagracées;GBIF (3x);"starts like the scientific name; GBIF also: Oenothéracées, onagres, Œnothéracées"
+fill;onagraceae;family;magnoliopsida;evening primroses;onagracées;GBIF (3x);"starts like the scientific name; GBIF also: Oenothéracées, onagres, Œnothéracées; pictured species"
 check;opuntia engelmannii;species;magnoliopsida;cactus-apple;/;GBIF;"more than one name?; one GBIF source; GBIF also: Oponce d’Engelmann, Oponce d’Engelmann, Opuntia d’Engelmann, Opuntia d’Engelmann"
 fill;origanum vulgare;species;magnoliopsida;wild marjoram;origan;GBIF (6x);"starts like the scientific name; GBIF also: Marjolaine, Origan commun, Origan commun, Marjolaine sauvage, majorlaine-sauvage; pictured species"
-check;orobanchaceae;family;magnoliopsida;broomrape family;orobanchacées;GBIF (3x);starts like the scientific name
-check;oxalidaceae;family;magnoliopsida;wood-sorrel family;oxalidacées;GBIF (3x);starts like the scientific name
-check;oxalidales;order;magnoliopsida;woodsorrels, quandongs, and allies;oxalidales;GBIF;"starts like the scientific name; one GBIF source"
+fill;orobanchaceae;family;magnoliopsida;broomrape family;orobanchacées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;oxalidaceae;family;magnoliopsida;wood-sorrel family;oxalidacées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;oxalidales;order;magnoliopsida;woodsorrels, quandongs, and allies;oxalidales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;oxalis acetosella;species;magnoliopsida;wood-sorrel;pain de coucou;GBIF (5x);"GBIF also: Oxalide petite-oseille, Pain de coucou, Oxalis petite-oseille, Surelle, Alleluia, Pain-de-coucou, Oseille des bois, Oxalis petite oseille, Surelle, alleluia; pictured species"
 fill;oxalis corniculata;species;magnoliopsida;creeping woodsorrel;oxalis corniculé;GBIF (3x);"starts like the scientific name; GBIF also: Oxalide corniculée, Oxalide corniculée, Oxalis corniculé, Trèfle jaune, oxalide cornue, Oxalide cornue, Petit trèfle, Ti-trèfle; pictured species: GBIF"
 fill;oxalis pes-caprae;species;magnoliopsida;bermuda-buttercup;oxalis des bermudes;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Oxalide des Bermudes, Oxalide pied-de chèvre, Oxalide pied-de-chèvre, Oxalis pied-de-chèvre, Oxalis pied-de-chèvre; pictured species"
 fill;pallenis spinosa;species;magnoliopsida;;pallénis épineux;GBIF (2x);"GBIF also: Astérolide épineux, Buphtalme épineux, Pallénide épineuse, Pallénis épineux, Astérolide épineuse; pictured species"
 fill;papaver dubium;species;magnoliopsida;blindeyes;pavot douteux;GBIF (6x);"GBIF also: Pavot douteux, Petit coquelicot, coquelicot douteux, petit coquelicot; pictured species"
 fill;papaver hybridum;species;magnoliopsida;rough poppy;pavot hybride;GBIF;"more than one name?; one GBIF source; pictured species: GBIF"
-check;papaveraceae;family;magnoliopsida;poppy family;papavéracées;GBIF (3x);"starts like the scientific name; GBIF also: Papaveracées, Papavéracée"
+fill;papaveraceae;family;magnoliopsida;poppy family;papavéracées;GBIF (3x);"starts like the scientific name; GBIF also: Papaveracées, Papavéracée; pictured species"
 fill;paronychia argentea;species;magnoliopsida;silver nailroot;paronyque argentée;GBIF (2x);"starts like the scientific name; pictured species"
 fill;persicaria amphibia;species;magnoliopsida;amphibious bistort;renouée amphibie;Wikidata;"GBIF: persicaire amphibie (3x); pictured species"
 fill;petasites hybridus;species;magnoliopsida;butterbur;grand pétasite;Wikidata;"GBIF: petasite hybride (3x); pictured species"
@@ -1291,43 +1291,43 @@ fill;pilosella aurantiaca;species;magnoliopsida;orange hawkweed;épervière oran
 fill;pilosella officinarum;species;magnoliopsida;mouse-ear hawkweed;épervière piloselle;GBIF;"one GBIF source; pictured species"
 fill;pinguicula longifolia;species;magnoliopsida;;grassette à feuilles longues;GBIF;"one GBIF source; GBIF also: Grassette à feuilles longues, Grassette à longues feuilles, Grassette à longues feuilles; pictured species"
 fill;pistacia lentiscus;species;magnoliopsida;mastic tree;lentisque;GBIF (3x);"GBIF also: Pistachier lentisque, Pistachier lentisque, Lentisque, Arbre au mastic, arbre au mastic; pictured species"
-check;plantaginaceae;family;magnoliopsida;plantain family;plantaginacées;GBIF (3x);starts like the scientific name
+fill;plantaginaceae;family;magnoliopsida;plantain family;plantaginacées;GBIF (3x);"starts like the scientific name; pictured species"
 fill;plantago lanceolata;species;magnoliopsida;english plantain;plantain lancéolé;Wikidata;"starts like the scientific name; pictured species"
 fill;platycapnos spicata;species;magnoliopsida;;fumeterre en épi;GBIF (2x);"GBIF also: Platycapnos en épi, Fumeterre en épi; pictured species"
 fill;polycarpon tetraphyllum;species;magnoliopsida;four-leaved allseed;polycarpon à feuilles par quatre;GBIF (3x);"starts like the scientific name; GBIF also: Polycarpon a feuilles par quatre, polycarpon à feuilles par quatre, polycarpon à quatre feuilles, Polycarpon à quatre feuilles, Polycarpe à quatre feuilles; pictured species: GBIF"
 fill;polygala comosa;species;magnoliopsida;tufted milkwort;polygale à toupet;GBIF (3x);"starts like the scientific name; GBIF also: Polygala chevelu, Polygale chevelu, Polygale chevelu, Polygala chevelu, Polygale à toupet, Polygale à toupet; pictured species: GBIF"
 fill;polygala vulgaris;species;magnoliopsida;common milkwort;polygale commun;GBIF (5x);"starts like the scientific name; GBIF also: polygala commun, Polygale commun, Polygala commun, Polygala vulgaire, herbe à lait, polygala vulgaire; pictured species"
-check;polygalaceae;family;magnoliopsida;milkwort family;polygalacées;GBIF (3x);starts like the scientific name
-check;polygonaceae;family;magnoliopsida;knotweed;polygonacées;GBIF (3x);"starts like the scientific name; GBIF also: renouées"
+fill;polygalaceae;family;magnoliopsida;milkwort family;polygalacées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;polygonaceae;family;magnoliopsida;knotweed;polygonacées;GBIF (3x);"starts like the scientific name; GBIF also: renouées; pictured species"
 fill;potentilla indica;species;magnoliopsida;yellow-flowered strawberry;duchesnea indica;Wikidata;"GBIF: fraisier des indes (3x); pictured species"
 fill;prasium majus;species;magnoliopsida;white hedge-nettle;grand prasium;GBIF (3x);"GBIF also: Épiaire des brisants; pictured species"
 fill;primula elatior;species;magnoliopsida;oxlip;primevère élevée;GBIF (2x);"GBIF also: Primevère élevée; pictured species: GBIF"
-check;primulaceae;family;magnoliopsida;primrose family;primulacées;GBIF (3x);"starts like the scientific name; GBIF also: primevères"
+fill;primulaceae;family;magnoliopsida;primrose family;primulacées;GBIF (3x);"starts like the scientific name; GBIF also: primevères; pictured species"
 fill;pulicaria dysenterica;species;magnoliopsida;common fleabane;pulicaire dysentérique;GBIF (4x);"starts like the scientific name; GBIF also: Herbe de Saint Roch, Inule des prés, Pulicaire dysenterique, Pulicaire dysentérique, Herbe de Saint-Roch, Inule dysentérique; pictured species"
-check;ranunculaceae;family;magnoliopsida;buttercup family;renonculacées;GBIF (3x);GBIF also: Ranunculacées, boutons d'or
-check;ranunculales;order;magnoliopsida;buttercups, poppies, and allies;ranunculales;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Renonculales"
+fill;ranunculaceae;family;magnoliopsida;buttercup family;renonculacées;GBIF (3x);"GBIF also: Ranunculacées, boutons d'or; pictured species"
+fill;ranunculales;order;magnoliopsida;buttercups, poppies, and allies;ranunculales;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Renonculales; pictured species"
 fill;ranunculus acris;species;magnoliopsida;meadow buttercup;renoncule âcre;Wikidata;"GBIF: bouton d'or (6x); pictured species"
 fill;ranunculus asiaticus;species;magnoliopsida;asian buttercup;renoncule d'asie;GBIF;"one GBIF source; pictured species"
 fill;reseda lutea;species;magnoliopsida;wild mignonette;réséda jaune;GBIF (4x);"GBIF also: Reseda jaune, Réséda jaune, Réséda bâtard, mignonnette jaune, rédéda jaune; pictured species"
 fill;rhinanthus alectorolophus;species;magnoliopsida;european yellowrattle;rhinanthe velu;GBIF (6x);"starts like the scientific name; GBIF also: Rhinanthe crête-de-coq, Rhinanthe crête-de-coq, Rhinanthe velu, Grand rhinanthe, Rhinanthe hérissé; pictured species"
 fill;rorippa amphibia;species;magnoliopsida;great yellow-cress;cresson amphibie;GBIF (6x);"GBIF also: rorippe amphibie, roripe amphibie, rorippa amphibie; pictured species"
-check;rosaceae;family;magnoliopsida;rose family;rosacées;GBIF (3x);starts like the scientific name
-check;rosales;order;magnoliopsida;roses, elms, figs, and allies;rosales;GBIF;"starts like the scientific name; one GBIF source"
-check;rubiaceae;family;magnoliopsida;bedstraw family;rubiacées;GBIF (4x);starts like the scientific name
+fill;rosaceae;family;magnoliopsida;rose family;rosacées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;rosales;order;magnoliopsida;roses, elms, figs, and allies;rosales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;rubiaceae;family;magnoliopsida;bedstraw family;rubiacées;GBIF (4x);"starts like the scientific name; pictured species"
 fill;salvia fruticosa;species;magnoliopsida;greek sage;sauge ligneuse;GBIF (3x);"GBIF also: Sauge de Grèce, sauge à trois lobes; pictured species"
 fill;salvia pratensis;species;magnoliopsida;meadow clary;sauge des prés;GBIF (6x);"GBIF also: Sauge commune, Sauge des pres, Sauge des prés, Sauge commune, sauge des près; pictured species"
-check;sapindaceae;family;magnoliopsida;pride-of-india family;sapindacées;GBIF (3x);starts like the scientific name
-check;sapindales;order;magnoliopsida;soapberries, cashews, mahoganies, and allies;sapindales;GBIF;"starts like the scientific name; one GBIF source"
+fill;sapindaceae;family;magnoliopsida;pride-of-india family;sapindacées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;sapindales;order;magnoliopsida;soapberries, cashews, mahoganies, and allies;sapindales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;saponaria officinalis;species;magnoliopsida;soapwort;saponaire officinale;Wikidata;"starts like the scientific name; pictured species"
-check;saxifragales;order;magnoliopsida;saxifrages, stonecrops, and allies;saxifragales;GBIF;"starts like the scientific name; one GBIF source"
-check;scrophulariaceae;family;magnoliopsida;figwort family;scrophulariacées;GBIF (3x);"starts like the scientific name; GBIF also: Scrofulariacées, scrofulaires"
+fill;saxifragales;order;magnoliopsida;saxifrages, stonecrops, and allies;saxifragales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;scrophulariaceae;family;magnoliopsida;figwort family;scrophulariacées;GBIF (3x);"starts like the scientific name; GBIF also: Scrofulariacées, scrofulaires; pictured species"
 fill;sedum dasyphyllum;species;magnoliopsida;thick-leaf stonecrop;orpin à feuilles épaisses;GBIF (3x);"GBIF also: Orpin à feuilles poilues, Orpin à feuilles serrées, Orpin à feuilles épaisses, Orpin à feuilles serrées, Orpin à feuilles épaisse, Orpin à feuilles épaisses; pictured species: GBIF"
 fill;sherardia arvensis;species;magnoliopsida;field madder;rubéole des champs;GBIF (4x);"GBIF also: Rubeole des champs, Shérardie des champs, Rubéole des champs, Gratteron fleuri, Shérarde des champs, rubéole, shérardie; pictured species"
 fill;silene flos-cuculi;species;magnoliopsida;ragged robin;lychnide fleur-de-coucou;GBIF (2x);"GBIF also: Silène fleur de coucou; pictured species"
 fill;silene latifolia;species;magnoliopsida;white campion;silène blanc;GBIF (3x);"GBIF also: compagnon blanc, Silène à feuilles larges, Silène à larges feuilles, Compagnon blanc, lychnide blanche, silène des prés; pictured species"
 fill;silybum marianum;species;magnoliopsida;milk thistle;chardon-marie;Wikidata;"GBIF: chardon marie (6x); pictured species"
-check;solanaceae;family;magnoliopsida;nightshade family;solanacées;GBIF (4x);starts like the scientific name
-check;solanales;order;magnoliopsida;nightshades, bindweeds, gooseweeds, and allies;solanales;GBIF;"starts like the scientific name; one GBIF source"
+fill;solanaceae;family;magnoliopsida;nightshade family;solanacées;GBIF (4x);"starts like the scientific name; pictured species"
+fill;solanales;order;magnoliopsida;nightshades, bindweeds, gooseweeds, and allies;solanales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;solanum dulcamara;species;magnoliopsida;climbing nightshade;morelle douce-amère;GBIF (4x);"GBIF also: Douce amère, Morelle douce-amere, Morelle douce-amère, Douce amère, Bronde, douce-amère; pictured species"
 fill;solidago gigantea;species;magnoliopsida;giant goldenrod;solidage géant;GBIF (3x);"starts like the scientific name; GBIF also: Solidage glabre, Solidage géant, Solidage géant, Solidage glabre, Solidage tardif, Verge-d'or géante, Solidage verge d'or; pictured species: GBIF"
 fill;sonchus oleraceus;species;magnoliopsida;common sowthistle;laiteron maraîcher;GBIF (6x);"GBIF also: Achicoria silvestre, Chicorée, laiteron, Laiteron lisse; pictured species"
@@ -1354,9 +1354,9 @@ fill;vicia cracca;species;magnoliopsida;tufted vetch;vesce craque;Wikidata;"GBIF
 fill;vicia sativa;species;magnoliopsida;common vetch;vesce commune;Wikidata;"GBIF: vesce cultivée (5x); pictured species"
 fill;vicia villosa;species;magnoliopsida;fodder vetch;vesce velue;GBIF (7x);"GBIF also: Vesce velue, Vesce des sables, vesce de Cerdagne, vesce de Russie, vesce des sables; pictured species"
 fill;afruca tangeri;species;malacostraca;;crabe violoniste européen;GBIF;"one GBIF source; pictured species"
-check;decapoda;order;malacostraca;decapods;crabes;GBIF;"one GBIF source; GBIF also: Décapodes, crevettes, homards, écrevisses"
-check;malacostraca;class;malacostraca;malacostracans;malacostracés;GBIF;"starts like the scientific name; one GBIF source"
-check;ocypodidae;family;malacostraca;fiddler crabs;crabes fantômes et violonistes;GBIF;one GBIF source
+fill;decapoda;order;malacostraca;decapods;crabes;GBIF;"one GBIF source; GBIF also: Décapodes, crevettes, homards, écrevisses; pictured species"
+fill;malacostraca;class;malacostraca;malacostracans;malacostracés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;ocypodidae;family;malacostraca;fiddler crabs;crabes fantômes et violonistes;GBIF;"one GBIF source; pictured species"
 check;abditomys latidens;species;mammalia;luzon broad-toothed rat;rat;GBIF;one GBIF source
 check;abeomelomys sevia;species;mammalia;papuan highland brush mouse;rat de sevia;GBIF;one GBIF source
 check;abrawayaomys ruschii;species;mammalia;ruschi's spiny mouse;souris-barbée de ruschi;GBIF;one GBIF source
@@ -1725,7 +1725,7 @@ check;bos javanicus;species;mammalia;banteng;banteng;Wikidata;same as the Englis
 check;bos primigenius;species;mammalia;aurochs;aurochs;Wikidata;same as the English name
 check;bos sauveli;species;mammalia;kouprey;kouprey;Wikidata;"same as the English name; GBIF: boeuf gris cambodgien (2x)"
 fill;bos taurus;species;mammalia;domestic cattle;vache;GBIF;"one GBIF source; GBIF also: Boeuf domestique, Vache domestique, Vache Domestique, Veche; pictured species"
-check;bovidae;family;mammalia;antelopes;bovidé;Wikidata;starts like the scientific name
+fill;bovidae;family;mammalia;antelopes;bovidé;Wikidata;"starts like the scientific name; pictured species"
 check;brachiones przewalskii;species;mammalia;przewalski's jird;gerbille de przewalski;GBIF;one GBIF source
 check;brachyphylla cavernarum;species;mammalia;eastern antillean fruit-eating bat;guimbo;GBIF;"one GBIF source; GBIF also: Brachyphylle de Saint Vincent, Brachyphylle des Antilles, Brachyphylle des cavernes, Brachyphylle des cavernes, Brachyphylle de Saint Vincent, Brachyphylle des Antilles"
 check;brachyphylla nana;species;mammalia;western antillean fruit-eating bat;brachyphylle de cuba;GBIF;"starts like the scientific name; one GBIF source"
@@ -1776,7 +1776,7 @@ check;callithrix flaviceps;species;mammalia;buffy-headed marmoset;ouistiti à t�
 fill;callithrix jacchus;species;mammalia;common marmoset;ouistiti à toupets blancs;GBIF (2x);"GBIF also: Ouistiti du Nordeste, Ouistiti à Toupets Blancs; pictured species: GBIF"
 check;callithrix kuhlii;species;mammalia;wied's marmoset;ouistiti de kuhl;GBIF (3x);GBIF also: Ouistiti du Bahia
 check;callithrix penicillata;species;mammalia;black-tufted-ear marmoset;ouistiti a pinceaux noirs;GBIF (2x);GBIF also: Ouistiti pénicillé, Ouistiti à pinceaux noirs
-check;callitrichidae;family;mammalia;marmosets;callitrichidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Tamarins et Ouistitis"
+fill;callitrichidae;family;mammalia;marmosets;callitrichidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Tamarins et Ouistitis; pictured species"
 check;callosciurus caniceps;species;mammalia;northern gray-bellied squirrel;ecureuil arboricole à ventre gris;GBIF;one GBIF source
 check;callosciurus erythraeus;species;mammalia;pallas's squirrel;écureuil à ventre rouge;GBIF (3x);GBIF also: Ecureuil à ventre rouge, Rat palmiste, Écureuil de Pallas
 check;callosciurus finlaysonii;species;mammalia;finlayson's squirrel;écureuil de finlayson;GBIF (2x);GBIF also: Ecureuil de finlayson
@@ -1814,8 +1814,8 @@ check;caluromys derbianus;species;mammalia;derby's woolly opossum;opossum de der
 check;caluromys lanatus;species;mammalia;brown-eared woolly opossum;opossum laineux roux;GBIF (2x);GBIF also: Opossum laineux
 check;caluromys philander;species;mammalia;bare-tailed woolly opossum;opossum laineux jaune;GBIF (2x);GBIF also: Grand Opossum laineux arboricole, Grand Opossum laineux arboricole, Opossum laineux jaune, Opossum jaune
 check;calyptophractus retusus;species;mammalia;greater fairy armadillo;tatou du burmeister;GBIF (2x);GBIF also: Tatou de Burmeister
-check;camelidae;family;mammalia;camels;camélidés;GBIF;one GBIF source
-check;canidae;family;mammalia;dogs;canidé;Wikidata;starts like the scientific name
+fill;camelidae;family;mammalia;camels;camélidés;GBIF;"one GBIF source; pictured species"
+fill;canidae;family;mammalia;dogs;canidé;Wikidata;"starts like the scientific name; pictured species"
 check;canis latrans;species;mammalia;coyote;coyote;Wikidata;same as the English name
 check;canis lupaster;species;mammalia;african golden wolf;loup doré;GBIF;"one GBIF source; GBIF also: Loup africain, Loup doré africain"
 check;canis lycaon;species;mammalia;eastern wolf;loup de l'est;GBIF;one GBIF source
@@ -1838,7 +1838,7 @@ check;capromys garridoi;species;mammalia;garrido's hutia;hutia de garrido;GBIF;o
 check;capromys pilorides;species;mammalia;desmarest's hutia;hutia cubain;GBIF;"one GBIF source; GBIF also: Hutia pilori"
 check;caracal caracal;species;mammalia;caracal;caracal;Wikidata;"same as the English name; starts like the scientific name"
 check;cardioderma cor;species;mammalia;heart-nosed false-vampire;nez-en-cœur;Wikidata;GBIF: mégaderme nez-en-cceur (2x)
-check;carnivora;order;mammalia;carnivores;carnivores;Wikidata;"same as the English name; starts like the scientific name"
+fill;carnivora;order;mammalia;carnivores;carnivores;Wikidata;"same as the English name; starts like the scientific name; pictured species"
 check;carollia castanea;species;mammalia;chestnut short-tailed bat;carollia dallen;GBIF;"starts like the scientific name; one GBIF source"
 check;carollia manu;species;mammalia;manu short-tailed bat;carollia du manu;GBIF (2x);starts like the scientific name
 check;carollia monohernandezi;species;mammalia;hernandez's short-tailed bat;carollia d'hernandez;GBIF;"starts like the scientific name; one GBIF source"
@@ -1867,8 +1867,8 @@ check;cavia intermedia;species;mammalia;santa catarina's guinea pig;cobaye de sa
 check;cavia magna;species;mammalia;greater guinea pig;grand cobaye;GBIF;one GBIF source
 check;cavia porcellus;species;mammalia;domestic guinea pig;cochon d'inde;GBIF;one GBIF source
 check;cavia tschudii;species;mammalia;montane guinea pig;cobaye de montagne;GBIF;one GBIF source
-check;caviidae;family;mammalia;cavies;cavidés;GBIF;"one GBIF source; GBIF also: Caviidés"
-check;cebidae;family;mammalia;new world monkeys;cébidés;GBIF;"one GBIF source; GBIF also: Sapajous et Saïmiris"
+fill;caviidae;family;mammalia;cavies;cavidés;GBIF;"one GBIF source; GBIF also: Caviidés; pictured species"
+fill;cebidae;family;mammalia;new world monkeys;cébidés;GBIF;"one GBIF source; GBIF also: Sapajous et Saïmiris; pictured species"
 check;cebuella niveiventris;species;mammalia;southern pygmy marmoset;ouistiti mignon;GBIF;one GBIF source
 check;cebuella pygmaea;species;mammalia;northern pygmy marmoset;quistiti mignon;GBIF (2x);GBIF also: Ouistiti mignon, Ouistiti pygmée
 check;cebus albifrons;species;mammalia;white-fronted capuchin;spajou à front blanc;GBIF (2x);GBIF also: Sajou à front blanc, Sapajou a front blanc, Sapajou à front blanc
@@ -1892,7 +1892,7 @@ check;cercocebus galeritus;species;mammalia;tana river mangabey;mangabey de la t
 check;cercocebus lunulatus;species;mammalia;white-naped mangabey;mangabey couronné;GBIF (2x);GBIF also: Mangabé couronné
 check;cercocebus sanjei;species;mammalia;sanje river mangabey;mangabé de la sanje;GBIF (2x);GBIF also: Mangabey de la Sanje, Mangabé Sanje
 check;cercocebus torquatus;species;mammalia;red-capped mangabey;mangabey couronné;Wikidata;GBIF: mangabey à collier blanc (2x)
-check;cercopithecidae;family;mammalia;old world monkeys;cercopithécidés;GBIF;"starts like the scientific name; one GBIF source"
+fill;cercopithecidae;family;mammalia;old world monkeys;cercopithécidés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 check;cercopithecus ascanius;species;mammalia;red-tailed monkey;ascagne;GBIF (2x);GBIF also: Cercopitheque ascagne, Cercopithèque ascagne
 check;cercopithecus campbelli;species;mammalia;campbell's monkey;mone de campbell;Wikidata;GBIF: cercopithèque de campbell (2x)
 check;cercopithecus cephus;species;mammalia;mustached monkey;moustac;Wikidata;GBIF: moustac bleu (2x)
@@ -1921,7 +1921,7 @@ check;cerradomys marinhus;species;mammalia;marinho's rice rat;cerradomys des mar
 check;cerradomys scotti;species;mammalia;lindbergh's rice rat;cerradomys de scott;GBIF;"starts like the scientific name; one GBIF source"
 check;cerradomys subflavus;species;mammalia;terraced rice rat;cerradomys ambré;GBIF;"starts like the scientific name; one GBIF source"
 check;cerradomys vivoi;species;mammalia;vivo's rice rat;cerradomys de de vivo;GBIF;"starts like the scientific name; one GBIF source"
-check;cervidae;family;mammalia;deer;cervidés;Wikidata;starts like the scientific name
+fill;cervidae;family;mammalia;deer;cervidés;Wikidata;"starts like the scientific name; pictured species"
 check;cervus canadensis;species;mammalia;wapiti;wapiti;Wikidata;same as the English name
 check;cervus hanglu;species;mammalia;central asian red deer;cerf de bactriane;GBIF (2x);GBIF also: Cerf Rouge Du Turkestan, Cerf du Turkestan, Cerf rouge d'Asie centrale, Cerf Élaphe Du Cachemire
 check;chaeropus ecaudatus;species;mammalia;southern pig-footed bandicoot;péramèle anoure;GBIF (2x);GBIF also: Bandicoot pieds de cochon, Bandicoot à pattes de cochon, Bandicoot à pied de porc, Bandicoot à pieds de cochon
@@ -2441,7 +2441,7 @@ check;dasyprocta kalinowskii;species;mammalia;kalinowski's agouti;agouti de kali
 check;dasyprocta leporina;species;mammalia;common red-rumped agouti;agouti doré;GBIF;"one GBIF source; GBIF also: Agouti doré, Agouti"
 check;dasyprocta mexicana;species;mammalia;mexican agouti;agouti du mexique;GBIF;one GBIF source
 check;dasyprocta prymnolopha;species;mammalia;black-rumped agouti;agouti a croupe noire;GBIF;one GBIF source
-check;dasyproctidae;family;mammalia;agoutis;dasyproctidés;GBIF;"starts like the scientific name; one GBIF source"
+fill;dasyproctidae;family;mammalia;agoutis;dasyproctidés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 check;dasypus kappleri;species;mammalia;guianan greater long-nosed armadillo;tatou de kappler;GBIF (2x);GBIF also: Tatou blanc, Tatou de Kappler
 check;dasypus mazzai;species;mammalia;yungas long-nosed armadillo;tatou de yepes;GBIF;one GBIF source
 check;dasypus novemcinctus;species;mammalia;southern long-nosed armadillo;tatou à neuf bandes;GBIF (2x);GBIF also: Tatou a neuf bandes
@@ -2458,7 +2458,7 @@ check;delomys altimontanus;species;mammalia;montane atlantic forest rat;délomys
 check;delomys dorsalis;species;mammalia;striped atlantic forest rat;délomys sombre;GBIF;one GBIF source
 check;delomys sublineatus;species;mammalia;pallid atlantic forest rat;délomys pale;GBIF;one GBIF source
 check;delphinapterus leucas;species;mammalia;beluga;béluga;Wikidata;GBIF: bélouga (4x)
-check;delphinidae;family;mammalia;ocean dolphins;dauphins;GBIF (2x);GBIF also: Delphinidés
+fill;delphinidae;family;mammalia;ocean dolphins;dauphins;GBIF (2x);"GBIF also: Delphinidés; pictured species"
 check;delphinus bairdii;species;mammalia;eastern pacific long-beaked common dolphin;dauphin commun à long bec du pacifique nord-est;GBIF;one GBIF source
 check;delphinus delphis;species;mammalia;panglobal common dolphin;dauphin commun à bec court;Wikidata;GBIF: dauphin commun (3x)
 check;deltamys araucaria;species;mammalia;araucaria grass mouse;akodon des araucarias;GBIF;one GBIF source
@@ -2581,7 +2581,7 @@ check;dryomys nitedula;species;mammalia;eurasian forest dormouse;lérotin commun
 check;dugong dugon;species;mammalia;dugong;dugong;Wikidata;"same as the English name; starts like the scientific name"
 check;dyacopterus brooksi;species;mammalia;brooks's dayak fruit bat;cynoptere de brooks;GBIF;one GBIF source
 check;dyacopterus spadiceus;species;mammalia;common dayak fruit bat;cynoptére dayak;GBIF;one GBIF source
-check;echimyidae;family;mammalia;;échimyidés;GBIF;one GBIF source
+fill;echimyidae;family;mammalia;;échimyidés;GBIF;"one GBIF source; pictured species"
 check;echimys chrysurus;species;mammalia;white-faced tree-rat;rat épineux à tête blanche;Wikidata;GBIF: rat arboricole à front blanc (2x)
 check;echimys saturnus;species;mammalia;dark tree-rat;rat-épineux noir;GBIF;one GBIF source
 check;echimys vieirai;species;mammalia;vieira's tree-rat;rat-épineux de vieira;GBIF;one GBIF source
@@ -2598,7 +2598,7 @@ check;eidolon dupreanum;species;mammalia;madagascan straw-colored fruit bat;rous
 check;eidolon helvum;species;mammalia;african straw-colored fruit bat;roussette paillée;GBIF;"one GBIF source; GBIF also: Rousette des palmiers africaine, Roussette paillée africaine, Roussette-paillée dAfrique"
 check;eira barbara;species;mammalia;tayra;tayra;GBIF;"same as the English name; one GBIF source; GBIF also: Martre à tête grise, Tayra, Martre à tête grise"
 check;elaphodus cephalophus;species;mammalia;tufted deer;élaphode;GBIF (2x);GBIF also: Elaphode
-check;elephantidae;family;mammalia;elephant;éléphant;GBIF;"one GBIF source; GBIF also: Éléphantidés, Éléphants"
+fill;elephantidae;family;mammalia;elephant;éléphant;GBIF;"one GBIF source; GBIF also: Éléphantidés, Éléphants; pictured species"
 check;elephantulus brachyrhynchus;species;mammalia;short-snouted sengi;sengi a nez court;GBIF;"one GBIF source; GBIF also: macroscélide à nez court"
 check;elephantulus edwardii;species;mammalia;cape rock sengi;sengi du cap;GBIF;one GBIF source
 check;elephantulus fuscipes;species;mammalia;dusky-footed sengi;sengi a pattes sombres;GBIF;"one GBIF source; GBIF also: Macroscélide à pattes sombres"
@@ -2631,7 +2631,7 @@ check;emballonura monticola;species;mammalia;lesser sheath-tailed bat;petite emb
 check;emballonura raffrayana;species;mammalia;raffray's sheath-tailed bat;raffray's sheath-tailed bat;Wikidata;same as the English name
 check;emballonura semicaudata;species;mammalia;pacific sheath-tailed bat;pacific sheath-tailed bat;Wikidata;same as the English name
 check;emballonura serii;species;mammalia;seri's sheath-tailed bat;seri's sheath-tailed bat;Wikidata;same as the English name
-check;emballonuridae;family;mammalia;sheath-tailed bats;émballonuridés;GBIF;one GBIF source
+fill;emballonuridae;family;mammalia;sheath-tailed bats;émballonuridés;GBIF;"one GBIF source; pictured species"
 check;enchisthenes hartii;species;mammalia;velvety fruit-eating bat;sténoderme de hart;GBIF;one GBIF source
 check;eolagurus luteus;species;mammalia;yellow steppe lemming;campagnol jaune;GBIF;one GBIF source
 check;eolagurus przewalskii;species;mammalia;przewalski's steppe lemming;campagnol de przewalski;GBIF;one GBIF source
@@ -2663,7 +2663,7 @@ check;epomophorus wahlbergi;species;mammalia;wahlberg's epauletted fruit bat;epo
 check;epomops buettikoferi;species;mammalia;büttikofer's epauletted fruit bat;epomophore de blttikofer;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Épomophore de Büttikofer"
 check;epomops franqueti;species;mammalia;franquet's epauletted fruit bat;epomophore de franquet;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Épomophore de Franquet"
 check;eptesicus fuscus;species;mammalia;big brown bat;grande chauve-souris brune;Wikidata;GBIF: sérotine brune (2x)
-check;equidae;family;mammalia;asses;périssodactyles;GBIF (2x);GBIF also: Équidés
+fill;equidae;family;mammalia;asses;périssodactyles;GBIF (2x);"GBIF also: Équidés; pictured species"
 fill;equus asinus;species;mammalia;domestic ass;âne;GBIF (2x);"GBIF also: Âne, Âne commun, Âne domestique; pictured species: GBIF"
 check;equus caballus;species;mammalia;domestic horse;cheval domestique;GBIF (2x);GBIF also: Camargue, Cheval
 fill;equus ferus;species;mammalia;wild horse;cheval sauvage;GBIF (2x);"GBIF also: Cheval sauvage, Tarpan; pictured species: GBIF"
@@ -2731,7 +2731,7 @@ check;euryoryzomys russatus;species;mammalia;russet rice rat;oryzomys roux;GBIF;
 check;eutamias sibiricus;species;mammalia;siberian chipmunk;tamia de sibérie;GBIF;"one GBIF source; GBIF also: Ecureuil de corée, Tamia de Sibérie, Écureuil de Corée, Rat de Corée, Écureuil japonais, Tamias de Sibérie, tamia strié, tamia de sibérie"
 check;falsistrellus mackenziei;species;mammalia;western false pipistrelle;falsistrelle de mckenzie;GBIF;"starts like the scientific name; one GBIF source"
 check;falsistrellus tasmaniensis;species;mammalia;eastern false pipistrelle;falsistrelle de tasmanie;GBIF;"starts like the scientific name; one GBIF source"
-check;felidae;family;mammalia;cats;félins;Wikidata;GBIF: chats (2x)
+fill;felidae;family;mammalia;cats;félidés;Wikidata;"GBIF: chats (2x); pictured species: GBIF"
 fill;felis catus;species;mammalia;domestic cat;chat;GBIF (2x);"GBIF also: Chat Haret, Chat domestique, Chat haret, chat domestique; pictured species"
 check;felis chaus;species;mammalia;jungle cat;chaus;Wikidata;GBIF: chat de jungle (3x)
 check;felis lybica;species;mammalia;african wildcat;chat ganté, chat sauvage d’afrique;GBIF;"more than one name?; one GBIF source"
@@ -2858,7 +2858,7 @@ check;giraffa camelopardalis;species;mammalia;northern giraffe;girafe;GBIF (2x);
 fill;giraffa giraffa;species;mammalia;southern giraffe;girafe du sud;Wikidata;"starts like the scientific name; pictured species"
 check;giraffa reticulata;species;mammalia;reticulated giraffe;girafe réticulée;Wikidata;starts like the scientific name
 fill;giraffa tippelskirchi;species;mammalia;maasai giraffe;girafe masaï;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Girafe du Kilimandjaro; pictured species"
-check;giraffidae;family;mammalia;giraffes;giraffidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Girafes et okapis"
+fill;giraffidae;family;mammalia;giraffes;giraffidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Girafes et okapis; pictured species"
 check;glauconycteris alboguttata;species;mammalia;striped butterfly bat;glauconyctere d'allen;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Glauconyctère à gorge blanche"
 check;glauconycteris argentata;species;mammalia;common butterfly bat;glauconyctére argenté;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Glauconyctère argentée"
 check;glauconycteris atra;species;mammalia;blackish butterfly bat;glauconyctère sombre;GBIF;"starts like the scientific name; one GBIF source"
@@ -2990,7 +2990,7 @@ check;heteromys oresterus;species;mammalia;mountain spiny pocket mouse;souris-a-
 check;heteromys teleus;species;mammalia;ecuadorean spiny pocket mouse;souris-a-ajaboues d'equateur;GBIF;one GBIF source
 check;hippocamelus antisensis;species;mammalia;northern huemul;guémal péruvien;GBIF (2x);GBIF also: Cerf des Andes septentrionales, Huémuld des Andes Septentrionales
 check;hippocamelus bisulcus;species;mammalia;southern huemul;huemul;Wikidata;GBIF: cerf des andes méridionales (2x)
-check;hippopotamidae;family;mammalia;hippopotamuses;hippopotames;GBIF (2x);starts like the scientific name
+fill;hippopotamidae;family;mammalia;hippopotamuses;hippopotames;GBIF (2x);"starts like the scientific name; pictured species"
 fill;hippopotamus amphibius;species;mammalia;common hippopotamus;hippopotame;GBIF (2x);"starts like the scientific name; GBIF also: Grand Hippopotame, Hippopotame amphibie, Hippopotame commun; pictured species"
 check;hippopotamus lemerlei;species;mammalia;lemerle's dwarf hippopotamus;hippopotame de lemerle;GBIF;"starts like the scientific name; one GBIF source"
 check;hipposideridae;family;mammalia;;hipposiderinae;Wikidata;starts like the scientific name
@@ -3077,7 +3077,7 @@ check;holochilus lagigliai;species;mammalia;lagiglia's marsh rat;oryzomys de lag
 check;holochilus sciureus;species;mammalia;cerrado marsh rat;rat des marais;GBIF (2x);GBIF also: Oryzomys écureuil
 check;holochilus venezuelae;species;mammalia;venezuelan marsh rat;oryzomys du venezuela;GBIF;one GBIF source
 check;holochilus vulpinus;species;mammalia;crafty marsh rat;oryzomys fauve;GBIF;one GBIF source
-check;hominidae;family;mammalia;great apes;hominidés;Wikidata;starts like the scientific name
+fill;hominidae;family;mammalia;great apes;hominidés;Wikidata;"starts like the scientific name; pictured species"
 fill;homo sapiens;species;mammalia;human;humain;GBIF;"one GBIF source; GBIF also: Homme de Cro-Magnon, Homme moderne, Homme de Cro-Magnon; pictured species"
 check;hoolock hoolock;species;mammalia;western hoolock gibbon;hoolock;GBIF (2x);"starts like the scientific name; GBIF also: Gibbon Hoolock Occidental, Gibbon hoolock"
 check;hoolock leuconedys;species;mammalia;eastern hoolock gibbon;gibbon de groves;GBIF;"one GBIF source; GBIF also: Gibbon hoolock oriental"
@@ -3871,7 +3871,7 @@ check;muntiacus rooseveltorum;species;mammalia;roosevelts' muntjac;muntjac des r
 check;muntiacus truongsonensis;species;mammalia;annamite muntjac;muntjac du truong son;Wikidata;GBIF: muntjac de truong son (2x)
 check;muntiacus vuquangensis;species;mammalia;giant muntjac;muntjac geant;GBIF;"one GBIF source; GBIF also: Muntjac géant"
 check;murexia longicaudata;species;mammalia;aru short-furred dasyure;murexia;Wikidata;"starts like the scientific name; GBIF: rat marsupial à poil ras (2x)"
-check;muridae;family;mammalia;mice;rats;GBIF (2x);GBIF also: Muridés, Souris, Campagnols, Mulots, Rats, campagnols, souris
+fill;muridae;family;mammalia;mice;rats;GBIF (2x);"GBIF also: Muridés, Souris, Campagnols, Mulots, Rats, campagnols, souris; pictured species"
 check;murina aenea;species;mammalia;bronze tube-nosed bat;murine bronzée;GBIF;"starts like the scientific name; one GBIF source"
 check;murina annamitica;species;mammalia;annamite tube-nosed bat;murine annamite;GBIF;"starts like the scientific name; one GBIF source"
 check;murina aurata;species;mammalia;little tube-nosed bat;murine blonde;GBIF;"starts like the scientific name; one GBIF source"
@@ -3956,7 +3956,7 @@ check;mustela nudipes;species;mammalia;malay weasel;belette malaise;GBIF;one GBI
 check;mustela putorius;species;mammalia;european polecat;putois d'europe;GBIF (3x);GBIF also: Putois d'Europe, Putois, Furet, Putois d’Europe, putois, putois deurope
 check;mustela sibirica;species;mammalia;siberian weasel;vison de sibérie;GBIF;"one GBIF source; GBIF also: Putois de Sibérie"
 check;mustela strigidorsa;species;mammalia;back-striped weasel;putois à dos rayé;GBIF;"one GBIF source; GBIF also: Belette a dos rayé"
-check;mustelidae;family;mammalia;mustelids;mustélidés;GBIF;"one GBIF source; GBIF also: Belettes, Blaireaux, Loutres"
+fill;mustelidae;family;mammalia;mustelids;mustélidés;GBIF;"one GBIF source; GBIF also: Belettes, Blaireaux, Loutres; pictured species"
 check;mydaus javanensis;species;mammalia;sunda stink badger;télagon de java;GBIF;one GBIF source
 check;mydaus marchei;species;mammalia;palawan stink badger;télagon de palawan;GBIF;one GBIF source
 check;mylomys dybowskii;species;mammalia;dybowski's three-toed grass rat;souris de dybowski;GBIF;"one GBIF source; GBIF also: Mylomys de Dybowski"
@@ -4581,7 +4581,7 @@ check;perameles gunnii;species;mammalia;eastern barred bandicoot;bandicoot à lo
 check;perameles nasuta;species;mammalia;long-nosed bandicoot;péramèle à long nez;GBIF (2x);GBIF also: Bandicoot a long nez, Péramèle nason
 check;peramelidae;family;mammalia;;péramélidés;GBIF;one GBIF source
 check;perimyotis subflavus;species;mammalia;tricolored bat;blondin de cuvier;GBIF;"one GBIF source; GBIF also: pipistrelle de l'est"
-check;perissodactyla;order;mammalia;odd-toed ungulates;périssodactyles;GBIF;one GBIF source
+fill;perissodactyla;order;mammalia;odd-toed ungulates;périssodactyles;GBIF;"one GBIF source; pictured species"
 check;perodicticus edwardsi;species;mammalia;central african potto;potto de edwards;GBIF;"one GBIF source; GBIF also: Potto de Milne-Edwards"
 check;perodicticus ibeanus;species;mammalia;east african potto;potto de l'est;GBIF;"one GBIF source; GBIF also: Potto est-africain"
 check;perodicticus potto;species;mammalia;west african potto;potto de bosman;Wikidata;GBIF: poto de bosman (2x)
@@ -4741,7 +4741,7 @@ check;phyllomys unicolor;species;mammalia;unicolored tree-rat;rat-épineux unico
 check;phyllonycteris aphylla;species;mammalia;jamaican flower bat;phyllonyctere de jamaique;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Vampire des fleurs de Jamaïque"
 check;phyllonycteris poeyi;species;mammalia;cuban flower bat;phyllonyctère de cuba;GBIF (2x);"starts like the scientific name; GBIF also: Phyllonyctere de Cuba, Vampire des fleurs de Poey"
 check;phyllops falcatus;species;mammalia;cuban fig-eating bat;phyllope;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Phyllops de Cuba"
-check;phyllostomidae;family;mammalia;new world leaf-nosed bats;phyllostomidés;GBIF;"starts like the scientific name; one GBIF source"
+fill;phyllostomidae;family;mammalia;new world leaf-nosed bats;phyllostomidés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 check;phyllostomus discolor;species;mammalia;pale spear-nosed bat;phyllostome des fleurs;GBIF (2x);starts like the scientific name
 check;phyllostomus elongatus;species;mammalia;lesser spear-nosed bat;lesser spear-nosed bat;Wikidata;"same as the English name; GBIF: phyllostome des sous-bois (2x)"
 check;phyllostomus latifolius;species;mammalia;guianan spear-nosed bat;guianan spear-nosed bat;Wikidata;"same as the English name; GBIF: phyllostome des cavernes (2x)"
@@ -4905,7 +4905,7 @@ check;presbytis potenziani;species;mammalia;mentawai langur;semnopithèque de me
 check;presbytis sabana;species;mammalia;sabah grizzled langur;langur de sabah;GBIF;one GBIF source
 check;presbytis siberu;species;mammalia;siberut langur;langur de siberut;GBIF;one GBIF source
 check;presbytis sumatrana;species;mammalia;black sumatran langur;langur de sumatra;GBIF;one GBIF source
-check;primates;order;mammalia;primates;primates;GBIF (2x);"same as the English name; starts like the scientific name; GBIF also: Primates (singes)"
+fill;primates;order;mammalia;primates;primates;GBIF (2x);"same as the English name; starts like the scientific name; GBIF also: Primates (singes); pictured species"
 check;priodontes maximus;species;mammalia;giant armadillo;tatou géant;GBIF (2x);GBIF also: Tatou géant, Cabassou géant
 check;prionailurus bengalensis;species;mammalia;mainland leopard cat;chat-léopard;Wikidata;GBIF: chat-léopard du bengale (3x)
 check;prionailurus planiceps;species;mammalia;flat-headed cat;chat à tête plate;GBIF (3x);GBIF also: Chat a téte plate
@@ -4915,10 +4915,10 @@ check;prionodon pardicolor;species;mammalia;spotted linsang;linsang tacheté;GBI
 check;prionodontidae;family;mammalia;;prionodontidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Linsangs d'Asie"
 check;prionomys batesi;species;mammalia;bates's african climbing mouse;dendromus de bates;GBIF;"one GBIF source; GBIF also: Souris arboricole de Bates"
 fill;procavia capensis;species;mammalia;rock hyrax;daman de rocher;GBIF (2x);"GBIF also: Daman des rochers, Daman du Cap; pictured species"
-check;procaviidae;family;mammalia;hydraxes;damans;GBIF;"one GBIF source; GBIF also: Procaviidés"
+fill;procaviidae;family;mammalia;hydraxes;damans;GBIF;"one GBIF source; GBIF also: Procaviidés; pictured species"
 check;procolobus verus;species;mammalia;olive colobus;colobe vert;GBIF (2x);GBIF also: Colobe de van Beneden, Colobe vert olive, Colobe vrai, Colobe à huppe
 check;procyon pygmaeus;species;mammalia;cozumel raccoon;raton de cozumel;GBIF;"one GBIF source; GBIF also: Raton laveur de Cozumel"
-check;procyonidae;family;mammalia;procyonids;ratons laveurs;GBIF (2x);GBIF also: Procyonidés
+fill;procyonidae;family;mammalia;procyonids;ratons laveurs;GBIF (2x);"GBIF also: Procyonidés; pictured species"
 check;proechimys brevicauda;species;mammalia;short-tailed spiny-rat;rat-épineux a queue courte;GBIF;one GBIF source
 check;proechimys canicollis;species;mammalia;colombian spiny-rat;rat-épineux de colombie;GBIF;one GBIF source
 check;proechimys chrysaeolus;species;mammalia;boyaca spiny-rat;rat-épineux du boyaca;GBIF;one GBIF source
@@ -5035,7 +5035,7 @@ check;pteronotus portoricensis;species;mammalia;puerto rican common mustached ba
 check;pteronotus psilotis;species;mammalia;dobson's lesser mustached bat;ptéronote a oreilles nues;GBIF;one GBIF source
 check;pteronotus pusillus;species;mammalia;hispaniolan common mustached bat;ptéronote d'hispaniola;GBIF;one GBIF source
 check;pteronotus quadridens;species;mammalia;sooty mustached bat;ptéronote fuligineux;GBIF;one GBIF source
-check;pteropodidae;family;mammalia;flying foxes;pteropodidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Roussettes et renards volants"
+fill;pteropodidae;family;mammalia;flying foxes;pteropodidés;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Roussettes et renards volants; pictured species"
 check;pteropus admiralitatum;species;mammalia;admiralty flying fox;roussette de ' amirauté;GBIF;one GBIF source
 check;pteropus aldabrensis;species;mammalia;aldabra flying fox;roussette d'aldabra;GBIF;"one GBIF source; GBIF also: Grande rousette de Aldabra"
 check;pteropus anetianus;species;mammalia;vanuatu flying fox;rousette blanche;GBIF;"one GBIF source; GBIF also: Roussette du Vanuatu"
@@ -5212,7 +5212,7 @@ check;rheomys thomasi;species;mammalia;thomas's water mouse;ichthyomys de thomas
 check;rheomys underwoodi;species;mammalia;underwood's water mouse;ichthyomys d'underwood;GBIF;one GBIF source
 check;rhinoceros sondaicus;species;mammalia;lesser one-horned rhinoceros;rhinocéros de java;Wikidata;"starts like the scientific name; GBIF: rhinocéros de la sonde (2x)"
 check;rhinoceros unicornis;species;mammalia;greater one-horned rhinoceros;rhinocéros indien;Wikidata;"starts like the scientific name; GBIF: rhinocéros unicorne de l'inde (2x)"
-check;rhinocerotidae;family;mammalia;rhinoceroses;rhinocéros;Wikidata;starts like the scientific name
+fill;rhinocerotidae;family;mammalia;rhinoceroses;rhinocéros;Wikidata;"starts like the scientific name; pictured species"
 check;rhinolophidae;family;mammalia;;rhinolophes;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Rhinolophidés"
 check;rhinolophus achilles;species;mammalia;queensland horseshoe bat;rhinolophe achilie;GBIF;"starts like the scientific name; one GBIF source"
 check;rhinolophus acuminatus;species;mammalia;acuminate horseshoe bat;acuminate horseshoe bat;Wikidata;same as the English name
@@ -5693,7 +5693,7 @@ check;stylodipus telum;species;mammalia;thick-tailed three-toed jerboa;gerboise 
 check;submyotodon caliginosus;species;mammalia;himalayan broad-muzzled bat;murin obscur;GBIF;one GBIF source
 check;submyotodon latirostris;species;mammalia;taiwan broad-muzzled bat;murin de kishida;GBIF;one GBIF source
 check;submyotodon moupinensis;species;mammalia;moupin broad-muzzled bat;murin de moupin;GBIF;"one GBIF source; GBIF also: Murin du Moupin"
-check;suidae;family;mammalia;hogs;sangliers;GBIF (2x);GBIF also: Porcins, Suidés
+fill;suidae;family;mammalia;hogs;sangliers;GBIF (2x);"GBIF also: Porcins, Suidés; pictured species"
 check;suncus aequatorius;species;mammalia;taita shrew;pachyure des taita;GBIF;one GBIF source
 check;suncus dayi;species;mammalia;day's shrew;pachyure de day;GBIF;one GBIF source
 check;suncus fellowesgordoni;species;mammalia;sri lankan shrew;pachyure de fellowes-gordon;GBIF;one GBIF source
@@ -5794,7 +5794,7 @@ check;taphozous nudiventris;species;mammalia;naked-rumped tomb bat;taphien à ve
 check;taphozous perforatus;species;mammalia;egyptian tomb bat;taphien perforé;GBIF;one GBIF source
 check;taphozous theobaldi;species;mammalia;theobald's tomb bat;taphien de theobald i german;GBIF;one GBIF source
 check;taphozous troughtoni;species;mammalia;troughton's sheath-tailed bat;taphien detroughton i german;GBIF;one GBIF source
-check;tapiridae;family;mammalia;tapirs;tapiridés;GBIF;"starts like the scientific name; one GBIF source"
+fill;tapiridae;family;mammalia;tapirs;tapiridés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;tapirus bairdii;species;mammalia;central american tapir;tapir de baird;Wikidata;"starts like the scientific name; pictured species"
 check;tapirus indicus;species;mammalia;malayan tapir;tapir de malaisie;Wikidata;starts like the scientific name
 check;tapirus pinchaque;species;mammalia;mountain tapir;tapir des andes;GBIF (2x);"starts like the scientific name; GBIF also: Tapir pinchaque"
@@ -5826,7 +5826,7 @@ check;taterillus petteri;species;mammalia;petter's tateril;gerbille de petter;GB
 check;taterillus pygargus;species;mammalia;senegal tateril;gerbille de cuvier;GBIF;"one GBIF source; GBIF also: Tatérille de Cuvier"
 check;taterillus tranieri;species;mammalia;tranier's tateril;gerbille de tranier;GBIF;"one GBIF source; GBIF also: Tatérille de Tranier"
 check;taxidea taxus;species;mammalia;american badger;blaireau d’amérique;GBIF;"one GBIF source; GBIF also: blaireau d'Amérique"
-check;tayassuidae;family;mammalia;peccaries;pécaris;GBIF (2x);GBIF also: Tayassuidés
+fill;tayassuidae;family;mammalia;peccaries;pécaris;GBIF (2x);"GBIF also: Tayassuidés; pictured species"
 check;tenrec ecaudatus;species;mammalia;tailless tenrec;tangue;GBIF;"one GBIF source; GBIF also: Hérisson malgache, Tenrec acaude, Tenrec acaude, Tangue"
 check;tenrecidae;family;mammalia;;tenrecs;GBIF (2x);starts like the scientific name
 check;tetracerus quadricornis;species;mammalia;chowsingha;antilope tétracère;Wikidata;GBIF: tétracère (2x)
@@ -6066,7 +6066,7 @@ check;vespadelus troughtoni;species;mammalia;eastern cave bat;eastern cave bat;W
 check;vespadelus vulturnus;species;mammalia;little forest bat;little forest bat;Wikidata;same as the English name
 check;vespertilio murinus;species;mammalia;eurasian particolored bat;sérotine bicolore;GBIF (3x);GBIF also: Vespertilion bicolore, Vespertilion bicolore, Sérotine bicolore
 check;vespertilio sinensis;species;mammalia;asian particolored bat;vespertilion oriental;GBIF;"starts like the scientific name; one GBIF source"
-check;vespertilionidae;family;mammalia;vesper bats;vespertilionidés;GBIF;"starts like the scientific name; one GBIF source"
+fill;vespertilionidae;family;mammalia;vesper bats;vespertilionidés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 check;viverra civettina;species;mammalia;malabar civet;civette de malabar;GBIF;one GBIF source
 check;viverra megaspila;species;mammalia;large-spotted civet;civette a grandes taches;GBIF;"one GBIF source; GBIF also: Civette à grandes taches"
 check;viverra tangalunga;species;mammalia;malay civet;civette malaise;GBIF;one GBIF source
@@ -6116,42 +6116,42 @@ check;zyzomys maini;species;mammalia;arnhem land rock rat;zyzomys de main;GBIF;"
 check;zyzomys palatalis;species;mammalia;carpentarian rock rat;zyzomys de wollogorang;GBIF;"starts like the scientific name; one GBIF source"
 check;zyzomys pedunculatus;species;mammalia;central australian rock rat;rat à grosse queue;GBIF (2x);GBIF also: Rat � grosse queue, Zyzomys pédonculé
 check;zyzomys woodwardi;species;mammalia;kimberley rock rat;zyzomys de woodward;GBIF;"starts like the scientific name; one GBIF source"
-check;marchantiopsida;class;marchantiopsida;liverwort;hépatiques;GBIF;one GBIF source
-check;cupressaceae;family;pinopsida;cypress;cupressacées;GBIF (3x);starts like the scientific name
+fill;marchantiopsida;class;marchantiopsida;liverwort;hépatiques;GBIF;"one GBIF source; pictured species"
+fill;cupressaceae;family;pinopsida;cypress;cupressacées;GBIF (3x);"starts like the scientific name; pictured species"
 fill;juniperus phoenicea;species;pinopsida;phoenician juniper;genévrier de phénicie;Wikidata;"GBIF: genévrier rouge (3x); pictured species"
-check;pinaceae;family;pinopsida;pine family;pinacées;GBIF (3x);starts like the scientific name
-check;pinales;order;pinopsida;pines;pinales;GBIF;"starts like the scientific name; one GBIF source"
-check;pinopsida;class;pinopsida;conifers;pinopsdées;GBIF;"starts like the scientific name; one GBIF source"
-check;aspleniaceae;family;polypodiopsida;spleenwort family;aspléniacées;GBIF (3x);GBIF also: Aspleniacées
+fill;pinaceae;family;pinopsida;pine family;pinacées;GBIF (3x);"starts like the scientific name; pictured species"
+fill;pinales;order;pinopsida;pines;pinales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;pinopsida;class;pinopsida;conifers;pinopsdées;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;aspleniaceae;family;polypodiopsida;spleenwort family;aspléniacées;GBIF (3x);"GBIF also: Aspleniacées; pictured species"
 fill;asplenium ceterach;species;polypodiopsida;rustyback;cétérach officinal;GBIF (3x);"GBIF also: Asplénie céterac, Asplénie cétérac, Céterac, Cétérach; pictured species: GBIF"
-check;dryopteridaceae;family;polypodiopsida;buckler-fern family;dryoptéridacées;GBIF (3x);starts like the scientific name
+fill;dryopteridaceae;family;polypodiopsida;buckler-fern family;dryoptéridacées;GBIF (3x);"starts like the scientific name; pictured species"
 fill;dryopteris filix-mas;species;polypodiopsida;male fern;fougère mâle;GBIF (4x);"GBIF also: Dryopteris male, Dryoptère fougère mâle, Dryoptéride fougère-mâle, Fougère-mâle, Dryoptéris fougère-mâle, Fougère-mâle commune; pictured species"
-check;equisetaceae;family;polypodiopsida;horsetail family;équisétacées;GBIF (3x);GBIF also: Prèle
-check;equisetales;order;polypodiopsida;horsetails;équisétales;GBIF;one GBIF source
-check;polypodiales;order;polypodiopsida;;polypodiales;GBIF;"starts like the scientific name; one GBIF source"
+fill;equisetaceae;family;polypodiopsida;horsetail family;équisétacées;GBIF (3x);"GBIF also: Prèle; pictured species"
+fill;equisetales;order;polypodiopsida;horsetails;équisétales;GBIF;"one GBIF source; pictured species"
+fill;polypodiales;order;polypodiopsida;;polypodiales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;agama agama;species;squamata;common agama;agame des colons;GBIF (2x);"GBIF also: Agame De Bocourt, Agame commun, Agame des colons (L'); pictured species"
-check;agamidae;family;squamata;agamid lizards;agames;GBIF;one GBIF source
+fill;agamidae;family;squamata;agamid lizards;agames;GBIF;"one GBIF source; pictured species"
 fill;anolis carolinensis;species;squamata;green anole;anole vert;GBIF (2x);"GBIF also: Anole américain, Anole à gorge rouge, Anolis de Caroline, Anolis de la Caroline; pictured species"
-check;boidae;family;squamata;boids;boas;GBIF;one GBIF source
+fill;boidae;family;squamata;boids;boas;GBIF;"one GBIF source; pictured species"
 fill;callisaurus draconoides;species;squamata;zebra-tailed lizard;lézard à queue de zèbre;GBIF;"one GBIF source; pictured species"
 fill;chamaeleo dilepis;species;squamata;flapneck chameleon;caméléon bilobé;GBIF;"one GBIF source; GBIF also: Caméléon à cape; pictured species"
 fill;eunectes notaeus;species;squamata;yellow anaconda;anaconda jaune;GBIF;"one GBIF source; pictured species"
 fill;gallotia stehlini;species;squamata;gran canaria giant lizard;lézard de grande canarie;GBIF;"one GBIF source; pictured species"
-check;gekkonidae;family;squamata;geckos;gekkonidés;GBIF (2x);"starts like the scientific name; GBIF also: Geckos ""typiques"""
+fill;gekkonidae;family;squamata;geckos;gekkonidés;GBIF (2x);"starts like the scientific name; GBIF also: Geckos ""typiques""; pictured species"
 fill;iguana iguana;species;squamata;green iguana;iguane commun;GBIF (3x);"starts like the scientific name; GBIF also: Iguane commun (L'), Iguane vert, Iguane commun, Iguane vert, Iguane rhinolophe, Iguane vert; pictured species"
-check;iguanidae;family;squamata;american arboreal lizards;iguanes;GBIF (2x);starts like the scientific name
-check;lacertidae;family;squamata;lacertid lizards;lacertidés;GBIF (2x);"starts like the scientific name; GBIF also: Lacertidae"
+fill;iguanidae;family;squamata;american arboreal lizards;iguanes;GBIF (2x);"starts like the scientific name; pictured species"
+fill;lacertidae;family;squamata;lacertid lizards;lacertidés;GBIF (2x);"starts like the scientific name; GBIF also: Lacertidae; pictured species"
 fill;podarcis virescens;species;squamata;geniez’s wall lizard;lézard à dos verdâtre;GBIF;"one GBIF source; pictured species"
 fill;salvator merianae;species;squamata;argentine black and white tegu;tégu noir et blanc;GBIF;"one GBIF source; pictured species"
-check;scincidae;family;squamata;skinks;scincidés;GBIF (2x);"starts like the scientific name; GBIF also: Scinques"
-check;varanidae;family;squamata;monitor lizards;varans;GBIF;"starts like the scientific name; one GBIF source"
+fill;scincidae;family;squamata;skinks;scincidés;GBIF (2x);"starts like the scientific name; GBIF also: Scinques; pictured species"
+fill;varanidae;family;squamata;monitor lizards;varans;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;varanus exanthematicus;species;squamata;savannah monitor;varan des savanes;Wikidata;"starts like the scientific name; pictured species"
 fill;varanus niloticus;species;squamata;nile monitor;varan du nil;Wikidata;"starts like the scientific name; pictured species"
-check;emydidae;family;testudines;pond turtles;emydidés;GBIF (2x);starts like the scientific name
+fill;emydidae;family;testudines;pond turtles;emydidés;GBIF (2x);"starts like the scientific name; pictured species"
 fill;mauremys leprosa;species;testudines;spanish terrapin;l'émyde lépreuse;Wikidata;"GBIF: émyde lépreuse (3x); pictured species"
 fill;pelomedusa subrufa;species;testudines;helmeted turtle;péloméduse roussâtre;GBIF;"more than one name?; one GBIF source; pictured species: GBIF"
-check;pelomedusidae;family;testudines;african mud terrapins;tortue serpent;GBIF (2x);GBIF also: Péloméduses et Péluses
-check;testudinidae;family;testudines;tortoises;testudinidés;GBIF (2x);"starts like the scientific name; GBIF also: Tortues terrestres"
+fill;pelomedusidae;family;testudines;african mud terrapins;tortue serpent;GBIF (2x);"GBIF also: Péloméduses et Péluses; pictured species"
+fill;testudinidae;family;testudines;tortoises;testudinidés;GBIF (2x);"starts like the scientific name; GBIF also: Tortues terrestres; pictured species"
 fill;trachemys scripta;species;testudines;pond slider;trachémyde écrite;GBIF (2x);"starts like the scientific name; GBIF also: Trachémyde écrite (La), tortue de Floride, Trachémyde écrite, Tortue de Floride, tortue de Floride, tortue à oreilles rouges; pictured species"
 fill;fungi;kingdom;;fungi;champignons;GBIF (2x);
 fill;clitopilus prunulus;species;agaricomycetes;the miller;meunier;Wikidata;

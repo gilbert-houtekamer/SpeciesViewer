@@ -474,13 +474,19 @@ PICTURED_FIELDS = ["Action", "ScientificName", "Group", "EnglishName", "HeldBack
 
 
 def pictured_species(master):
-    """{scientific name: class} of every species with a picture in the master."""
+    """{scientific name: class} of every species with a picture in the master,
+    and of the families, orders, classes, phyla and kingdoms above them."""
     rows = read_csv(Path(master) / "metadata" / "active" / "data_pictures.csv")
     out = {}
     for r in rows:
         sci = (r.get("WetSoortNaam") or "").strip().lower()
         if " " in sci:
             out[sci] = (r.get("Class") or "").strip().lower()
+            # the groups above it have a picture too: their pages show it
+            for rank in ("Kingdom", "Phylum", "Class", "Order", "Family"):
+                group = (r.get(rank) or "").strip().lower()
+                if group and " " not in group:
+                    out.setdefault(group, group if rank == "Class" else out[sci])
     return out
 
 
@@ -499,7 +505,7 @@ def pictured(a):
             _pictured_apply(code, out / f"names_{code}_pictured.csv")
         return
     have = pictured_species(a.master)
-    print(f"Species with a picture in the master: {len(have)}")
+    print(f"Species and groups with a picture in the master: {len(have)}")
     reviews = {code: read_csv(JUSTIFICATION / f"{code}_review.csv", encoding="utf-8-sig") for code in langs}
     wanted = sorted({r["ScientificName"] for rows in reviews.values() for r in rows
                      if r["ScientificName"] in have and r["Action"].strip().lower() == "check"})

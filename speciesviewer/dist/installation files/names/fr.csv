@@ -34,6 +34,7 @@ accipiter poliogaster;autour à ventre gris;IOC 15.2
 accipiter rufiventris;épervier menu;IOC 15.2
 accipiter striatus;épervier brun;IOC 15.2
 accipiter toussenelii;autour de toussenel;Wikidata
+accipitridae;buses;GBIF (2x)
 accipitriformes;éperviers;GBIF (2x)
 acer negundo;érable négundo;GBIF (4x)
 acer pseudoplatanus;érable sycomore;Wikidata
@@ -56,6 +57,7 @@ acridotheres melanopterus;martin à ailes noires;IOC 15.2
 acridotheres tristis;martin triste;IOC 15.2
 acritillas indica;bulbul à sourcils d’or;IOC 15.2
 acrobatornis fonsecai;synallaxe à pattes roses;IOC 15.2
+acrocephalidae;rousserolles et hypolaïs;GBIF
 acrocephalus aequinoctialis;rousserolle de la ligne;IOC 15.2
 acrocephalus agricola;rousserolle isabelle;IOC 15.2
 acrocephalus arundinaceus;rousserolle turdoïde;IOC 15.2
@@ -126,6 +128,7 @@ adelomyia melanogenys;colibri moucheté;IOC 15.2
 adenium obesum;rose du désert;GBIF (3x)
 aechmophorus clarkii;grèbe à face blanche;IOC 15.2
 aechmophorus occidentalis;grèbe élégant;IOC 15.2
+aegithalidae;orites;GBIF
 aegithalos caudatus;orite à longue queue;IOC 15.2
 aegithalos concinnus;orite à tête rousse;IOC 15.2
 aegithalos exilis;orite pygmée;IOC 15.2
@@ -193,6 +196,7 @@ aeshna cyanea;æschne bleue;Wikidata
 aeshna isoceles;aeschne isocèle;GBIF (3x)
 aeshna juncea;aeschne des joncs;GBIF (4x)
 aeshna mixta;æschne mixte;Wikidata
+aeshnidae;æschnidés;GBIF
 aethia cristatella;starique cristatelle;IOC 15.2
 aethia psittacula;starique perroquet;IOC 15.2
 aethia pusilla;starique minuscule;IOC 15.2
@@ -231,6 +235,7 @@ afruca tangeri;crabe violoniste européen;GBIF
 agalychnis callidryas;grenouille aux yeux rouges;Wikidata
 agama agama;agame des colons;GBIF (2x)
 agamia agami;héron agami;IOC 15.2
+agamidae;agames;GBIF
 agapornis canus;inséparable à tête grise;IOC 15.2
 agapornis fischeri;inséparable de fischer;IOC 15.2
 agapornis lilianae;inséparable de lilian;IOC 15.2
@@ -240,6 +245,7 @@ agapornis pullarius;inséparable à tête rouge;IOC 15.2
 agapornis roseicollis;inséparable rosegorge;IOC 15.2
 agapornis swindernianus;inséparable à collier noir;IOC 15.2
 agapornis taranta;inséparable d’abyssinie;IOC 15.2
+agaricaceae;agaricacées;GBIF
 agelaioides badius;carouge à ailes baies;IOC 15.2
 agelaioides fringillarius;carouge de spix;IOC 15.2
 agelaius assimilis;carouge de cuba;IOC 15.2
@@ -285,6 +291,7 @@ aimophila rufescens;tohi roussâtre;IOC 15.2
 aimophila ruficeps;tohi à calotte fauve;IOC 15.2
 aix galericulata;canard mandarin;IOC 15.2
 aix sponsa;canard branchu;IOC 15.2
+aizoaceae;aizoacées;GBIF
 ajuga reptans;bugle rampante;Wikidata
 akialoa ellisiana;akialoa d’oahu;IOC 15.2
 akialoa lanaiensis;akialoa de lanai;IOC 15.2
@@ -303,7 +310,9 @@ alaudala heinei;alouette de heine;IOC 15.2
 alaudala raytal;alouette raytal;IOC 15.2
 alaudala rufescens;alouette pispolette;IOC 15.2
 alaudala somalica;alouette roussâtre;IOC 15.2
+alaudidae;alaudidés;GBIF
 alca torda;petit pingouin;IOC 15.2
+alcedinidae;martins-pêcheurs & martins-chasseurs;GBIF
 alcedo atthis;martin-pêcheur d’europe;IOC 15.2
 alcedo coerulescens;martin-pêcheur aigue-marine;IOC 15.2
 alcedo euryzona;martin-pêcheur à large bande;IOC 15.2
@@ -313,6 +322,7 @@ alcedo peninsulae;martin-pêcheur péninsulaire;IOC 15.2
 alcedo quadribrachys;martin-pêcheur azuré;IOC 15.2
 alcedo semitorquata;martin-pêcheur à demi-collier;IOC 15.2
 alces alces;élan;Wikidata
+alcidae;guillemots;GBIF (2x)
 alcippe brunneicauda;alcippe brun;IOC 15.2
 alcippe davidi;alcippe de david;IOC 15.2
 alcippe fratercula;alcippe de rippon;IOC 15.2
@@ -344,6 +354,7 @@ alethe diademata;alèthe à huppe rousse;IOC 15.2
 alexandromys middendorffii;campagnol de middendorff;GBIF (2x)
 alexandromys oeconomus;campagnol nordique;GBIF (3x)
 alipiopsitta xanthops;amazone à face jaune;IOC 15.2
+alismatales;alismatales;GBIF
 alisterus amboinensis;perruche tricolore;IOC 15.2
 alisterus chloropterus;perruche à ailes vertes;IOC 15.2
 alisterus scapularis;perruche royale;IOC 15.2
@@ -351,6 +362,7 @@ allactodipus bobrinskii;gerboise de bobrinski;Wikidata
 alle alle;mergule nain;IOC 15.2
 allenia fusca;moqueur grivotte;IOC 15.2
 alligator mississippiensis;alligator d'amérique;Wikidata
+alligatoridae;alligators et caïmans;GBIF
 allium ursinum;ail des ours;Wikidata
 allocricetulus curtatus;hamster de mongolie;Wikidata
 allocricetulus eversmanni;hamster d'eversmann;Wikidata
@@ -379,6 +391,7 @@ amalocichla sclateriana;grande pseudobrève;IOC 15.2
 amandava amandava;bengali rouge;IOC 15.2
 amandava formosa;bengali vert;IOC 15.2
 amandava subflava;bengali zébré;IOC 15.2
+amaryllidaceae;amaryllidacées;GBIF (3x)
 amaurolimnas concolor;râle concolore;IOC 15.2
 amaurornis isabellina;râle isabelle;IOC 15.2
 amaurornis magnirostris;râle à gros bec;IOC 15.2
@@ -462,6 +475,7 @@ ampelioides tschudii;cotinga écaillé;IOC 15.2
 ampelion rubrocristatus;cotinga à huppe rouge;IOC 15.2
 ampelion rufaxilla;cotinga à tête rousse;IOC 15.2
 ampelornis griseiceps;alapi à tête grise;IOC 15.2
+amphibia;amphibiens;Wikidata
 amphispiza bilineata;bruant à gorge noire;IOC 15.2
 amphispizopsis quinquestriata;bruant pentaligne;IOC 15.2
 amytornis ballarae;amytis kalkadoon;IOC 15.2
@@ -492,6 +506,7 @@ anacamptis collina;orchis feu;GBIF
 anacamptis morio;orchis bouffon;Wikidata
 anacamptis papilionacea;orchis papillon;GBIF
 anacamptis pyramidalis;orchis pyramidal;GBIF (6x)
+anacardiaceae;anacardiacées;GBIF (3x)
 anacardium occidentale;anacardier;Wikidata
 anacyclus radiatus;anacycle radié;GBIF (2x)
 anairetes alpinus;taurillon gris;IOC 15.2
@@ -562,6 +577,7 @@ anas zonorhyncha;canard de chine;IOC 15.2
 anastomus lamelligerus;bec-ouvert africain;IOC 15.2
 anastomus oscitans;bec-ouvert indien;IOC 15.2
 anathana ellioti;toupaye d'elliot;Wikidata
+anatidae;oies;GBIF (3x)
 anax imperator;anax empereur;Wikidata
 anax junius;anax de juin;Wikidata
 anchusa officinalis;buglosse officinale;Wikidata
@@ -574,6 +590,7 @@ andigena nigrirostris;toucan à bec noir;IOC 15.2
 andrena barbilabris;andrène barbue;GBIF
 andrena dorsata;andrène dorsale;GBIF
 andrena flavipes;andrène à pattes jaunes;GBIF
+andrenidae;abeilles des sables;GBIF
 androdon aequatorialis;colibri d’équateur;IOC 15.2
 andropadus importunus;bulbul importun;IOC 15.2
 androphobus viridis;androphobe vert;IOC 15.2
@@ -582,10 +599,13 @@ anemone coronaria;anémone couronnée;Wikidata
 anemone hortensis;anémone des jardins;GBIF (3x)
 angelica archangelica;angélique officinale;Wikidata
 anhima cornuta;kamichi cornu;IOC 15.2
+anhimidae;kamichis;GBIF
 anhinga anhinga;anhinga d’amérique;IOC 15.2
 anhinga melanogaster;anhinga roux;IOC 15.2
 anhinga novaehollandiae;anhinga d’australie;IOC 15.2
 anhinga rufa;anhinga d’afrique;IOC 15.2
+anhingidae;anhinga;GBIF
+animalia;animaux;Wikidata
 anisognathus igniventris;tangara à ventre rouge;IOC 15.2
 anisognathus lacrymosus;tangara larmoyant;IOC 15.2
 anisognathus melanogenys;tangara de santa marta;IOC 15.2
@@ -618,6 +638,7 @@ anser indicus;oie à tête barrée;IOC 15.2
 anser rossii;oie de ross;IOC 15.2
 anser serrirostris;oie de la toundra;IOC 15.2
 anseranas semipalmata;canaroie semipalmée;IOC 15.2
+anseriformes;oies;GBIF (2x)
 antechinus minimus;souris marsupiale des marais litoraux;GBIF (2x)
 anthemis arvensis;anthémis des champs;GBIF (6x)
 anthipes monileger;gobemouche à gorge blanche;IOC 15.2
@@ -791,6 +812,8 @@ aphrastura masafuerae;synallaxe de mas afuera;IOC 15.2
 aphrastura spinicauda;synallaxe rayadito;IOC 15.2
 aphrissa statira;piéride de la médaille;GBIF (2x)
 aphrodroma brevirostris;pétrel des kerguelen;IOC 15.2
+apiaceae;apiacées;GBIF (3x)
+apiales;apiales;GBIF
 apis mellifera;abeille domestique;GBIF (3x)
 aplonis atrifusca;stourne de samoa;IOC 15.2
 aplonis brunneicapillus;stourne aux yeux blancs;IOC 15.2
@@ -817,11 +840,14 @@ aplonis striata;stourne calédonien;IOC 15.2
 aplonis tabuensis;stourne de polynésie;IOC 15.2
 aplonis zelandica;stourne mélanésien;IOC 15.2
 aplopelia larvata;pigeon à masque blanc;IOC 15.2
+apocynaceae;apocynacées;GBIF (3x)
 apodemia mormo;mormon;Wikidata
 apodemus agrarius;mulot rayé;GBIF (4x)
 apodemus alpicola;mulot alpestre;Wikidata
 apodemus mystacinus;mulot rupestre;GBIF (3x)
 apodemus uralensis;mulot pygmée;Wikidata
+apodidae;apodidés;GBIF
+apodiformes;martinets;GBIF
 aprositornis disjuncta;alapi du yapacana;IOC 15.2
 aprosmictus erythropterus;perruche érythroptère;IOC 15.2
 aprosmictus jonquillaceus;perruche jonquille;IOC 15.2
@@ -871,6 +897,7 @@ ara rubrogenys;ara de lafresnaye;IOC 15.2
 ara severus;ara vert;IOC 15.2
 ara tricolor;ara tricolore;IOC 15.2
 araceae;aracées;GBIF (3x)
+arachnida;araignées;GBIF
 arachnothera affinis;arachnothère à poitrine grise;IOC 15.2
 arachnothera chrysogenys;arachnothère à joues jaunes;IOC 15.2
 arachnothera clarae;arachnothère à face nue;IOC 15.2
@@ -884,6 +911,7 @@ arachnothera longirostra;petit arachnothère;IOC 15.2
 arachnothera magna;grand arachnothère;IOC 15.2
 arachnothera modesta;arachnothère modeste;IOC 15.2
 arachnothera robusta;arachnothère à long bec;IOC 15.2
+aramidae;courlans;GBIF
 aramides albiventris;râle à ventre blanc;IOC 15.2
 aramides axillaris;râle à cou roux;IOC 15.2
 aramides cajaneus;râle de cayenne;IOC 15.2
@@ -894,6 +922,7 @@ aramides wolfi;râle de wolf;IOC 15.2
 aramides ypecaha;râle ypécaha;IOC 15.2
 aramidopsis plateni;râle de platen;IOC 15.2
 aramus guarauna;courlan brun;IOC 15.2
+araneae;araignée;Wikidata
 araneus diadematus;aranea diadematus;Wikidata
 araschnia levana;carte géographique;GBIF (4x)
 aratinga auricapillus;conure à tête d’or;IOC 15.2
@@ -948,6 +977,7 @@ ardea pacifica;héron à tête blanche;IOC 15.2
 ardea plumifera;héron plumifère;IOC 15.2
 ardea purpurea;héron pourpré;IOC 15.2
 ardea sumatrana;héron typhon;IOC 15.2
+ardeidae;hérons;GBIF (2x)
 ardenna bulleri;puffin de buller;IOC 15.2
 ardenna carneipes;puffin à pieds pâles;IOC 15.2
 ardenna creatopus;puffin à pieds roses;IOC 15.2
@@ -966,6 +996,7 @@ ardeotis australis;outarde d’australie;IOC 15.2
 ardeotis kori;outarde kori;IOC 15.2
 ardeotis nigriceps;outarde à tête noire;IOC 15.2
 arecaceae;palmier;Wikidata
+arecales;arécales;GBIF
 arenaria interpres;tournepierre à collier;IOC 15.2
 arenaria melanocephala;tournepierre noir;IOC 15.2
 argentina anserina;potentille des oies;GBIF (3x)
@@ -1041,6 +1072,7 @@ arses kaupi;monarque sanglé;IOC 15.2
 arses lorealis;monarque ruché;IOC 15.2
 arses telescopthalmus;monarque à collerette;IOC 15.2
 artamella viridis;artamelle à tête blanche;IOC 15.2
+artamidae;artamidées;GBIF
 artamus cinereus;langrayen gris;IOC 15.2
 artamus cyanopterus;langrayen sordide;IOC 15.2
 artamus fuscus;langrayen brun;IOC 15.2
@@ -1055,6 +1087,7 @@ artamus superciliosus;langrayen bridé;IOC 15.2
 artemisia vulgaris;armoise commune;Wikidata
 artemisiospiza belli;bruant de bell;IOC 15.2
 artemisiospiza nevadensis;bruant des armoises;IOC 15.2
+arthropoda;arthropodes;Wikidata
 artisornis metopias;apalis couturière;IOC 15.2
 artisornis moreaui;apalis à long bec;IOC 15.2
 artomyias fuliginosa;gobemouche enfumé;IOC 15.2
@@ -1063,10 +1096,12 @@ arundinax aedon;rousserolle à gros bec;IOC 15.2
 arundinicola leucocephala;moucherolle à tête blanche;IOC 15.2
 asarcornis scutulata;nette à ailes blanches;IOC 15.2
 ascia monuste;piéride du tapier;Wikidata
+ascomycota;ascomycètes;GBIF (2x)
 asellia tridens;trident du désert;Wikidata
 asemospiza fuliginosa;cici fuligineux;IOC 15.2
 asemospiza obscura;cici obscur;IOC 15.2
 ashbyia lovensis;epthianure d’ashby;IOC 15.2
+asilidae;asilidés;GBIF
 asio abyssinicus;hibou d’abyssinie;IOC 15.2
 asio capensis;hibou du cap;IOC 15.2
 asio clamator;hibou strié;IOC 15.2
@@ -1076,10 +1111,16 @@ asio madagascariensis;hibou malgache;IOC 15.2
 asio otus;hibou moyen-duc;IOC 15.2
 asio solomonensis;hibou redoutable;IOC 15.2
 asio stygius;hibou maître-bois;IOC 15.2
+asparagaceae;asparagacées;GBIF (3x)
+asparagales;asparagales;GBIF
 aspatha gularis;motmot à gorge bleue;IOC 15.2
+asphodelaceae;asphodélacées;GBIF (2x)
 asphodeline lutea;asphodèline jaune;GBIF
 asphodelus fistulosus;asphodèle fistuleux;GBIF (2x)
+aspleniaceae;aspléniacées;GBIF (3x)
 asplenium ceterach;cétérach officinal;GBIF (3x)
+asteraceae;astéracées;GBIF (3x)
+asterales;astérales;GBIF
 asterocampa celtis;papillon du micocoulier;Wikidata
 asthenes anthoides;synallaxe austral;IOC 15.2
 asthenes arequipae;synallaxe à ailes sombres;IOC 15.2
@@ -1219,6 +1260,7 @@ automolus paraensis;anabate du para;IOC 15.2
 automolus rufipileatus;anabate à couronne rousse;IOC 15.2
 automolus subulatus;anabate forestier;IOC 15.2
 automolus virgatus;anabate de lawrence;IOC 15.2
+aves;oiseaux;Wikidata
 aviceda cuculoides;baza coucou;IOC 15.2
 aviceda jerdoni;baza de jerdon;IOC 15.2
 aviceda leuphotes;baza huppard;IOC 15.2
@@ -1254,6 +1296,7 @@ balaenoptera musculus;baleine bleue;Wikidata
 balaenoptera physalus;rorqual commun;Wikidata
 balearica pavonina;grue couronnée;IOC 15.2
 balearica regulorum;grue royale;IOC 15.2
+balsaminaceae;balsaminacées;GBIF (3x)
 bambusicola fytchii;bambusicole de fytch;IOC 15.2
 bambusicola sonorivox;bambusicole de taïwan;IOC 15.2
 bambusicola thoracicus;bambusicole de chine;IOC 15.2
@@ -1267,6 +1310,7 @@ barnardius zonarius;perruche à col jaune;IOC 15.2
 bartramia longicauda;maubèche des champs;IOC 15.2
 baryphthengus martii;motmot roux;IOC 15.2
 baryphthengus ruficapillus;motmot oranroux;IOC 15.2
+basidiomycota;basidiomycètes;GBIF
 basileuterus belli;paruline à sourcils dorés;IOC 15.2
 basileuterus culicivorus;paruline à couronne dorée;IOC 15.2
 basileuterus delattrii;paruline de delattre;IOC 15.2
@@ -1327,17 +1371,21 @@ bdeogale nigripes;mangouste à pattes noires;GBIF (2x)
 bdeogale omnivora;mangouste de sokoke;GBIF (2x)
 bellis perennis;pâquerette;Wikidata
 bembix rostrata;bembex à rostre;GBIF
+berberidaceae;berbéridacées;GBIF (3x)
 berberis vulgaris;épine-vinette;Wikidata
 berenicornis comatus;calao coiffé;IOC 15.2
 berlepschia rikeri;berlepschia des palmiers;IOC 15.2
 bermuteo avivorus;buse des bermudes;IOC 15.2
 bernieria madagascariensis;tétraka malgache;IOC 15.2
 betonica officinalis;épiaire officinale;GBIF (2x)
+betulaceae;bétulacées;GBIF (3x)
 bias musicus;bias musicien;IOC 15.2
 biatas nigropectus;batara à poitrine noire;IOC 15.2
 biblis hyperia;nymphale de l'ortie;GBIF (2x)
+bignoniaceae;bignoniacées;GBIF (3x)
 biorhiza pallida;galle du chêne;GBIF (2x)
 bituminaria bituminosa;trèfle bitumeux;GBIF
+bivalvia;bivalves;GBIF (2x)
 biziura lobata;érismature à barbillons;IOC 15.2
 blarina brevicauda;grande musaraigne;GBIF (2x)
 blastocerus dichotomus;cerf des marais;Wikidata
@@ -1349,6 +1397,7 @@ bleda ugandae;bulbul aux yeux jaunes;IOC 15.2
 blythipicus pyrrhotis;pic à oreillons rouges;IOC 15.2
 blythipicus rubiginosus;pic porphyroïde;IOC 15.2
 bocagia minuta;tchagra des marais;IOC 15.2
+boidae;boas;GBIF
 boissonneaua flavescens;colibri flavescent;IOC 15.2
 boissonneaua jardini;colibri de jardine;IOC 15.2
 boissonneaua matthewsii;colibri de matthews;IOC 15.2
@@ -1379,8 +1428,12 @@ bombus pratorum;bourdon des prés;GBIF (2x)
 bombycilla cedrorum;jaseur d’amérique;IOC 15.2
 bombycilla garrulus;jaseur boréal;IOC 15.2
 bombycilla japonica;jaseur du japon;IOC 15.2
+bombycillidae;jaseurs;GBIF
+bombyliidae;bombiles;GBIF
 bombylius major;grand bombyle;GBIF
 bonasa umbellus;gélinotte huppée;IOC 15.2
+boraginaceae;boraginacées;GBIF (3x)
+boraginales;boraginales;GBIF
 borago officinalis;bourrache officinale;Wikidata
 bos bonasus;bison d'europe;GBIF (2x)
 bos grunniens;yack;Wikidata
@@ -1406,6 +1459,7 @@ botaurus poiciloptilus;butor d’australie;IOC 15.2
 botaurus sinensis;blongios de chine;IOC 15.2
 botaurus stellaris;butor étoilé;IOC 15.2
 botaurus sturmii;blongios de sturm;IOC 15.2
+bovidae;bovidé;Wikidata
 brachycope anomala;brachycope du congo;IOC 15.2
 brachygalba albogularis;jacamar à gorge blanche;IOC 15.2
 brachygalba goeringi;jacamar à tête pâle;IOC 15.2
@@ -1454,6 +1508,8 @@ branta leucopsis;bernache nonnette;IOC 15.2
 branta ruficollis;bernache à cou roux;IOC 15.2
 branta sandvicensis;bernache néné;IOC 15.2
 brassica rapa;navet;GBIF (5x)
+brassicaceae;brassicacées;GBIF (3x)
+brassicales;brassicales;GBIF
 brenthis daphne;nacré de la ronce;Wikidata
 brenthis hecate;nacré de la filipendule;Wikidata
 brintesia circe;silène;Wikidata
@@ -1470,6 +1526,7 @@ brotogeris versicolurus;toui à ailes variées;IOC 15.2
 brucepattersonius iheringi;oxymycterus iheringi;Wikidata
 brunhilda charmosyna;astrild des fées;IOC 15.2
 brunhilda erythronotos;astrild à moustaches;IOC 15.2
+bryophyta;mousses;GBIF
 bubalornis albirostris;alecto à bec blanc;IOC 15.2
 bubalornis niger;alecto à bec rouge;IOC 15.2
 bubalus bubalis;buffle domestique;Wikidata
@@ -1493,21 +1550,26 @@ bucco capensis;tamatia à collier;IOC 15.2
 bucco macrodactylus;tamatia macrodactyle;IOC 15.2
 bucco noanamae;tamatia de colombie;IOC 15.2
 bucco tamatia;tamatia tacheté;IOC 15.2
+bucconidae;tamatias et barbacous;GBIF
 bucephala albeola;petit garrot;IOC 15.2
 bucephala clangula;garrot à œil d’or;IOC 15.2
 bucephala islandica;garrot d’islande;IOC 15.2
 buceros bicornis;calao bicorne;IOC 15.2
 buceros hydrocorax;calao à casque plat;IOC 15.2
 buceros rhinoceros;calao rhinocéros;IOC 15.2
+bucerotidae;calaos et bucorves;GBIF
 bucorvus abyssinicus;bucorve d’abyssinie;IOC 15.2
 bucorvus leadbeateri;bucorve du sud;IOC 15.2
 budorcas taxicolor;takin;Wikidata
 bufo bufo;crapaud commun;Wikidata
+bufonidae;bufonidés;GBIF (3x)
 bulweria bifax;pétrel d’olson;IOC 15.2
 bulweria bulwerii;pétrel de bulwer;IOC 15.2
 bulweria fallax;pétrel de jouanin;IOC 15.2
+buphagidae;piquebœufs;GBIF
 buphagus africanus;piquebœuf à bec jaune;IOC 15.2
 buphagus erythroryncha;piquebœuf à bec rouge;IOC 15.2
+burhinidae;œdicnèmes;GBIF
 burhinus capensis;œdicnème tachard;IOC 15.2
 burhinus grallarius;œdicnème bridé;IOC 15.2
 burhinus indicus;œdicnème indien;IOC 15.2
@@ -1622,6 +1684,7 @@ calandrella brachydactyla;alouette calandrelle;IOC 15.2
 calandrella cinerea;alouette cendrille;IOC 15.2
 calandrella dukhunensis;alouette de sykes;IOC 15.2
 calandrella eremica;alouette de peters;IOC 15.2
+calcariidae;plectrophanes;GBIF
 calcarius lapponicus;plectrophane lapon;IOC 15.2
 calcarius ornatus;plectrophane à ventre noir;IOC 15.2
 calcarius pictus;plectrophane de smith;IOC 15.2
@@ -1684,6 +1747,7 @@ callistemon citrinus;rince bouteille;GBIF
 callithrix aurita;ouistiti oreillard;Wikidata
 callithrix geoffroyi;ouistiti de geoffroy;Wikidata
 callithrix jacchus;ouistiti à toupets blancs;GBIF (2x)
+callitrichidae;callitrichidés;GBIF
 callocephalon fimbriatum;cacatoès à tête rouge;IOC 15.2
 callonetta leucophrys;canard à collier noir;IOC 15.2
 callophrys polios;lutin grisâtre;Wikidata
@@ -1727,6 +1791,7 @@ camaroptera brachyura brevicaudata;camaroptère à dos gris;GBIF
 camaroptera chloronota;camaroptère à dos vert;IOC 15.2
 camaroptera harterti;camaroptère de hartert;IOC 15.2
 camaroptera superciliaris;camaroptère à sourcils jaunes;IOC 15.2
+camelidae;camélidés;GBIF
 camelus bactrianus;chameau de bactriane;Wikidata
 camelus dromedarius;dromadaire;Wikidata
 camelus ferus;chameau sauvage de tartarie;Wikidata
@@ -1734,6 +1799,7 @@ campephaga flava;échenilleur à épaulettes jaunes;IOC 15.2
 campephaga petiti;échenilleur de petit;IOC 15.2
 campephaga phoenicea;échenilleur à épaulettes rouges;IOC 15.2
 campephaga quiscalina;échenilleur pourpré;IOC 15.2
+campephagidae;échenilleurs;GBIF
 campephilus gayaquilensis;pic de guayaquil;IOC 15.2
 campephilus guatemalensis;pic à bec clair;IOC 15.2
 campephilus haematogaster;pic superbe;IOC 15.2
@@ -1796,12 +1862,14 @@ campylorhynchus turdinus;troglodyte grivelé;IOC 15.2
 campylorhynchus yucatanicus;troglodyte du yucatan;IOC 15.2
 campylorhynchus zonatus;troglodyte zoné;IOC 15.2
 canachites canadensis;tétras du canada;IOC 15.2
+canidae;canidé;Wikidata
 canirallus beankaensis;râle des tsingy;Wikidata
 canirallus kioloides;râle à gorge blanche;Wikidata
 canirallus oculeus;râle à gorge grise;IOC 15.2
 canis aureus;chacal doré;Wikidata
 canis familiaris;chien domestique;Wikidata
 canis lupus;loup;Wikidata
+cantharidae;cantharides;GBIF (2x)
 cantharis fusca;téléphore maison;GBIF (2x)
 cantorchilus elutus;troglodyte du panama;IOC 15.2
 cantorchilus griseus;troglodyte gris;IOC 15.2
@@ -1827,11 +1895,15 @@ capito niger;cabézon tacheté;IOC 15.2
 capito quinticolor;cabézon à cinq couleurs;IOC 15.2
 capito squamatus;cabézon à nuque blanche;IOC 15.2
 capito wallacei;cabézon du loreto;IOC 15.2
+capitonidae;cabézons;GBIF
 capra aegagrus;chèvre sauvage;Wikidata
 capra hircus;chèvre domestique;GBIF (2x)
 capra ibex;bouquetin des alpes;Wikidata
 capreolus capreolus;chevreuil;Wikidata
 capricornis swinhoei;serow de taïwan;Wikidata
+caprifoliaceae;caprifoliacées;GBIF (3x)
+caprimulgidae;engoulevents;GBIF
+caprimulgiformes;caprimulgiformes;GBIF
 caprimulgus aegyptius;engoulevent du désert;IOC 15.2
 caprimulgus affinis;engoulevent affin;IOC 15.2
 caprimulgus andamanicus;engoulevent des andaman;IOC 15.2
@@ -1873,6 +1945,7 @@ caprimulgus stellatus;engoulevent étoilé;IOC 15.2
 caprimulgus tristigma;engoulevent pointillé;IOC 15.2
 caprimulgus vexillarius;engoulevent porte-étendard;IOC 15.2
 capsiempis flaveola;tyranneau flavéole;IOC 15.2
+carabidae;carabes;GBIF (2x)
 caracara lutosa;caracara de guadalupe;IOC 15.2
 caracara plancus;caracara huppé;IOC 15.2
 caracara plancus cheriway;caracara du nord;GBIF (2x)
@@ -1888,6 +1961,8 @@ cardellina pusilla;paruline à calotte noire;IOC 15.2
 cardellina rubra;paruline rouge;IOC 15.2
 cardellina rubrifrons;paruline à face rouge;IOC 15.2
 cardellina versicolor;paruline à tête rose;IOC 15.2
+cardiidae;coques;GBIF (2x)
+cardinalidae;cardinaux;GBIF
 cardinalis cardinalis;cardinal rouge;IOC 15.2
 cardinalis phoeniceus;cardinal vermillon;IOC 15.2
 cardinalis sinuatus;cardinal pyrrhuloxia;IOC 15.2
@@ -1901,6 +1976,7 @@ carex arenaria;laîche des sables;Wikidata
 cariama cristata;cariama huppé;IOC 15.2
 caridonax fulgidus;martin-chasseur étincelant;IOC 15.2
 carlito syrichta;tarsier des philippines;Wikidata
+carnivora;carnivores;Wikidata
 carollia benkeithi;benkeith$s short-tailed bat;Wikidata
 carpobrotus edulis;ficoïde doux;GBIF (2x)
 carpococcyx radiceus;calobate radieux;IOC 15.2
@@ -1944,6 +2020,8 @@ carterornis castus;monarque des tanimbar;IOC 15.2
 carterornis chrysomela;monarque doré;IOC 15.2
 carterornis leucotis;monarque oreillard;IOC 15.2
 carterornis pileatus;monarque à nuque blanche;IOC 15.2
+caryophyllaceae;caryophyllacées;GBIF (3x)
+caryophyllales;caryophyllales;GBIF
 caryothraustes canadensis;cardinal flavert;IOC 15.2
 caryothraustes poliogaster;cardinal à ventre blanc;IOC 15.2
 casinycteris ophiodon;scotonycteris ophiodon;Wikidata
@@ -1951,6 +2029,7 @@ casiornis fuscus;casiorne à dos brun;IOC 15.2
 casiornis rufus;casiorne roux;IOC 15.2
 cassiculus melanicterus;cassique à ailes jaunes;IOC 15.2
 castanozoster thoracicus;tangara à poitrine baie;IOC 15.2
+casuariidae;casoar;GBIF
 casuarius bennetti;casoar de bennett;IOC 15.2
 casuarius casuarius;casoar à casque;IOC 15.2
 casuarius unappendiculatus;casoar unicaronculé;IOC 15.2
@@ -1962,6 +2041,7 @@ catharopeza bishopi;paruline de saint-vincent;IOC 15.2
 cathartes aura;urubu à tête rouge;IOC 15.2
 cathartes burrovianus;urubu à tête jaune;IOC 15.2
 cathartes melambrotus;grand urubu;IOC 15.2
+cathartidae;vautours du nouveau monde;GBIF (2x)
 catharus aurantiirostris;grive à bec orange;IOC 15.2
 catharus bicknelli;grive de bicknell;IOC 15.2
 catharus dryas;grive tavelée;IOC 15.2
@@ -1978,6 +2058,8 @@ catharus ustulatus;grive à dos olive;IOC 15.2
 catherpes mexicanus;troglodyte des canyons;IOC 15.2
 catreus wallichii;faisan de wallich;IOC 15.2
 catriscus brevirostris;mégalure à bec court;IOC 15.2
+caviidae;cavidés;GBIF
+cebidae;cébidés;GBIF
 ceblepyris caesius;échenilleur gris;IOC 15.2
 ceblepyris cinereus;échenilleur malgache;IOC 15.2
 ceblepyris cucullatus;échenilleur des comores;IOC 15.2
@@ -2056,6 +2138,7 @@ cephalorhynchus commersonii;dauphin de commerson;Wikidata
 cepphus carbo;guillemot à lunettes;IOC 15.2
 cepphus columba;guillemot colombin;IOC 15.2
 cepphus grylle;guillemot à miroir;IOC 15.2
+cerambycidae;longicornes;GBIF (3x)
 cerastium arvense;céraiste des champs;Wikidata
 cerastium glomeratum;céraiste aggloméré;Wikidata
 cerastium semidecandrum;céraiste à cinq étamines;GBIF (3x)
@@ -2088,6 +2171,7 @@ cercomacroides nigrescens;grisin noirâtre;IOC 15.2
 cercomacroides parkeri;grisin de graves;IOC 15.2
 cercomacroides serva;grisin noir;IOC 15.2
 cercomacroides tyrannina;grisin sombre;IOC 15.2
+cercopithecidae;cercopithécidés;GBIF
 cercopithecus mitis;cercopithèque à diadème;Wikidata
 cercotrichas galactotes;agrobate roux;IOC 15.2
 cercotrichas hartlaubi;agrobate à dos brun;IOC 15.2
@@ -2118,6 +2202,7 @@ certhilauda curvirostris;alouette à long bec;IOC 15.2
 certhilauda semitorquata;alouette du transvaal;IOC 15.2
 certhilauda subcoronata;alouette du namaland;IOC 15.2
 certhionyx variegatus;méliphage varié;IOC 15.2
+cervidae;cervidés;Wikidata
 cervus albirostris;cerf de thorold;Wikidata
 cervus elaphus;cerf élaphe;Wikidata
 cervus nippon;cerf sika;Wikidata
@@ -2126,6 +2211,7 @@ cettia brunnifrons;bouscarle à couronne brune;IOC 15.2
 cettia castaneocoronata;bouscarle à tête marron;IOC 15.2
 cettia cetti;bouscarle de cetti;IOC 15.2
 cettia major;grande bouscarle;IOC 15.2
+cettiidae;bouscarles et apparentés;GBIF
 ceuthmochares aereus;malcoha à bec jaune;IOC 15.2
 ceuthmochares australis;malcoha austral;IOC 15.2
 ceyx argentatus;martin-pêcheur argenté;IOC 15.2
@@ -2221,6 +2307,8 @@ chamaeza mollissima;tétéma barré;IOC 15.2
 chamaeza nobilis;tétéma strié;IOC 15.2
 chamaeza ruficauda;tétéma à queue rousse;IOC 15.2
 chamaeza turdina;tétéma festonné;IOC 15.2
+charadriidae;pluviers et vanneaux;GBIF
+charadriiformes;alcidés;GBIF (2x)
 charadrius hiaticula;pluvier grand-gravelot;IOC 15.2
 charadrius melodus;pluvier siffleur;IOC 15.2
 charadrius semipalmatus;pluvier semipalmé;IOC 15.2
@@ -2252,6 +2340,7 @@ cheramoeca leucosterna;hirondelle à dos blanc;IOC 15.2
 chersomanes albofasciata;alouette éperonnée;IOC 15.2
 chersomanes beesleyi;alouette de beesley;IOC 15.2
 chersophilus duponti;alouette de dupont;IOC 15.2
+chilopoda;chilopodes;GBIF
 chionis albus;chionis blanc;IOC 15.2
 chionis minor;petit chionis;IOC 15.2
 chionomesa fimbriata;ariane de linné;IOC 15.2
@@ -2384,6 +2473,7 @@ choloepus hoffmanni;unau d'hoffmann;Wikidata
 chondestes grammacus;bruant à joues marron;IOC 15.2
 chondrohierax uncinatus;bec-en-croc de temminck;IOC 15.2
 chondrohierax wilsonii;bec-en-croc de cuba;IOC 15.2
+chordata;chordés;GBIF
 chordeiles acutipennis;engoulevent minime;IOC 15.2
 chordeiles gundlachii;engoulevent piramidig;IOC 15.2
 chordeiles minor;engoulevent d’amérique;IOC 15.2
@@ -2423,6 +2513,7 @@ chrysocyon brachyurus;loup à crinière;Wikidata
 chrysolampis mosquitus;colibri rubis-topaze;IOC 15.2
 chrysolophus amherstiae;faisan de lady amherst;IOC 15.2
 chrysolophus pictus;faisan doré;IOC 15.2
+chrysomelidae;chrysomèles;GBIF (3x)
 chrysomma altirostre;moupinie de jerdon;IOC 15.2
 chrysomma sinense;moupinie aux yeux d’or;IOC 15.2
 chrysomus icterocephalus;carouge à capuchon;IOC 15.2
@@ -2462,7 +2553,9 @@ ciconia maguari;cigogne maguari;IOC 15.2
 ciconia microscelis;cigogne à pattes noires;IOC 15.2
 ciconia nigra;cigogne noire;IOC 15.2
 ciconia stormi;cigogne de storm;IOC 15.2
+ciconiidae;cigognes;GBIF (2x)
 ciconiiformes;cigognes;GBIF (2x)
+cinclidae;cincles;GBIF (2x)
 cinclidium frontale;notodèle à front bleu;IOC 15.2
 cinclocerthia gutturalis;trembleur gris;IOC 15.2
 cinclocerthia ruficauda;trembleur brun;IOC 15.2
@@ -2607,6 +2700,7 @@ cissa jefferyi;pirolle de bornéo;IOC 15.2
 cissa thalassina;pirolle à queue courte;IOC 15.2
 cissomela pectoralis;méliphage à collier;IOC 15.2
 cissopis leverianus;tangara pillurion;IOC 15.2
+cistaceae;cistacées;GBIF (3x)
 cisticola aberdare;cisticole des aberdare;IOC 15.2
 cisticola aberrans;cisticole paresseuse;IOC 15.2
 cisticola anderseni;cisticole d’andersen;IOC 15.2
@@ -2716,6 +2810,7 @@ cnemotriccus fuscatus;moucherolle fuligineux;IOC 15.2
 cnipodectes subbrunneus;tyranneau brun;IOC 15.2
 cnipodectes superrufus;tyranneau roux;IOC 15.2
 coccinella septempunctata;coccinelle à sept points;GBIF (3x)
+coccinellidae;coccinelles;GBIF (3x)
 coccopygia bocagei;astrild de bocage;IOC 15.2
 coccopygia melanotis;astrild à joues noires;IOC 15.2
 coccopygia quartinia;astrild à ventre jaune;IOC 15.2
@@ -2798,6 +2893,7 @@ colaptes punctigula;pic de cayenne;IOC 15.2
 colaptes rivolii;pic de rivoli;IOC 15.2
 colaptes rubiginosus;pic or-olive;IOC 15.2
 colaptes rupicola;pic des rochers;IOC 15.2
+colchicaceae;colchicacées;GBIF (3x)
 colchicum montanum;colchique des pyrénées;Wikidata
 coleoptera;coléoptères;GBIF (4x)
 colias alfacariensis;fluoré;Wikidata
@@ -2811,6 +2907,7 @@ colibri cyanotus;colibri cyanote;IOC 15.2
 colibri delphinae;colibri de delphine;IOC 15.2
 colibri serrirostris;colibri à ventre blanc;IOC 15.2
 colibri thalassinus;colibri thalassin;IOC 15.2
+coliidae;colious;GBIF
 colinus cristatus;colin huppé;IOC 15.2
 colinus leucopogon;colin à face blanche;IOC 15.2
 colinus nigrogularis;colin à gorge noire;IOC 15.2
@@ -2820,6 +2917,7 @@ colius colius;coliou à dos blanc;IOC 15.2
 colius leucocephalus;coliou à tête blanche;IOC 15.2
 colius striatus;coliou rayé;IOC 15.2
 colletes daviesanus;collète commun;GBIF
+colletidae;abeilles masquées;GBIF
 collocalia affinis;salangane de beavan;IOC 15.2
 collocalia dodgei;salangane du kinabalu;IOC 15.2
 collocalia esculenta;salangane soyeuse;IOC 15.2
@@ -2875,6 +2973,8 @@ columba trocaz;pigeon trocaz;IOC 15.2
 columba unicincta;pigeon gris;IOC 15.2
 columba versicolor;pigeon de kittlitz;IOC 15.2
 columba vitiensis;pigeon à gorge blanche;IOC 15.2
+columbidae;pigeons;GBIF (2x)
+columbiformes;pigeons;GBIF (2x)
 columbina buckleyi;colombe de buckley;IOC 15.2
 columbina cruziana;colombe à bec jaune;IOC 15.2
 columbina cyanopis;colombe aux yeux bleus;IOC 15.2
@@ -2884,6 +2984,7 @@ columbina passerina;colombe à queue noire;IOC 15.2
 columbina picui;colombe picui;IOC 15.2
 columbina squammata;colombe écaillée;IOC 15.2
 columbina talpacoti;colombe rousse;IOC 15.2
+commelinales;commélinales;GBIF
 compsothraupis loricata;tangara à gorge écarlate;IOC 15.2
 conioptilon mcilhennyi;cotinga à face noire;IOC 15.2
 conirostrum albifrons;conirostre coiffé;IOC 15.2
@@ -2914,6 +3015,7 @@ conopophaga melanops;conopophage à joues noires;IOC 15.2
 conopophaga peruviana;conopophage du pérou;IOC 15.2
 conopophaga roberti;conopophage capucin;IOC 15.2
 conopophaga snethlageae;conopophage de snethlage;IOC 15.2
+conopophagidae;conophages et pittasomes;GBIF
 conopophila albogularis;méliphage à gorge blanche;IOC 15.2
 conopophila rufogularis;méliphage à gorge rousse;IOC 15.2
 conopophila whitei;méliphage de white;IOC 15.2
@@ -2936,6 +3038,7 @@ contopus punensis;moucherolle de puna;IOC 15.2
 contopus sordidulus;pioui de l’ouest;IOC 15.2
 contopus virens;pioui de l’est;IOC 15.2
 conuropsis carolinensis;conure de caroline;IOC 15.2
+convolvulaceae;convolvulacées;GBIF (3x)
 convolvulus althaeoides;liseron fausse mauve;GBIF (2x)
 coprinopsis atramentaria;coprin noir d'encre;Wikidata
 coprinus comatus;coprin chevelu;Wikidata
@@ -2965,6 +3068,8 @@ coracias garrulus;rollier d’europe;IOC 15.2
 coracias naevius;rollier varié;IOC 15.2
 coracias spatulatus;rollier à raquettes;IOC 15.2
 coracias temminckii;rollier de temminck;IOC 15.2
+coraciidae;rolliers & rolles;GBIF
+coraciiformes;martins-pêcheurs;GBIF (2x)
 coracina atriceps;échenilleur des moluques;IOC 15.2
 coracina bicolor;échenilleur bicolore;IOC 15.2
 coracina boyeri;échenilleur de boyer;IOC 15.2
@@ -3006,11 +3111,13 @@ corapipo leucorrhoa;manakin orné;IOC 15.2
 corcorax melanorhamphos;corbicrave leucoptère;IOC 15.2
 cordulegaster boltonii;cordulégastre annelé;GBIF (3x)
 cordulia aenea;cordulie bronzée;GBIF (3x)
+coreidae;coréidés;GBIF
 coreus marginatus;corée marginée;Wikidata
 cormobates leucophaea;échelet leucophée;IOC 15.2
 cormobates placens;échelet papou;IOC 15.2
 cornu aspersum;escargot petit-gris;GBIF (2x)
 corthylio calendula;roitelet à couronne rubis;IOC 15.2
+corvidae;pies;GBIF (2x)
 corvinella corvina;corvinelle à bec jaune;IOC 15.2
 corvus albicollis;corbeau à nuque blanche;IOC 15.2
 corvus albus;corbeau pie;IOC 15.2
@@ -3102,6 +3209,7 @@ cotinga maculata;cotinga cordon-bleu;IOC 15.2
 cotinga maynana;cotinga des maynas;IOC 15.2
 cotinga nattererii;cotinga bleu;IOC 15.2
 cotinga ridgwayi;cotinga turquoise;IOC 15.2
+cotingidae;cotingas et apparentés;GBIF
 coturnicops exquisitus;râle de swinhoe;IOC 15.2
 coturnicops noveboracensis;râle jaune;IOC 15.2
 coturnix coromandelica;caille nattée;IOC 15.2
@@ -3121,6 +3229,7 @@ coua reynaudii;coua de reynaud;IOC 15.2
 coua ruficeps;coua à tête rousse;IOC 15.2
 coua serriana;coua de serrès;IOC 15.2
 coua verreauxi;coua de verreaux;IOC 15.2
+cracidae;pénélopes et hoccos;GBIF
 cracticus argenteus;cassican à dos argent;IOC 15.2
 cracticus cassicus;cassican à tête noire;IOC 15.2
 cracticus louisiadensis;cassican de tagula;IOC 15.2
@@ -3147,6 +3256,7 @@ cranioleuca subcristata;synallaxe huppé;IOC 15.2
 cranioleuca vulpecula;synallaxe de parker;IOC 15.2
 cranioleuca vulpina;synallaxe renard;IOC 15.2
 cranioleuca weskei;synallaxe de weske;IOC 15.2
+crassulaceae;crassulacées;GBIF (3x)
 cratogeomys castanops;rat à poche mexicain;Wikidata
 crax alberti;hocco d’albert;IOC 15.2
 crax alector;hocco alector;IOC 15.2
@@ -3213,6 +3323,7 @@ crithagra xanthopygia;serin à croupion jaune;IOC 15.2
 crocidura fuscomurina;bicolored musk shrew;Wikidata
 crocidura monax;kilimanjaro shrew;Wikidata
 crocidura whitakeri;musaraigne de whitaker;Wikidata
+crocodylidae;crocodylidés;GBIF (2x)
 crocodylus niloticus;crocodile du nil;Wikidata
 crocothemis erythraea;libellule écarlate;GBIF (2x)
 crocuta crocuta;hyène tachetée;Wikidata
@@ -3267,6 +3378,8 @@ crypturellus variegatus;tinamou varié;IOC 15.2
 ctenodactylus vali;goundi du sahara;Wikidata
 ctenomys eileenae;tuco-tuco de eileen;GBIF (2x)
 ctenomys verzi;tuco-tuco de verzi;GBIF (2x)
+cuculidae;coucous et apparentés;GBIF
+cuculiformes;coucoua;GBIF (2x)
 cuculus canorus;coucou gris;IOC 15.2
 cuculus clamosus;coucou criard;IOC 15.2
 cuculus crassirostris;coucou des célèbes;IOC 15.2
@@ -3285,7 +3398,9 @@ cuniculus taczanowskii;agouti taczanowskii;Wikidata
 cupido lorquinii;azuré grenadin;Wikidata
 cupido minimus;argus frêle;Wikidata
 cupido osiris;azuré de la chevrette;Wikidata
+cupressaceae;cupressacées;GBIF (3x)
 curaeus curaeus;carouge austral;IOC 15.2
+curculionidae;charançons;GBIF (3x)
 curruca balearica;fauvette des baléares;IOC 15.2
 curruca boehmi;fauvette sanglée;IOC 15.2
 curruca buryi;fauvette du yémen;IOC 15.2
@@ -3419,6 +3534,7 @@ cynanthus doubledayi;colibri de doubleday;IOC 15.2
 cynanthus forficatus;émeraude de cozumel;IOC 15.2
 cynanthus latirostris;colibri circé;IOC 15.2
 cynanthus lawrencei;colibri des marias;IOC 15.2
+cynipidae;guêpes à galle;GBIF
 cynocephalus volans;galéopithèque;Wikidata
 cynoglossum amabile;cynoglosse aimable;GBIF
 cynoglossum creticum;cynoglosse de crète;GBIF
@@ -3458,6 +3574,7 @@ cyornis turcosus;gobemouche malais;IOC 15.2
 cyornis umbratilis;gobemouche ombré;IOC 15.2
 cyornis unicolor;gobemouche bleuâtre;IOC 15.2
 cyornis whitei;gobemouche de white;IOC 15.2
+cyperaceae;cypéracées;GBIF (3x)
 cyphorhinus arada;troglodyte arada;IOC 15.2
 cyphorhinus dichrous;troglodyte dichroïte;IOC 15.2
 cyphorhinus phaeocephalus;troglodyte chanteur;IOC 15.2
@@ -3527,11 +3644,13 @@ dasyornis longirostris;dasyorne à long bec;IOC 15.2
 dasypodidae;tatous;GBIF (2x)
 dasyprocta azarae;agouti d'azara;GBIF
 dasyprocta punctata;agouti ponctué;Wikidata
+dasyproctidae;dasyproctidés;GBIF
 dasytes caeruleus;dasyte bleu;GBIF (2x)
 dasyurus geoffroii;chat marsupial de geoffroy;Wikidata
 dasyurus hallucatus;chat marsupial du nord;Wikidata
 dasyurus maculatus;chat marsupial à queue tachetée;Wikidata
 dasyurus viverrinus;chat marsupial moucheté;Wikidata
+decapoda;crabes;GBIF
 deconica montana;psilocybe montana;Wikidata
 deconychura longicauda;grimpar à longue queue;IOC 15.2
 deconychura pallida;grimpar pâlot;IOC 15.2
@@ -3543,6 +3662,7 @@ delichon dasypus;hirondelle de bonaparte;IOC 15.2
 delichon lagopodum;hirondelle de pallas;IOC 15.2
 delichon nipalense;hirondelle du népal;IOC 15.2
 delichon urbicum;hirondelle de fenêtre;IOC 15.2
+delphinidae;dauphins;GBIF (2x)
 dendragapus fuliginosus;tétras fuligineux;IOC 15.2
 dendragapus obscurus;tétras sombre;IOC 15.2
 dendrexetastes rufigula;grimpar à collier;IOC 15.2
@@ -3617,6 +3737,7 @@ dessonornis humeralis;cossyphe à gorge blanche;IOC 15.2
 devioeca papuana;miro papou;IOC 15.2
 diaemus youngii;vampire des oiseaux;GBIF (2x)
 diaphorapteryx hawkinsi;râle de hawkins;IOC 15.2
+dicaeidae;dicées;GBIF
 dicaeum aeneum;dicée des salomon;IOC 15.2
 dicaeum aeruginosum;dicée rayé;Wikidata
 dicaeum annae;dicée de la sonde;IOC 15.2
@@ -3738,6 +3859,7 @@ diplotaxis tenuifolia;diplotaxe vulgaire;GBIF (4x)
 dipodomys deserti;rat-kangourou du pacifique;Wikidata
 dipodomys elator;rat-kangourou du texas;Wikidata
 dipodomys ordii;rat-kangourou d'ord;Wikidata
+dipsacales;dipsacales;GBIF
 discosura conversii;coquette à queue fine;IOC 15.2
 discosura langsdorffi;coquette de langsdorff;IOC 15.2
 discosura letitiae;coquette de letizia;IOC 15.2
@@ -3750,6 +3872,7 @@ dolichonyx oryzivorus;goglu des prés;IOC 15.2
 doliornis remseni;cotinga de remsen;IOC 15.2
 doliornis sclateri;cotinga de sclater;IOC 15.2
 dologale dybowskii;mangouste de dybowsky;GBIF (2x)
+donacobiidae;donacobe;GBIF
 donacobius atricapilla;donacobe à miroir;IOC 15.2
 donacospiza albifrons;donacospize des marais;IOC 15.2
 doricha eliza;colibri d’eliza;IOC 15.2
@@ -3767,6 +3890,7 @@ driophlox atrimaxillaris;habia à joues noires;IOC 15.2
 driophlox cristata;habia à crête rouge;IOC 15.2
 driophlox fuscicauda;habia à gorge rouge;IOC 15.2
 driophlox gutturalis;habia fuligineux;IOC 15.2
+dromadidae;drome;GBIF
 dromaius novaehollandiae;émeu d’australie;IOC 15.2
 dromas ardeola;drome ardéole;IOC 15.2
 dromococcyx pavoninus;géocoucou pavonin;IOC 15.2
@@ -3803,6 +3927,7 @@ dryocopus pileatus;grand pic;IOC 15.2
 dryocopus schulzii;pic lucifer;IOC 15.2
 dryolimnas augusti;râle de la réunion;IOC 15.2
 dryolimnas cuvieri;râle de cuvier;IOC 15.2
+dryopteridaceae;dryoptéridacées;GBIF (3x)
 dryopteris filix-mas;fougère mâle;GBIF (4x)
 dryoscopus angolensis;cubla à pieds roses;IOC 15.2
 dryoscopus cubla;cubla boule-de-neige;IOC 15.2
@@ -3876,6 +4001,7 @@ dysithamnus striaticeps;batara strié;IOC 15.2
 dysithamnus xanthopterus;batara à dos roux;IOC 15.2
 dysmorodrepanis munroi;psittirostre de munro;IOC 15.2
 ebenus cretica;l'ebenier de crete;GBIF (2x)
+echimyidae;échimyidés;GBIF
 echinosorex gymnura;grand gymnure;Wikidata
 echium angustifolium;vipérine à feuilles étroites;GBIF
 echium plantagineum;vipérine à feuilles de plantain;GBIF (3x)
@@ -3965,6 +4091,7 @@ eleoscytalopus indigoticus;mérulaxe à poitrine blanche;IOC 15.2
 eleoscytalopus psychopompus;mérulaxe du bahia;IOC 15.2
 eleothreptus anomalus;engoulevent à faucilles;IOC 15.2
 eleothreptus candicans;engoulevent à ailes blanches;IOC 15.2
+elephantidae;éléphant;GBIF
 eliurus carletoni;rat-loir de carleton;GBIF (2x)
 eliurus danieli;rat-loir de daniel;GBIF (2x)
 eliurus majori;rat-loir de major;GBIF (2x)
@@ -3982,6 +4109,7 @@ elminia nigromitrata;elminie à tête noire;IOC 15.2
 emarginata schlegelii;traquet du karoo;IOC 15.2
 emarginata sinuata;traquet aile-en-faux;IOC 15.2
 emarginata tractrac;traquet tractrac;IOC 15.2
+emballonuridae;émballonuridés;GBIF
 emberiza affinis;bruant à ventre jaune;IOC 15.2
 emberiza aureola;bruant auréole;IOC 15.2
 emberiza bruniceps;bruant à tête rousse;IOC 15.2
@@ -4026,6 +4154,7 @@ emberiza tahapisi;bruant cannelle;IOC 15.2
 emberiza tristrami;bruant de tristram;IOC 15.2
 emberiza variabilis;bruant gris;IOC 15.2
 emberiza yessoensis;bruant de yéso;IOC 15.2
+emberizidae;bruants;GBIF (2x)
 emberizoides duidae;tardivole du duida;IOC 15.2
 emberizoides herbicola;grand tardivole;IOC 15.2
 emberizoides ypiranganus;petit tardivole;IOC 15.2
@@ -4052,6 +4181,7 @@ empidonax wrightii;moucherolle gris;IOC 15.2
 empidonomus varius;tyran tacheté;IOC 15.2
 empidornis semipartitus;gobemouche argenté;IOC 15.2
 empis tessellata;empis marqueté;GBIF
+emydidae;emydidés;GBIF (2x)
 enallagma antennatum;agrion arc-en-ciel;GBIF (2x)
 enallagma boreale;agrion boréal;GBIF (2x)
 enallagma carunculatum;agrion des scirpes;GBIF (2x)
@@ -4080,6 +4210,7 @@ enicurus velatus;énicure voilé;IOC 15.2
 enodes erythrophris;énode à sourcils rouges;IOC 15.2
 enodia anthedon;satyre perlé;Wikidata
 ensifera ensifera;colibri porte-épée;IOC 15.2
+entolomataceae;entolomatacées;GBIF
 entomodestes coracinus;grive coracine;IOC 15.2
 entomodestes leucotis;grive oreillarde;IOC 15.2
 entomyzon cyanotis;méliphage à oreillons bleus;IOC 15.2
@@ -4121,6 +4252,9 @@ epthianura albifrons;epthianure à front blanc;IOC 15.2
 epthianura aurifrons;epthianure orangée;IOC 15.2
 epthianura crocea;epthianure à collier;IOC 15.2
 epthianura tricolor;epthianure tricolore;IOC 15.2
+equidae;périssodactyles;GBIF (2x)
+equisetaceae;équisétacées;GBIF (3x)
+equisetales;équisétales;GBIF
 equisetum arvense;prêle des champs;Wikidata
 equus africanus;âne sauvage d'afrique;Wikidata
 equus asinus;âne;GBIF (2x)
@@ -4187,6 +4321,7 @@ eremopterix signatus;moinelette d’oustalet;IOC 15.2
 eremopterix verticalis;moinelette à dos gris;IOC 15.2
 erethizon dorsatum;porc-épic d'amérique;Wikidata
 ericaceae;éricacées;GBIF (4x)
+ericales;éricales;GBIF
 erignathus barbatus;phoque barbu;Wikidata
 erinus alpinus;érine des alpes;Wikidata
 eriocnemis aline;érione d’aline;IOC 15.2
@@ -4378,6 +4513,7 @@ euphonia xanthogaster;organiste à ventre orange;IOC 15.2
 euphorbia characias;euphorbe characias;GBIF (2x)
 euphorbia cyparissias;euphorbe petit-cyprès;Wikidata
 euphorbia esula;euphorbe ésule;GBIF (4x)
+euphorbiaceae;euphorbiacées;GBIF (3x)
 euphydryas aurinia;damier de la succise;GBIF (6x)
 euphydryas maturna;damier du frêne;Wikidata
 euphydryas phaeton;baltimore;Wikidata
@@ -4429,6 +4565,7 @@ eurylaimus javanicus;eurylaime de horsfield;IOC 15.2
 eurylaimus ochromalus;eurylaime à capuchon;IOC 15.2
 euryptila subcinnamomea;cisticole cannelle;IOC 15.2
 eurypyga helias;caurale soleil;IOC 15.2
+eurypygidae;caurale soleil;GBIF
 eurystomus azureus;rolle azuré;IOC 15.2
 eurystomus glaucurus;rolle violet;IOC 15.2
 eurystomus gularis;rolle à gorge bleue;IOC 15.2
@@ -4443,8 +4580,12 @@ eutoxeres condamini;bec-en-faucille de la condamine;IOC 15.2
 eutrichomyias rowleyi;eutrichome de rowley;IOC 15.2
 eutriorchis astur;firasabé de madagascar;IOC 15.2
 exosoma lusitanicum;lupérus portugais;GBIF (2x)
+fabaceae;fabacées;GBIF (3x)
+fabales;fabales;GBIF
 fabriciana adippe;moyen nacré;GBIF (4x)
 fabriciana niobe;chiffre;Wikidata
+fagaceae;fagacées;GBIF (3x)
+fagales;fagales;GBIF
 fagopyrum esculentum;blé noir;GBIF (6x)
 falcipennis falcipennis;tétras de sibérie;IOC 15.2
 falco alopex;crécerelle renard;IOC 15.2
@@ -4486,10 +4627,13 @@ falco subniger;faucon noir;IOC 15.2
 falco tinnunculus;faucon crécerelle;IOC 15.2
 falco vespertinus;faucon kobez;IOC 15.2
 falco zoniventris;faucon à ventre rayé;IOC 15.2
+falconidae;faucons et caracaras;GBIF
+falconiformes;faucons;GBIF (2x)
 falculea palliata;falculie mantelée;IOC 15.2
 falcunculus frontatus;falconelle à casque;IOC 15.2
 falcunculus leucogaster;falconelle à ventre blanc;IOC 15.2
 falcunculus whitei;falconelle de white;IOC 15.2
+felidae;félidés;Wikidata
 felis bieti;chat de biet;Wikidata
 felis catus;chat;GBIF (2x)
 felis margarita;chat des sables;Wikidata
@@ -4545,6 +4689,7 @@ formicarius moniliger;tétéma du mexique;IOC 15.2
 formicarius nigricapillus;tétéma à tête noire;IOC 15.2
 formicarius rufifrons;tétéma à front roux;IOC 15.2
 formicarius rufipectus;tétéma à poitrine rousse;IOC 15.2
+formicidae;fourmis;GBIF (3x)
 formicivora acutirostris;grisin des marais;IOC 15.2
 formicivora erythronotos;grisin à dos roux;IOC 15.2
 formicivora grantsaui;grisin de grantsau;IOC 15.2
@@ -4595,6 +4740,7 @@ fregata aquila;frégate aigle-de-mer;IOC 15.2
 fregata ariel;frégate ariel;IOC 15.2
 fregata magnificens;frégate superbe;IOC 15.2
 fregata minor;frégate du pacifique;IOC 15.2
+fregatidae;frégates;GBIF
 fregetta grallaria;océanite à ventre blanc;IOC 15.2
 fregetta lineata;océanite de nouvelle-calédonie;IOC 15.2
 fregetta maoriana;océanite maori;IOC 15.2
@@ -4609,6 +4755,7 @@ fringilla moreletti;pinson des açores;IOC 15.2
 fringilla polatzeki;pinson de grande canarie;IOC 15.2
 fringilla spodiogenys;pinson d’afrique;IOC 15.2
 fringilla teydea;pinson bleu;IOC 15.2
+fringillidae;moineaux;GBIF (2x)
 fukomys bocagei;cryptomys bocagei;Wikidata
 fukomys damarensis;cryptomys damarensis;Wikidata
 fukomys darlingi;cryptomys darlingi;Wikidata
@@ -4639,6 +4786,7 @@ fulvetta striaticollis;fulvetta montagnarde;IOC 15.2
 fulvetta vinipectus;fulvetta de hodgson;IOC 15.2
 fumaria officinalis;fumeterre officinale;Wikidata
 fungi;champignons;GBIF (2x)
+furnariidae;fourniers et grimpars;GBIF
 furnarius cinnamomeus;fournier cannelle;IOC 15.2
 furnarius cristatus;fournier huppé;IOC 15.2
 furnarius figulus;fournier bridé;IOC 15.2
@@ -4662,6 +4810,7 @@ galbula leucogastra;jacamar à ventre blanc;IOC 15.2
 galbula pastazae;jacamar des andes;IOC 15.2
 galbula ruficauda;jacamar à queue rousse;IOC 15.2
 galbula tombacea;jacamar à menton blanc;IOC 15.2
+galbuliformes;pic-bois;GBIF (2x)
 galemys pyrenaicus;desman des pyrénées;Wikidata
 galerida cristata;cochevis huppé;IOC 15.2
 galerida deva;cochevis de sykes;IOC 15.2
@@ -4679,6 +4828,7 @@ gallicolumba platenae;gallicolombe de mindoro;IOC 15.2
 gallicolumba rufigula;gallicolombe à poitrine d’or;IOC 15.2
 gallicolumba tristigmata;gallicolombe tristigmate;IOC 15.2
 gallicrex cinerea;râle à crête;IOC 15.2
+galliformes;volaille;GBIF (2x)
 gallinago andina;bécassine de la puna;IOC 15.2
 gallinago delicata;bécassine de wilson;IOC 15.2
 gallinago gallinago;bécassine des marais;IOC 15.2
@@ -4755,6 +4905,7 @@ garrulax taewanus;garrulaxe de taïwan;IOC 15.2
 garrulus glandarius;geai des chênes;IOC 15.2
 garrulus lanceolatus;geai lancéolé;IOC 15.2
 garrulus lidthi;geai de lidth;IOC 15.2
+gastropoda;limaces;GBIF (2x)
 gavia adamsii;plongeon à bec blanc;IOC 15.2
 gavia arctica;plongeon arctique;IOC 15.2
 gavia immer;plongeon huard;IOC 15.2
@@ -4771,9 +4922,12 @@ gecinulus rafflesii;pic oriflamme;IOC 15.2
 gecinulus viridis;pic des bambous;IOC 15.2
 gegenes nostrodamus;hespérie du riz;Wikidata
 gegenes pumilio;hespérie du barbon;Wikidata
+gekkonidae;gekkonidés;GBIF (2x)
 gelochelidon macrotarsa;sterne à longues pattes;IOC 15.2
 gelochelidon nilotica;sterne hansel;IOC 15.2
 gentiana cruciata;gentiane croisette;Wikidata
+gentianaceae;gentianacées;GBIF (3x)
+gentianales;gentianales;GBIF
 geobiastes squamiger;brachyptérolle écaillé;IOC 15.2
 geocapromys brownii;hutia de jamaïque;Wikidata
 geocerthia serrana;upucerthie striée;IOC 15.2
@@ -4861,6 +5015,7 @@ geotrygon saphirina;colombe saphir;IOC 15.2
 geotrygon versicolor;colombe versicolore;IOC 15.2
 geotrygon violacea;colombe à nuque violette;IOC 15.2
 geraniaceae;géraniacées;GBIF (3x)
+geraniales;géraniales;GBIF
 geranium molle;géranium mou;GBIF (4x)
 geranium pyrenaicum;géranium des pyrénées;GBIF (6x)
 geranium robertianum;herbe à robert;GBIF (4x)
@@ -4893,6 +5048,7 @@ gerygone sulphurea;gérygone soufrée;IOC 15.2
 gerygone tenebrosa;gérygone blafarde;IOC 15.2
 giraffa giraffa;girafe du sud;Wikidata
 giraffa tippelskirchi;girafe masaï;GBIF
+giraffidae;giraffidés;GBIF
 gladiolus italicus;glaïeul des moissons;Wikidata
 glareola cinerea;glaréole grise;IOC 15.2
 glareola isabella;glaréole isabelle;IOC 15.2
@@ -4902,6 +5058,7 @@ glareola nordmanni;glaréole à ailes noires;IOC 15.2
 glareola nuchalis;glaréole auréolée;IOC 15.2
 glareola ocularis;glaréole malgache;IOC 15.2
 glareola pratincola;glaréole à collier;IOC 15.2
+glareolidae;courvites et glaréoles;GBIF
 glaucestrilda caerulescens;astrild queue-de-vinaigre;IOC 15.2
 glaucestrilda perreini;astrild à queue noire;IOC 15.2
 glaucestrilda thomensis;astrild de sao tomé;IOC 15.2
@@ -4953,6 +5110,7 @@ glyphorynchus spirurus;grimpar bec-en-coin;IOC 15.2
 gnorimopsar chopi;carouge chopi;IOC 15.2
 goldmania bella;colibri du pirré;IOC 15.2
 goldmania violiceps;colibri à calotte violette;IOC 15.2
+gomphidae;gomphidés;GBIF
 gomphus pulchellus;gomphe joli;GBIF (3x)
 gonepteryx farinosa;farineuse;Wikidata
 gonepteryx rhamni;citron;GBIF (5x)
@@ -5029,6 +5187,7 @@ grallaricula loricata;grallaire maillée;IOC 15.2
 grallaricula nana;grallaire naine;IOC 15.2
 grallaricula ochraceifrons;grallaire à front ocre;IOC 15.2
 grallaricula peruviana;grallaire du pérou;IOC 15.2
+grallariidae;grallaires;GBIF
 grallina bruijnii;gralline papoue;IOC 15.2
 grallina cyanoleuca;gralline pie;IOC 15.2
 graminicola bengalensis;grande graminicole;IOC 15.2
@@ -5045,6 +5204,8 @@ grandala coelicolor;grandala bleu;IOC 15.2
 grantiella picta;méliphage peint;IOC 15.2
 graueria vittata;grauérie striée;IOC 15.2
 graydidascalus brachyurus;caïque à queue courte;IOC 15.2
+gruidae;grue;GBIF
+gruiformes;grues;GBIF (4x)
 grus americana;grue blanche;IOC 15.2
 grus carunculata;grue caronculée;IOC 15.2
 grus grus;grue cendrée;IOC 15.2
@@ -5115,6 +5276,7 @@ gypsophila crispifrons;turdinule des rochers;IOC 15.2
 gypsophila rufipectus;turdinule de sumatra;IOC 15.2
 habia rubica;habia à couronne rouge;IOC 15.2
 haematoderus militaris;coracine rouge;IOC 15.2
+haematopodidae;huîtriers;GBIF (2x)
 haematopus ater;huîtrier noir;IOC 15.2
 haematopus bachmani;huîtrier de bachman;IOC 15.2
 haematopus chathamensis;huîtrier des chatham;IOC 15.2
@@ -5232,6 +5394,7 @@ heliomaster squamosus;colibri médiastin;IOC 15.2
 heliopais personatus;grébifoulque d’asie;IOC 15.2
 heliophobius argenteocinereus;bathyergue argenté;Wikidata
 heliornis fulica;grébifoulque d’amérique;IOC 15.2
+heliornithidae;grébifoulques;GBIF
 heliosciurus gambianus;héliosciure de gambie;GBIF (2x)
 heliothraupis oneilli;tangara inti;IOC 15.2
 heliothryx auritus;colibri oreillard;IOC 15.2
@@ -5265,6 +5428,8 @@ hemiprocne comata;hémiprocné coiffé;IOC 15.2
 hemiprocne coronata;hémiprocné couronné;IOC 15.2
 hemiprocne longipennis;hémiprocné longipenne;IOC 15.2
 hemiprocne mystacea;hémiprocné à moustaches;IOC 15.2
+hemiprocnidae;hémiprocnés;GBIF
+hemiptera;hémiptères;GBIF (2x)
 hemipus hirundinaceus;hémipe véloce;IOC 15.2
 hemipus picatus;hémipe gobemouche;IOC 15.2
 hemitesia neumanni;bouscarle de neumann;IOC 15.2
@@ -5329,6 +5494,7 @@ herpsilochmus stictocephalus;grisin de todd;IOC 15.2
 herpsilochmus sticturus;grisin givré;IOC 15.2
 herpsilochmus stotzi;grisin de stotz;IOC 15.2
 hesperia dacotae;hespérie du dakota;GBIF (2x)
+hesperiidae;hespéridés;GBIF
 hesperiphona abeillei;gros-bec à capuchon;IOC 15.2
 hesperiphona vespertina;gros-bec errant;IOC 15.2
 hesperoburhinus bistriatus;œdicnème bistrié;IOC 15.2
@@ -5404,6 +5570,7 @@ hippolais icterina;hypolaïs ictérine;IOC 15.2
 hippolais languida;hypolaïs d’upcher;IOC 15.2
 hippolais olivetorum;hypolaïs des oliviers;IOC 15.2
 hippolais polyglotta;hypolaïs polyglotte;IOC 15.2
+hippopotamidae;hippopotames;GBIF (2x)
 hippopotamus amphibius;hippopotame;GBIF (2x)
 hipposideros curtus;phyllorhine à queue courte;GBIF (2x)
 hipposideros diadema;diadem leaf-nosed bat;Wikidata
@@ -5436,6 +5603,7 @@ hirundo tahitica;hirondelle de tahiti;IOC 15.2
 historis odius;nymphale du bois-canon;GBIF (2x)
 histrionicus histrionicus;arlequin plongeur;IOC 15.2
 histurgops ruficauda;histurgopse à queue rouge;IOC 15.2
+hominidae;hominidés;Wikidata
 homo sapiens;humain;GBIF
 hoploxypterus cayanus;vanneau de cayenne;IOC 15.2
 hordeum murinum;orge des rats;Wikidata
@@ -5460,6 +5628,7 @@ hsunycteris thomasi;lonchophylle de thomas;GBIF (2x)
 humblotia flavirostris;gobemouche des comores;IOC 15.2
 hyaena hyaena;hyène rayée;Wikidata
 hyaenidae;hyenidae;Wikidata
+hydnangiaceae;hydnangiacées;GBIF
 hydrictis maculicollis;loutre à cou tacheté;Wikidata
 hydrobates castro;océanite de castro;IOC 15.2
 hydrobates cheimomnestes;océanite d’ainley;IOC 15.2
@@ -5514,6 +5683,7 @@ hylexetastes perrotii;grimpar de perrot;IOC 15.2
 hylexetastes stresemanni;grimpar de stresemann;IOC 15.2
 hylexetastes uniformis;grimpar uni;IOC 15.2
 hylia prasina;hylia verte;IOC 15.2
+hylidae;hylidés;GBIF (3x)
 hyliota australis;hyliote australe;IOC 15.2
 hyliota flavigaster;hyliote à ventre jaune;IOC 15.2
 hyliota usambara;hyliote des usambara;IOC 15.2
@@ -5621,6 +5791,7 @@ ibidorhyncha struthersii;bec-d’ibis tibétain;IOC 15.2
 ibycter americanus;caracara à gorge rouge;IOC 15.2
 icaricia icarioides;bleu de boisduval;Wikidata
 ichneumia albicauda;mangouste à queue blanche;GBIF (2x)
+ichneumonidae;ichneumons;GBIF (2x)
 ichthyaetus audouinii;goéland d’audouin;IOC 15.2
 ichthyaetus hemprichii;goéland de hemprich;IOC 15.2
 ichthyaetus ichthyaetus;goéland ichthyaète;IOC 15.2
@@ -5684,6 +5855,7 @@ iduna rama;hypolaïs rama;IOC 15.2
 iduna similis;hypolaïs de montagne;IOC 15.2
 ifrita kowaldi;ifrita de kowald;IOC 15.2
 iguana iguana;iguane commun;GBIF (3x)
+iguanidae;iguanes;GBIF (2x)
 ilicura militaris;manakin militaire;IOC 15.2
 illadopsis albipectus;akalat à poitrine écaillée;IOC 15.2
 illadopsis cleaveri;akalat à tête noire;IOC 15.2
@@ -5714,12 +5886,14 @@ indicator pumilio;indicateur nain;IOC 15.2
 indicator variegatus;indicateur varié;IOC 15.2
 indicator willcocksi;indicateur de willcocks;IOC 15.2
 indicator xanthonotus;indicateur à dos jaune;IOC 15.2
+indicatoridae;indicateurs;GBIF
 indolestes insularis;austrolestes insularis;Wikidata
 inezia caudata;tyranneau frangé;IOC 15.2
 inezia inornata;tyranneau terne;IOC 15.2
 inezia subflava;tyranneau givré;IOC 15.2
 inezia tenuirostris;tyranneau à bec fin;IOC 15.2
 iniidae;inidés;Wikidata
+insecta;insectes;Wikidata
 iodopleura fusca;iodopleure brun;IOC 15.2
 iodopleura isabellae;iodopleure d’isabelle;IOC 15.2
 iodopleura pipra;iodopleure manakin;IOC 15.2
@@ -5737,6 +5911,7 @@ irediparra gallinacea;jacana à crête;IOC 15.2
 irena cyanogastra;irène à ventre bleu;IOC 15.2
 irena puella;irène vierge;IOC 15.2
 irena tweeddalii;irène de tweeddale;IOC 15.2
+iridaceae;iridacées;GBIF (3x)
 iridophanes pulcherrimus;tangara sucrier;IOC 15.2
 iridosornis analis;tangara à bavette jaune;IOC 15.2
 iridosornis jelskii;tangara à col d’or;IOC 15.2
@@ -5776,6 +5951,7 @@ jacamaralcyon tridactyla;jacamar tridactyle;IOC 15.2
 jacamerops aureus;grand jacamar;IOC 15.2
 jacana jacana;jacana noir;IOC 15.2
 jacana spinosa;jacana du mexique;IOC 15.2
+jacanidae;jacanidés;GBIF
 jacobaea vulgaris;séneçon jacobée;GBIF (2x)
 jaculus orientalis;grande gerboise;Wikidata
 jubula lettii;duc à crinière;IOC 15.2
@@ -5832,6 +6008,7 @@ kogia sima;cachalot nain;Wikidata
 kurochkinegramma hypogrammicum;arachnothère strié;IOC 15.2
 laccaria laccata;clitocybe laqué;GBIF
 lacedo pulchella;martin-chasseur mignon;IOC 15.2
+lacertidae;lacertidés;GBIF (2x)
 lactarius pubescens;lactaire pubescent;GBIF (2x)
 laephotis malagasyensis;sérotine de sakahara;GBIF (2x)
 laephotis matroka;sérotine de madagascar;GBIF (2x)
@@ -5874,6 +6051,8 @@ lalage sueurii;échenilleur de lesueur;IOC 15.2
 lalage tricolor;échenilleur tricolore;IOC 15.2
 lalage typica;échenilleur de maurice;IOC 15.2
 lama vicugna;vigogne;GBIF (2x)
+lamiaceae;lamiacées;GBIF (3x)
+lamiales;lamiales;GBIF
 lamium album;lamier blanc;Wikidata
 lamium amplexicaule;lamier amplexicaule;GBIF (4x)
 lamium hybridum;lamier hybride;GBIF (7x)
@@ -5939,6 +6118,7 @@ laniarius turatii;gonolek de turati;IOC 15.2
 laniarius willardi;gonolek de willard;IOC 15.2
 laniellus albonotatus;crocias tacheté;IOC 15.2
 laniellus langbianis;crocias du langbian;IOC 15.2
+laniidae;pies-grièches;GBIF (2x)
 laniisoma buckleyi;lanisome de buckley;IOC 15.2
 laniisoma elegans;lanisome élégant;IOC 15.2
 lanio aurantius;tangara à gorge noire;IOC 15.2
@@ -5980,6 +6160,7 @@ lanius tigrinus;pie-grièche tigrine;IOC 15.2
 lanius validirostris;pie-grièche des philippines;IOC 15.2
 lanius vittatus;pie-grièche à bandeau;IOC 15.2
 lapsana communis;lampsane commune;Wikidata
+laridae;labbes;GBIF (2x)
 larinioides cornutus;épeire des roseaux;GBIF (2x)
 larosterna inca;sterne inca;IOC 15.2
 larus argentatus;goéland argenté;IOC 15.2
@@ -6054,6 +6235,7 @@ leistes defilippii;sturnelle des pampas;IOC 15.2
 leistes loyca;sturnelle australe;IOC 15.2
 leistes militaris;sturnelle militaire;IOC 15.2
 leistes superciliaris;sturnelle à sourcils blancs;IOC 15.2
+lentibulariaceae;lentibulariacées;GBIF (3x)
 leonardina woodi;brachyptère de wood;IOC 15.2
 leopardus colocola;chat des pampas;Wikidata
 leopardus geoffroyi;chat de geoffroy;Wikidata
@@ -6070,6 +6252,7 @@ lepidocolaptes lacrymiger;grimpar montagnard;IOC 15.2
 lepidocolaptes leucogaster;grimpar givré;IOC 15.2
 lepidocolaptes souleyetii;grimpar de souleyet;IOC 15.2
 lepidocolaptes squamatus;grimpar écaillé;IOC 15.2
+lepidoptera;papillons;GBIF (2x)
 lepidopygia nana;capucin de madagascar;IOC 15.2
 lepidothrix coeruleocapilla;manakin céruléen;IOC 15.2
 lepidothrix coronata;manakin à tête bleue;IOC 15.2
@@ -6199,6 +6382,7 @@ libellula incesta;libellule voluptueuse;Wikidata
 libellula luctuosa;libellule mélancolique;Wikidata
 libellula pulchella;libellule gracieuse;Wikidata
 libellula quadrimaculata;libellule à quatre taches;Wikidata
+libellulidae;libellulidés;GBIF (2x)
 libytheana carinenta;papillon longs-palpes;Wikidata
 lichenostomus cratitius;méliphage grimé;IOC 15.2
 lichenostomus melanops;méliphage cornu;IOC 15.2
@@ -6212,6 +6396,9 @@ lichmera lombokia;méliphage de lombok;Wikidata
 lichmera monticola;méliphage de céram;IOC 15.2
 lichmera notabilis;méliphage de wetar;IOC 15.2
 lichmera squamata;méliphage à plumet blanc;IOC 15.2
+liliaceae;liliacées;GBIF (3x)
+liliales;liliales;GBIF
+limacidae;limacidés;GBIF
 limax maximus;limace léopard;GBIF (2x)
 limenitis archippus;vice-roi;Wikidata
 limenitis arthemis;amiral;Wikidata
@@ -6429,6 +6616,7 @@ luscinia svecica;gorgebleue à miroir;IOC 15.2
 lutra perspicillata;loutre d'asie;GBIF (2x)
 lutra sumatrana;loutre de sumatra;GBIF (2x)
 lutreolina crassicaudata;opossum à grosse queue;Wikidata
+lybiidae;barbicans;GBIF
 lybius chaplini;barbican de chaplin;IOC 15.2
 lybius guifsobalito;barbican guifsobalito;IOC 15.2
 lybius leucocephalus;barbican à tête blanche;IOC 15.2
@@ -6439,10 +6627,12 @@ lybius vieilloti;barbican de vieillot;IOC 15.2
 lycaena hyllus;bronzé d'amérique;Wikidata
 lycaena phlaeas;cuivré commun;Wikidata
 lycaena thetis;cuivré d'anatolie;Wikidata
+lycaenidae;lycènes;GBIF (2x)
 lycaon pictus;lycaon;GBIF (2x)
 lycocorax obiensis;paradisier d’obi;IOC 15.2
 lycocorax pyrrhopterus;paradisier corvin;IOC 15.2
 lycopus europaeus;lycope d'europe;Wikidata
+lygaeidae;punaises des céréales;GBIF
 lymnocryptes minimus;bécassine sourde;IOC 15.2
 lyncornis macrotis;engoulevent oreillard;IOC 15.2
 lyncornis temminckii;engoulevent de temminck;IOC 15.2
@@ -6452,6 +6642,7 @@ lyrurus tetrix;tétras lyre;IOC 15.2
 lysandra coridon;argus bleu-nacré;GBIF (2x)
 lysimachia arvensis;mouron rouge;Wikidata
 lysimachia vulgaris;lysimaque commune;Wikidata
+lythraceae;lythracées;GBIF (3x)
 lythrum salicaria;salicaire commune;Wikidata
 macaca cyclopis;macaque de formose;Wikidata
 macaca fascicularis;macaque crabier;Wikidata
@@ -6553,6 +6744,7 @@ malacoptila rufa;tamatia à col roux;IOC 15.2
 malacoptila semicincta;tamatia à semi-collier;IOC 15.2
 malacoptila striata;tamatia rayé;IOC 15.2
 malacorhynchus membranaceus;malacorhynque à oreilles roses;IOC 15.2
+malacostraca;malacostracés;GBIF
 malcorus pectoralis;cisticole à joues rousses;IOC 15.2
 malia grata;malia des célèbes;IOC 15.2
 malimbus ballmanni;malimbe de ballmann;IOC 15.2
@@ -6566,6 +6758,7 @@ malimbus racheliae;malimbe de rachel;IOC 15.2
 malimbus rubricollis;malimbe à tête rouge;IOC 15.2
 malimbus scutatus;malimbe à queue rouge;IOC 15.2
 malindangia mcgregori;échenilleur de mcgregor;IOC 15.2
+malpighiales;malpighiales;GBIF
 malurus alboscapulatus;mérion à épaulettes;IOC 15.2
 malurus amabilis;mérion ravissant;IOC 15.2
 malurus assimilis;mérion violacé;IOC 15.2
@@ -6580,6 +6773,8 @@ malurus pulcherrimus;mérion à gorge bleue;IOC 15.2
 malurus splendens;mérion splendide;IOC 15.2
 malva multiflora;lavatère de crète;GBIF (2x)
 malva sylvestris;grande mauve;Wikidata
+malvaceae;malvacées;GBIF (3x)
+malvales;malvales;GBIF
 mammalia;mammifères;Wikidata
 manacus aurantiacus;manakin à col orange;IOC 15.2
 manacus candei;manakin à col blanc;IOC 15.2
@@ -6601,6 +6796,7 @@ manucodia chalybatus;paradisier vert;IOC 15.2
 manucodia comrii;paradisier d’entrecasteaux;IOC 15.2
 manucodia jobiensis;paradisier de jobi;IOC 15.2
 marchantia polymorpha;hépatique des fontaines;Wikidata
+marchantiopsida;hépatiques;GBIF
 mareca americana;canard d’amérique;IOC 15.2
 mareca falcata;canard à faucilles;IOC 15.2
 mareca marecula;canard d’amsterdam;IOC 15.2
@@ -6653,6 +6849,7 @@ megachile willughbiella;mégachile des jardins;GBIF
 megacrex inepta;râle géant;IOC 15.2
 megaderma spasma;mégaderme de seba;GBIF (2x)
 megadyptes antipodes;manchot antipode;IOC 15.2
+megalaimidae;barbus;GBIF
 megalampitta gigantea;grande mélampitte;IOC 15.2
 megalomys luciae;rat musqué de sainte-lucie;Wikidata
 megaloprepia formosa;ptilope à poitrine écarlate;IOC 15.2
@@ -6903,6 +7100,7 @@ meriones tristrami;mérione de tristram;Wikidata
 meriones unguiculatus;gerbille de mongolie;Wikidata
 meriones vinogradovi;mérione de vinogradov;Wikidata
 merodon equestris;mouche des narcisses;Wikidata
+meropidae;guêpiers;GBIF
 meropogon forsteni;guêpier des célèbes;IOC 15.2
 merops albicollis;guêpier à gorge blanche;IOC 15.2
 merops americanus;guêpier à gorge verte;IOC 15.2
@@ -7053,6 +7251,7 @@ microxenops milleri;microxénops à queue rousse;IOC 15.2
 milvus migrans;milan noir;IOC 15.2
 milvus migrans aegyptius;milan d'afrique;GBIF (2x)
 milvus milvus;milan royal;IOC 15.2
+mimidae;moqueurs et trembleurs;GBIF
 mimus dorsalis;moqueur à dos brun;IOC 15.2
 mimus gilvus;moqueur des savanes;IOC 15.2
 mimus graysoni;moqueur de socorro;IOC 15.2
@@ -7087,6 +7286,7 @@ mirafra javanica;alouette de java;IOC 15.2
 mirafra passerina;alouette monotone;IOC 15.2
 mirafra pulpa;alouette de friedmann;IOC 15.2
 mirafra williamsi;alouette de williams;IOC 15.2
+miridae;miridés;GBIF (2x)
 mirounga angustirostris;éléphant de mer du nord;Wikidata
 mirza coquereli;microcèbe de coquerel;Wikidata
 misopates orontium;muflier des champs;Wikidata
@@ -7112,6 +7312,7 @@ moho nobilis;moho d’hawaï;IOC 15.2
 mohoua albicilla;mohoua à tête blanche;IOC 15.2
 mohoua novaeseelandiae;mohoua pipipi;IOC 15.2
 mohoua ochrocephala;mohoua à tête jaune;IOC 15.2
+mollusca;mollusques;Wikidata
 molossus rufus;grand molosse;GBIF (2x)
 molothrus aeneus;vacher bronzé;IOC 15.2
 molothrus armenti;vacher brun;IOC 15.2
@@ -7134,6 +7335,7 @@ monarcha godeffroyi;monarque de yap;IOC 15.2
 monarcha melanopsis;monarque à face noire;IOC 15.2
 monarcha richardsii;monarque de richards;IOC 15.2
 monarcha takatsukasae;monarque de tinian;IOC 15.2
+monarchidae;monarques et tchitrecs;GBIF
 monasa atra;barbacou noir;IOC 15.2
 monasa flavirostris;barbacou à bec jaune;IOC 15.2
 monasa morphoeus;barbacou à front blanc;IOC 15.2
@@ -7146,6 +7348,7 @@ montecincla cachinnans;garrulaxe des nilgiri;IOC 15.2
 montecincla fairbanki;garrulaxe de fairbank;IOC 15.2
 montecincla jerdoni;garrulaxe de jerdon;IOC 15.2
 montecincla meridionalis;garrulaxe du travancore;IOC 15.2
+montiaceae;montiacées;GBIF (3x)
 monticola angolensis;monticole angolais;IOC 15.2
 monticola brevipes;monticole à doigts courts;IOC 15.2
 monticola cinclorhyncha;monticole à croupion roux;IOC 15.2
@@ -7167,6 +7370,7 @@ montifringilla nivalis;niverolle alpine;IOC 15.2
 mops mops;tadarida mops;Wikidata
 mops nanulus;tadaride naine;Wikidata
 mops pusillus;tadaride des seychelles;GBIF (2x)
+moraceae;moracées;GBIF (3x)
 moraea sisyrinchium;iris sisyrhinque;GBIF
 morococcyx erythropygus;géocoucou de lesson;IOC 15.2
 morphnarchus princeps;buse barrée;IOC 15.2
@@ -7192,6 +7396,7 @@ motacilla grandis;bergeronnette du japon;IOC 15.2
 motacilla maderaspatensis;bergeronnette indienne;IOC 15.2
 motacilla samveasnae;bergeronnette du mékong;IOC 15.2
 motacilla tschutschensis;bergeronnette de béringie;IOC 15.2
+motacillidae;bergeronnettes et pipits;GBIF
 moupinia poecilotis;moupinie à couronne rousse;IOC 15.2
 mulleripicus fuliginosus;pic fuligineux;IOC 15.2
 mulleripicus fulvus;pic fauve;IOC 15.2
@@ -7202,6 +7407,7 @@ mungos mungo;mangouste rayée;Wikidata
 mungotictis decemlineata;mangouste à dix raies;Wikidata
 muntiacus crinifrons;muntjac noir;GBIF (2x)
 muntiacus muntjak;cerf aboyeur;Wikidata
+muridae;rats;GBIF (2x)
 murina florium;flute-nosed bat;Wikidata
 mus bufo;souris d'afrique;Wikidata
 mus callewaerti;callewaert$s mouse;Wikidata
@@ -7227,6 +7433,8 @@ muscicapa sibirica;gobemouche de sibérie;IOC 15.2
 muscicapa sodhii;gobemouche de sodhi;IOC 15.2
 muscicapa striata;gobemouche gris;IOC 15.2
 muscicapa williamsoni;gobemouche de williamson;IOC 15.2
+muscicapidae;muscicapidés;GBIF
+muscidae;mouches;GBIF (2x)
 muscigralla brevicauda;moucherolle à queue courte;IOC 15.2
 muscipipra vetula;moucherolle à queue-de-pie;IOC 15.2
 muscisaxicola albifrons;dormilon à front blanc;IOC 15.2
@@ -7241,8 +7449,10 @@ muscisaxicola juninensis;dormilon de junin;IOC 15.2
 muscisaxicola maclovianus;dormilon bistré;IOC 15.2
 muscisaxicola maculirostris;dormilon à bec maculé;IOC 15.2
 muscisaxicola rufivertex;dormilon à calotte rousse;IOC 15.2
+musophagidae;touracos;GBIF
 mustela furo;furet;Wikidata
 mustela nigripes;putois à pieds noirs;Wikidata
+mustelidae;mustélidés;GBIF
 mustelirallus albicollis;râle plombé;IOC 15.2
 mustelirallus cerverai;râle de zapata;IOC 15.2
 mustelirallus colombianus;râle de colombie;IOC 15.2
@@ -7262,6 +7472,7 @@ myadestes unicolor;solitaire ardoisé;IOC 15.2
 myadestes woahensis;solitaire d’oahu;IOC 15.2
 myathropa florea;éristale des fleurs;Wikidata
 mycena galericulata;mycène casquée;GBIF
+mycenaceae;mycénacées;GBIF
 mycerobas affinis;gros-bec voisin;IOC 15.2
 mycerobas carnipes;gros-bec à ailes blanches;IOC 15.2
 mycerobas icterioides;gros-bec noir et jaune;IOC 15.2
@@ -7473,6 +7684,8 @@ myrmotherula sunensis;myrmidon du suno;IOC 15.2
 myrmotherula surinamensis;myrmidon du suriname;IOC 15.2
 myrmotherula unicolor;myrmidon unicolore;IOC 15.2
 myrmotherula urosticta;myrmidon à queue blanche;IOC 15.2
+myrtaceae;myrtacées;GBIF (3x)
+myrtales;myrtales;GBIF
 myrtis fanny;colibri de fanny;IOC 15.2
 mystacornis crossleyi;mystacorne de crossley;IOC 15.2
 myza celebensis;méliphage des célèbes;IOC 15.2
@@ -7553,6 +7766,7 @@ nectarinia johnstoni;souimanga de johnston;IOC 15.2
 nectarinia kilimensis;souimanga bronzé;IOC 15.2
 nectarinia purpureiventris;souimanga à ventre pourpre;IOC 15.2
 nectarinia tacazze;souimanga tacazze;IOC 15.2
+nectariniidae;souimangas et arachnothères;GBIF
 nehalennia gracilis;déesse gracieuse;GBIF (2x)
 nehalennia irene;déesse paisible;GBIF (2x)
 nemosia pileata;tangara coiffe-noire;IOC 15.2
@@ -7733,6 +7947,7 @@ nisaetus philippensis;aigle des philippines;IOC 15.2
 nisaetus pinskeri;aigle de pinsker;IOC 15.2
 noctilio albiventris;petit noctilion;GBIF (2x)
 noctilio leporinus;grand noctilion;Wikidata
+noctuidae;noctuelles;GBIF (3x)
 nok hualon;bulbul hualon;IOC 15.2
 nomada fucata;nomade fardée;GBIF
 nomada marshamella;nomade de marsham;GBIF
@@ -7797,6 +8012,7 @@ nyctalus leisleri;noctule de leisler;Wikidata
 nyctanassa carcinocatactes;bihoreau des bermudes;IOC 15.2
 nyctanassa violacea;bihoreau violacé;IOC 15.2
 nyctereutes procyonoides;chien viverrin;GBIF (7x)
+nyctibiidae;ibijaux;GBIF
 nyctibius aethereus;ibijau à longue queue;IOC 15.2
 nyctibius grandis;grand ibijau;IOC 15.2
 nyctibius griseus;ibijau gris;IOC 15.2
@@ -7823,6 +8039,9 @@ nyctiprogne vielliardi;engoulevent du bahia;IOC 15.2
 nyctophilus microtis;new guinea long-eared bat;Wikidata
 nyctyornis amictus;guêpier à fraise;IOC 15.2
 nyctyornis athertoni;guêpier à barbe bleue;IOC 15.2
+nymphaeaceae;nymphéacées;GBIF (3x)
+nymphaeales;nymphæales;GBIF
+nymphalidae;vanesses;GBIF (2x)
 nymphalis antiopa;morio;Wikidata
 nymphalis californica;vanesse du céanothe;Wikidata
 nymphalis xanthomelas;vanesse du saule;Wikidata
@@ -7868,9 +8087,12 @@ ocyceros birostris;calao de gingi;IOC 15.2
 ocyceros gingalensis;calao de ceylan;IOC 15.2
 ocyceros griseus;calao gris;IOC 15.2
 ocyphaps lophotes;colombine longup;IOC 15.2
+ocypodidae;crabes fantômes et violonistes;GBIF
 odobenus rosmarus;morse;Wikidata
 odocoileus virginianus;cerf de virginie;Wikidata
+odonata;odonates;GBIF
 odontites vernus;odontitès du printemps;GBIF (3x)
+odontophoridae;colins et tocros;GBIF
 odontophorus atrifrons;tocro à front noir;IOC 15.2
 odontophorus balliviani;tocro de ballivian;IOC 15.2
 odontophorus capueira;tocro uru;IOC 15.2
@@ -7891,6 +8113,7 @@ odontorchilus cinereus;troglodyte denté;IOC 15.2
 oecomys auyantepui;souris arboricole des guyanes;GBIF (2x)
 oecomys bicolor;souris arboricole bicolore;Wikidata
 oedemera croceicollis;cycliste des marais;GBIF (2x)
+oedemeridae;oédémérides;GBIF
 oedistoma iliolophus;toxoramphe à ventre gris;IOC 15.2
 oedistoma pygmaeum;toxoramphe pygmée;IOC 15.2
 oena capensis;tourtelette masquée;IOC 15.2
@@ -7933,6 +8156,7 @@ oeneis polixenes;nordique alpin;Wikidata
 oenothera oehlkersii;onagre d'oehlkers;GBIF (2x)
 ognorhynchus icterotis;conure à joues d’or;IOC 15.2
 ommatophoca rossii;phoque de ross;Wikidata
+onagraceae;onagracées;GBIF (3x)
 oncostoma cinereigulare;bec-en-arc cendré;IOC 15.2
 oncostoma olivaceum;bec-en-arc de lawrence;IOC 15.2
 ondatra zibethicus;rat musqué;Wikidata
@@ -7964,10 +8188,12 @@ ophrys speculum;ophrys miroir;Wikidata
 ophrys sphegodes;ophrys araignée;Wikidata
 ophrys tenthredinifera;ophrys guêpe;Wikidata
 ophrysia superciliosa;ophrysie de l’himalaya;IOC 15.2
+opiliones;opilions;GBIF
 opisthocomus hoazin;hoazin huppé;IOC 15.2
 opisthoprora euryptera;colibri avocettin;IOC 15.2
 oporornis agilis;paruline à gorge grise;IOC 15.2
 orchesticus abeillei;tangara brun;IOC 15.2
+orchidaceae;orchidacées;GBIF (3x)
 orchis anatolica;orchis d'anatolie;Wikidata
 orchis italica;orchis d'italie;GBIF (2x)
 orchis purpurea;orchis pourpre;Wikidata
@@ -8046,6 +8272,7 @@ ornithion semiflavum;tyranneau à ventre jaune;IOC 15.2
 ornithogalum umbellatum;ornithogale en ombelle;Wikidata
 ornorectes cristatus;carillonneur brun;IOC 15.2
 oroanassa magnifica;bihoreau superbe;IOC 15.2
+orobanchaceae;orobanchacées;GBIF (3x)
 orochelidon andecola;hirondelle des andes;IOC 15.2
 orochelidon flavipes;hirondelle de chapman;IOC 15.2
 orochelidon murina;hirondelle à ventre brun;IOC 15.2
@@ -8073,6 +8300,7 @@ orthonyx novaeguineae;orthonyx de nouvelle-guinée;IOC 15.2
 orthonyx spaldingii;orthonyx de spalding;IOC 15.2
 orthonyx temminckii;orthonyx de temminck;IOC 15.2
 orthopsittaca manilatus;ara macavouanne;IOC 15.2
+orthoptera;locustes;GBIF
 orthorhyncus cristatus;colibri huppé;IOC 15.2
 orthotomus atrogularis;couturière à col noir;IOC 15.2
 orthotomus castaneiceps;couturière à calotte rousse;IOC 15.2
@@ -8097,6 +8325,7 @@ oryza glaberrima;riz africain;GBIF (3x)
 osmia bicornis;osmie rousse;GBIF (2x)
 osmia spinulosa;osmie épineuse des caricoles;GBIF
 otididae;outardes;GBIF (2x)
+otidiformes;outardes;GBIF
 otidiphaps nobilis;otidiphaps noble;IOC 15.2
 otis tarda;grande outarde;IOC 15.2
 otocolobus manul;manul;Wikidata
@@ -8163,6 +8392,8 @@ otus umbra;petit-duc de simalur;IOC 15.2
 ourebia ourebi;ourébi;GBIF (2x)
 ovibos moschatus;bœuf musqué;Wikidata
 ovis dalli;mouflon de dall;Wikidata
+oxalidaceae;oxalidacées;GBIF (3x)
+oxalidales;oxalidales;GBIF
 oxalis acetosella;pain de coucou;GBIF (5x)
 oxalis corniculata;oxalis corniculé;GBIF (3x)
 oxalis pes-caprae;oxalis des bermudes;GBIF
@@ -8298,6 +8529,7 @@ pampusana stairi;gallicolombe de stair;IOC 15.2
 pampusana xanthonura;gallicolombe pampusane;IOC 15.2
 pan troglodytes;chimpanzé;GBIF (2x)
 pandion haliaetus;balbuzard pêcheur;IOC 15.2
+pandionidae;aigles pêcheurs;GBIF (2x)
 panorpa germanica;panorpe germanique;GBIF
 pantala flavescens;pantale flavescente;GBIF (2x)
 panterpe insignis;colibri insigne;IOC 15.2
@@ -8306,6 +8538,7 @@ panthera onca;jaguar;Wikidata
 panthera pardus;léopard;Wikidata
 panthera tigris;tigre;Wikidata
 panurgus calcaratus;panurge calcaire;GBIF
+panuridae;panure;GBIF
 panurus biarmicus;panure à moustaches;IOC 15.2
 panyptila cayennensis;martinet de cayenne;IOC 15.2
 panyptila sanctihieronymi;martinet de san geronimo;IOC 15.2
@@ -8313,6 +8546,7 @@ papasula abbotti;fou d’abbott;IOC 15.2
 papaver dubium;pavot douteux;GBIF (6x)
 papaver hybridum;pavot hybride;GBIF
 papaver rhoeas;coquelicot;Wikidata
+papaveraceae;papavéracées;GBIF (3x)
 papilio alexanor;alexanor;Wikidata
 papilio hospiton;porte-queue de corse;Wikidata
 papilio machaon;machaon;Wikidata
@@ -8350,6 +8584,7 @@ paradoxornis margaritae;paradoxornis à calotte noire;IOC 15.2
 paradoxornis paradoxus;paradoxornis tridactyle;IOC 15.2
 paradoxornis ruficeps;paradoxornis à tête rousse;IOC 15.2
 paradoxornis unicolor;paradoxornis unicolore;IOC 15.2
+paradoxornithidae;paradoxornis et apparentés;GBIF
 paraechinus hypomelas;hérisson de brandt;Wikidata
 paraechinus micropus;hérisson indien;Wikidata
 paragalago cocos;galago de diani;GBIF (2x)
@@ -8375,9 +8610,11 @@ pardirallus maculatus;râle tacheté;IOC 15.2
 pardirallus nigricans;râle noirâtre;IOC 15.2
 pardirallus sanguinolentus;râle à bec ensanglanté;IOC 15.2
 pardofelis marmorata;chat marbré;Wikidata
+paridae;mésange;Wikidata
 parkerthraustes humeralis;tangara de parker;IOC 15.2
 parkesia motacilla;paruline hochequeue;IOC 15.2
 parkesia noveboracensis;paruline des ruisseaux;IOC 15.2
+parmeliaceae;parmeliacées;GBIF
 parmoptila jamesoni;parmoptile de jameson;IOC 15.2
 parmoptila rubrifrons;parmoptile à front rouge;IOC 15.2
 parmoptila woodhousei;parmoptile à gorge rousse;IOC 15.2
@@ -8399,6 +8636,7 @@ parotia helenae;paradisier d’helena;IOC 15.2
 parotia lawesii;paradisier de lawes;IOC 15.2
 parotia sefilata;paradisier sifilet;IOC 15.2
 parotia wahnesi;paradisier de wahnes;IOC 15.2
+parulidae;parulines;GBIF
 parus cinereus;mésange indienne;IOC 15.2
 parus major;mésange charbonnière;IOC 15.2
 parus monticolus;mésange montagnarde;IOC 15.2
@@ -8434,7 +8672,9 @@ passer swainsonii;moineau de swainson;IOC 15.2
 passer zarudnyi;moineau de zarudny;IOC 15.2
 passerculus sandwichensis;bruant des prés;IOC 15.2
 passerella iliaca;bruant fauve;IOC 15.2
+passerellidae;bruants américains;GBIF
 passeridae;passéridés;Wikidata
+passeriformes;passereaux;Wikidata
 passerina amoena;passerin azuré;IOC 15.2
 passerina caerulea;guiraca bleu;IOC 15.2
 passerina ciris;passerin nonpareil;IOC 15.2
@@ -8473,6 +8713,8 @@ pelagodroma marina;océanite frégate;IOC 15.2
 pelargopsis amauroptera;martin-chasseur à ailes brunes;IOC 15.2
 pelargopsis capensis;martin-chasseur gurial;IOC 15.2
 pelargopsis melanorhyncha;martin-chasseur à bec noir;IOC 15.2
+pelecanidae;pélicans;GBIF
+pelecaniformes;ibis;GBIF (2x)
 pelecanoides garnotii;puffinure de garnot;IOC 15.2
 pelecanoides georgicus;puffinure de géorgie du sud;IOC 15.2
 pelecanoides magellani;puffinure de magellan;IOC 15.2
@@ -8486,6 +8728,7 @@ pelecanus philippensis;pélican à bec tacheté;IOC 15.2
 pelecanus rufescens;pélican gris;IOC 15.2
 pelecanus thagus;pélican thage;IOC 15.2
 peliperdix lathami;francolin de latham;IOC 15.2
+pellorneidae;akalats et apparentés;GBIF
 pellorneum albiventre;akalat à gorge tachetée;IOC 15.2
 pellorneum bicolor;akalat ferrugineux;IOC 15.2
 pellorneum buettikoferi;akalat de sumatra;IOC 15.2
@@ -8502,6 +8745,7 @@ pellorneum rostratum;akalat à front noir;IOC 15.2
 pellorneum ruficeps;akalat à poitrine tachetée;IOC 15.2
 pellorneum tickelli;akalat de tickell;IOC 15.2
 pelomedusa subrufa;péloméduse roussâtre;GBIF
+pelomedusidae;tortue serpent;GBIF (2x)
 pelopidas thrax;hespérie du millet;Wikidata
 peltohyas australis;pluvier australien;IOC 15.2
 peltops blainvillii;peltopse des plaines;IOC 15.2
@@ -8528,6 +8772,7 @@ penelopides mindorensis;calao de mindoro;IOC 15.2
 penelopides panini;calao tarictic;IOC 15.2
 penelopides samarensis;calao de samar;IOC 15.2
 penelopina nigra;pénélope pajuil;IOC 15.2
+pentatomidae;pentatomes;GBIF (2x)
 perameles eremiana;péramèle du désert;GBIF (2x)
 perameles fasciata;péramèle à bandes;GBIF (2x)
 percnostola arenarum;alapi du varillal;IOC 15.2
@@ -8566,6 +8811,7 @@ perisoreus canadensis;mésangeai du canada;IOC 15.2
 perisoreus infaustus;mésangeai imitateur;IOC 15.2
 perisoreus internigrans;mésangeai du sichuan;IOC 15.2
 perissocephalus tricolor;coracine chauve;IOC 15.2
+perissodactyla;périssodactyles;GBIF
 pernis apivorus;bondrée apivore;IOC 15.2
 pernis celebensis;bondrée des célèbes;IOC 15.2
 pernis ptilorhynchus;bondrée orientale;IOC 15.2
@@ -8649,6 +8895,7 @@ phaeoptila sordida;colibri sombre;IOC 15.2
 phaethon aethereus;phaéton à bec rouge;IOC 15.2
 phaethon lepturus;phaéton à bec jaune;IOC 15.2
 phaethon rubricauda;phaéton à brins rouges;IOC 15.2
+phaethontidae;phaétons;GBIF
 phaethornis aethopygus;ermite du tapajos;IOC 15.2
 phaethornis anthophilus;ermite anthophile;IOC 15.2
 phaethornis atrimentalis;ermite à gorge noire;IOC 15.2
@@ -8679,6 +8926,7 @@ phaethornis yaruqui;ermite yaruqui;IOC 15.2
 phaetusa simplex;sterne à gros bec;IOC 15.2
 phainopepla nitens;phénopèple luisant;IOC 15.2
 phainoptila melanoxantha;phénoptile noir et jaune;IOC 15.2
+phalacrocoracidae;cormoran;Wikidata
 phalacrocorax capensis;cormoran du cap;IOC 15.2
 phalacrocorax capillatus;cormoran de temminck;IOC 15.2
 phalacrocorax carbo;grand cormoran;IOC 15.2
@@ -8714,6 +8962,7 @@ pharomachrus pavoninus;quetzal pavonin;IOC 15.2
 phascogale tapoatafa;grand phascogale;GBIF (2x)
 phascolosorex doriae;souris marsupiale à ventre rouge;Wikidata
 phascolosorex dorsalis;souris marsupiale à bande dorsale;Wikidata
+phasianidae;tétras;GBIF (2x)
 phasianus colchicus;faisan de colchide;IOC 15.2
 phasianus versicolor;faisan versicolore;IOC 15.2
 phataginus tricuspis;pangolin à petites écailles;Wikidata
@@ -8805,10 +9054,12 @@ phoenicircus nigricollis;cotinga à col noir;IOC 15.2
 phoeniconaias minor;flamant nain;IOC 15.2
 phoenicoparrus andinus;flamant des andes;IOC 15.2
 phoenicoparrus jamesi;flamant de james;IOC 15.2
+phoenicopteridae;flamants;GBIF
 phoenicopteriformes;flamants;GBIF (2x)
 phoenicopterus chilensis;flamant du chili;IOC 15.2
 phoenicopterus roseus;flamant rose;IOC 15.2
 phoenicopterus ruber;flamant des caraïbes;IOC 15.2
+phoeniculidae;irrisor;GBIF
 phoeniculus bollei;irrisor à tête blanche;IOC 15.2
 phoeniculus damarensis;irrisor damara;IOC 15.2
 phoeniculus purpureus;irrisor moqueur;IOC 15.2
@@ -8871,6 +9122,7 @@ phyllastrephus xavieri;bulbul de xavier;IOC 15.2
 phyllergates cucullatus;bouscarle de temminck;IOC 15.2
 phyllergates heterolaemus;bouscarle à capuchon;IOC 15.2
 phyllolais pulchella;phyllolaïs à ventre fauve;IOC 15.2
+phyllomedusidae;phyllomédusidés;GBIF (2x)
 phyllomyias fasciatus;tyranneau fascié;IOC 15.2
 phyllomyias griseiceps;tyranneau nain;IOC 15.2
 phyllomyias griseocapilla;tyranneau à tête grise;IOC 15.2
@@ -8894,6 +9146,7 @@ phylloscartes superciliaris;tyranneau à sourcils roux;IOC 15.2
 phylloscartes sylviolus;tyranneau sylvain;IOC 15.2
 phylloscartes ventralis;tyranneau ventru;IOC 15.2
 phylloscartes virescens;tyranneau verdâtre;IOC 15.2
+phylloscopidae;pouillots;GBIF
 phylloscopus affinis;pouillot de tickell;IOC 15.2
 phylloscopus amoenus;pouillot de kulambangra;IOC 15.2
 phylloscopus armandii;pouillot de milne-edwards;IOC 15.2
@@ -8974,6 +9227,7 @@ phylloscopus whistleri;pouillot de whistler;IOC 15.2
 phylloscopus xanthodryas;pouillot de swinhoe;IOC 15.2
 phylloscopus xanthoschistos;pouillot à tête grise;IOC 15.2
 phylloscopus yunnanensis;pouillot du sichuan;IOC 15.2
+phyllostomidae;phyllostomidés;GBIF
 phyllostomus hastatus;grand phyllostome;GBIF (2x)
 physcia adscendens;physcie grimpante;GBIF
 physeter macrocephalus;cachalot;Wikidata
@@ -8992,6 +9246,8 @@ pica pica;pie bavarde;IOC 15.2
 pica serica;pie orientale;IOC 15.2
 picathartes gymnocephalus;picatharte de guinée;IOC 15.2
 picathartes oreas;picatharte du cameroun;IOC 15.2
+picidae;pic-bois;GBIF (2x)
+piciformes;pic-bois;GBIF (2x)
 picoides arcticus;pic à dos noir;IOC 15.2
 picoides dorsalis;pic à dos rayé;IOC 15.2
 picoides tridactylus;pic tridactyle;IOC 15.2
@@ -9040,6 +9296,7 @@ picus viridanus;pic verdâtre;IOC 15.2
 picus viridis;pic vert;IOC 15.2
 picus vittatus;pic médiastin;IOC 15.2
 picus xanthopygaeus;pic striolé;IOC 15.2
+pieridae;piéridés;GBIF (2x)
 pieris brassicae;piéride du chou;GBIF (5x)
 pieris cheiranthi;piéride de la capucine;Wikidata
 pieris ergane;piéride de l'æthionème;Wikidata
@@ -9053,6 +9310,8 @@ pilherodius pileatus;héron coiffé;IOC 15.2
 piliocolobus foai;colobe de foa;GBIF (2x)
 pilosella aurantiaca;épervière orangée;GBIF (4x)
 pilosella officinarum;épervière piloselle;GBIF
+pinaceae;pinacées;GBIF (3x)
+pinales;pinales;GBIF
 pinarochroa sordida;traquet afroalpin;IOC 15.2
 pinarocorys erythropygia;alouette à queue rousse;IOC 15.2
 pinarocorys nigricans;alouette brune;IOC 15.2
@@ -9063,6 +9322,7 @@ pinguicula longifolia;grassette à feuilles longues;GBIF
 pinguinus impennis;grand pingouin;IOC 15.2
 pinheyschna yemenensis;aeschne du yémen;GBIF (2x)
 pinicola enucleator;durbec des sapins;IOC 15.2
+pinopsida;pinopsdées;GBIF
 pinus sylvestris;pin sylvestre;Wikidata
 pionites leucogaster;maïpouri à ventre blanc;IOC 15.2
 pionites melanocephalus;maïpouri à tête noire;IOC 15.2
@@ -9145,7 +9405,10 @@ pitta versicolor;brève versicolore;IOC 15.2
 pitta vigorsii;brève de vigors;IOC 15.2
 pittasoma michleri;pittasome à tête noire;IOC 15.2
 pittasoma rufopileatum;pittasome à sourcils noirs;IOC 15.2
+pittidae;brève;GBIF
 pityriasis gymnocephala;barite chauve;IOC 15.2
+plantae;plantes;Wikidata
+plantaginaceae;plantaginacées;GBIF (3x)
 plantago lanceolata;plantain lancéolé;Wikidata
 plantago major;grand plantain;Wikidata
 platacanthomys lasiurus;loir épineux;Wikidata
@@ -9190,6 +9453,7 @@ platysteira cyanea;pririt à collier;IOC 15.2
 platysteira jamesoni;pririt de jameson;IOC 15.2
 platysteira laticincta;pririt de bamenda;IOC 15.2
 platysteira peltata;pririt à gorge noire;IOC 15.2
+platysteiridae;pririts et lanielle;GBIF
 plebejus pylaon;azuré des astragales;Wikidata
 plecotus teneriffae;oreillard de tenerife;GBIF (3x)
 plectorhyncha lanceolata;méliphage lancéolé;IOC 15.2
@@ -9206,6 +9470,7 @@ plocealauda assamica;alouette d’assam;IOC 15.2
 plocealauda erythrocephala;alouette d’indochine;IOC 15.2
 plocealauda erythroptera;alouette à ailes rousses;IOC 15.2
 plocealauda microptera;alouette de birmanie;IOC 15.2
+ploceidae;moineaux;GBIF (2x)
 plocepasser donaldsoni;mahali de donaldson;IOC 15.2
 plocepasser mahali;mahali à sourcils blancs;IOC 15.2
 plocepasser rufoscapulatus;mahali à dos roux;IOC 15.2
@@ -9287,6 +9552,8 @@ pnoepyga formosana;microure de taïwan;IOC 15.2
 pnoepyga immaculata;microure immaculée;IOC 15.2
 pnoepyga pusilla;microure maillée;IOC 15.2
 poa annua;pâturin annuel;Wikidata
+poaceae;poacées;GBIF (3x)
+poales;poales;GBIF
 podagrica fuscicornis;altise de la guimauve;GBIF (2x)
 podarcis virescens;lézard à dos verdâtre;GBIF
 podargus ocellatus;podarge ocellé;IOC 15.2
@@ -9408,6 +9675,7 @@ polioptila nigriceps;gobemoucheron à coiffe noire;IOC 15.2
 polioptila paraensis;gobemoucheron du para;IOC 15.2
 polioptila plumbea;gobemoucheron tropical;IOC 15.2
 polioptila schistaceigula;gobemoucheron ardoisé;IOC 15.2
+polioptilidae;gobe-mouches;GBIF (2x)
 polistes dominula;guêpe poliste;GBIF (2x)
 polyboroides radiatus;gymnogène de madagascar;IOC 15.2
 polyboroides typus;gymnogène d’afrique;IOC 15.2
@@ -9417,6 +9685,8 @@ polyerata decora;ariane charmante;IOC 15.2
 polyerata rosenbergi;ariane de rosenberg;IOC 15.2
 polygala comosa;polygale à toupet;GBIF (3x)
 polygala vulgaris;polygale commun;GBIF (5x)
+polygalaceae;polygalacées;GBIF (3x)
+polygonaceae;polygonacées;GBIF (3x)
 polygonia c-album;robert-le-diable;GBIF (3x)
 polygonia egea;vanesse des pariétaires;Wikidata
 polyommatus aroaniensis;sablé hellénique;Wikidata
@@ -9436,6 +9706,7 @@ polyplectron katsumatae;éperonnier de hainan;IOC 15.2
 polyplectron malacense;éperonnier malais;IOC 15.2
 polyplectron napoleonis;éperonnier napoléon;IOC 15.2
 polyplectron schleiermacheri;éperonnier de bornéo;IOC 15.2
+polypodiales;polypodiales;GBIF
 polypodiopsida;filicopsida;Wikidata
 polysticta stelleri;eider de steller;IOC 15.2
 polystictus pectoralis;tyranneau barbu;IOC 15.2
@@ -9470,10 +9741,12 @@ pomatostomus halli;pomatostome de hall;IOC 15.2
 pomatostomus ruficeps;pomatostome à calotte marron;IOC 15.2
 pomatostomus superciliosus;pomatostome bridé;IOC 15.2
 pomatostomus temporalis;pomatostome à calotte grise;IOC 15.2
+pompilidae;pompiles;GBIF
 pongo abelii;orang-outan de sumatra;Wikidata
 pongo pygmaeus;orang-outan de bornéo;Wikidata
 pongo tapanuliensis;orang-outan de tapanuli;Wikidata
 pontederia crassipes;jacinthe d'eau;GBIF (2x)
+pontederiaceae;pontédériacées;GBIF (3x)
 pontia callidice;piéride du vélar;Wikidata
 pontia chloridice;marbré kurde;Wikidata
 pontia protodice;piéride damier;GBIF
@@ -9523,10 +9796,12 @@ presbytis melalophos;semnopithèque de sumatra;Wikidata
 presbytis rubicunda;semnopithèque rubicond;Wikidata
 presbytis siamensis;semnopithèque du siam;Wikidata
 presbytis thomasi;semnopithèque de thomas;GBIF (2x)
+primates;primates;GBIF (2x)
 primolius auricollis;ara à collier jaune;IOC 15.2
 primolius couloni;ara de coulon;IOC 15.2
 primolius maracana;ara d’illiger;IOC 15.2
 primula elatior;primevère élevée;GBIF (2x)
+primulaceae;primulacées;GBIF (3x)
 prinia atrogularis;prinia à gorge noire;IOC 15.2
 prinia bairdii;prinia rayée;IOC 15.2
 prinia buchanani;prinia à front roux;IOC 15.2
@@ -9589,17 +9864,21 @@ procapra picticaudata;gazelle du tibet;GBIF (2x)
 procapra przewalskii;gazelle de przewalski;GBIF (2x)
 procarduelis nipalensis;roselin sombre;IOC 15.2
 procavia capensis;daman de rocher;GBIF (2x)
+procaviidae;damans;GBIF
 procellaria aequinoctialis;puffin à menton blanc;IOC 15.2
 procellaria cinerea;puffin gris;IOC 15.2
 procellaria conspicillata;puffin à lunettes;IOC 15.2
 procellaria parkinsoni;puffin de parkinson;IOC 15.2
 procellaria westlandica;puffin du westland;IOC 15.2
+procellariidae;fulmars;GBIF (2x)
+procellariiformes;pétrels;GBIF (2x)
 procnias albus;araponga blanc;IOC 15.2
 procnias averano;araponga barbu;IOC 15.2
 procnias nudicollis;araponga à gorge nue;IOC 15.2
 procnias tricarunculatus;araponga tricaronculé;IOC 15.2
 procyon cancrivorus;raton crabier;Wikidata
 procyon lotor;raton laveur;Wikidata
+procyonidae;ratons laveurs;GBIF (2x)
 prodotiscus insignis;indicateur pygmée;IOC 15.2
 prodotiscus regulus;indicateur de wahlberg;IOC 15.2
 prodotiscus zambesiae;indicateur gris;IOC 15.2
@@ -9640,6 +9919,7 @@ prunella rubeculoides;accenteur rougegorge;IOC 15.2
 prunella rubida;accenteur du japon;IOC 15.2
 prunella strophiata;accenteur à poitrine rousse;IOC 15.2
 prunella vulgaris;brunelle commune;Wikidata
+prunellidae;accenteur;GBIF
 psalidoprocne albiceps;hirondelle à tête blanche;IOC 15.2
 psalidoprocne fuliginosa;hirondelle brune;IOC 15.2
 psalidoprocne nitens;hirondelle à queue courte;IOC 15.2
@@ -9657,6 +9937,7 @@ psarocolius guatimozinus;cassique noir;IOC 15.2
 psarocolius montezuma;cassique de montezuma;IOC 15.2
 psarocolius viridis;cassique vert;IOC 15.2
 psarocolius wagleri;cassique à tête brune;IOC 15.2
+psathyrellaceae;psathyrellacées;GBIF
 psephotellus chrysopterygius;perruche à ailes d’or;IOC 15.2
 psephotellus dissimilis;perruche à capuchon noir;IOC 15.2
 psephotellus pulcherrimus;perruche de paradis;IOC 15.2
@@ -9770,6 +10051,8 @@ psittacella brehmii;perruche de brehm;IOC 15.2
 psittacella madaraszi;perruche de madarasz;IOC 15.2
 psittacella modesta;perruche modeste;IOC 15.2
 psittacella picta;perruche peinte;IOC 15.2
+psittacidae;aras;GBIF (2x)
+psittaciformes;perroquets;GBIF (2x)
 psittacula alexandri;perruche à moustaches;IOC 15.2
 psittacula bensoni;perruche de benson;IOC 15.2
 psittacula calthrapae;perruche de layard;IOC 15.2
@@ -9786,6 +10069,7 @@ psittacula krameri;perruche à collier;IOC 15.2
 psittacula longicauda;perruche à longs brins;IOC 15.2
 psittacula roseata;perruche à tête rose;IOC 15.2
 psittacula wardi;perruche des seychelles;IOC 15.2
+psittaculidae;"perruches ""vraies"" et apparentés";GBIF
 psittacus erithacus;perroquet jaco;IOC 15.2
 psittacus timneh;perroquet timneh;IOC 15.2
 psitteuteles versicolor;loriquet versicolore;IOC 15.2
@@ -9840,6 +10124,7 @@ pterocles orientalis;ganga unibande;IOC 15.2
 pterocles personatus;ganga masqué;IOC 15.2
 pterocles quadricinctus;ganga quadribande;IOC 15.2
 pterocles senegallus;ganga tacheté;IOC 15.2
+pteroclidae;gangas;GBIF
 pterodroma alba;pétrel à poitrine blanche;IOC 15.2
 pterodroma arminjoniana;pétrel de trindade;IOC 15.2
 pterodroma atrata;pétrel de henderson;IOC 15.2
@@ -9891,6 +10176,7 @@ pteronetta hartlaubii;ptéronette de hartlaub;IOC 15.2
 pteronotus personatus;ptéronote masqué;GBIF (2x)
 pteronotus rubiginosus;ptéronote rubigineux;GBIF (2x)
 pterophanes cyanopterus;colibri à ailes saphir;IOC 15.2
+pteropodidae;pteropodidés;GBIF
 pteroptochos castaneus;tourco à gorge marron;IOC 15.2
 pteroptochos megapodius;tourco à moustaches;IOC 15.2
 pteroptochos tarnii;tourco huet-huet;IOC 15.2
@@ -10196,6 +10482,7 @@ rallicula forbesi;râle de forbes;IOC 15.2
 rallicula leucospila;râle vergeté;IOC 15.2
 rallicula mayri;râle de mayr;IOC 15.2
 rallicula rubra;râle marron;IOC 15.2
+rallidae;râles;GBIF (3x)
 rallina canningi;râle des andaman;IOC 15.2
 rallina eurizonoides;râle de forêt;IOC 15.2
 rallina fasciata;râle barré;IOC 15.2
@@ -10257,6 +10544,8 @@ ramphotrigon ruficauda;tyran rougequeue;IOC 15.2
 ramsayornis fasciatus;méliphage fascié;IOC 15.2
 ramsayornis modestus;méliphage modeste;IOC 15.2
 randia pseudozosterops;randie malgache;IOC 15.2
+ranunculaceae;renonculacées;GBIF (3x)
+ranunculales;ranunculales;GBIF
 ranunculus acris;renoncule âcre;Wikidata
 ranunculus asiaticus;renoncule d'asie;GBIF
 ranunculus repens;renoncule rampante;Wikidata
@@ -10270,6 +10559,7 @@ recurvirostra americana;avocette d’amérique;IOC 15.2
 recurvirostra andina;avocette des andes;IOC 15.2
 recurvirostra avosetta;avocette élégante;IOC 15.2
 recurvirostra novaehollandiae;avocette d’australie;IOC 15.2
+recurvirostridae;échasses et avocettes;GBIF
 redunca redunca;cobe des roseaux;Wikidata
 regulidae;roitelets;GBIF (2x)
 regulus goodfellowi;roitelet de taïwan;IOC 15.2
@@ -10287,6 +10577,7 @@ remiz consobrinus;rémiz de chine;IOC 15.2
 remiz coronatus;rémiz couronnée;IOC 15.2
 remiz macronyx;rémiz à tête noire;IOC 15.2
 remiz pendulinus;rémiz penduline;IOC 15.2
+remizidae;rémiz et auripare;GBIF
 reseda lutea;réséda jaune;GBIF (4x)
 resedaceae;résédacées;GBIF (3x)
 rhabdomys pumilio;rat rayé champêtre;Wikidata
@@ -10310,9 +10601,11 @@ rhegmatorhina cristata;fourmilier à huppe marron;IOC 15.2
 rhegmatorhina gymnops;fourmilier fuligineux;IOC 15.2
 rhegmatorhina hoffmannsi;fourmilier à poitrine blanche;IOC 15.2
 rhegmatorhina melanosticta;fourmilier chevelu;IOC 15.2
+rheidae;nandous;GBIF
 rheinardia nigrescens;argus à crête;IOC 15.2
 rheinardia ocellata;argus ocellé;IOC 15.2
 rhinanthus alectorolophus;rhinanthe velu;GBIF (6x)
+rhinocerotidae;rhinocéros;Wikidata
 rhinocrypta lanceolata;tourco huppé;IOC 15.2
 rhinolophus beddomei;lesser woolly horseshoe bat;Wikidata
 rhinolophus euryotis;broad-eared horseshoe bat;Wikidata
@@ -10388,6 +10681,7 @@ rhipidura threnothorax;rhipidure fuligineux;IOC 15.2
 rhipidura torrida;rhipidure d’halmahera;IOC 15.2
 rhipidura verreauxi;rhipidure de verreaux;IOC 15.2
 rhipidura versicolor;rhipidure de micronésie;IOC 15.2
+rhipiduridae;rhipidures et apparentés;GBIF
 rhizothera dulitensis;perdrix du dulit;IOC 15.2
 rhizothera longirostris;perdrix à long bec;IOC 15.2
 rhodacanthis flaviceps;petit psittirostre;IOC 15.2
@@ -10464,13 +10758,17 @@ rollandia rolland;grèbe de rolland;IOC 15.2
 rollulus rouloul;rouloul couronné;IOC 15.2
 roraimia adusta;pseudosittine du roraima;IOC 15.2
 rorippa amphibia;cresson amphibie;GBIF (6x)
+rosaceae;rosacées;GBIF (3x)
+rosales;rosales;GBIF
 rostratula australis;rhynchée d’australie;IOC 15.2
 rostratula benghalensis;rhynchée peinte;IOC 15.2
+rostratulidae;rhynchées;GBIF
 rostrhamus sociabilis;milan des marais;IOC 15.2
 rougetius rougetii;râle de rouget;IOC 15.2
 rousettus amplexicaudatus;roussette de geoffroy;Wikidata
 rousettus madagascariensis;roussette de madagascar;Wikidata
 rowettia goughensis;rowettie de gough;IOC 15.2
+rubiaceae;rubiacées;GBIF (4x)
 rubigula dispar;bulbul de la sonde;IOC 15.2
 rubigula flaviventris;bulbul à huppe noire;IOC 15.2
 rubigula gularis;bulbul à gorge rubis;IOC 15.2
@@ -10532,6 +10830,7 @@ saltator similis;saltator olive;IOC 15.2
 saltator striatipectus;saltator strié;IOC 15.2
 saltatricula atricollis;saltator à gorge noire;IOC 15.2
 saltatricula multicolor;saltator du chaco;IOC 15.2
+salticidae;saltiques;GBIF
 salticus scenicus;saltique chevronné;Wikidata
 salvadorina waigiuensis;canard de salvadori;IOC 15.2
 salvator merianae;tégu noir et blanc;GBIF
@@ -10540,6 +10839,8 @@ salvia fruticosa;sauge ligneuse;GBIF (3x)
 salvia pratensis;sauge des prés;GBIF (6x)
 sapajus cay;sapajou du paraguay;Wikidata
 sapayoa aenigma;sapayoa à bec large;IOC 15.2
+sapindaceae;sapindacées;GBIF (3x)
+sapindales;sapindales;GBIF
 saponaria officinalis;saponaire officinale;Wikidata
 sappho sparganurus;colibri sapho;IOC 15.2
 sarcogyps calvus;vautour royal;IOC 15.2
@@ -10593,12 +10894,14 @@ saxicola rubetra;tarier des prés;IOC 15.2
 saxicola rubicola;tarier pâtre;IOC 15.2
 saxicola tectes;tarier de la réunion;IOC 15.2
 saxicola torquatus;tarier d’afrique;IOC 15.2
+saxifragales;saxifragales;GBIF
 sayornis nigricans;moucherolle noir;IOC 15.2
 sayornis phoebe;moucherolle phébi;IOC 15.2
 sayornis saya;moucherolle à ventre roux;IOC 15.2
 scalopus aquaticus;taupe à queue glabre;Wikidata
 scapanus orarius;taupe du pacifique;Wikidata
 scapanus townsendii;taupe de townsend;Wikidata
+scarabaeidae;scarabéidés;GBIF
 scelorchilus albicollis;tourco à gorge blanche;IOC 15.2
 scelorchilus rubecula;tourco rougegorge;IOC 15.2
 scenopoeetes dentirostris;jardinier à bec denté;IOC 15.2
@@ -10631,6 +10934,7 @@ schoutedenapus myoptilus;martinet de shoa;IOC 15.2
 schoutedenapus schoutedeni;martinet de schouteden;Wikidata
 sciaphylax castanea;alapi de zimmer;IOC 15.2
 sciaphylax hemimelaena;alapi rougequeue;IOC 15.2
+scincidae;scincidés;GBIF (2x)
 scissirostrum dubium;scissirostre des célèbes;IOC 15.2
 sciuridae;écureuil;Wikidata
 sciurillus pusillus;écureuil pygmée néo-tropical;Wikidata
@@ -10644,6 +10948,7 @@ sciurus variegatoides;écureuil multicolore;Wikidata
 sciurus vulgaris;écureuil roux;Wikidata
 sclateria naevia;alapi paludicole;IOC 15.2
 scleroderma citrinum;scléroderme citron;GBIF
+sclerodermataceae;sclérodermatacées;GBIF
 scleroptila afra;francolin à ailes grises;IOC 15.2
 scleroptila elgonensis;francolin de l’elgon;IOC 15.2
 scleroptila finschi;francolin de finsch;IOC 15.2
@@ -10660,6 +10965,7 @@ sclerurus mexicanus;sclérure à gorge rousse;IOC 15.2
 sclerurus obscurior;sclérure obscur;IOC 15.2
 sclerurus rufigularis;sclérure à bec court;IOC 15.2
 sclerurus scansor;sclérure à poitrine rousse;IOC 15.2
+scolopacidae;bécasses;GBIF (2x)
 scolopax bukidnonensis;bécasse du bukidnon;IOC 15.2
 scolopax celebensis;bécasse des célèbes;IOC 15.2
 scolopax minor;bécasse d’amérique;IOC 15.2
@@ -10669,6 +10975,7 @@ scolopax rosenbergii;bécasse de nouvelle-guinée;IOC 15.2
 scolopax rusticola;bécasse des bois;IOC 15.2
 scolopax saturata;bécasse de java;IOC 15.2
 scolopendra cingulata;scolopendre annelée;GBIF
+scopidae;ombrette;GBIF
 scopus umbretta;ombrette africaine;IOC 15.2
 scotocerca inquieta;dromoïque vif-argent;IOC 15.2
 scotopelia bouvieri;chouette-pêcheuse de bouvier;IOC 15.2
@@ -10676,6 +10983,7 @@ scotopelia peli;chouette-pêcheuse de pel;IOC 15.2
 scotopelia ussheri;chouette-pêcheuse rousse;IOC 15.2
 scotophilus borbonicus;chauve-souris des hauts;Wikidata
 scotophilus collinus;sody's yellow house bat;Wikidata
+scrophulariaceae;scrophulariacées;GBIF (3x)
 scytalopus acutirostris;mérulaxe de tschudi;IOC 15.2
 scytalopus affinis;mérulaxe affin;IOC 15.2
 scytalopus altirostris;mérulaxe à bec épais;IOC 15.2
@@ -10729,6 +11037,7 @@ scythrops novaehollandiae;coucou présageur;IOC 15.2
 sedum acre;orpin âcre;Wikidata
 sedum dasyphyllum;orpin à feuilles épaisses;GBIF (3x)
 segestria florentina;ségestrie florentine;Wikidata
+segestriidae;ségestriidés;GBIF
 seiurus aurocapilla;paruline couronnée;IOC 15.2
 selasphorus ardens;colibri ardent;IOC 15.2
 selasphorus calliope;colibri calliope;IOC 15.2
@@ -10781,6 +11090,7 @@ serpophaga hypoleuca;tyranneau des rivières;IOC 15.2
 serpophaga nigricans;tyranneau noirâtre;IOC 15.2
 serpophaga subcristata;tyranneau à toupet;IOC 15.2
 sesia apiformis;sésie apiforme;Wikidata
+sesiidae;sésies;GBIF
 setopagis heterura;engoulevent de todd;IOC 15.2
 setopagis maculosa;engoulevent de guyane;IOC 15.2
 setopagis parvula;engoulevent des bois;IOC 15.2
@@ -10908,6 +11218,7 @@ sitta villosa;sittelle de chine;IOC 15.2
 sitta whiteheadi;sittelle corse;IOC 15.2
 sitta yunnanensis;sittelle du yunnan;IOC 15.2
 sittasomus griseicapillus;grimpar fauvette;IOC 15.2
+sittidae;sitelles;GBIF (2x)
 sittiparus castaneoventris;mésange de gould;IOC 15.2
 sittiparus olivaceus;mésange d’iriomote;IOC 15.2
 sittiparus owstoni;mésange d’owston;IOC 15.2
@@ -10922,6 +11233,8 @@ smithornis sharpei;eurylaime à tête grise;IOC 15.2
 smutsornis africanus;courvite à double collier;IOC 15.2
 snowornis cryptolophus;cotinga olivâtre;IOC 15.2
 snowornis subalaris;cotinga à queue grise;IOC 15.2
+solanaceae;solanacées;GBIF (4x)
+solanales;solanales;GBIF
 solanum dulcamara;morelle douce-amère;GBIF (4x)
 solenodon paradoxus;almiqui paradoxal;Wikidata
 solidago gigantea;solidage géant;GBIF (3x)
@@ -10998,6 +11311,7 @@ sphenopsis frontalis;tangara ocré;IOC 15.2
 sphenopsis melanotis;tangara barbouillé;IOC 15.2
 sphenopsis ochracea;tangara de berlepsch;IOC 15.2
 sphenopsis piurae;tangara de piura;IOC 15.2
+sphingidae;sphinx;GBIF (2x)
 sphyrapicus nuchalis;pic à nuque rouge;IOC 15.2
 sphyrapicus ruber;pic à poitrine rouge;IOC 15.2
 sphyrapicus thyroideus;pic de williamson;IOC 15.2
@@ -11143,6 +11457,7 @@ stephanoaetus coronatus;aigle couronné;IOC 15.2
 stephanophorus diadematus;tangara à diadème;IOC 15.2
 stephanoxis lalandi;colibri de delalande;IOC 15.2
 stephanoxis loddigesii;colibri à huppe bleue;IOC 15.2
+stercorariidae;sternes;GBIF (2x)
 stercorarius antarcticus;labbe antarctique;IOC 15.2
 stercorarius chilensis;labbe du chili;IOC 15.2
 stercorarius longicaudus;labbe à longue queue;IOC 15.2
@@ -11205,6 +11520,7 @@ stizorhina finschi;stizorhin de finsch;IOC 15.2
 stizorhina fraseri;stizorhin de fraser;IOC 15.2
 stomiopera flava;méliphage jaune;IOC 15.2
 stomiopera unicolor;méliphage unicolore;IOC 15.2
+stratiomyidae;stratiome;GBIF (2x)
 strepera fuliginosa;réveilleur noir;IOC 15.2
 strepera graculina;grand réveilleur;IOC 15.2
 strepera versicolor;réveilleur cendré;IOC 15.2
@@ -11231,6 +11547,8 @@ streptoprocne rutila;martinet à collier roux;IOC 15.2
 streptoprocne semicollaris;martinet à nuque blanche;IOC 15.2
 streptoprocne zonaris;martinet à collier blanc;IOC 15.2
 stresemannia bougainvillei;méliphage de bougainville;IOC 15.2
+strigidae;strigidés;Wikidata
+strigiformes;hiboux;GBIF (2x)
 strigops habroptilus;strigops kakapo;IOC 15.2
 strix albitarsis;chouette fasciée;IOC 15.2
 strix aluco;chouette hulotte;IOC 15.2
@@ -11253,9 +11571,11 @@ strix uralensis;chouette de l’oural;IOC 15.2
 strix varia;chouette rayée;IOC 15.2
 strix virgata;chouette mouchetée;IOC 15.2
 strix woodfordii;chouette africaine;IOC 15.2
+strophariaceae;strophariacées;GBIF
 struthidea cinerea;apôtre gris;IOC 15.2
 struthio camelus;autruche d’afrique;IOC 15.2
 struthio molybdophanes;autruche de somalie;IOC 15.2
+struthionidae;autruches;GBIF
 strymon acis;thécla du croton;GBIF (2x)
 strymon melinus;porte-queue gris;GBIF (2x)
 sturnella lilianae;sturnelle de lilian;IOC 15.2
@@ -11277,6 +11597,7 @@ sublegatus arenarum;moucherolle des palétuviers;IOC 15.2
 sublegatus modestus;moucherolle modeste;IOC 15.2
 sublegatus obscurior;moucherolle de todd;IOC 15.2
 sugomel nigrum;myzomèle cravaté;IOC 15.2
+suidae;sangliers;GBIF (2x)
 suiriri suiriri;tyranneau suiriri;IOC 15.2
 sula brewsteri;fou de brewster;IOC 15.2
 sula dactylatra;fou masqué;IOC 15.2
@@ -11285,6 +11606,7 @@ sula leucogaster;fou brun;IOC 15.2
 sula nebouxii;fou à pieds bleus;IOC 15.2
 sula sula;fou à pieds rouges;IOC 15.2
 sula variegata;fou varié;IOC 15.2
+sulidae;fous;GBIF
 suncus etruscus;pachyure étrusque;Wikidata
 surnia ulula;chouette épervière;IOC 15.2
 surniculus dicruroides;coucou à queue fourchue;IOC 15.2
@@ -11325,6 +11647,7 @@ sylvietta rufescens;crombec à long bec;IOC 15.2
 sylvietta ruficapilla;crombec à calotte rousse;IOC 15.2
 sylvietta virens;crombec vert;IOC 15.2
 sylvietta whytii;crombec à face rousse;IOC 15.2
+sylviidae;fauvettes;GBIF
 sylvilagus audubonii;lapin d'audubon;Wikidata
 sylvilagus idahoensis;brachylagus idahoensis;Wikidata
 sylvilagus nuttallii;lapin de nuttall;Wikidata
@@ -11432,6 +11755,7 @@ syrmaticus humiae;faisan de hume;IOC 15.2
 syrmaticus mikado;faisan mikado;IOC 15.2
 syrmaticus reevesii;faisan vénéré;IOC 15.2
 syrmaticus soemmerringii;faisan scintillant;IOC 15.2
+syrphidae;syrphes;GBIF (3x)
 syrphus ribesii;syrphe du groseillier;GBIF (2x)
 syrrhaptes paradoxus;syrrhapte paradoxal;IOC 15.2
 syrrhaptes tibetanus;syrrhapte du tibet;IOC 15.2
@@ -11569,6 +11893,7 @@ taphozous hildegardeae;taphien de hildegarde;GBIF (2x)
 taphozous mauritianus;taphien de maurice;Wikidata
 taphrolesbia griseiventris;colibri comète;IOC 15.2
 taphrospilus hypostictus;colibri grivelé;IOC 15.2
+tapiridae;tapiridés;GBIF
 tapirus bairdii;tapir de baird;Wikidata
 tapirus terrestris;tapir du brésil;Wikidata
 taraba major;grand batara;IOC 15.2
@@ -11599,6 +11924,7 @@ tauraco schalowi;touraco de schalow;IOC 15.2
 tauraco schuettii;touraco à bec noir;IOC 15.2
 tauraco violaceus;touraco violet;IOC 15.2
 tayassu pecari;pécari à lèvres blanches;Wikidata
+tayassuidae;pécaris;GBIF (2x)
 tchagra australis;tchagra à tête brune;IOC 15.2
 tchagra jamesi;tchagra de james;IOC 15.2
 tchagra senegalus;tchagra à tête noire;IOC 15.2
@@ -11613,6 +11939,7 @@ telophorus dohertyi;gonolek de doherty;IOC 15.2
 telophorus viridis;gonolek vert;IOC 15.2
 telophorus zeylonus;gonolek bacbakiri;IOC 15.2
 temnurus temnurus;témia temnure;IOC 15.2
+tephritidae;téphrites;GBIF (2x)
 tephrodornis affinis;téphrodorne de ceylan;IOC 15.2
 tephrodornis pondicerianus;téphrodorne de pondichéry;IOC 15.2
 tephrodornis sylvicola;téphrodorne de malabar;IOC 15.2
@@ -11648,6 +11975,7 @@ tesia everetti;tésie d’everett;IOC 15.2
 tesia olivea;tésie à ventre ardoise;IOC 15.2
 tesia superciliaris;tésie de java;IOC 15.2
 testudines;tortue;Wikidata
+testudinidae;testudinidés;GBIF (2x)
 testudo hermanni;tortue d'hermann;Wikidata
 tetrao urogalloides;tétras à bec noir;IOC 15.2
 tetrao urogallus;grand tétras;IOC 15.2
@@ -11662,6 +11990,7 @@ tetrastes bonasia;gélinotte des bois;IOC 15.2
 tetrastes sewerzowi;gélinotte de severtsov;IOC 15.2
 tetrax tetrax;outarde canepetière;IOC 15.2
 tettigonia viridissima;grande sauterelle verte;GBIF (2x)
+tettigoniidae;sauterelles;GBIF
 thalassarche bulleri;albatros de buller;IOC 15.2
 thalassarche carteri;albatros de carter;IOC 15.2
 thalassarche cauta;albatros à cape blanche;IOC 15.2
@@ -11691,6 +12020,7 @@ thamnomanes ardesiacus;batara ardoisé;IOC 15.2
 thamnomanes caesius;batara cendré;IOC 15.2
 thamnomanes saturninus;batara saturnin;IOC 15.2
 thamnomanes schistogynus;batara bleu-gris;IOC 15.2
+thamnophilidae;bataras et apparentés;GBIF
 thamnophilus aethiops;batara à épaulettes blanches;IOC 15.2
 thamnophilus amazonicus;batara d’amazonie;IOC 15.2
 thamnophilus ambiguus;batara de sooretama;IOC 15.2
@@ -11768,6 +12098,7 @@ threskiornis melanocephalus;ibis à tête noire;IOC 15.2
 threskiornis molucca;ibis à cou noir;IOC 15.2
 threskiornis solitarius;ibis de la réunion;IOC 15.2
 threskiornis spinicollis;ibis d’australie;IOC 15.2
+threskiornithidae;threskiornithidés;GBIF
 thripadectes flammulatus;anabate flammé;IOC 15.2
 thripadectes holostictus;anabate strié;IOC 15.2
 thripadectes ignobilis;anabate uniforme;IOC 15.2
@@ -11804,6 +12135,7 @@ tigrisoma lineatum;onoré rayé;IOC 15.2
 tigrisoma mexicanum;onoré du mexique;IOC 15.2
 tilmatura dupontii;colibri zémès;IOC 15.2
 timalia pileata;timalie coiffée;IOC 15.2
+timaliidae;timaliidés;GBIF
 timeliopsis fulvigula;méliphage olivâtre;IOC 15.2
 timeliopsis griseigula;méliphage chamois;IOC 15.2
 tinamotis ingoufi;tinamou de patagonie;IOC 15.2
@@ -11814,10 +12146,12 @@ tinamus osgoodi;tinamou noir;IOC 15.2
 tinamus solitarius;tinamou solitaire;IOC 15.2
 tinamus tao;tinamou tao;IOC 15.2
 tipula vernalis;tipule printanière;Wikidata
+tipulidae;cousins;GBIF (2x)
 tityra cayana;tityre gris;IOC 15.2
 tityra inquisitor;tityre à tête noire;IOC 15.2
 tityra leucura;tityre à queue blanche;IOC 15.2
 tityra semifasciata;tityre masqué;IOC 15.2
+tityridae;tityres et bécardes;GBIF
 tmetothylacus tenellus;pipit doré;IOC 15.2
 tockus damarensis;calao de namibie;IOC 15.2
 tockus deckeni;calao de der decken;IOC 15.2
@@ -11907,6 +12241,7 @@ toxostoma ocellatum;moqueur ocellé;IOC 15.2
 toxostoma redivivum;moqueur de californie;IOC 15.2
 toxostoma rufum;moqueur roux;IOC 15.2
 trachemys scripta;trachémyde écrite;GBIF (2x)
+tracheophyta;plantes vasculaires;GBIF
 trachylaemus goffinii;barbican de goffin;IOC 15.2
 trachylaemus purpuratus;barbican pourpré;IOC 15.2
 trachylepis striata;scinque strié;Wikidata
@@ -11989,6 +12324,8 @@ tricholaema leucomelas;barbican pie;IOC 15.2
 tricholaema melanocephala;barbican à tête noire;IOC 15.2
 tricholestes criniger;bulbul chevelu;IOC 15.2
 tricholoma sulphureum;tricholome soufré;GBIF (2x)
+tricholomataceae;tricholomatacées;GBIF
+trichoptera;phryganes;GBIF (2x)
 trichothraupis melanops;tangara à front noir;IOC 15.2
 triclaria malachitacea;crick à ventre bleu;IOC 15.2
 trifolium campestre;trèfle couché;Wikidata
@@ -12027,6 +12364,7 @@ trochalopteron subunicolor;garrulaxe modeste;IOC 15.2
 trochalopteron variegatum;garrulaxe varié;IOC 15.2
 trochalopteron virgatum;garrulaxe flammé;IOC 15.2
 trochalopteron yersini;garrulaxe de yersin;IOC 15.2
+trochilidae;oiseaux-mouches;GBIF (2x)
 trochilus polytmus;colibri à tête noire;IOC 15.2
 trochilus scitulus;colibri à bec noir;IOC 15.2
 trochocercus cyanomelas;tchitrec du cap;IOC 15.2
@@ -12050,6 +12388,7 @@ troglodytes sissonii;troglodyte de socorro;IOC 15.2
 troglodytes solstitialis;troglodyte montagnard;IOC 15.2
 troglodytes tanneri;troglodyte de clarion;IOC 15.2
 troglodytes troglodytes;troglodyte mignon;IOC 15.2
+troglodytidae;troglodytes;GBIF
 trogon ambiguus;trogon à queue cuivrée;IOC 15.2
 trogon bairdii;trogon de baird;IOC 15.2
 trogon caligatus;trogon pattu;IOC 15.2
@@ -12074,6 +12413,7 @@ trogon surrucura;trogon surucua;IOC 15.2
 trogon tenellus;trogon de cabanis;IOC 15.2
 trogon violaceus;trogon violacé;IOC 15.2
 trogon viridis;trogon à queue blanche;IOC 15.2
+trogonidae;trogons et quetzals;GBIF
 tropicoperdix charltonii;torquéole à poitrine châtaine;IOC 15.2
 tropicoperdix chloropus;torquéole des bois;IOC 15.2
 tropicoperdix graydoni;torquéole de graydon;IOC 15.2
@@ -12086,6 +12426,7 @@ tupaia belangeri;toupaye de bélanger;Wikidata
 turacoena manadensis;phasianelle de manado;IOC 15.2
 turacoena modesta;phasianelle modeste;IOC 15.2
 turacoena sulaensis;phasianelle des sula;IOC 15.2
+turdidae;turdinae;GBIF
 turdinus atrigularis;turdinule à gorge noire;IOC 15.2
 turdinus macrodactylus;grande turdinule;IOC 15.2
 turdinus marmoratus;turdinule marbrée;IOC 15.2
@@ -12215,6 +12556,7 @@ turdus xanthopus;merle calédonien;IOC 15.2
 turdus xanthorhynchus;merle de principé;IOC 15.2
 turnagra capensis;piopio de nouvelle-zélande;IOC 15.2
 turnagra tanagra;piopio de schlegel;IOC 15.2
+turnicidae;turnix;GBIF
 turnix castanotus;turnix castanote;IOC 15.2
 turnix everetti;turnix de sumba;IOC 15.2
 turnix hottentottus;turnix du fynbos;IOC 15.2
@@ -12251,6 +12593,7 @@ tympanuchus phasianellus;tétras à queue fine;IOC 15.2
 typhlomys cinereus;loir pygmée de chine;Wikidata
 tyranneutes stolzmanni;manakin nain;IOC 15.2
 tyranneutes virescens;manakin minuscule;IOC 15.2
+tyrannidae;tyrans gobe-mouches;GBIF (2x)
 tyranniscus cinereiceps;tyranneau à tête cendrée;IOC 15.2
 tyranniscus nigrocapillus;tyranneau à tête noire;IOC 15.2
 tyranniscus uropygialis;tyranneau à croupion fauve;IOC 15.2
@@ -12285,6 +12628,7 @@ tyto prigoginei;effraie de prigogine;IOC 15.2
 tyto rosenbergii;effraie des célèbes;IOC 15.2
 tyto soumagnei;effraie de soumagne;IOC 15.2
 tyto tenebricosa;effraie ombrée;IOC 15.2
+tytonidae;tytonidés;Wikidata
 tytthaspis sedecimpunctata;coccinelle à 16 points;GBIF (3x)
 umbilicus rupestris;nombril de vénus;GBIF (3x)
 upucerthia albigula;upucerthie à gorge blanche;IOC 15.2
@@ -12372,6 +12716,7 @@ vanessa atalanta;vulcain;Wikidata
 vanessa cardui;belle dame;GBIF (6x)
 vanessa vulcania;vulcain macaronésien;Wikidata
 vanga curvirostris;vanga écorcheur;IOC 15.2
+varanidae;varans;GBIF
 varanus exanthematicus;varan des savanes;Wikidata
 varanus niloticus;varan du nil;Wikidata
 varecia rubra;vari roux;Wikidata
@@ -12403,6 +12748,8 @@ veronica chamaedrys;véronique petit-chêne;Wikidata
 veronica persica;véronique de perse;GBIF (7x)
 verreauxia africana;picumne de verreaux;IOC 15.2
 vespadelus douglasorum;yellow-lipped bat;Wikidata
+vespertilionidae;vespertilionidés;GBIF
+vespidae;guêpe;GBIF
 vespula vulgaris;guêpe commune;GBIF (2x)
 vicia cracca;vesce craque;Wikidata
 vicia hybrida;vesce hybride;GBIF (5x)
@@ -12427,6 +12774,7 @@ vidua raricola;combassou jambandou;IOC 15.2
 vidua regia;veuve royale;IOC 15.2
 vidua togoensis;veuve du togo;IOC 15.2
 vidua wilsoni;combassou de wilson;IOC 15.2
+viduidae;combassoux et veuves;GBIF
 vinca minor;petite pervenche;Wikidata
 vini amabilis;lori à gorge rouge;IOC 15.2
 vini australis;lori fringillaire;IOC 15.2
@@ -12476,6 +12824,7 @@ vireolanius eximius;smaragdan à sourcils jaunes;IOC 15.2
 vireolanius leucotis;smaragdan oreillard;IOC 15.2
 vireolanius melitophrys;smaragdan ceinturé;IOC 15.2
 vireolanius pulchellus;smaragdan émeraude;IOC 15.2
+vireonidae;viréos et apparentés;GBIF
 viridonia sagittirostris;grand amakihi;IOC 15.2
 volatinia jacarina;jacarini noir;IOC 15.2
 volucella pellucens;volucelle à ventre blanc en devant;GBIF (2x)
@@ -12670,6 +13019,7 @@ zoothera salimalii;grive de salim ali;IOC 15.2
 zoothera talaseae;grive de nouvelle-bretagne;IOC 15.2
 zoothera terrestris;grive des bonin;IOC 15.2
 zoothera turipavae;grive de guadalcanal;IOC 15.2
+zosteropidae;zostérops et yuhinas;GBIF
 zosterops abyssinicus;zostérops d’abyssinie;IOC 15.2
 zosterops albogularis;zostérops à poitrine blanche;IOC 15.2
 zosterops anderssoni;zostérops d’andersson;IOC 15.2
@@ -12784,4 +13134,5 @@ zosterornis nigrorum;zostérops de negros;IOC 15.2
 zosterornis striatus;zostérops strié;IOC 15.2
 zosterornis whiteheadi;zostérops de whitehead;IOC 15.2
 zygaena filipendulae;zygène de la filipendule;GBIF (2x)
+zygaenidae;zygènes;GBIF (2x)
 zygiella x-notata;épeire des fenêtres;GBIF (2x)
