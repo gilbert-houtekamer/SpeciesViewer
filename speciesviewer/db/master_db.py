@@ -71,7 +71,8 @@ def _diag(msg: str) -> None:
 # v3: pictures/files tables gained the Municipality / XMP:Municipality columns
 #     (they're created from PICTURE_FIELDS / DATA_FILE_FIELDS).
 # v4: pictures gained BestJPGPinned — the human's choice of a picture's public JPG.
-SCHEMA_VERSION = 5        # 5: pictures.certainty (uncertain IDs phase 2)
+# v5: pictures.certainty (uncertain IDs phase 2).
+SCHEMA_VERSION = 6        # 6: pictures.AIBox / AISharpPct / AIMeasured (AI points)
 
 # Column that's typed as INTEGER (we sort on Rate; rest stay TEXT to mirror CSV).
 _INT_COLS_PICTURES = {"Rate"}
@@ -1891,6 +1892,34 @@ class MasterDB:
         # and eight of these buried it in the log panel.
         logger.debug(f"master: set place names on {len(clean)} picture(s).")
         return len(clean)
+
+    AI_COLUMNS = ("AIBox", "AISharpPct", "AIMeasured", "Rate")
+
+    def apply_ai_measurement(self, updates: dict) -> int:
+        """Set what the AI measured on MANY pictures at once: {upn: {field: val}},
+        with the picture's Rate recomputed from it (engine/ai_points.py). Used by
+        tools/svr_ai_measure_master.py. ONE journal entry per call, as
+        apply_location_fields; only these four columns are writable, and UPNs the
+        master lacks are skipped."""
+        con = self._connect()
+        present = {}
+        for upn, fields in (updates or {}).items():
+            keep = {k: v for k, v in (fields or {}).items() if k in self.AI_COLUMNS}
+            if keep and con.execute('SELECT 1 FROM pictures WHERE "UniquePictureName"=?',
+                                    (upn,)).fetchone() is not None:
+                present[upn] = keep
+        if not present:
+            return 0
+        entry = {"op": "set_ai", "ts": time.time(), "pictures": present}
+        with self._append_lock:
+            entry["seq"] = self._next_seq()
+            self._append_jsonl(entry)
+        with con:
+            for upn, fields in present.items():
+                self._set_picture_fields(con, upn, fields)
+        MasterCheckpointWorker.get(self.master_root).notify()
+        logger.debug(f"master: set the AI measurement on {len(present)} picture(s).")
+        return len(present)
 
     def apply_provenance(self, prov_by_upn: dict) -> int:
         """Set pictures.GPSProcessingMethod — the provenance flag that grants the map

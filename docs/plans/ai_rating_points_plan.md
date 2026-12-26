@@ -1,6 +1,6 @@
 # AI points in the picture score — plan
 
-Status: steps 1–4 done (2026-12-26): ai_points (c0aa5c2), the measurement saved with the picture (649e83b), the AI points in both scores (51c0e33), tuned on the Madagascar trip: neutral 7 kept, penalty step 1.5 % (see Tuning). Next: step 5 (measure the master). The decisions below are Gilbert's.
+Status: steps 1–4 done (2026-12-26), penalty step 1.5 % (24df375). Step 5 written: tools/svr_ai_measure_master.py (dry run = measuring, report in app-data; --apply writes the AI columns and Rate via MasterDB.apply_ai_measurement, backup first, only for the active master). The decisions below are Gilbert's.
 
 ## Why
 
