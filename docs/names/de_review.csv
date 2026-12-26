@@ -1,42 +1,42 @@
 ﻿Action;ScientificName;Level;Group;EnglishName;Name;Source;Note
 fill;chordata;phylum;;chordate;Chordatiere;Wikidata;starts like the scientific name, checked 2026-12-23: it is the German name
-check;clitopilus prunulus;species;agaricomycetes;the miller;Mehl-Räsling;Wikidata;GBIF: Mehlräsling (2x)
-check;coprinopsis atramentaria;species;agaricomycetes;common inkcap;Falten-Tintling;Wikidata;GBIF: Faltentintling (2x)
-check;coprinus comatus;species;agaricomycetes;lawyer's wig;Schopf-Tintling;Wikidata;GBIF: Schopftintling (2x)
+fill;clitopilus prunulus;species;agaricomycetes;the miller;Mehl-Räsling;Wikidata;"GBIF: Mehlräsling (2x); pictured species"
+fill;coprinopsis atramentaria;species;agaricomycetes;common inkcap;Falten-Tintling;Wikidata;"GBIF: Faltentintling (2x); pictured species"
+fill;coprinus comatus;species;agaricomycetes;lawyer's wig;Schopf-Tintling;Wikidata;"GBIF: Schopftintling (2x); pictured species"
 check;heterobasidion annosum;species;agaricomycetes;root fomes;Gemeiner Wurzelschwamm;Wikidata;GBIF: Wurzelschwamm (2x)
 check;hydnangiaceae;family;agaricomycetes;;Heidetrüffelverwandte;GBIF;one GBIF source
-check;lactarius pubescens;species;agaricomycetes;bearded milkcap;Flaumiger Birken-Milchling;Wikidata;GBIF: Flaumiger Milchling (2x)
+fill;lactarius pubescens;species;agaricomycetes;bearded milkcap;Flaumiger Birken-Milchling;Wikidata;"GBIF: Flaumiger Milchling (2x); pictured species"
 check;mycenaceae;family;agaricomycetes;;Helmlingsverwandte;GBIF;one GBIF source
 check;psathyrellaceae;family;agaricomycetes;;Mürblingsverwandte;GBIF;one GBIF source
 check;sclerodermataceae;family;agaricomycetes;;Kartoffelbovistverwandte;GBIF;one GBIF source
-check;tricholoma sulphureum;species;agaricomycetes;stinky knight;Gemeiner Schwefel-Ritterling;Wikidata;GBIF: Schwefelritterling (2x)
+fill;tricholoma sulphureum;species;agaricomycetes;stinky knight;Gemeiner Schwefel-Ritterling;Wikidata;"GBIF: Schwefelritterling (2x); pictured species"
 check;amphibia;class;amphibia;amphibians;Amphibien;Wikidata;starts like the scientific name
 check;hyla arborea;species;amphibia;common tree frog;Europäischer Laubfrosch;Wikidata;GBIF: Laubfrosch (3x)
-check;hyla orientalis;species;amphibia;caucasian treefrog;Östlicher Laubfrosch;GBIF;one GBIF source
+fill;hyla orientalis;species;amphibia;caucasian treefrog;Östlicher Laubfrosch;GBIF;"one GBIF source; pictured species"
 check;arachnida;class;arachnida;arachnids;Spinnentiere;Wikidata;GBIF: Arachniden (2x)
 check;araneae;order;arachnida;spiders;Webspinnen;Wikidata;GBIF: Spinnen (2x)
 check;linyphiidae;family;arachnida;money spiders;Baldachinspinnen;Wikidata;GBIF: Deckennetzspinnen und Zwergspinnen (3x)
-check;opilio canestrinii;species;arachnida;;Apenninenkanker;GBIF;one GBIF source
+fill;opilio canestrinii;species;arachnida;;Apenninenkanker;GBIF;"one GBIF source; pictured species"
 check;salticidae;family;arachnida;jumping spiders;Springspinnen;Wikidata;GBIF: Hüpfspinnen (2x)
-check;salticus scenicus;species;arachnida;zebra jumper;Mauer-Zebraspringspinne;Wikidata;GBIF: Zebraspringspinne (3x)
-check;zygiella x-notata;species;arachnida;;Sektorspinne;Wikidata;GBIF: Gewöhnliche Sektorspinne (2x)
+fill;salticus scenicus;species;arachnida;zebra jumper;Mauer-Zebraspringspinne;Wikidata;"GBIF: Zebraspringspinne (3x); pictured species"
+fill;zygiella x-notata;species;arachnida;;Sektorspinne;Wikidata;"GBIF: Gewöhnliche Sektorspinne (2x); pictured species"
 check;aegithinidae;family;aves;ioras;Ioras;Wikidata;same as the English name
 check;aegotheles archboldi;species;aves;archbold's owlet-nightjar;Bergschwalm;GBIF (2x);GBIF also: Archboldbergschwalm, Berghöhlenschwalm
 check;aethopyga tibolii;species;aves;tboli sunbird;Tbolinektarvogel;GBIF;"one GBIF source; GBIF also: Tibolinektarvogel"
-check;anas crecca carolinensis;species;aves;american green-winged teal;Amerikanische Krickente;GBIF (2x);GBIF also: Carolinakrickente
+fill;anas crecca carolinensis;species;aves;american green-winged teal;Amerikanische Krickente;GBIF (2x);"GBIF also: Carolinakrickente; pictured species"
 check;aramidae;family;aves;limpkin;Rallenkranich;GBIF;"one GBIF source; GBIF also: Rallenkraniche"
 check;artamidae;family;aves;woodswallows;Würgerkrähen;GBIF;"one GBIF source; GBIF also: Schwalbenstare"
 check;atrichornithidae;family;aves;scrubbirds;Dickichtvögel;GBIF;one GBIF source
 check;bombycillidae;family;aves;waxwings;Pestvögel;GBIF;"one GBIF source; GBIF also: Seidenschwänze"
 check;buphagidae;family;aves;oxpeckers;Madenhacker;GBIF;one GBIF source
-check;buteo rufinus cirtensis;species;aves;long-legged buzzard (ssp cirtensis);Atlasadlerbussard;GBIF;"one GBIF source; GBIF also: Arabischer Adlerbussard"
+fill;buteo rufinus cirtensis;species;aves;long-legged buzzard (ssp cirtensis);Atlasadlerbussard;GBIF;"one GBIF source; GBIF also: Arabischer Adlerbussard; pictured species"
 check;calyptophilidae;family;aves;chat-tanagers;Schmätzertangaren;GBIF;one GBIF source
 check;canirallus kioloides;species;aves;madagascan wood rail;Graukehlralle;GBIF;one GBIF source
 check;caprimulgus centralasicus;species;aves;vaurie's nightjar;Vaurienachtschwalbe;Wikidata;GBIF: Vaurie-Nachtschwalbe (2x)
-check;caracara plancus cheriway;species;aves;northern crested caracara;Schopfkarakara;GBIF;one GBIF source
+fill;caracara plancus cheriway;species;aves;northern crested caracara;Schopfkarakara;GBIF;"one GBIF source; pictured species"
 check;carduelis caniceps;species;aves;grey-crowned goldfinch;Graukopfstieglitz;GBIF;one GBIF source
 check;casuariidae;family;aves;cassowaries;Kasuare;GBIF;one GBIF source
-check;cathartes aura ruficollis;species;aves;tropical turkey vulture;Truthahngeier;GBIF;"one GBIF source; GBIF also: Trinidad-Truthahngeier"
+fill;cathartes aura ruficollis;species;aves;tropical turkey vulture;Truthahngeier;GBIF;"one GBIF source; GBIF also: Trinidad-Truthahngeier; pictured species"
 check;chaetopidae;family;aves;rockjumpers;Felsenspringer;GBIF;one GBIF source
 check;chalcites crassirostris;species;aves;pied bronze cuckoo;Dickschnabel-Glanzkuckuck;GBIF;one GBIF source
 check;charmosyna multistriata;species;aves;striated lorikeet;Streifenlori;GBIF;one GBIF source
@@ -105,7 +105,7 @@ check;meliphaga orientalis;species;aves;mountain honeyeater;Schlankschnabel-Honi
 check;meliphaga reticulata;species;aves;streak-breasted honeyeater;Temminckhonigfresser;GBIF;one GBIF source
 check;meliphaga vicina;species;aves;tagula honeyeater;Tagulahonigfresser;GBIF;one GBIF source
 check;menuridae;family;aves;lyrebirds;Leierschwänze;GBIF;one GBIF source
-check;milvus migrans aegyptius;species;aves;yellow-billed kite;Schmarotzermilan;GBIF;one GBIF source
+fill;milvus migrans aegyptius;species;aves;yellow-billed kite;Schmarotzermilan;GBIF;"one GBIF source; pictured species"
 check;mirafra ashi;species;aves;ash's lark;Ash-Lerche;GBIF;one GBIF source
 check;mohouidae;family;aves;whiteheads;Maorigrasmücken;GBIF;one GBIF source
 check;monarchidae;family;aves;monarchs;Monarchen;Wikidata;starts like the scientific name
@@ -121,7 +121,7 @@ check;oreoicidae;family;aves;australasian bellbirds;Haubendickköpfe;GBIF;one GB
 check;orthonychidae;family;aves;logrunners;Stachelschwanzflöter;GBIF;one GBIF source
 check;otus bikegila;species;aves;principe scops owl;Príncipe-Zwergohreule;GBIF;one GBIF source
 check;oxyruncidae;family;aves;sharpbill;Kotingas;GBIF;one GBIF source
-check;oxyura jamaicensis ferruginea;species;aves;andean duck;Andenruderente;GBIF;one GBIF source
+fill;oxyura jamaicensis ferruginea;species;aves;andean duck;Andenruderente;GBIF;"one GBIF source; pictured species"
 check;panuridae;family;aves;nicators;Bartmeisen;GBIF;one GBIF source
 check;paradisaeidae;family;aves;birds-of-paradise;Paradiesvögel;Wikidata;starts like the scientific name
 check;pardalotidae;family;aves;pardalotes;Panthervögel;GBIF;one GBIF source
@@ -147,9 +147,9 @@ check;porphyrio paepae;species;aves;marquesan swamphen;Marquesaspurpurhuhn;GBIF;
 check;promeropidae;family;aves;sugarbirds;Proteavögel;GBIF;one GBIF source
 check;pterocliformes;order;aves;sandgrouse;Pteroclidiformes;Wikidata;starts like the scientific name
 check;ptiliogonatidae;family;aves;silky-flycatchers;Seidenschnäpper;GBIF;one GBIF source
-check;pycnonotus barbatus tricolor;species;aves;dark-capped bulbul;Dreifarbbülbül;GBIF;one GBIF source
+fill;pycnonotus barbatus tricolor;species;aves;dark-capped bulbul;Dreifarbbülbül;GBIF;"one GBIF source; pictured species"
 check;pycnonotus davisoni;species;aves;pale-eyed bulbul;Blassaugenbülbül;GBIF;one GBIF source
-check;ramphocelus flammigerus icteronotus;species;aves;lemon-rumped tanager;Gelbrückentangare;GBIF;one GBIF source
+fill;ramphocelus flammigerus icteronotus;species;aves;lemon-rumped tanager;Gelbrückentangare;GBIF;"one GBIF source; pictured species"
 check;regulidae;family;aves;goldcrests, kinglets;Goldhähnchen;GBIF;one GBIF source
 check;remizidae;family;aves;penduline tits;Beutelmeisen;GBIF;one GBIF source
 check;rhagologidae;family;aves;berryhunter;Wellendickköpfe;GBIF;one GBIF source
@@ -179,39 +179,39 @@ check;trachylaemus goffinii;species;aves;western yellow-billed barbet;Gelbbauch-
 check;trichoglossus iris;species;aves;iris lorikeet;Iris-Lori;GBIF;one GBIF source
 check;trichoglossus ornatus;species;aves;ornate lorikeet;Schmucklori;GBIF;one GBIF source
 check;troglodytes beani;species;aves;cozumel wren;Cozumelzaunkönig;GBIF;one GBIF source
-check;troglodytes musculus;species;aves;southern house wren;Südlicher Hauszaunkönig;GBIF;one GBIF source
+fill;troglodytes musculus;species;aves;southern house wren;Südlicher Hauszaunkönig;GBIF;"one GBIF source; pictured species"
 check;trogonidae;family;aves;trogons;Trogone;Wikidata;starts like the scientific name
 check;trogoniformes;order;aves;trogons;Trogone;Wikidata;starts like the scientific name
 check;tunchiornis luteifrons;species;aves;guianan greenlet;Olivscheitelvireo;GBIF;one GBIF source
 check;tyrannidae;family;aves;tyrant flycatchers;Tyrannen;Wikidata;starts like the scientific name
-check;upupa epops africana;species;aves;african hoopoe;Afrikawiedehopf;GBIF;"one GBIF source; GBIF also: Afrikanischer Hopf"
+fill;upupa epops africana;species;aves;african hoopoe;Afrikawiedehopf;GBIF;"one GBIF source; GBIF also: Afrikanischer Hopf; pictured species"
 check;urocynchramidae;family;aves;przevalski's finch;Rosenschwänze;GBIF;one GBIF source
 check;vireonidae;family;aves;vireos, greenlets, shrike-babblers;Vireos;Wikidata;starts like the scientific name
 check;zeledoniidae;family;aves;wrenthrush;Zaunkönigsänger;GBIF;one GBIF source
 check;zoothera atrigena;species;aves;bougainville thrush;Bougainvilleerddrossel;GBIF;"one GBIF source; GBIF also: Bougainville-Erddrossel"
-check;cerastoderma edule;species;bivalvia;common cockle;Gemeine Herzmuschel;Wikidata;GBIF: essbare Herzmuschel (3x)
-check;spisula subtruncata;species;bivalvia;cut trough shell;Stumpfe Trogmuschel;GBIF (2x);GBIF also: Dreieckige Trogmuschel, gedrungene Trogmuschel
-check;lewinskya affinis;species;bryopsida;wood bristle-moss;Gewöhnliches Goldhaarmoos;GBIF;one GBIF source
+fill;cerastoderma edule;species;bivalvia;common cockle;Gemeine Herzmuschel;Wikidata;"GBIF: essbare Herzmuschel (3x); pictured species"
+fill;spisula subtruncata;species;bivalvia;cut trough shell;Stumpfe Trogmuschel;GBIF (2x);"GBIF also: Dreieckige Trogmuschel, gedrungene Trogmuschel; pictured species"
+fill;lewinskya affinis;species;bryopsida;wood bristle-moss;Gewöhnliches Goldhaarmoos;GBIF;"one GBIF source; pictured species"
 check;alligatoridae;family;crocodylia;caimans;Alligatoren;Wikidata;starts like the scientific name
-check;cepaea nemoralis;species;gastropoda;grovesnail;Hain-Bänderschnecke;Wikidata;GBIF: Schwarzmündige Bänderschnecke (3x)
-check;trochulus hispidus;species;gastropoda;hairy snail;Gemeine Haarschnecke;Wikidata;GBIF: Haarschnecke (2x)
+fill;cepaea nemoralis;species;gastropoda;grovesnail;Hain-Bänderschnecke;Wikidata;"GBIF: Schwarzmündige Bänderschnecke (3x); pictured species"
+fill;trochulus hispidus;species;gastropoda;hairy snail;Gemeine Haarschnecke;Wikidata;"GBIF: Haarschnecke (2x); pictured species"
 check;aeshna lucia;species;insecta;;Herbst-Mosaikjungfer;GBIF (3x);GBIF also: Herbstmosaikjungfer
 check;aeshna osiliensis;species;insecta;;Baltische Mosaikjungfer;GBIF (2x);GBIF also: Nordische Mosaikjungfer
-check;agelastica alni;species;insecta;alder leaf beetle;Blauer Erlenblattkäfer;Wikidata;GBIF: Erlenblattkäfer (2x)
+fill;agelastica alni;species;insecta;alder leaf beetle;Blauer Erlenblattkäfer;Wikidata;"GBIF: Erlenblattkäfer (2x); pictured species"
 check;anax guttatus;species;insecta;;Blaßgefleckte Königslibelle;GBIF;one GBIF source
 check;anax mandrakae;species;insecta;;Madagaskarkönigslibelle;GBIF;one GBIF source
-check;andrena flavipes;species;insecta;yellow legged mining bee;Gemeine Sandbiene;Wikidata;GBIF: Gewöhnliche Bindensandbiene (2x)
+fill;andrena flavipes;species;insecta;yellow legged mining bee;Gemeine Sandbiene;Wikidata;"GBIF: Gewöhnliche Bindensandbiene (2x); pictured species"
 check;andrenidae;family;insecta;andrenid bees;Sandbienenartige;GBIF;one GBIF source
 check;anthocharis damone;species;insecta;eastern orange-tip;Goldfleck-Aurorafalter;GBIF (2x);GBIF also: Östlicher Aurorafalter
-check;apis mellifera;species;insecta;honey bee;Westliche Honigbiene;Wikidata;GBIF: Honigbiene (3x)
+fill;apis mellifera;species;insecta;honey bee;Westliche Honigbiene;Wikidata;"GBIF: Honigbiene (3x); pictured species"
 check;aporia crataegi;species;insecta;black-veined white;Baum-Weißling;Wikidata;GBIF: Baumweißling (5x)
-check;aquarius paludum;species;insecta;pond water strider;Flussläufer;GBIF;one GBIF source
+fill;aquarius paludum;species;insecta;pond water strider;Flussläufer;GBIF;"one GBIF source; pictured species"
 check;archon apollinus;species;insecta;false apollo;Osterluzei-Apollo;GBIF (2x);GBIF also: Falscher Apollo, Griechischer Apollo
 check;aricia morronensis;species;insecta;spanish argus;Spanischer Bläuling;GBIF;one GBIF source
-check;ascia monuste;species;insecta;great southern white;Südlicher Großer Weißling;GBIF;"one GBIF source; GBIF also: Amerikanischer Kohlweißling"
+fill;ascia monuste;species;insecta;great southern white;Südlicher Großer Weißling;GBIF;"one GBIF source; GBIF also: Amerikanischer Kohlweißling; pictured species"
 check;azanus ubaldus;species;insecta;bright babul blue;Hellblauer Babul;GBIF;one GBIF source
 check;battus polydamas;species;insecta;polydamas swallowtail;Goldrandsegler;GBIF;"one GBIF source; GBIF also: Polydamas-Schwalbenschwanz"
-check;beosus maritimus;species;insecta;;Tappert;GBIF;one GBIF source
+fill;beosus maritimus;species;insecta;;Tappert;GBIF;"one GBIF source; pictured species"
 check;boloria aquilonaris;species;insecta;cranberry fritillary;Hochmoor-Perlmutterfalter;Wikidata;GBIF: Hochmoor-Perlmuttfalter (2x)
 check;boloria dia;species;insecta;weaver's fritillary;Magerrasen-Perlmutterfalter;Wikidata;GBIF: Magerrasen-Perlmuttfalter (2x)
 check;boloria eunomia;species;insecta;bog fritillary;Randring-Perlmutterfalter;Wikidata;GBIF: Moor-Perlmutterfalter (2x)
@@ -222,28 +222,28 @@ check;brachydiplax sobrina;species;insecta;;Kleine Sumpfjägerlibelle;GBIF;one G
 check;brachythemis contaminata;species;insecta;;Wasserjuwel;GBIF;"one GBIF source; GBIF also: Bernsteinlibelle"
 check;brachythemis impartita;species;insecta;;Treuer Kurzpfeil;GBIF;one GBIF source
 check;brachythemis leucosticta;species;insecta;;Treuer Kurzpfeil;GBIF (3x);GBIF also: Südlicher Treuer Kurzpfeil
-check;brachytron pratense;species;insecta;hairy dragonfly;Früher Schilfjäger;Wikidata;GBIF: Kleine Mosaikjungfer (3x)
+fill;brachytron pratense;species;insecta;hairy dragonfly;Früher Schilfjäger;Wikidata;"GBIF: Kleine Mosaikjungfer (3x); pictured species"
 check;brenthis hecate;species;insecta;twin-spot fritillary;Saumfleck-Perlmuttfalter;Wikidata;GBIF: Saumfleck-Perlmutterfalter (2x)
 check;brenthis ino;species;insecta;lesser marbled fritillary;Mädesüß-Perlmuttfalter;Wikidata;GBIF: Violetter Silberfalter (3x)
 check;caliaeschna microstigma;species;insecta;;Schattenlibelle;GBIF (2x);GBIF also: Östliche Geisterlibelle
-check;calocoris nemoralis;species;insecta;variable mirid;Veränderliche Schmuckwanze;GBIF;one GBIF source
+fill;calocoris nemoralis;species;insecta;variable mirid;Veränderliche Schmuckwanze;GBIF;"one GBIF source; pictured species"
 check;calopteryx haemorrhoidalis;species;insecta;;Bronzene Prachtlibelle;Wikidata;GBIF: Rote Prachtlibelle (2x)
 check;calopteryx japonica;species;insecta;;Japanische Prachtlibelle;GBIF;one GBIF source
-check;calopteryx maculata;species;insecta;ebony jewelwing;Gefleckte Prachtlibelle;GBIF;one GBIF source
+fill;calopteryx maculata;species;insecta;ebony jewelwing;Gefleckte Prachtlibelle;GBIF;"one GBIF source; pictured species"
 check;calopteryx xanthostoma;species;insecta;;Südwestliche Prachtlibelle;Wikidata;GBIF: Westliche Prachtlibelle (2x)
 check;carcharodus floccifera;species;insecta;tufted marbled skipper;Heilziest-Dickkopffalter;GBIF (2x);GBIF also: Hielziest-Dickkopffalter
 check;carcharodus lavatherae;species;insecta;marbled skipper;Loreley-Dickkopffalter;Wikidata;GBIF: Strauchpappeldickkopf (2x)
-check;carpocoris purpureipennis;species;insecta;;Purpur-Fruchtwanze;GBIF;"one GBIF source; GBIF also: Purpurfärbige Baumwanze"
+fill;carpocoris purpureipennis;species;insecta;;Purpur-Fruchtwanze;GBIF;"one GBIF source; GBIF also: Purpurfärbige Baumwanze; pictured species"
 check;carterocephalus palaemon;species;insecta;arctic skipper;Gelbwürfeliger Dickkopffalter;Wikidata;GBIF: Großwegerichfalter (3x)
 check;carterocephalus silvicola;species;insecta;northern chequered skipper;Schwarzfleckiger Golddickkopffalter;Wikidata;GBIF: Gold-Dickkopffalter (2x)
-check;celastrina argiolus;species;insecta;holly blue;Faulbaum-Bläuling;Wikidata;GBIF: Faulbaumbläuling (5x)
-check;cerceris arenaria;species;insecta;sand tailed digger wasp;Sandknotenwespe;Wikidata;GBIF: Knotenwespe (2x)
+fill;celastrina argiolus;species;insecta;holly blue;Faulbaum-Bläuling;Wikidata;"GBIF: Faulbaumbläuling (5x); pictured species"
+fill;cerceris arenaria;species;insecta;sand tailed digger wasp;Sandknotenwespe;Wikidata;"GBIF: Knotenwespe (2x); pictured species"
 check;ceriagrion georgifreyi;species;insecta;;Türkische Adonislibelle;GBIF (2x);GBIF also: Große Rubinjungfer, Pontische Rubinjungfer, Pontische Scharlachlibelle
-check;chelostoma rapunculi;species;insecta;rampion scissor bee;Glockenblumen-Scherenbiene;GBIF (2x);GBIF also: Große Glockenblumen-Scherenbiene
-check;chloromyia formosa;species;insecta;broad centurion;Gewöhnliche Waffenfliege;GBIF;one GBIF source
-check;cicindela campestris;species;insecta;green tiger beetle;Feld-Sandlaufkäfer;Wikidata;GBIF: Feldsandläufer (2x)
-check;cicindela hybrida;species;insecta;northern dune tiger beetle;Dünen-Sandlaufkäfer;Wikidata;GBIF: Kupferbrauner Sandlaufkäfer (2x)
-check;coccinella septempunctata;species;insecta;sevenspotted lady beetle;Siebenpunkt-Marienkäfer;Wikidata;GBIF: Siebenpunkt (3x)
+fill;chelostoma rapunculi;species;insecta;rampion scissor bee;Glockenblumen-Scherenbiene;GBIF (2x);"GBIF also: Große Glockenblumen-Scherenbiene; pictured species"
+fill;chloromyia formosa;species;insecta;broad centurion;Gewöhnliche Waffenfliege;GBIF;"one GBIF source; pictured species"
+fill;cicindela campestris;species;insecta;green tiger beetle;Feld-Sandlaufkäfer;Wikidata;"GBIF: Feldsandläufer (2x); pictured species"
+fill;cicindela hybrida;species;insecta;northern dune tiger beetle;Dünen-Sandlaufkäfer;Wikidata;"GBIF: Kupferbrauner Sandlaufkäfer (2x); pictured species"
+fill;coccinella septempunctata;species;insecta;sevenspotted lady beetle;Siebenpunkt-Marienkäfer;Wikidata;"GBIF: Siebenpunkt (3x); pictured species"
 check;coenagriocnemis insularis;species;insecta;;Coenagriocnemis insulare;Wikidata;starts like the scientific name
 check;coenagrion antiquum;species;insecta;;Becher-Azurjungfer;GBIF (3x);GBIF also: Becherazurjungfer, Gemeine Becherjungfer
 check;coenagrion caerulescens;species;insecta;;Südliche Azurjungfer;Wikidata;GBIF: Mittelmeer-Azurjungfer (2x)
@@ -259,29 +259,29 @@ check;coenonympha rhodopensis;species;insecta;eastern large heath;Großes Wiesen
 check;coenonympha thyrsis;species;insecta;cretan small heath;Kretischer Heufalter;GBIF;one GBIF source
 check;colias erate;species;insecta;eastern pale clouded yellow;Östlicher Gelbling;GBIF (3x);GBIF also: Steppen-Gelbling
 check;colias hyale;species;insecta;pale clouded yellow;Goldene Acht;Wikidata;GBIF: Weißklee-Gelbling (3x)
-check;colletes daviesanus;species;insecta;davies' colletes;Gemeine Seidenbiene;Wikidata;GBIF: Buckel-Seidenbiene (2x)
+fill;colletes daviesanus;species;insecta;davies' colletes;Gemeine Seidenbiene;Wikidata;"GBIF: Buckel-Seidenbiene (2x); pictured species"
 check;colletidae;family;insecta;colletid bees;Urbienen;GBIF;"one GBIF source; GBIF also: Kropfbienen"
 check;colotis evagore;species;insecta;desert orange-tip;Wüsten-Aurorafalter;GBIF;one GBIF source
-check;conocephalus fuscus;species;insecta;long-winged conehead;Langflüglige Schwertschrecke;Wikidata;GBIF: Langflügelige Schwertschrecke (3x)
+fill;conocephalus fuscus;species;insecta;long-winged conehead;Langflüglige Schwertschrecke;Wikidata;"GBIF: Langflügelige Schwertschrecke (3x); pictured species"
 check;cordulegaster insignis;species;insecta;;Türkische Quelljungfer;GBIF;one GBIF source
 check;cordulegaster magnifica;species;insecta;;Türkische Quelljungfer;GBIF;one GBIF source
 check;cordulegaster montandoni;species;insecta;;Türkische Quelljungfer;GBIF;one GBIF source
 check;cordulegaster trinacriae;species;insecta;;Italienische Quelljungfer;GBIF (3x);GBIF also: Süditalienische Quelljungfer
-check;cordulia aenea;species;insecta;downy emerald;Falkenlibelle;Wikidata;GBIF: Gemeine Smaragdlibelle (3x)
-check;coreus marginatus;species;insecta;dock bug;Lederwanze;Wikidata;GBIF: Gemeine Lederwanze (2x)
+fill;cordulia aenea;species;insecta;downy emerald;Falkenlibelle;Wikidata;"GBIF: Gemeine Smaragdlibelle (3x); pictured species"
+fill;coreus marginatus;species;insecta;dock bug;Lederwanze;Wikidata;"GBIF: Gemeine Lederwanze (2x); pictured species"
 check;crabronidae;family;insecta;cicadakillers;Grabwespen;GBIF;one GBIF source
 check;cratilla lineata;species;insecta;;Smaragdgebänderte Waldlibelle;GBIF;one GBIF source
 check;crocothemis misrai;species;insecta;;Purpursonnenzeiger;GBIF;one GBIF source
 check;crocothemis servilia;species;insecta;scarlet skimmer;Scharlach-Feuerlibelle;GBIF (2x);GBIF also: Orientfeuerlibelle
-check;cryptocephalus ocellatus;species;insecta;;Augenfleck-Fallkäfer;GBIF;one GBIF source
+fill;cryptocephalus ocellatus;species;insecta;;Augenfleck-Fallkäfer;GBIF;"one GBIF source; pictured species"
 check;cupido minimus;species;insecta;small blue;Zwerg-Bläuling;Wikidata;GBIF: Zwergbläuling (4x)
 check;cyclargus thomasi;species;insecta;miami blue;Miami-Bläuling;GBIF;one GBIF source
-check;danaus plexippus;species;insecta;monarch;Monarchfalter;Wikidata;GBIF: Monarch (4x)
+fill;danaus plexippus;species;insecta;monarch;Monarchfalter;Wikidata;"GBIF: Monarch (4x); pictured species"
 check;diplacodes bipunctata;species;insecta;;Wandernder Pfeil;GBIF;one GBIF source
-check;dryas iulia;species;insecta;julia heliconian;Juliafalter;GBIF (2x);GBIF also: Fackel
-check;dysmachus trigonus;species;insecta;fan-bristled robberfly;Säbel-Raubfliege;GBIF;one GBIF source
-check;enallagma cyathigerum;species;insecta;common blue damselfly;Gemeine Becherjungfer;Wikidata;GBIF: Becher-Azurjungfer (3x)
-check;epistrophe eligans;species;insecta;;Zweiband-Wiesenschwebfliege;GBIF;one GBIF source
+fill;dryas iulia;species;insecta;julia heliconian;Juliafalter;GBIF (2x);"GBIF also: Fackel; pictured species"
+fill;dysmachus trigonus;species;insecta;fan-bristled robberfly;Säbel-Raubfliege;GBIF;"one GBIF source; pictured species"
+fill;enallagma cyathigerum;species;insecta;common blue damselfly;Gemeine Becherjungfer;Wikidata;"GBIF: Becher-Azurjungfer (3x); pictured species"
+fill;epistrophe eligans;species;insecta;;Zweiband-Wiesenschwebfliege;GBIF;"one GBIF source; pictured species"
 check;erebia alberganus;species;insecta;almond-eyed ringlet;Mandeläugiger Mohrenfalter;GBIF (2x);GBIF also: Gelbäugiger Mohrenfalter
 check;erebia callias;species;insecta;colorado alpine;Schillernder Mohrenfalter;GBIF (2x);GBIF also: Schillernde Erebie, Schweizer Schillernder Mohrenfalter
 check;erebia christi;species;insecta;rätzer's ringlet;Christs Mohrenfalter;GBIF (2x);GBIF also: Raetzers Mohrenfalter, Rätzers Mohrenfalter
@@ -300,30 +300,30 @@ check;erebia rondoui;species;insecta;;Schillernder Mohrenfalter;GBIF (2x);GBIF a
 check;erebia rossii;species;insecta;ross' alpine;Erebia rosii;Wikidata;starts like the scientific name
 check;erebia triarius;species;insecta;de prunner's ringlet;Alpenmohrenfalter;GBIF;"one GBIF source; GBIF also: Alpen-Mohrenfalter, Prunners Mohrenfalter"
 check;erebidae;family;insecta;underwing, tiger, tussock, and allied moths;Bärenspinner & Verwandte;GBIF;one GBIF source
-check;eristalis intricaria;species;insecta;;Pelzige Mistbiene;GBIF;"one GBIF source; GBIF also: Hummel-Keilfleckschwebfliege"
-check;eristalis nemorum;species;insecta;orange-spined drone fly;Mittlere Keilfleckschwebfliege;GBIF;one GBIF source
-check;eristalis pertinax;species;insecta;;Keilfleckschwebfliege;GBIF (2x);GBIF also: Gemeine Keilfleckschwebfliege, Wald-Mistbiene
+fill;eristalis intricaria;species;insecta;;Pelzige Mistbiene;GBIF;"one GBIF source; GBIF also: Hummel-Keilfleckschwebfliege; pictured species"
+fill;eristalis nemorum;species;insecta;orange-spined drone fly;Mittlere Keilfleckschwebfliege;GBIF;"one GBIF source; pictured species"
+fill;eristalis pertinax;species;insecta;;Keilfleckschwebfliege;GBIF (2x);"GBIF also: Gemeine Keilfleckschwebfliege, Wald-Mistbiene; pictured species"
 check;erynnis tages;species;insecta;dingy skipper;Kronwicken-Dickkopffalter;Wikidata;GBIF: Dunkler Dickkopffalter (5x)
-check;erythromma lindenii;species;insecta;;Pokaljungfer;Wikidata;GBIF: Pokal-azurjungfer (3x)
+fill;erythromma lindenii;species;insecta;;Pokaljungfer;Wikidata;"GBIF: Pokal-azurjungfer (3x); pictured species"
 check;euchloe crameri;species;insecta;western dappled white;Westlicher Gesprenkelter Weißling;GBIF (2x);GBIF also: Westlicher Gesprenkelter
 check;euchloe simplonia;species;insecta;mountain dappled white;Mattfleckiger Weißling;GBIF (2x);GBIF also: Gesprenkelter Gebirgs-Weißling, Mattscheckiger Weissling
-check;eupeodes corollae;species;insecta;;Gemeine Feldschwebfliege;GBIF;one GBIF source
+fill;eupeodes corollae;species;insecta;;Gemeine Feldschwebfliege;GBIF;"one GBIF source; pictured species"
 check;euphilotes battoides;species;insecta;square-spotted blue;Buchweizenbläuling;GBIF;"one GBIF source; GBIF also: Gesäumter Bläuling"
-check;euphydryas aurinia;species;insecta;marsh fritillary;Skabiosen-Scheckenfalter;Wikidata;GBIF: Goldener Scheckenfalter (5x)
+fill;euphydryas aurinia;species;insecta;marsh fritillary;Skabiosen-Scheckenfalter;Wikidata;"GBIF: Goldener Scheckenfalter (5x); pictured species"
 check;euphydryas desfontainii;species;insecta;spanish fritillary;Spanischer Scheckenfalter;GBIF;one GBIF source
 check;euphydryas maturna;species;insecta;scarce fritillary;Maivogel;Wikidata;GBIF: Eschen-Scheckenfalter (3x)
 check;fabriciana adippe;species;insecta;high brown fritillary;Märzveilchenfalter;GBIF;"one GBIF source; GBIF also: Feuriger Perlmutterfalter, Feuriger Perlmuttfalter"
-check;fabriciana niobe;species;insecta;niobe fritillary;Mittlerer Perlmutterfalter;GBIF (2x);GBIF also: Mittlerer Perlmuttfalter
-check;glyphotaelius pellucidus;species;insecta;;Blattköcherfliege;GBIF;one GBIF source
+fill;fabriciana niobe;species;insecta;niobe fritillary;Mittlerer Perlmutterfalter;GBIF (2x);"GBIF also: Mittlerer Perlmuttfalter; pictured species"
+fill;glyphotaelius pellucidus;species;insecta;;Blattköcherfliege;GBIF;"one GBIF source; pictured species"
 check;gomphus graslinii;species;insecta;;Französische Keiljungfer;GBIF (3x);GBIF also: Graslinis Keiljungfer
 check;gomphus lucasii;species;insecta;;Algerische Keiljungfer;GBIF;one GBIF source
 check;halictidae;family;insecta;halictid bees;Schmal- & Furchenbienen;GBIF;one GBIF source
 check;hamearis lucina;species;insecta;duke of burgundy;Schlüsselblumen-Würfelfalter;Wikidata;GBIF: Perlbinde (3x)
 check;helleia helle;species;insecta;violet copper;Blauschillernder Feuerfalter;GBIF;one GBIF source
-check;helophilus pendulus;species;insecta;;Gemeine Sumpfschwebfliege;GBIF (2x);GBIF also: Gemeine Sonnenschwebfliege
-check;heriades truncorum;species;insecta;ridge-saddled carpenter bee;Gewöhnliche Löcherbiene;GBIF (2x);GBIF also: Gemeine Löcherbiene
+fill;helophilus pendulus;species;insecta;;Gemeine Sumpfschwebfliege;GBIF (2x);"GBIF also: Gemeine Sonnenschwebfliege; pictured species"
+fill;heriades truncorum;species;insecta;ridge-saddled carpenter bee;Gewöhnliche Löcherbiene;GBIF (2x);"GBIF also: Gemeine Löcherbiene; pictured species"
 check;hesperia comma;species;insecta;common branded skipper;Komma-Dickkopffalter;Wikidata;GBIF: Kommafalter (2x)
-check;himacerus mirmicoides;species;insecta;ant damsel bug;Ameisensichelwanze;GBIF;"one GBIF source; GBIF also: Ameisen-Sichelwanze, Ameisenähnliche Sichelwanze"
+fill;himacerus mirmicoides;species;insecta;ant damsel bug;Ameisen-Sichelwanze;GBIF;"one GBIF source; GBIF also: Ameisen-Sichelwanze, Ameisenähnliche Sichelwanze; pictured species: GBIF"
 check;hipparchia cretica;species;insecta;cretan grayling;Kreta-Waldportier;GBIF;one GBIF source
 check;hipparchia mersina;species;insecta;samos grayling;Mersin-Waldportier;GBIF;one GBIF source
 check;hipparchia neapolitana;species;insecta;italian grayling;Rostbinde;GBIF (5x);GBIF also: Ockerbindiger Samtfalter
@@ -337,15 +337,15 @@ check;ischnura aralensis;species;insecta;;Kasachische Pechlibelle;GBIF;one GBIF 
 check;ischnura genei;species;insecta;;Insel-Pechlibelle;GBIF (3x);GBIF also: Inselpechlibelle
 check;ischnura graellsii;species;insecta;;Spanische Pechlibelle;GBIF (3x);GBIF also: Spanishe Pechlibelle
 check;ischnura saharensis;species;insecta;;Sahara-Pechlibelle;GBIF (3x);GBIF also: Saharapechlibelle
-check;issoria lathonia;species;insecta;queen of spain fritillary;Kleiner Perlmuttfalter;Wikidata;GBIF: Kleiner Perlmutterfalter (5x)
-check;issus coleoptratus;species;insecta;common issid planthopper;Echte Käferzikade;Wikidata;GBIF: Käferzikade (2x)
-check;junonia coenia;species;insecta;common buckeye;Nordamerikanisches Pfauenauge;GBIF;one GBIF source
+fill;issoria lathonia;species;insecta;queen of spain fritillary;Kleiner Perlmuttfalter;Wikidata;"GBIF: Kleiner Perlmutterfalter (5x); pictured species"
+fill;issus coleoptratus;species;insecta;common issid planthopper;Echte Käferzikade;Wikidata;"GBIF: Käferzikade (2x); pictured species"
+fill;junonia coenia;species;insecta;common buckeye;Nordamerikanisches Pfauenauge;GBIF;"one GBIF source; pictured species"
 check;leptidea morsei;species;insecta;fenton's wood white;Senf-Weißling;GBIF;"one GBIF source; GBIF also: Östlicher Senf-Weißling, Östlicher Senfweißling, Östlicher Tintenfleck-Weißling"
 check;leptidea reali;species;insecta;réal's wood white;Reals Senfweißling;GBIF (2x);GBIF also: Reals Leguminosen-Weißling, Reals Tintenfleck-Weißling
 check;leptidea sinapis;species;insecta;wood white;Senfweißling;Wikidata;GBIF: Senffalter (2x)
 check;leucorrhinia circassica;species;insecta;;Kleine Moosjungfer;GBIF (4x);GBIF also: Sibirische Moosjungfer
 check;leucorrhinia orientalis;species;insecta;;Sibirische Moosjungfer;GBIF;one GBIF source
-check;libellula incesta;species;insecta;slaty skimmer;Schiefersegellibelle;GBIF;one GBIF source
+fill;libellula incesta;species;insecta;slaty skimmer;Schiefersegellibelle;GBIF;"one GBIF source; pictured species"
 check;libellula pontica;species;insecta;;Roter Spitzenfleck;GBIF (2x);GBIF also: Rotrücken
 check;libellulosoma minutum;species;insecta;;Libellulosoma minuta;Wikidata;starts like the scientific name
 check;libythea celtis;species;insecta;nettle-tree butterfly;Zürgelbaumfalter;Wikidata;GBIF: Zürgelbaum-Schnauzenfalter (3x)
@@ -356,27 +356,27 @@ check;maculinea alcon;species;insecta;alcon blue;Kleiner Moorbläuling;GBIF;"one
 check;maculinea arion;species;insecta;large blue;Schwarzfleckenbläuling;GBIF;"one GBIF source; GBIF also: Schwarzfleckiger Ameisenbläuling"
 check;maculinea nausithous;species;insecta;dusky large blue;Dunkler Moorbläuling;GBIF;"one GBIF source; GBIF also: Dunkler Wiesenknopf-Ameisenbläuling, Schwarzblauer Bläuling"
 check;maniola nurag;species;insecta;sardinian meadow brown;Sardinisches Ochsenauge;GBIF;one GBIF source
-check;megachile centuncularis;species;insecta;patchwork leaf-cutter bee;Rosen-Blattschneiderbiene;GBIF (2x);GBIF also: Kleine Blattschneiderbiene
-check;megachile maritima;species;insecta;coastal leaf-cutter bee;Sand-Blattschneiderbiene;GBIF (3x);GBIF also: Dünen-Blattschneiderbiene
-check;megachile willughbiella;species;insecta;rosecutter-bee;Garten-Blattschneiderbiene;GBIF (2x);GBIF also: Totholz-Blattschneiderbiene
+fill;megachile centuncularis;species;insecta;patchwork leaf-cutter bee;Rosen-Blattschneiderbiene;GBIF (2x);"GBIF also: Kleine Blattschneiderbiene; pictured species"
+fill;megachile maritima;species;insecta;coastal leaf-cutter bee;Sand-Blattschneiderbiene;GBIF (3x);"GBIF also: Dünen-Blattschneiderbiene; pictured species"
+fill;megachile willughbiella;species;insecta;rosecutter-bee;Garten-Blattschneiderbiene;GBIF (2x);"GBIF also: Totholz-Blattschneiderbiene; pictured species"
 check;megaloprepus caerulatus;species;insecta;;Blaue Riesen-Hubschrauberlibelle;GBIF;one GBIF source
 check;melanargia arge;species;insecta;italian marbled white;Italienischer Schachbrettfalter;GBIF;one GBIF source
-check;melanargia galathea;species;insecta;marbled white;Schachbrettfalter;Wikidata;GBIF: Schachbrett (4x)
+fill;melanargia galathea;species;insecta;marbled white;Schachbrettfalter;Wikidata;"GBIF: Schachbrett (4x); pictured species"
 check;melanargia lachesis;species;insecta;iberian marbled white;Iberisches Schachbrett;GBIF;one GBIF source
-check;melanostoma scalare;species;insecta;;Matte Schwarzkopfschwebfliege;GBIF;one GBIF source
-check;meliscaeva auricollis;species;insecta;;Goldhalsschwebfliege;GBIF;one GBIF source
-check;melitaea athalia;species;insecta;heath fritillary;Wachtelweizen-Scheckenfalter;Wikidata;GBIF: Gemeiner Scheckenfalter (2x)
+fill;melanostoma scalare;species;insecta;;Matte Schwarzkopfschwebfliege;GBIF;"one GBIF source; pictured species"
+fill;meliscaeva auricollis;species;insecta;;Goldhalsschwebfliege;GBIF;"one GBIF source; pictured species"
+fill;melitaea athalia;species;insecta;heath fritillary;Wachtelweizen-Scheckenfalter;Wikidata;"GBIF: Gemeiner Scheckenfalter (2x); pictured species"
 check;melitaea deione;species;insecta;provençal fritillary;Leinkraut-Scheckenfalter;GBIF;one GBIF source
 check;melitaea telona;species;insecta;;Flockenblumen-Scheckenfalter;GBIF (4x);GBIF also: Flockenblumenscheckenfalter, Großer Scheckenfalter
 check;melyridae;family;insecta;malachite beetles;Wollhaarkäfer;GBIF;one GBIF source
 check;mesagrion leucorrhinum;species;insecta;;Mesagrion leucorhinum;Wikidata;starts like the scientific name
 check;metagrion lamprostomum;species;insecta;;Metagrion lamprostoma;Wikidata;starts like the scientific name
-check;mimela junii;species;insecta;;Mediterraner Junikäfer;GBIF;one GBIF source
+fill;mimela junii;species;insecta;;Mediterraner Junikäfer;GBIF;"one GBIF source; pictured species"
 check;minois dryas;species;insecta;dryad;Blauäugiger Waldportier;Wikidata;GBIF: Blaukernauge (2x)
-check;mononychus punctumalbum;species;insecta;iris weevil;Weißpunktiger Schwertlilienrüssler;Wikidata;GBIF: Schwertlilienrüßler (2x)
+fill;mononychus punctumalbum;species;insecta;iris weevil;Weißpunktiger Schwertlilienrüssler;Wikidata;"GBIF: Schwertlilienrüßler (2x); pictured species"
 check;morpho polyphemus;species;insecta;white morpho;Weißer Morphofalter;GBIF;one GBIF source
-check;musca autumnalis;species;insecta;face fly;Herbstfliege;GBIF;one GBIF source
-check;nephrotoma appendiculata;species;insecta;;Gefleckte Wiesenschnake;Wikidata;GBIF: Gelbe Wiesenschnake (2x)
+fill;musca autumnalis;species;insecta;face fly;Herbstfliege;GBIF;"one GBIF source; pictured species"
+fill;nephrotoma appendiculata;species;insecta;;Gefleckte Wiesenschnake;Wikidata;"GBIF: Gelbe Wiesenschnake (2x); pictured species"
 check;neurothemis fulvia;species;insecta;;Rotbrauner Waldgeist;GBIF;one GBIF source
 check;neurothemis stigmatizans;species;insecta;;Farbiger Waldgeist;GBIF;one GBIF source
 check;neurothemis taiwanensis;species;insecta;;Formosawaldgeist;GBIF;one GBIF source
@@ -387,28 +387,28 @@ check;ophiogomphus bellicosus;species;insecta;;Grüne Keiljungfer;GBIF (4x);GBIF
 check;ophiogomphus cecilia;species;insecta;;Grüne Flussjungfer;Wikidata;GBIF: Grüne Keiljungfer (4x)
 check;orthetrum chrysostigma;species;insecta;;Rahmstreif-Blaupfeil;Wikidata;GBIF: Epauletten-Blaupfeil (2x)
 check;orthetrum glaucum;species;insecta;;Blaue Sumpfjägerlibelle;GBIF;one GBIF source
-check;orthops basalis;species;insecta;;Gemeine Doldenwanze;GBIF;one GBIF source
-check;osmia bicornis;species;insecta;red mason bee;Rote Mauerbiene;GBIF (2x);GBIF also: Rostrote Mauerbiene
-check;osmia spinulosa;species;insecta;spined mason bee;Bedornte Schneckenhausbiene;GBIF (2x);GBIF also: Bedornte Mauerbiene
+fill;orthops basalis;species;insecta;;Gemeine Doldenwanze;GBIF;"one GBIF source; pictured species"
+fill;osmia bicornis;species;insecta;red mason bee;Rote Mauerbiene;GBIF (2x);"GBIF also: Rostrote Mauerbiene; pictured species"
+fill;osmia spinulosa;species;insecta;spined mason bee;Bedornte Schneckenhausbiene;GBIF (2x);"GBIF also: Bedornte Mauerbiene; pictured species"
 check;oxygastra curtisii;species;insecta;orange-spotted emerald;Gekielter Flussfalke;Wikidata;GBIF: Gekielte Smaragdlibelle (5x)
-check;palomena prasina;species;insecta;green shieldbug;Grüne Stinkwanze;Wikidata;GBIF: Gemeine Stinkwanze (2x)
-check;panurgus calcaratus;species;insecta;small shaggy bee;Stumpfzähnige Zottelbiene;GBIF (2x);GBIF also: Kleine Zottelbiene, Sporn-Zottelbiene
+fill;palomena prasina;species;insecta;green shieldbug;Grüne Stinkwanze;Wikidata;"GBIF: Gemeine Stinkwanze (2x); pictured species"
+fill;panurgus calcaratus;species;insecta;small shaggy bee;Stumpfzähnige Zottelbiene;GBIF (2x);"GBIF also: Kleine Zottelbiene, Sporn-Zottelbiene; pictured species"
 check;papilio alexanor;species;insecta;southern swallowtail;Südlicher Schwalbenschwanz;GBIF (3x);GBIF also: Alexanor-Schwalbenschwanz
 check;papilio canadensis;species;insecta;canadian tiger swallowtail;Kanadischer Tigerschwalbenschwanz;GBIF;one GBIF source
 check;papilio glaucus;species;insecta;eastern tiger swallowtail;Östlicher Tigerschwalbenschwanz;GBIF;one GBIF source
-check;papilio rutulus;species;insecta;western tiger swallowtail;Westlicher Tigerschwalbenschwanz;GBIF;one GBIF source
+fill;papilio rutulus;species;insecta;western tiger swallowtail;Westlicher Tigerschwalbenschwanz;GBIF;"one GBIF source; pictured species"
 check;papilio xuthus;species;insecta;chinese swallowtail;Japanischer Schwalbenschwanz;GBIF;one GBIF source
 check;pararge xiphioides;species;insecta;canary speckled wood;Kanaren-Waldbrettspiel;Wikidata;GBIF: Waldbrettspiel (4x)
 check;parnassius apollo;species;insecta;apollo;Roter Apollo;GBIF (3x);GBIF also: Apollo, Apollofalter
 check;parnassius phoebus;species;insecta;phoebus parnassian;Alpenapollo;Wikidata;GBIF: Hochalpen-Apollo (2x)
-check;philonicus albiceps;species;insecta;dune robberfly;Sand-Raubfliege;GBIF;one GBIF source
+fill;philonicus albiceps;species;insecta;dune robberfly;Sand-Raubfliege;GBIF;"one GBIF source; pictured species"
 check;phoebis philea;species;insecta;orange-barred sulphur;Orange-Gebänderter Schwefelfalter;GBIF;one GBIF source
-check;pholidoptera griseoaptera;species;insecta;dark bush-cricket;Gemeine Strauchschrecke;Wikidata;GBIF: Gewöhnliche Strauchschrecke (5x)
-check;platycheirus albimanus;species;insecta;;Graue Breitfußschwebfliege;GBIF;one GBIF source
-check;platycnemis acutipennis;species;insecta;orange featherleg;Orangerote Federlibelle;Wikidata;GBIF: Rote Federlibelle (3x)
+fill;pholidoptera griseoaptera;species;insecta;dark bush-cricket;Gemeine Strauchschrecke;Wikidata;"GBIF: Gewöhnliche Strauchschrecke (5x); pictured species"
+fill;platycheirus albimanus;species;insecta;;Graue Breitfußschwebfliege;GBIF;"one GBIF source; pictured species"
+fill;platycnemis acutipennis;species;insecta;orange featherleg;Orangerote Federlibelle;Wikidata;"GBIF: Rote Federlibelle (3x); pictured species"
 check;plebejus argus;species;insecta;silver-studded blue;Geißklee-Bläuling;Wikidata;GBIF: Argus-Bläuling (2x)
 check;plebicula golgus;species;insecta;nevada blue;Nevada-Bläuling;GBIF;one GBIF source
-check;podagrica fuscicornis;species;insecta;;(Gewöhnlicher) Malven-Erdfloh;Wikidata;more than one name?
+fill;podagrica fuscicornis;species;insecta;;(Gewöhnlicher) Malven-Erdfloh;Wikidata;"more than one name?; pictured species"
 check;polygonia egea;species;insecta;southern comma;Südlicher C-Falter;Wikidata;GBIF: Gelber C-Falter (2x)
 check;polyommatus thersites;species;insecta;chapman's blue;Kleiner Esparsetten-Bläuling;Wikidata;GBIF: Esparsetten-Bläuling (2x)
 check;pontia callidice;species;insecta;peak white;Alpen-Weißling;Wikidata;GBIF: Alpenweißling (4x)
@@ -417,10 +417,10 @@ check;pseudagrion samoense;species;insecta;;Pseudagrion samoensis;Wikidata;start
 check;pyrgus carlinae;species;insecta;carline skipper;Ockerfarbiger Würfelfalter;GBIF;"one GBIF source; GBIF also: Ockerfarbiger Würfel-Dickkopffalter, Südwestalpen-Würfel-Dickkopffalter, Südwestalpen-Würfeldickkopf"
 check;pyrgus malvoides;species;insecta;southern grizzled skipper;Kleiner Südlicher Würfelfalter;GBIF;"one GBIF source; GBIF also: Kleiner Gebirgs-Würfel-Dickkopffalter, Kleiner Südlicher Würfel-Dickkopffalter"
 check;pyrgus warrenensis;species;insecta;warren's skipper;Alpen-Sonnenröschen-Würfel-Dickkopffalter;Wikidata;GBIF: Sonnenröschen-Würfel-Dickkopffalter (4x)
-check;pyrrhocoris apterus;species;insecta;firebug;Gemeine Feuerwanze;Wikidata;GBIF: Feuerwanze (2x)
+fill;pyrrhocoris apterus;species;insecta;firebug;Gemeine Feuerwanze;Wikidata;"GBIF: Feuerwanze (2x); pictured species"
 check;pyrrhosoma elisabethae;species;insecta;;Griechische Adonislibelle;GBIF (3x);GBIF also: Balkanadonislibelle
 check;quercusia quercus;species;insecta;purple hairstreak;Blauer Eichen-Zipfelfalter;GBIF;one GBIF source
-check;rhagonycha fulva;species;insecta;common red soldier beetle;Roter Weichkäfer;Wikidata;GBIF: Rotgelber Weichkäfer (2x)
+fill;rhagonycha fulva;species;insecta;common red soldier beetle;Roter Weichkäfer;Wikidata;"GBIF: Rotgelber Weichkäfer (2x); pictured species"
 check;rhodothemis flavostigma;species;insecta;;Scharlach-Feuerlibelle;GBIF (2x);GBIF also: Orientfeuerlibelle
 check;rhodothemis rufa;species;insecta;;Rötlicher Marschgleiter;GBIF;one GBIF source
 check;rhyothemis variegata;species;insecta;;Buntscheckiger Schöntuer;GBIF;one GBIF source
@@ -429,151 +429,151 @@ check;satyrus ferula;species;insecta;great sooty satyr;Weisskernauge;GBIF (2x);G
 check;satyrus virbius;species;insecta;;Weisskernauge;GBIF (2x);GBIF also: Südlicher Waldportier
 check;scolitantides orion;species;insecta;chequered blue;Fetthennen-Bläuling;Wikidata;GBIF: Fetthennenbläuling (3x)
 check;selysiothemis nigra;species;insecta;;Teufelchen;GBIF (3x);GBIF also: Schwarzer Baron
-check;sialis lutaria;species;insecta;;Gemeine Schlammfliege;Wikidata;GBIF: See-Schlammfliege (2x)
+fill;sialis lutaria;species;insecta;;Gemeine Schlammfliege;Wikidata;"GBIF: See-Schlammfliege (2x); pictured species"
 check;sinolestes editus;species;insecta;;Sinolestes edita;Wikidata;starts like the scientific name
 check;siproeta epaphus;species;insecta;rusty-tipped page;Schokoladenfalter;GBIF;one GBIF source
 check;somatochlora sahlbergi;species;insecta;;Polar-Smaragdlibelle;GBIF (2x);GBIF also: Baumgrenzen-Smaragdlibelle
-check;speyeria aglaja;species;insecta;dark green fritillary;Großer Perlmuttfalter;Wikidata;GBIF: Grosser Perlmutterfalter (2x)
-check;sphaerophoria scripta;species;insecta;;Gewöhnliche Langbauchschwebfliege;Wikidata;GBIF: Langbauchschwebfliege (2x)
+fill;speyeria aglaja;species;insecta;dark green fritillary;Großer Perlmuttfalter;Wikidata;"GBIF: Grosser Perlmutterfalter (2x); pictured species"
+fill;sphaerophoria scripta;species;insecta;;Gewöhnliche Langbauchschwebfliege;Wikidata;"GBIF: Langbauchschwebfliege (2x); pictured species"
 check;sphecidae;family;insecta;digger wasps;Grabwespen;GBIF;one GBIF source
-check;sphenella marginata;species;insecta;;Gebänderte Kreuzkraut-Bohrfliege;GBIF;one GBIF source
+fill;sphenella marginata;species;insecta;;Gebänderte Kreuzkraut-Bohrfliege;GBIF;"one GBIF source; pictured species"
 check;spialia sertorius;species;insecta;red-underwing skipper;Roter Würfel-Dickkopffalter;Wikidata;GBIF: Roter Würfelfalter (3x)
 check;stylurus flavipes;species;insecta;yellow-legged dragonfly;Asiatische Keiljungfer;GBIF (3x);GBIF also: Eurasische Keiljungfer
 check;sympecma gobica;species;insecta;;Asiatische Winterlibelle;GBIF;one GBIF source
 check;sympetrum sinaiticum;species;insecta;;Blasse Heidelibelle;GBIF (2x);GBIF also: Wüsten-Heidelibelle
 check;sympetrum tibiale;species;insecta;;Kasachische Heidelibelle;GBIF;one GBIF source
-check;syritta pipiens;species;insecta;hover fly;Kleine Mistbiene;Wikidata;GBIF: Gemeine Keulenschwebfliege (2x)
-check;tephritis formosa;species;insecta;;Dunklere Gänsedistel-Bohrfliege;GBIF;one GBIF source
+fill;syritta pipiens;species;insecta;hover fly;Kleine Mistbiene;Wikidata;"GBIF: Gemeine Keulenschwebfliege (2x); pictured species"
+fill;tephritis formosa;species;insecta;;Dunklere Gänsedistel-Bohrfliege;GBIF;"one GBIF source; pictured species"
 check;thaumatoneura inopinata;species;insecta;;Thaumatoneura inopinata.;Wikidata;starts like the scientific name
 check;thecla betulae;species;insecta;brown hairstreak;Nierenfleck-Zipfelfalter;Wikidata;GBIF: Nierenfleck (3x)
 check;thymelicus acteon;species;insecta;lulworth skipper;Mattscheckiger Braun-Dickkopffalter;Wikidata;GBIF: Mattscheckiger Braundickkopffalter (6x)
 check;thymelicus hyrax;species;insecta;levantine skipper;Balkanbraundickkopffalter;GBIF;"one GBIF source; GBIF also: Balkan-Braundickkopffalter"
-check;thymelicus lineola;species;insecta;european skipper;Schwarzkolbiger Braun-Dickkopffalter;Wikidata;GBIF: Schwarzkolbiger Braundickkopffalter (4x)
-check;thymelicus sylvestris;species;insecta;small skipper;Braunkolbiger Braun-Dickkopffalter;Wikidata;GBIF: Braunkolbiger Braundickkopffalter (4x)
-check;tipula vernalis;species;insecta;;Frühlingsschnake;GBIF;one GBIF source
+fill;thymelicus lineola;species;insecta;european skipper;Schwarzkolbiger Braun-Dickkopffalter;Wikidata;"GBIF: Schwarzkolbiger Braundickkopffalter (4x); pictured species"
+fill;thymelicus sylvestris;species;insecta;small skipper;Braunkolbiger Braun-Dickkopffalter;Wikidata;"GBIF: Braunkolbiger Braundickkopffalter (4x); pictured species"
+fill;tipula vernalis;species;insecta;;Frühlingsschnake;GBIF;"one GBIF source; pictured species"
 check;trithemis arteriosa;species;insecta;;Rotadersonnenzeiger;Wikidata;GBIF: Rotader-Sonnenzeiger (3x)
 check;trithemis aurora;species;insecta;;Purpursonnenzeiger;GBIF;one GBIF source
 check;trithemis kirbyi;species;insecta;;Gefleckter Sonnenzeiger;Wikidata;GBIF: Gefleckter Sonnenzeig (2x)
-check;tropidacris collaris;species;insecta;violet-winged grasshopper;Südamerikanische Riesenheuschrecke;GBIF;one GBIF source
-check;tropidia scita;species;insecta;;Keulen-Grashalmschwebfliege;GBIF;one GBIF source
-check;tytthaspis sedecimpunctata;species;insecta;16-spot ladybird;Sechzehnpunkt-Marienkäfer;Wikidata;GBIF: Siebzehnpunkt-Marienkäfer (2x)
+fill;tropidacris collaris;species;insecta;violet-winged grasshopper;Südamerikanische Riesenheuschrecke;GBIF;"one GBIF source; pictured species"
+fill;tropidia scita;species;insecta;;Keulen-Grashalmschwebfliege;GBIF;"one GBIF source; pictured species"
+fill;tytthaspis sedecimpunctata;species;insecta;16-spot ladybird;Sechzehnpunkt-Marienkäfer;Wikidata;"GBIF: Siebzehnpunkt-Marienkäfer (2x); pictured species"
 check;zerynthia cerisy;species;insecta;eastern festoon;Balkan-Osterluzeifalter;Wikidata;GBIF: Östlicher Osterluzeifalter (2x)
 check;zygonyx torridus;species;insecta;;Wasserfall-Kreuzer;GBIF (3x);GBIF also: Gefleckter Wasserfallkreuzer
-check;physcia adscendens;species;lecanoromycetes;hooded rosette lichen;Helm-Schwielenflechte;GBIF;one GBIF source
+fill;physcia adscendens;species;lecanoromycetes;hooded rosette lichen;Helm-Schwielenflechte;GBIF;"one GBIF source; pictured species"
 check;amaryllidaceae;family;liliopsida;amaryllis family;Amaryllisgewächse;Wikidata;starts like the scientific name
-check;anacamptis papilionacea;species;liliopsida;pink-butterfly orchid;Schmetterlingsknabenkraut;GBIF;"one GBIF source; GBIF also: Schmetterlings-Knabenkraut"
-check;anacamptis pyramidalis;species;liliopsida;pyramidal orchid;Pyramiden-Hundswurz;Wikidata;GBIF: Spitzorchis (4x)
+fill;anacamptis papilionacea;species;liliopsida;pink-butterfly orchid;Schmetterlings-Knabenkraut;GBIF;"one GBIF source; GBIF also: Schmetterlings-Knabenkraut; pictured species: GBIF"
+fill;anacamptis pyramidalis;species;liliopsida;pyramidal orchid;Pyramiden-Hundswurz;Wikidata;"GBIF: Spitzorchis (4x); pictured species"
 check;arecaceae;family;liliopsida;palm;Palmengewächse;Wikidata;GBIF: Palmen (2x)
-check;arrhenatherum elatius;species;liliopsida;tall oatgrass;Gewöhnlicher Glatthafer;Wikidata;GBIF: Glatthafer (7x)
-check;bromus hordeaceus;species;liliopsida;soft brome;Weiche Trespe;GBIF (6x);GBIF also: Falsche Weich-Trespe, Flaum-Trespe, Flaum-Trespe (Artengruppe), Gersten-Trespe
+fill;arrhenatherum elatius;species;liliopsida;tall oatgrass;Gewöhnlicher Glatthafer;Wikidata;"GBIF: Glatthafer (7x); pictured species"
+fill;bromus hordeaceus;species;liliopsida;soft brome;Weiche Trespe;GBIF (6x);"GBIF also: Falsche Weich-Trespe, Flaum-Trespe, Flaum-Trespe (Artengruppe), Gersten-Trespe; pictured species"
 check;commelinales;order;liliopsida;spiderworts and allies;Commelinaartige;Wikidata;starts like the scientific name
 check;cyperaceae;family;liliopsida;sedge family;Sauergrasgewächse;Wikidata;GBIF: Sauergräser (2x)
-check;dactylis glomerata;species;liliopsida;cock's-foot;Gewöhnliches Knäuelgras;Wikidata;GBIF: Knaulgras (4x)
-check;galanthus nivalis;species;liliopsida;snowdrop;Kleines Schneeglöckchen;Wikidata;GBIF: Schneeglöckchen (4x)
-check;gladiolus italicus;species;liliopsida;italian gladiolus;Italienische Gladiole;GBIF (4x);GBIF also: Ackergladiole, Feldsiegwurz, Italienische Siegwurz, Saat-Siegwurz
-check;gymnadenia conopsea;species;liliopsida;fragrant orchid;Mücken-Händelwurz;Wikidata;GBIF: Langspornige Handwurz (4x)
-check;himantoglossum robertianum;species;liliopsida;giant orchid;Riesenknabenkraut;Wikidata;GBIF: Mastorchis (4x)
-check;iris pseudacorus;species;liliopsida;yellow iris;Sumpf-Schwertlilie;Wikidata;GBIF: Gelbe Schwertlilie (5x)
+fill;dactylis glomerata;species;liliopsida;cock's-foot;Gewöhnliches Knäuelgras;Wikidata;"GBIF: Knaulgras (4x); pictured species"
+fill;galanthus nivalis;species;liliopsida;snowdrop;Kleines Schneeglöckchen;Wikidata;"GBIF: Schneeglöckchen (4x); pictured species"
+fill;gladiolus italicus;species;liliopsida;italian gladiolus;Italienische Gladiole;GBIF (4x);"GBIF also: Ackergladiole, Feldsiegwurz, Italienische Siegwurz, Saat-Siegwurz; pictured species"
+fill;gymnadenia conopsea;species;liliopsida;fragrant orchid;Mücken-Händelwurz;Wikidata;"GBIF: Langspornige Handwurz (4x); pictured species"
+fill;himantoglossum robertianum;species;liliopsida;giant orchid;Riesenknabenkraut;Wikidata;"GBIF: Mastorchis (4x); pictured species"
+fill;iris pseudacorus;species;liliopsida;yellow iris;Sumpf-Schwertlilie;Wikidata;"GBIF: Gelbe Schwertlilie (5x); pictured species"
 check;liliopsida;class;liliopsida;monocot;Einkeimblättrige;GBIF;one GBIF source
-check;ophrys bombyliflora;species;liliopsida;;Ophrys bombylifora;Wikidata;starts like the scientific name
-check;ophrys sphegodes;species;liliopsida;early spider-orchid;Große Spinnen-Ragwurz;Wikidata;GBIF: Spinnen-Ragwurz (6x)
+fill;ophrys bombyliflora;species;liliopsida;;Ophrys bombylifora;Wikidata;"starts like the scientific name; pictured species"
+fill;ophrys sphegodes;species;liliopsida;early spider-orchid;Große Spinnen-Ragwurz;Wikidata;"GBIF: Spinnen-Ragwurz (6x); pictured species"
 check;orchidaceae;family;liliopsida;orchid family;Orchideen;Wikidata;starts like the scientific name
-check;oryza glaberrima;species;liliopsida;african rice;Afrikanischer Reis;GBIF (3x);GBIF also: Reis
-check;phoenix reclinata;species;liliopsida;senegal date palm;Senegalesische Dattelpalme;Wikidata;GBIF: Senegal-Dattelpalme (2x)
-check;serapias lingua;species;liliopsida;tongue-orchid;Einschwieliger Zungenstendel;Wikidata;GBIF: Zungen-Stendelwurz (2x)
-check;serapias orientalis;species;liliopsida;eastern tongue orchid;Orientalischer Zungenstendel;GBIF;one GBIF source
-check;acer pseudoplatanus;species;magnoliopsida;sycamore;Bergahorn;Wikidata;GBIF: Berg-Ahorn (7x)
-check;achillea millefolium;species;magnoliopsida;bloodwort;Gemeine Schafgarbe;Wikidata;GBIF: Gewöhnliche Schafgarbe (6x)
-check;adenium obesum;species;magnoliopsida;desert-rose;gewöhnliche Wüstenrose;GBIF (2x);GBIF also: Wüstenrose
-check;anacardium occidentale;species;magnoliopsida;cashew;Cashew;Wikidata;"same as the English name; GBIF: Acajubaum (2x)"
-check;anchusa officinalis;species;magnoliopsida;alkanet;Gemeine Ochsenzunge;Wikidata;GBIF: Echte Ochsenzunge (5x)
-check;anemone blanda;species;magnoliopsida;greek thimbleweed;Balkan-Windröschen;Wikidata;GBIF: Balkan-Windroeschen (3x)
-check;angelica archangelica;species;magnoliopsida;garden angelica;Arznei-Engelwurz;Wikidata;GBIF: Echte Engelwurz (4x)
-check;argentina anserina;species;magnoliopsida;silverweed;Gänsefingerkraut;GBIF;one GBIF source
-check;artemisia vulgaris;species;magnoliopsida;mugwort;Beifuß;Wikidata;GBIF: Gemeiner Beifuss (6x)
+fill;oryza glaberrima;species;liliopsida;african rice;Afrikanischer Reis;GBIF (3x);"GBIF also: Reis; pictured species"
+fill;phoenix reclinata;species;liliopsida;senegal date palm;Senegalesische Dattelpalme;Wikidata;"GBIF: Senegal-Dattelpalme (2x); pictured species"
+fill;serapias lingua;species;liliopsida;tongue-orchid;Einschwieliger Zungenstendel;Wikidata;"GBIF: Zungen-Stendelwurz (2x); pictured species"
+fill;serapias orientalis;species;liliopsida;eastern tongue orchid;Orientalischer Zungenstendel;GBIF;"one GBIF source; pictured species"
+fill;acer pseudoplatanus;species;magnoliopsida;sycamore;Bergahorn;Wikidata;"GBIF: Berg-Ahorn (7x); pictured species"
+fill;achillea millefolium;species;magnoliopsida;bloodwort;Gemeine Schafgarbe;Wikidata;"GBIF: Gewöhnliche Schafgarbe (6x); pictured species"
+fill;adenium obesum;species;magnoliopsida;desert-rose;gewöhnliche Wüstenrose;GBIF (2x);"GBIF also: Wüstenrose; pictured species"
+fill;anacardium occidentale;species;magnoliopsida;cashew;Cashew;Wikidata;"same as the English name; GBIF: Acajubaum (2x); pictured species"
+fill;anchusa officinalis;species;magnoliopsida;alkanet;Gemeine Ochsenzunge;Wikidata;"GBIF: Echte Ochsenzunge (5x); pictured species"
+fill;anemone blanda;species;magnoliopsida;greek thimbleweed;Balkan-Windröschen;Wikidata;"GBIF: Balkan-Windroeschen (3x); pictured species"
+fill;angelica archangelica;species;magnoliopsida;garden angelica;Arznei-Engelwurz;Wikidata;"GBIF: Echte Engelwurz (4x); pictured species"
+fill;argentina anserina;species;magnoliopsida;silverweed;Gänsefingerkraut;GBIF;"one GBIF source; pictured species"
+fill;artemisia vulgaris;species;magnoliopsida;mugwort;Beifuß;Wikidata;"GBIF: Gemeiner Beifuss (6x); pictured species"
 check;asterales;order;magnoliopsida;sunflowers, bellflowers, fanflowers, and allies;Asternartige;Wikidata;starts like the scientific name
 check;balsaminaceae;family;magnoliopsida;balsam family;Balsaminengewächse;Wikidata;starts like the scientific name
-check;bellis perennis;species;magnoliopsida;daisy;Gänseblümchen;Wikidata;GBIF: Massliebchen (5x)
+fill;bellis perennis;species;magnoliopsida;daisy;Gänseblümchen;Wikidata;"GBIF: Massliebchen (5x); pictured species"
 check;berberidaceae;family;magnoliopsida;barberry family;Berberitzengewächse;Wikidata;starts like the scientific name
-check;berberis vulgaris;species;magnoliopsida;barberry;Berberitze;Wikidata;"starts like the scientific name; GBIF: Sauerdorn (4x)"
-check;betonica officinalis;species;magnoliopsida;betony;Echte Betonie;Wikidata;GBIF: Heil-Ziest (5x)
+fill;berberis vulgaris;species;magnoliopsida;barberry;Berberitze;Wikidata;"starts like the scientific name; GBIF: Sauerdorn (4x); pictured species"
+fill;betonica officinalis;species;magnoliopsida;betony;Echte Betonie;Wikidata;"GBIF: Heil-Ziest (5x); pictured species"
 check;cactaceae;family;magnoliopsida;cacti;Kakteengewächse;GBIF;one GBIF source
-check;calicotome villosa;species;magnoliopsida;spiny broom;Behaarter Stechginster;GBIF;one GBIF source
-check;caltha palustris;species;magnoliopsida;marsh marigold;Sumpfdotterblume;Wikidata;GBIF: Sumpf-Dotterblume (7x)
-check;carduus crispus;species;magnoliopsida;welted thistle;Krause Ringdistel;Wikidata;GBIF: Krause Distel (9x)
-check;carpobrotus edulis;species;magnoliopsida;hottentot-fig;Essbare Mittagsblume;Wikidata;GBIF: Pferdefeige (2x)
-check;cichorium intybus;species;magnoliopsida;chicory;Gemeine Wegwarte;Wikidata;GBIF: Wegwarte (8x)
-check;cirsium vulgare;species;magnoliopsida;bull thistle;Gewöhnliche Kratzdistel;Wikidata;GBIF: Gemeine Kratzdistel (4x)
+fill;calicotome villosa;species;magnoliopsida;spiny broom;Behaarter Stechginster;GBIF;"one GBIF source; pictured species"
+fill;caltha palustris;species;magnoliopsida;marsh marigold;Sumpfdotterblume;Wikidata;"GBIF: Sumpf-Dotterblume (7x); pictured species"
+fill;carduus crispus;species;magnoliopsida;welted thistle;Krause Ringdistel;Wikidata;"GBIF: Krause Distel (9x); pictured species"
+fill;carpobrotus edulis;species;magnoliopsida;hottentot-fig;Essbare Mittagsblume;Wikidata;"GBIF: Pferdefeige (2x); pictured species"
+fill;cichorium intybus;species;magnoliopsida;chicory;Gemeine Wegwarte;Wikidata;"GBIF: Wegwarte (8x); pictured species"
+fill;cirsium vulgare;species;magnoliopsida;bull thistle;Gewöhnliche Kratzdistel;Wikidata;"GBIF: Gemeine Kratzdistel (4x); pictured species"
 check;combretum imberbe;species;magnoliopsida;leadwood;Ahnenbaum;GBIF;one GBIF source
-check;corylus avellana;species;magnoliopsida;hazel;Gemeine Hasel;Wikidata;GBIF: Haselstrauch (5x)
-check;cyclamen creticum;species;magnoliopsida;cretan sowbread;Kretisches Alpenveilchen;GBIF;one GBIF source
-check;cynoglossum amabile;species;magnoliopsida;chinese hound's tongue;chinesische Hundszunge;GBIF (2x);GBIF also: China-Hundszunge, Chinesische Hundszunge, Chinesisches Vergissmeinnicht
-check;cynoglossum creticum;species;magnoliopsida;blue hound's tongue;Kretische Hundszunge;Wikidata;GBIF: geaderte Hundszunge (2x)
-check;diplotaxis erucoides;species;magnoliopsida;white rocket;Raukenähnlicher Doppelsame;Wikidata;GBIF: Ruken-Doppelsame (3x)
-check;echium plantagineum;species;magnoliopsida;purple viper's-bugloss;Wegerichblättriger Natternkopf;Wikidata;GBIF: Wegerich-Natternkopf (4x)
-check;echium vulgare;species;magnoliopsida;common viper's bugloss;Gewöhnlicher Natternkopf;Wikidata;GBIF: Gemeiner Natterkopf (5x)
+fill;corylus avellana;species;magnoliopsida;hazel;Gemeine Hasel;Wikidata;"GBIF: Haselstrauch (5x); pictured species"
+fill;cyclamen creticum;species;magnoliopsida;cretan sowbread;Kretisches Alpenveilchen;GBIF;"one GBIF source; pictured species"
+fill;cynoglossum amabile;species;magnoliopsida;chinese hound's tongue;chinesische Hundszunge;GBIF (2x);"GBIF also: China-Hundszunge, Chinesische Hundszunge, Chinesisches Vergissmeinnicht; pictured species"
+fill;cynoglossum creticum;species;magnoliopsida;blue hound's tongue;Kretische Hundszunge;Wikidata;"GBIF: geaderte Hundszunge (2x); pictured species"
+fill;diplotaxis erucoides;species;magnoliopsida;white rocket;Raukenähnlicher Doppelsame;Wikidata;"GBIF: Ruken-Doppelsame (3x); pictured species"
+fill;echium plantagineum;species;magnoliopsida;purple viper's-bugloss;Wegerichblättriger Natternkopf;Wikidata;"GBIF: Wegerich-Natternkopf (4x); pictured species"
+fill;echium vulgare;species;magnoliopsida;common viper's bugloss;Gewöhnlicher Natternkopf;Wikidata;"GBIF: Gemeiner Natterkopf (5x); pictured species"
 check;ericaceae;family;magnoliopsida;ericaceous;Heidekrautgewächse;GBIF;one GBIF source
-check;erinus alpinus;species;magnoliopsida;fairy foxglove;Alpenbalsam;Wikidata;GBIF: Leberbalsam (4x)
-check;eryngium planum;species;magnoliopsida;blue eryngo;Flachblättriger Mannstreu;GBIF (4x);GBIF also: Flachblättrige Mannstreu
-check;erythrina lysistemon;species;magnoliopsida;common coral tree;Gemeiner Korallenbaum;GBIF;one GBIF source
-check;eupatorium cannabinum;species;magnoliopsida;hemp agrimony;Gewöhnlicher Wasserdost;Wikidata;GBIF: Wasserdost (6x)
-check;ficus carica;species;magnoliopsida;fig;Echte Feige;Wikidata;GBIF: Feigenbaum (6x)
+fill;erinus alpinus;species;magnoliopsida;fairy foxglove;Alpenbalsam;Wikidata;"GBIF: Leberbalsam (4x); pictured species"
+fill;eryngium planum;species;magnoliopsida;blue eryngo;Flachblättriger Mannstreu;GBIF (4x);"GBIF also: Flachblättrige Mannstreu; pictured species"
+fill;erythrina lysistemon;species;magnoliopsida;common coral tree;Gemeiner Korallenbaum;GBIF;"one GBIF source; pictured species"
+fill;eupatorium cannabinum;species;magnoliopsida;hemp agrimony;Gewöhnlicher Wasserdost;Wikidata;"GBIF: Wasserdost (6x); pictured species"
+fill;ficus carica;species;magnoliopsida;fig;Echte Feige;Wikidata;"GBIF: Feigenbaum (6x); pictured species"
 check;ficus sycomorus;species;magnoliopsida;sycamore fig;Maulbeer-Feige;Wikidata;GBIF: Sykomore (2x)
-check;geranium robertianum;species;magnoliopsida;herb-robert;Ruprechtskraut;Wikidata;GBIF: Stinkender Storchschnabel (6x)
-check;glechoma hederacea;species;magnoliopsida;ground ivy;Gundermann;Wikidata;GBIF: Gundelrebe (4x)
-check;globularia vulgaris;species;magnoliopsida;;Gemeine Kugelblume;GBIF;"one GBIF source; GBIF also: Schwedische Kugelblume"
-check;helichrysum luteoalbum;species;magnoliopsida;daisy;Gelbweiße Strohblume;GBIF (2x);GBIF also: Gelbweißes Scheinruhrkraut
-check;jacobaea vulgaris;species;magnoliopsida;common ragwort;Jakobs-Greiskraut;GBIF (2x);GBIF also: Jakob-Greiskraut, Jakobs-Kreuzkraut, gewöhnliches Jakobs-Greiskraut
-check;lamium hybridum;species;magnoliopsida;cut-leaved dead-nettle;Bastard-Taubnessel;GBIF (4x);GBIF also: Bastard-Taubnessel (Artengruppe), Eingeschnittene Taubnessel, Mittlere Taubnessel, Schlitzblättrige Taubnessel
-check;lamium purpureum;species;magnoliopsida;red dead-nettle;Purpurrote Taubnessel;Wikidata;GBIF: Rote Taubnessel (5x)
-check;lapsana communis;species;magnoliopsida;nipplewort;Gemeiner Rainkohl;Wikidata;GBIF: Rainkohl (7x)
-check;lathyrus cicera;species;magnoliopsida;red vetchling;Rote Platterbse;Wikidata;GBIF: Kicher-Platterbse (5x)
-check;lathyrus clymenum;species;magnoliopsida;spanish vetchling;Purpur-Platterbse;Wikidata;GBIF: Purpurne Platterbse (4x)
-check;lunaria annua;species;magnoliopsida;honesty;Einjähriges Silberblatt;Wikidata;GBIF: Silberling (4x)
-check;lysimachia vulgaris;species;magnoliopsida;yellow loosestrife;Gemeiner Gilbweiderich;GBIF (4x);GBIF also: Gewöhnlicher Gilbweiderich
-check;lythrum salicaria;species;magnoliopsida;purple loosestrife;Gewöhnlicher Blutweiderich;Wikidata;GBIF: Blut-Weiderich (7x)
+fill;geranium robertianum;species;magnoliopsida;herb-robert;Ruprechtskraut;Wikidata;"GBIF: Stinkender Storchschnabel (6x); pictured species"
+fill;glechoma hederacea;species;magnoliopsida;ground ivy;Gundermann;Wikidata;"GBIF: Gundelrebe (4x); pictured species"
+fill;globularia vulgaris;species;magnoliopsida;;Gemeine Kugelblume;GBIF;"one GBIF source; GBIF also: Schwedische Kugelblume; pictured species"
+fill;helichrysum luteoalbum;species;magnoliopsida;daisy;Gelbweiße Strohblume;GBIF (2x);"GBIF also: Gelbweißes Scheinruhrkraut; pictured species"
+fill;jacobaea vulgaris;species;magnoliopsida;common ragwort;Jakobs-Greiskraut;GBIF (2x);"GBIF also: Jakob-Greiskraut, Jakobs-Kreuzkraut, gewöhnliches Jakobs-Greiskraut; pictured species"
+fill;lamium hybridum;species;magnoliopsida;cut-leaved dead-nettle;Bastard-Taubnessel;GBIF (4x);"GBIF also: Bastard-Taubnessel (Artengruppe), Eingeschnittene Taubnessel, Mittlere Taubnessel, Schlitzblättrige Taubnessel; pictured species"
+fill;lamium purpureum;species;magnoliopsida;red dead-nettle;Purpurrote Taubnessel;Wikidata;"GBIF: Rote Taubnessel (5x); pictured species"
+fill;lapsana communis;species;magnoliopsida;nipplewort;Gemeiner Rainkohl;Wikidata;"GBIF: Rainkohl (7x); pictured species"
+fill;lathyrus cicera;species;magnoliopsida;red vetchling;Rote Platterbse;Wikidata;"GBIF: Kicher-Platterbse (5x); pictured species"
+fill;lathyrus clymenum;species;magnoliopsida;spanish vetchling;Purpur-Platterbse;Wikidata;"GBIF: Purpurne Platterbse (4x); pictured species"
+fill;lunaria annua;species;magnoliopsida;honesty;Einjähriges Silberblatt;Wikidata;"GBIF: Silberling (4x); pictured species"
+fill;lysimachia vulgaris;species;magnoliopsida;yellow loosestrife;Gemeiner Gilbweiderich;GBIF (4x);"GBIF also: Gewöhnlicher Gilbweiderich; pictured species"
+fill;lythrum salicaria;species;magnoliopsida;purple loosestrife;Gewöhnlicher Blutweiderich;Wikidata;"GBIF: Blut-Weiderich (7x); pictured species"
 check;magnoliopsida;class;magnoliopsida;dicotyledons;Zweikeimblättrige;GBIF;one GBIF source
 check;malpighiales;order;magnoliopsida;nances, willows, and allies;Malpighienartige;Wikidata;starts like the scientific name
-check;malva multiflora;species;magnoliopsida;cretan-hollyhock;Kretische Strauchpappel;GBIF;one GBIF source
+fill;malva multiflora;species;magnoliopsida;cretan-hollyhock;Kretische Strauchpappel;GBIF;"one GBIF source; pictured species"
 check;malvaceae;family;magnoliopsida;mallow family;Malvengewächse;GBIF;one GBIF source
-check;medicago falcata;species;magnoliopsida;sickle medick;Sichelklee;GBIF (5x);GBIF also: Gelbe Luzerne, Sichel-Luzerne, Sichel-Schneckenklee
-check;medicago sativa;species;magnoliopsida;alfalfa;Luzerne;Wikidata;GBIF: Saat-Luzerne (5x)
-check;odontites vernus;species;magnoliopsida;red bartsia;Frühlings-Zahntrost;Wikidata;GBIF: Roter Zahntrost (4x)
-check;oenothera oehlkersii;species;magnoliopsida;;Oehlker-Nachtkerze;GBIF;"one GBIF source; GBIF also: Oehlkers' Nachtkerze"
-check;origanum vulgare;species;magnoliopsida;wild marjoram;Oregano;Wikidata;GBIF: Gewöhnlicher Dost (5x)
-check;oxalis acetosella;species;magnoliopsida;wood-sorrel;Waldsauerklee;Wikidata;GBIF: Wald-Sauerklee (6x)
-check;oxalis corniculata;species;magnoliopsida;creeping woodsorrel;Horn-Sauerklee;Wikidata;GBIF: Gehörnter Sauerklee (5x)
-check;papaver rhoeas;species;magnoliopsida;corn poppy;Klatschmohn;Wikidata;GBIF: Klatsch-Mohn (9x)
-check;paronychia argentea;species;magnoliopsida;silver nailroot;Silber-Mauermiere;Wikidata;GBIF: silbernes Nagelkraut (2x)
-check;petasites hybridus;species;magnoliopsida;butterbur;Gewöhnliche Pestwurz;Wikidata;GBIF: Rote Pestwurz (5x)
-check;pilosella officinarum;species;magnoliopsida;mouse-ear hawkweed;Mäuseohr;GBIF;"one GBIF source; GBIF also: kleines Habichtskraut"
-check;pinguicula grandiflora;species;magnoliopsida;large-flowered butterwort;Großblütiges Fettkraut;Wikidata;GBIF: Grossbluetiges Fettblatt (2x)
-check;pistacia lentiscus;species;magnoliopsida;mastic tree;Mastixstrauch;Wikidata;GBIF: Mastixbaum (2x)
-check;plantago lanceolata;species;magnoliopsida;english plantain;Spitzwegerich;Wikidata;GBIF: Spitz-Wegerich (7x)
-check;plantago major;species;magnoliopsida;common plantain;Breitwegerich;Wikidata;GBIF: Breit-Wegerich (6x)
-check;polygala vulgaris;species;magnoliopsida;common milkwort;Gewöhnliche Kreuzblume;Wikidata;GBIF: Wiesen-Kreuzblume (4x)
-check;potentilla indica;species;magnoliopsida;yellow-flowered strawberry;Scheinerdbeere;Wikidata;GBIF: Indische Scheinerdbeere (3x)
-check;primula elatior;species;magnoliopsida;oxlip;Hohe Schlüsselblume;Wikidata;GBIF: Wald-Schluesselblume (2x)
-check;prunella vulgaris;species;magnoliopsida;common selfheal;Kleine Braunelle;Wikidata;GBIF: Kleine Brunelle (4x)
-check;quercus robur;species;magnoliopsida;pedunculate oak;Stieleiche;Wikidata;GBIF: Stiel-Eiche (7x)
-check;reseda lutea;species;magnoliopsida;wild mignonette;Gelbe Wau;Wikidata;GBIF: Gelber Wau (6x)
+fill;medicago falcata;species;magnoliopsida;sickle medick;Sichelklee;GBIF (5x);"GBIF also: Gelbe Luzerne, Sichel-Luzerne, Sichel-Schneckenklee; pictured species"
+fill;medicago sativa;species;magnoliopsida;alfalfa;Luzerne;Wikidata;"GBIF: Saat-Luzerne (5x); pictured species"
+fill;odontites vernus;species;magnoliopsida;red bartsia;Frühlings-Zahntrost;Wikidata;"GBIF: Roter Zahntrost (4x); pictured species"
+fill;oenothera oehlkersii;species;magnoliopsida;;Oehlker-Nachtkerze;GBIF;"one GBIF source; GBIF also: Oehlkers' Nachtkerze; pictured species"
+fill;origanum vulgare;species;magnoliopsida;wild marjoram;Oregano;Wikidata;"GBIF: Gewöhnlicher Dost (5x); pictured species"
+fill;oxalis acetosella;species;magnoliopsida;wood-sorrel;Waldsauerklee;Wikidata;"GBIF: Wald-Sauerklee (6x); pictured species"
+fill;oxalis corniculata;species;magnoliopsida;creeping woodsorrel;Horn-Sauerklee;Wikidata;"GBIF: Gehörnter Sauerklee (5x); pictured species"
+fill;papaver rhoeas;species;magnoliopsida;corn poppy;Klatschmohn;Wikidata;"GBIF: Klatsch-Mohn (9x); pictured species"
+fill;paronychia argentea;species;magnoliopsida;silver nailroot;Silber-Mauermiere;Wikidata;"GBIF: silbernes Nagelkraut (2x); pictured species"
+fill;petasites hybridus;species;magnoliopsida;butterbur;Gewöhnliche Pestwurz;Wikidata;"GBIF: Rote Pestwurz (5x); pictured species"
+fill;pilosella officinarum;species;magnoliopsida;mouse-ear hawkweed;Mäuseohr;GBIF;"one GBIF source; GBIF also: kleines Habichtskraut; pictured species"
+fill;pinguicula grandiflora;species;magnoliopsida;large-flowered butterwort;Großblütiges Fettkraut;Wikidata;"GBIF: Grossbluetiges Fettblatt (2x); pictured species"
+fill;pistacia lentiscus;species;magnoliopsida;mastic tree;Mastixstrauch;Wikidata;"GBIF: Mastixbaum (2x); pictured species"
+fill;plantago lanceolata;species;magnoliopsida;english plantain;Spitzwegerich;Wikidata;"GBIF: Spitz-Wegerich (7x); pictured species"
+fill;plantago major;species;magnoliopsida;common plantain;Breitwegerich;Wikidata;"GBIF: Breit-Wegerich (6x); pictured species"
+fill;polygala vulgaris;species;magnoliopsida;common milkwort;Gewöhnliche Kreuzblume;Wikidata;"GBIF: Wiesen-Kreuzblume (4x); pictured species"
+fill;potentilla indica;species;magnoliopsida;yellow-flowered strawberry;Scheinerdbeere;Wikidata;"GBIF: Indische Scheinerdbeere (3x); pictured species"
+fill;primula elatior;species;magnoliopsida;oxlip;Hohe Schlüsselblume;Wikidata;"GBIF: Wald-Schluesselblume (2x); pictured species"
+fill;prunella vulgaris;species;magnoliopsida;common selfheal;Kleine Braunelle;Wikidata;"GBIF: Kleine Brunelle (4x); pictured species"
+fill;quercus robur;species;magnoliopsida;pedunculate oak;Stieleiche;Wikidata;"GBIF: Stiel-Eiche (7x); pictured species"
+fill;reseda lutea;species;magnoliopsida;wild mignonette;Gelbe Wau;Wikidata;"GBIF: Gelber Wau (6x); pictured species"
 check;resedaceae;family;magnoliopsida;mignonette family;Resedagewächse;Wikidata;starts like the scientific name
 check;rubiaceae;family;magnoliopsida;bedstraw family;Rötegewächse;GBIF (3x);GBIF also: Krappgewächse
-check;salvia argentea;species;magnoliopsida;silver sage;Silber-Salbei;Wikidata;GBIF: Silberblatt-Salbei (2x)
-check;salvia pratensis;species;magnoliopsida;meadow clary;Wiesensalbei;Wikidata;GBIF: Wiesen-Salbei (9x)
-check;saponaria officinalis;species;magnoliopsida;soapwort;Gewöhnliches Seifenkraut;Wikidata;GBIF: Echtes Seifenkraut (7x)
+fill;salvia argentea;species;magnoliopsida;silver sage;Silber-Salbei;Wikidata;"GBIF: Silberblatt-Salbei (2x); pictured species"
+fill;salvia pratensis;species;magnoliopsida;meadow clary;Wiesensalbei;Wikidata;"GBIF: Wiesen-Salbei (9x); pictured species"
+fill;saponaria officinalis;species;magnoliopsida;soapwort;Gewöhnliches Seifenkraut;Wikidata;"GBIF: Echtes Seifenkraut (7x); pictured species"
 check;scrophulariaceae;family;magnoliopsida;figwort family;Braunwurzgewächse;Wikidata;GBIF: Rachenblütler (3x)
-check;silene conica;species;magnoliopsida;sand catchfly;Kegelfrüchtiges Leimkraut;Wikidata;GBIF: Kegel-Leimkraut (4x)
-check;solidago gigantea;species;magnoliopsida;giant goldenrod;Riesen-Goldrute;Wikidata;GBIF: Späte Goldrute (5x)
-check;sonchus oleraceus;species;magnoliopsida;common sowthistle;Gemüse-Gänsedistel;Wikidata;GBIF: Kohl-Gänsedistel (7x)
-check;symphytum officinale;species;magnoliopsida;common comfrey;Echter Beinwell;Wikidata;GBIF: Gewöhnlicher Beinwell (5x)
-check;tecomaria capensis;species;magnoliopsida;cape honeysuckle;Kapgeißblatt;GBIF;"one GBIF source; GBIF also: Kap-Geißblatt"
-check;thymus serpyllum;species;magnoliopsida;wild thyme;Sand-Thymian;Wikidata;GBIF: Quendel (4x)
-check;trifolium pratense;species;magnoliopsida;red clover;Wiesen-Klee;Wikidata;GBIF: Rot-Klee (6x)
-check;umbilicus rupestris;species;magnoliopsida;navelwort;Echter Venusnabel;Wikidata;GBIF: Venusnabel (4x)
-check;valeriana dioica;species;magnoliopsida;marsh valerian;Kleiner Baldrian;Wikidata;GBIF: Sumpf-Baldrian (3x)
-check;vicia hybrida;species;magnoliopsida;hairy yellow vetch;Hybrid-Wicke;Wikidata;GBIF: Bastard-Wicke (3x)
-check;vicia sativa;species;magnoliopsida;common vetch;Futter-Wicke;GBIF (5x);GBIF also: Futterwicke, Gewöhnliche Futter-Wicke, Saat-Wicke, Saat-Wicke (Artengruppe)
+fill;silene conica;species;magnoliopsida;sand catchfly;Kegelfrüchtiges Leimkraut;Wikidata;"GBIF: Kegel-Leimkraut (4x); pictured species"
+fill;solidago gigantea;species;magnoliopsida;giant goldenrod;Riesen-Goldrute;Wikidata;"GBIF: Späte Goldrute (5x); pictured species"
+fill;sonchus oleraceus;species;magnoliopsida;common sowthistle;Gemüse-Gänsedistel;Wikidata;"GBIF: Kohl-Gänsedistel (7x); pictured species"
+fill;symphytum officinale;species;magnoliopsida;common comfrey;Echter Beinwell;Wikidata;"GBIF: Gewöhnlicher Beinwell (5x); pictured species"
+fill;tecomaria capensis;species;magnoliopsida;cape honeysuckle;Kap-Geißblatt;GBIF;"one GBIF source; GBIF also: Kap-Geißblatt; pictured species: GBIF"
+fill;thymus serpyllum;species;magnoliopsida;wild thyme;Sand-Thymian;Wikidata;"GBIF: Quendel (4x); pictured species"
+fill;trifolium pratense;species;magnoliopsida;red clover;Wiesen-Klee;Wikidata;"GBIF: Rot-Klee (6x); pictured species"
+fill;umbilicus rupestris;species;magnoliopsida;navelwort;Echter Venusnabel;Wikidata;"GBIF: Venusnabel (4x); pictured species"
+fill;valeriana dioica;species;magnoliopsida;marsh valerian;Kleiner Baldrian;Wikidata;"GBIF: Sumpf-Baldrian (3x); pictured species"
+fill;vicia hybrida;species;magnoliopsida;hairy yellow vetch;Hybrid-Wicke;Wikidata;"GBIF: Bastard-Wicke (3x); pictured species"
+fill;vicia sativa;species;magnoliopsida;common vetch;Futter-Wicke;GBIF (5x);"GBIF also: Futterwicke, Gewöhnliche Futter-Wicke, Saat-Wicke, Saat-Wicke (Artengruppe); pictured species"
 check;decapoda;order;malacostraca;decapods;Zehnfußkrebse;Wikidata;GBIF: Decapoden (2x)
 check;abrawayaomys ruschii;species;mammalia;ruschi's spiny mouse;Ruschi-Ratte;Wikidata;GBIF: Brasilianische Ruschi-Ratte (2x)
 check;abrocoma bennettii;species;mammalia;bennett's chinchilla rat;Chile-Chinchillaratte;Wikidata;GBIF: Bennett-Chinchillaratte (2x)
@@ -598,7 +598,7 @@ check;aegialomys ica;species;mammalia;ica rice rat;Ica-Reisratte;GBIF;one GBIF s
 check;aegialomys xanthaeolus;species;mammalia;yellowish rice rat;Gelbe Schildreisratte;GBIF (2x);GBIF also: Gelbe Reisratte, Gelbliche Küsten-Reisratte
 check;aepeomys lugens;species;mammalia;merida montane mouse;Merida-Andenmaus;GBIF (2x);GBIF also: Olivbraune Anden-Feldmaus
 check;aepeomys reigi;species;mammalia;reig's montane mouse;Reigs Andenmaus;GBIF (2x);GBIF also: Reig-Anden-Feldmaus, Reig-Andenmaus
-check;aepyceros melampus;species;mammalia;impala;Impala;Wikidata;same as the English name
+fill;aepyceros melampus;species;mammalia;impala;Impala;Wikidata;"same as the English name; pictured species"
 check;aeretes melanopterus;species;mammalia;northern chinese flying squirrel;Furchenzahn-Gleithörnchen;Wikidata;GBIF: Spaltzahn-Flughörnchen (2x)
 check;aeromys tephromelas;species;mammalia;black flying squirrel;Schwarzes Gleithörnchen;GBIF (2x);GBIF also: Großes Schwarzes Gleithörnchen
 check;aethalops alecto;species;mammalia;common pygmy fruit bat;Gewöhnlicher Zwergflughund;Wikidata;GBIF: Grauer Zwergflughund (2x)
@@ -660,7 +660,7 @@ check;allochrocebus preussi;species;mammalia;preuss's monkey;Preuß-Bartmeerkatz
 check;allochrocebus solatus;species;mammalia;sun-tailed monkey;Gabun-Vollbartmeerkatze;GBIF (2x);GBIF also: Gabun-Meerkatze, Leuchtschwanz-Meerkatze, Sonnenschwanzmeerkatze
 check;alouatta arctoidea;species;mammalia;ursine red howler;Bärenbrüllaffe;GBIF (2x);GBIF also: Barenbrillaffe
 check;alouatta discolor;species;mammalia;spix's red-handed howler;Spix-Brüllaffe;GBIF (2x);GBIF also: Spix-Brullaffe, Spixbrüllaffe
-check;alouatta guariba;species;mammalia;brown howler;Brauner Brüllaffe;Wikidata;GBIF: Nördlicher Brauner Brüllaffe (2x)
+fill;alouatta guariba;species;mammalia;brown howler;Brauner Brüllaffe;Wikidata;"GBIF: Nördlicher Brauner Brüllaffe (2x); pictured species"
 check;alouatta macconnelli;species;mammalia;guianan red howler;Guyana-Brüllaffe;Wikidata;GBIF: Guayana-Brüllaffe (2x)
 check;alouatta nigerrima;species;mammalia;amazon black howler;Amazonischer Schwarzer Brüllaffe;Wikidata;GBIF: Amazonas-Brüllaffe (2x)
 check;alouatta sara;species;mammalia;bolivian red howler;Bolivianischer Brüllaffe;Wikidata;GBIF: Bolivien-Brüllaffe (2x)
@@ -820,7 +820,7 @@ check;bos gaurus;species;mammalia;gaur;Gaur;Wikidata;same as the English name
 check;bos grunniens;species;mammalia;domestic yak;Wildyak;GBIF (2x);GBIF also: Hausyak
 check;bos javanicus;species;mammalia;banteng;Banteng;Wikidata;same as the English name
 check;bos sauveli;species;mammalia;kouprey;Kouprey;Wikidata;same as the English name
-check;bos taurus;species;mammalia;domestic cattle;Wildrind;GBIF (2x);GBIF also: Hausrind, Rind
+fill;bos taurus;species;mammalia;domestic cattle;Hausrind;GBIF (2x);"GBIF also: Hausrind, Rind; pictured species: GBIF"
 check;boselaphus tragocamelus;species;mammalia;nilgai;Nilgauantilope;Wikidata;GBIF: Nilgau (2x)
 check;brachiones przewalskii;species;mammalia;przewalski's jird;Przewalski-Rennratte;Wikidata;GBIF: Przewalski-Rennmaus (2x)
 check;brachyphylla nana;species;mammalia;western antillean fruit-eating bat;Kubanischer Fruchtvampir;GBIF (2x);GBIF also: Kleiner Antillen-Fruchtvampir
@@ -918,7 +918,7 @@ check;cavia fulgida;species;mammalia;shiny guinea pig;Glanzmeerschweinchen;Wikid
 check;cavia magna;species;mammalia;greater guinea pig;Riesenmeerschweinchen;Wikidata;GBIF: Sumpfmeerschweinchen (2x)
 check;cebuella pygmaea;species;mammalia;northern pygmy marmoset;Zwergseidenäffchen;Wikidata;GBIF: Zwergseidenaffchen (2x)
 check;cebus albifrons;species;mammalia;white-fronted capuchin;Weißstirnkapuziner;Wikidata;GBIF: Weißstirn-Kapuzineraffe (2x)
-check;cebus capucinus;species;mammalia;white-faced capuchin;Weißschulter-Kapuzineraffe;Wikidata;GBIF: Kapuzineraffe (2x)
+fill;cebus capucinus;species;mammalia;white-faced capuchin;Weißschulter-Kapuzineraffe;Wikidata;"GBIF: Kapuzineraffe (2x); pictured species"
 check;cebus kaapori;species;mammalia;ka'apor capuchin;Kaapori-Kapuziner;Wikidata;GBIF: Ka’apor-Kapuzineraffe (2x)
 check;cebus olivaceus;species;mammalia;weeper capuchin;Brauner Kapuzineraffe;Wikidata;GBIF: Grüne Meerkatze (2x)
 check;centronycteris maximiliani;species;mammalia;common shaggy bat;Spornscheidenschwanz;Wikidata;GBIF: Gemeiner Spornscheidenschwanz (2x)
@@ -1000,8 +1000,8 @@ check;chiruromys lamia;species;mammalia;broad-headed tree mouse;Breitkopfbaumrat
 check;chlamyphoridae;family;mammalia;;Kurznasengürteltieren;GBIF;one GBIF source
 check;chlamyphorus truncatus;species;mammalia;pink fairy armadillo;Gürtelmull;Wikidata;GBIF: Gürtelmaus (2x)
 check;chlorocebus dryas;species;mammalia;dryas monkey;Dryasmeerkatze;GBIF (2x);GBIF also: Dryas-Meerkatze
-check;chlorocebus pygerythrus;species;mammalia;vervet monkey;Südliche Grünmeerkatze;Wikidata;GBIF: Vervetmeerkatze (2x)
-check;chlorocebus sabaeus;species;mammalia;green monkey;Westliche Grünmeerkatze;Wikidata;GBIF: Gelbgrüne Meerkatze (2x)
+fill;chlorocebus pygerythrus;species;mammalia;vervet monkey;Südliche Grünmeerkatze;Wikidata;"GBIF: Vervetmeerkatze (2x); pictured species"
+fill;chlorocebus sabaeus;species;mammalia;green monkey;Westliche Grünmeerkatze;Wikidata;"GBIF: Gelbgrüne Meerkatze (2x); pictured species"
 check;chlorocebus tantalus;species;mammalia;tantalus monkey;Tantalus-Grünmeerkatze;Wikidata;GBIF: Tantalus-Meerkatze (2x)
 check;chlorotalpa duthieae;species;mammalia;duthie's golden mole;Duthies Goldmull;Wikidata;GBIF: Duthie-Goldmull (2x)
 check;chlorotalpa sclateri;species;mammalia;sclater's golden mole;Sclaters Goldmull;Wikidata;GBIF: Sclater-Goldmull (2x)
@@ -1363,7 +1363,7 @@ check;epomophorus dobsonii;species;mammalia;dobson's epauletted fruit bat;Dobson
 check;epomophorus grandis;species;mammalia;sanborn's epauletted fruit bat;Sanborn-Epaulettenflughund;GBIF;"one GBIF source; GBIF also: Sanborns Epaulettenflughund"
 check;epomophorus intermedius;species;mammalia;hayman's epauletted fruit bat;Hayman-Epaulettenflughund;GBIF;"one GBIF source; GBIF also: Haymans Kleiner Epaulettenflughund"
 check;epomophorus pusillus;species;mammalia;lesser epauletted fruit bat;Zwerg-Epaulettenflughund;GBIF;one GBIF source
-check;equus asinus;species;mammalia;domestic ass;Afrikanischer Wildesel;GBIF (2x);GBIF also: Hausesel
+fill;equus asinus;species;mammalia;domestic ass;Hausesel;GBIF (2x);"GBIF also: Hausesel; pictured species: GBIF"
 check;equus caballus;species;mammalia;domestic horse;Pferd;GBIF (2x);GBIF also: Hauspferd
 check;equus grevyi;species;mammalia;grevy's zebra;Grevyzebra;Wikidata;GBIF: Grevyi-Zebra (2x)
 check;equus hemionus;species;mammalia;onager;Asiatischer Esel;Wikidata;GBIF: Asiatischer Wildesel (3x)
@@ -1400,14 +1400,14 @@ check;euryoryzomys legatus;species;mammalia;big-headed rice rat;GroRkopf-Reisrat
 check;euryoryzomys macconnelli;species;mammalia;mcconnell's rice rat;McConnell-Reisratte;GBIF;one GBIF source
 check;eutamias sibiricus;species;mammalia;siberian chipmunk;Burunduk;GBIF (3x);GBIF also: Sibirisches Streifenhörnchen, Streifenhörnchen, Burunduk
 check;falsistrellus tasmaniensis;species;mammalia;eastern false pipistrelle;Ostliche Scheinzwergfledermaus;GBIF;one GBIF source
-check;felis catus;species;mammalia;domestic cat;Hauskatze;GBIF;one GBIF source
+fill;felis catus;species;mammalia;domestic cat;Hauskatze;GBIF;"one GBIF source; pictured species"
 check;felovia vae;species;mammalia;felou gundi;Senegal-Gundi;GBIF;"one GBIF source; GBIF also: Felou-Kammfinger"
 check;fukomys vandewoestijneae;species;mammalia;caroline's mole-rat;Katanga-Graumull;GBIF;one GBIF source
 check;funisciurus bayonii;species;mammalia;lunda rope squirrel;Lunda-Rotschenkelhörnchen;GBIF;one GBIF source
 check;funisciurus congicus;species;mammalia;congo rope squirrel;Kongo-Rotschenkelhörnchen;GBIF;one GBIF source
 check;galagidae;family;mammalia;galagos;Galagos;Wikidata;"same as the English name; starts like the scientific name"
 check;galago gallarum;species;mammalia;somali lesser galago;Somalia-Galago;Wikidata;GBIF: Somali Galago (2x)
-check;galago moholi;species;mammalia;southern lesser galago;Moholi-Galago;Wikidata;GBIF: Mohol Galago (2x)
+fill;galago moholi;species;mammalia;southern lesser galago;Moholi-Galago;Wikidata;"GBIF: Mohol Galago (2x); pictured species"
 check;galagoides demidoff;species;mammalia;demidoff's dwarf galago;Zwerggalago;GBIF (2x);GBIF also: Demidoff-Buschbaby, Demidoff-Zwergbuschbaby, Demidoff-Zwerggalago, Demidoffgalago
 check;galagoides kumbirensis;species;mammalia;angolan dwarf galago;Angolazwergbuschbaby;GBIF;one GBIF source
 check;galagoides thomasi;species;mammalia;thomas's dwarf galago;Thomas-Zwerggalago;GBIF (2x);GBIF also: Thomas-Buschbaby, Thomas-Zwergbuschbaby
@@ -1508,7 +1508,7 @@ check;handleyomys fuscatus;species;mammalia;colombian western andes cloud forest
 check;hapalemur alaotrensis;species;mammalia;lac alaotra bamboo lemur;Alaotra-Bambuslemur;Wikidata;GBIF: Lac Alaotra-Bambuslemur (2x)
 check;harpiola grisea;species;mammalia;gray tube-nosed bat;Graue Rohrennase;GBIF;one GBIF source
 check;helogale hirtula;species;mammalia;ethiopian dwarf mongoose;Östliche Zwergmanguste;Wikidata;GBIF: Somali Zwergichneumon (2x)
-check;helogale parvula;species;mammalia;common dwarf mongoose;Südliche Zwergmanguste;Wikidata;GBIF: Zwergichneumon (2x)
+fill;helogale parvula;species;mammalia;common dwarf mongoose;Südliche Zwergmanguste;Wikidata;"GBIF: Zwergichneumon (2x); pictured species"
 check;hemiechinus auritus;species;mammalia;common long-eared hedgehog;Eigentlicher Langohrigel;Wikidata;GBIF: Langohrigel (2x)
 check;herpestes flavescens;species;mammalia;angolan slender mongoose;Kaokoveld-Schlankichneumon;GBIF;one GBIF source
 check;herpestes ochraceus;species;mammalia;somalian slender mongoose;Somalia-Schlankichneumon;GBIF;one GBIF source
@@ -1517,7 +1517,7 @@ check;hesperoptenus blanfordi;species;mammalia;blanford's false serotine;Blanfor
 check;hesperoptenus gaskelli;species;mammalia;gaskell's false serotine;Gaskell-Scheinbreitfligel;GBIF;one GBIF source
 check;hesperoptenus tickelli;species;mammalia;tickell's false serotine;Tickell-Scheinbreitfligel;GBIF;one GBIF source
 check;hesperoptenus tomesi;species;mammalia;large false serotine;GroRer Scheinbreitfligel;GBIF;one GBIF source
-check;heterohyrax brucei;species;mammalia;bush hyrax;Buschschliefer;Wikidata;GBIF: Busch Schliefer (2x)
+fill;heterohyrax brucei;species;mammalia;bush hyrax;Buschschliefer;Wikidata;"GBIF: Busch Schliefer (2x); pictured species"
 check;hippocamelus antisensis;species;mammalia;northern huemul;Andenhirsch;GBIF;"one GBIF source; GBIF also: Nordandenhirsch, Nördlicher Andenhirsch, Peruanischer Huemul"
 check;hippocamelus bisulcus;species;mammalia;southern huemul;Südandenhirsch;Wikidata;GBIF: Trughirsch (2x)
 check;hippopotamus lemerlei;species;mammalia;lemerle's dwarf hippopotamus;Lemerle-Flusspferd;GBIF;one GBIF source
@@ -1783,13 +1783,13 @@ check;lophuromys stanleyi;species;mammalia;rwenzori brush-furred rat;Ruwenzori-B
 check;lophuromys verhageni;species;mammalia;verhagen's brush-furred rat;Verhagen-Biirstenhaaarmaus;GBIF;one GBIF source
 check;lophuromys zena;species;mammalia;zena brush-furred rat;Zena-Birstenhaarmaus;GBIF;one GBIF source
 check;lorisidae;family;mammalia;;Loris;Wikidata;starts like the scientific name
-check;loxodonta africana;species;mammalia;african savanna elephant;Afrikanischer Buschelefant;Wikidata;GBIF: Afrikanischer Elefant (2x)
+fill;loxodonta africana;species;mammalia;african savanna elephant;Afrikanischer Buschelefant;Wikidata;"GBIF: Afrikanischer Elefant (2x); pictured species"
 check;loxodontomys micropus;species;mammalia;southern big-eared mouse;Sidliche GroRohrmaus;GBIF;one GBIF source
 check;lutra capensis;species;mammalia;african clawless otter;Kapotter;GBIF (2x);GBIF also: Fingerotter
 check;lutra lutra;species;mammalia;eurasian otter;Eurasischer Fischotter;Wikidata;GBIF: Fischotter (4x)
 check;lycalopex culpaeus;species;mammalia;culpeo;Andenschakal;Wikidata;GBIF: Andenfuchs (2x)
 check;lycalopex sechurae;species;mammalia;sechuran fox;Sechurafuchs;Wikidata;GBIF: Perufuchs (2x)
-check;lycaon pictus;species;mammalia;african wild dog;Afrikanischer Wildhund;Wikidata;GBIF: Hyänenhund (3x)
+fill;lycaon pictus;species;mammalia;african wild dog;Afrikanischer Wildhund;Wikidata;"GBIF: Hyänenhund (3x); pictured species"
 check;lyncodon patagonicus;species;mammalia;patagonian weasel;Patagonisches Wiesel;Wikidata;GBIF: Zwerggrison (2x)
 check;lynx lynx;species;mammalia;eurasian lynx;Eurasischer Luchs;Wikidata;GBIF: Luchs (2x)
 check;lyroderma lyra;species;mammalia;indian greater false-vampire;Grolier Falscher Vampir;GBIF (2x);GBIF also: Großer Falscher Vampir, Indischer Falscher Vampir
@@ -1856,7 +1856,7 @@ check;megaloglossus woermanni;species;mammalia;eastern woermann's fruit bat;Woer
 check;melanomys idoneus;species;mammalia;cinnamon-rufous rice rat;Dunkelreisratte;GBIF;one GBIF source
 check;melasmothrix naso;species;mammalia;diurnal sulawesian shrew rat;Kleine Sulawesi-Spitzmausratte;GBIF;one GBIF source
 check;meles canescens;species;mammalia;caucasian badger;Transkaukasischer Dachs;GBIF;one GBIF source
-check;meles meles;species;mammalia;european badger;Europäischer Dachs;Wikidata;GBIF: Dachs (4x)
+fill;meles meles;species;mammalia;european badger;Europäischer Dachs;Wikidata;"GBIF: Dachs (4x); pictured species"
 check;melomys aerosus;species;mammalia;dusky seram mosaic-tailed rat;Dunkle Seram-Mosaikschwanzratte;GBIF;one GBIF source
 check;melomys arcium;species;mammalia;rossel island mosaic-tailed rat;Rossel-Mosaikschwanzratte;GBIF;one GBIF source
 check;melomys bannisteri;species;mammalia;bannister's mosaic-tailed rat;Banniste-Mosaikschwanzratte;GBIF;one GBIF source
@@ -1904,7 +1904,7 @@ check;mico intermedius;species;mammalia;rio aripuanã marmoset;Rio-Aripuana-Seid
 check;mico leucippe;species;mammalia;golden-white bare-ear marmoset;Goldschwanz-Seidenaffchen;GBIF (2x);GBIF also: Weißes Seidenäffchen
 check;mico marcai;species;mammalia;marca's marmoset;Marca-Seidenaffchen;GBIF (2x);GBIF also: Manicoréseidenäffchen, Marcaseidenäffchen
 check;mico mauesi;species;mammalia;maués marmoset;Maués-Seidenaffchen;GBIF (2x);GBIF also: Mauésseidenäffchen
-check;mico melanurus;species;mammalia;black-tailed marmoset;Schwarzschwanz-Seidenaffchen;GBIF (2x);GBIF also: Schwarzschwanzseidenäffchen
+fill;mico melanurus;species;mammalia;black-tailed marmoset;Schwarzschwanzseidenäffchen;GBIF (2x);"GBIF also: Schwarzschwanzseidenäffchen; pictured species: GBIF"
 check;mico munduruku;species;mammalia;munduruku marmoset;Munduruku-Seidenäffchen;GBIF;one GBIF source
 check;mico nigriceps;species;mammalia;black-headed marmoset;Schwarzkopf-Seidenaffchen;GBIF (2x);GBIF also: Schwarzkopfseidenäffchen
 check;mico rondoni;species;mammalia;rondon's marmoset;Rondonia-Seidenäffchen;Wikidata;GBIF: Rondonia-Seidenaffchen (2x)
@@ -2159,7 +2159,7 @@ check;nandiniidae;family;mammalia;;Pardelroller;GBIF;one GBIF source
 check;nanger soemmerringii;species;mammalia;soemmerring's gazelle;Sömmerringgazelle;Wikidata;GBIF: Sömmerring Gazelle (2x)
 check;nannospalax xanthodon;species;mammalia;western anatolian blind mole-rat;Anatolien-Blindmaus;GBIF;one GBIF source
 check;nanonycteris veldkampii;species;mammalia;veldkamp's epauletted fruit bat;Veldkamp-Zwergflughund;GBIF;one GBIF source
-check;nasua nasua;species;mammalia;south american coati;Südamerikanischer Nasenbär;Wikidata;GBIF: Nasenbär (2x)
+fill;nasua nasua;species;mammalia;south american coati;Südamerikanischer Nasenbär;Wikidata;"GBIF: Nasenbär (2x); pictured species"
 check;nasua olivacea;species;mammalia;mountain coati;Bergnasenbär;GBIF;one GBIF source
 check;natalidae;family;mammalia;;Trichterohren;GBIF;one GBIF source
 check;neacomys amoenus;species;mammalia;pleasant bristly mouse;Schone Graslandmaus;GBIF;one GBIF source
@@ -2309,7 +2309,7 @@ check;orientallactaga balikunica;species;mammalia;balikun jerboa;Balikunspringma
 check;orientallactaga bullata;species;mammalia;gobi jerboa;Gobispringmaus;GBIF;"one GBIF source; GBIF also: Gobi-Pferdespringer"
 check;orientallactaga sibirica;species;mammalia;siberian jerboa;Sibirische Springmaus;GBIF (2x);GBIF also: Mongolische Pferdespringmaus
 check;oryx beisa;species;mammalia;beisa oryx;Beisa-Oryx;Wikidata;GBIF: Eritrea-Spiessbock (2x)
-check;oryx gazella;species;mammalia;gemsbok;Spießbock;Wikidata;GBIF: Oryx-Antilope (2x)
+fill;oryx gazella;species;mammalia;gemsbok;Spießbock;Wikidata;"GBIF: Oryx-Antilope (2x); pictured species"
 check;oryzomys albiventer;species;mammalia;white-bellied marsh rice rat;Coues-Sumpfreisratte;GBIF;one GBIF source
 check;oryzomys antillarum;species;mammalia;jamaican rice rat;Coues-Sumpfreisratte;GBIF;one GBIF source
 check;oryzomys dimidiatus;species;mammalia;nicaraguan marsh rice rat;Nicaragua-Sumpfreisratte;GBIF;one GBIF source
@@ -2376,10 +2376,10 @@ check;pachyuromys duprasi;species;mammalia;fat-tailed jird;Fettschwanz-Rennmaus;
 check;palawanomys furvus;species;mammalia;palawan mountain rat;Palawan-Ratte;Wikidata;starts like the scientific name
 check;palawanosorex muscorum;species;mammalia;palawan moss shrew;Palawan-Moosspitzmaus;GBIF;"starts like the scientific name; one GBIF source"
 check;pan paniscus;species;mammalia;bonobo;Bonobo;Wikidata;same as the English name
-check;pan troglodytes;species;mammalia;chimpanzee;Gemeiner Schimpanse;Wikidata;GBIF: Schimpanse (2x)
-check;panthera leo;species;mammalia;lion;Löwe;Wikidata;GBIF: Afrikanischer Löwe (2x)
-check;panthera onca;species;mammalia;jaguar;Jaguar;Wikidata;same as the English name
-check;panthera pardus;species;mammalia;leopard;Leopard;Wikidata;same as the English name
+fill;pan troglodytes;species;mammalia;chimpanzee;Gemeiner Schimpanse;Wikidata;"GBIF: Schimpanse (2x); pictured species"
+fill;panthera leo;species;mammalia;lion;Löwe;Wikidata;"GBIF: Afrikanischer Löwe (2x); pictured species"
+fill;panthera onca;species;mammalia;jaguar;Jaguar;Wikidata;"same as the English name; pictured species"
+fill;panthera pardus;species;mammalia;leopard;Leopard;Wikidata;"same as the English name; pictured species"
 check;panthera tigris;species;mammalia;tiger;Tiger;Wikidata;same as the English name
 check;papagomys armandvillei;species;mammalia;armandville's giant tree rat;Flores-Riesenratte;GBIF;one GBIF source
 check;papio hamadryas;species;mammalia;hamadryas baboon;Mantelpavian;Wikidata;GBIF: Hamadryas-Pavian (2x)
@@ -2547,7 +2547,7 @@ check;pipistrellus hanaki;species;mammalia;hanak's pipistrelle;Hanaks Zwergflede
 check;pipistrellus hesperidus;species;mammalia;dusky pipistrelle;Abendstern-Zwergfledermaus;GBIF;one GBIF source
 check;pipistrellus inexspectatus;species;mammalia;aellen's pipistrelle;Aellen-Zwergfledermaus;GBIF;"one GBIF source; GBIF also: Unerwartete Zwergfledermaus"
 check;pipistrellus maderensis;species;mammalia;madeira pipistrelle;Madeira-Fledermaus;Wikidata;GBIF: Madeira-Zwergfledermaus (2x)
-check;pipistrellus nathusii;species;mammalia;nathusius's pipistrelle;Rauhautfledermaus;Wikidata;GBIF: Rauhhautfledermaus (4x)
+fill;pipistrellus nathusii;species;mammalia;nathusius's pipistrelle;Rauhautfledermaus;Wikidata;"GBIF: Rauhhautfledermaus (4x); pictured species"
 check;pipistrellus permixtus;species;mammalia;dar-es-salaam pipistrelle;Verwechselte Zwergfledermaus;GBIF;"one GBIF source; GBIF also: Dar-es-Salaam-Zwergfledermaus"
 check;pithecheirops otion;species;mammalia;bornean tree rat;Borneo-Affenful’ratte;GBIF;one GBIF source
 check;pithecia cazuzai;species;mammalia;cazuza's saki;Cazuzasaki;GBIF;one GBIF source
@@ -2655,7 +2655,7 @@ check;propithecus verreauxi;species;mammalia;verreaux's sifaka;Larvensifaka;Wiki
 check;protochromys fellowsi;species;mammalia;papuan mosaic-tailed rat;Fellows-Mosaikschwanzratte;GBIF;"one GBIF source; GBIF also: Gebirgswaldmosaikschwanzratte"
 check;protoxerus aubinnii;species;mammalia;slender-tailed squirrel;Schlankschwanzhörnchen;GBIF;one GBIF source
 check;protoxerus stangeri;species;mammalia;forest giant squirrel;Gemeines Ölpalmenhörnchen;GBIF;one GBIF source
-check;psammomys obesus;species;mammalia;fat sand rat;Fette Sandratte;Wikidata;GBIF: Fett-Sandratte (2x)
+fill;psammomys obesus;species;mammalia;fat sand rat;Fette Sandratte;Wikidata;"GBIF: Fett-Sandratte (2x); pictured species"
 check;pseudantechinus bilarni;species;mammalia;sandstone pseudantechinus;Harney-Fettschwanz-Beutelmaus;GBIF;one GBIF source
 check;pseudantechinus macdonnellensis;species;mammalia;fat-tailed pseudantechinus;Fettschwänzige Breitfußbeutelmaus;GBIF (2x);GBIF also: MacDonnell-Fettschwanz-Beutelmaus
 check;pseudantechinus mimulus;species;mammalia;carpentarian pseudantechinus;Kleine Fettschwanz-Beutelmaus;GBIF;one GBIF source
@@ -2718,7 +2718,7 @@ check;punomys lemminus;species;mammalia;western puna mouse;Westliche Puna-Maus;G
 check;pygathrix nemaeus;species;mammalia;red-shanked douc;Rotschenkliger Kleideraffe;Wikidata;GBIF: Kleideraffe (2x)
 check;pygeretmus shitkovi;species;mammalia;greater fat-tailed jerboa;GroRRe Fettschwanzspringmaus;GBIF;one GBIF source
 check;rangifer tarandus;species;mammalia;caribou;Ren;Wikidata;GBIF: Rentier (2x)
-check;raphicerus campestris;species;mammalia;steenbok;Steinböckchen;Wikidata;GBIF: Steinbockchen (2x)
+fill;raphicerus campestris;species;mammalia;steenbok;Steinböckchen;Wikidata;"GBIF: Steinbockchen (2x); pictured species"
 check;raphicerus sharpei;species;mammalia;sharpe's grysbok;Sharpe-Greisbock;Wikidata;GBIF: Sharpegreisbok (2x)
 check;rattus blangorum;species;mammalia;aceh rat;Aceh-Ratte;GBIF;one GBIF source
 check;rattus enganus;species;mammalia;enggano island rat;Enggano-Ratte;GBIF;one GBIF source
@@ -2737,7 +2737,7 @@ check;rattus tiomanicus;species;mammalia;malaysian field rat;Malaiische Feldratt
 check;rattus turkestanicus;species;mammalia;turkistan rat;Nepal-Ratte;GBIF;one GBIF source
 check;rattus vandeuseni;species;mammalia;van deusen's new guinea mountain rat;Van-Deusen-Neuguinea-Ratte;GBIF;one GBIF source
 check;ratufa indica;species;mammalia;indian giant squirrel;Königsriesenhörnchen;Wikidata;GBIF: Indisches Riesenhörnchen (2x)
-check;redunca redunca;species;mammalia;bohor reedbuck;Riedbock;Wikidata;GBIF: Gemeiner Riedbok (2x)
+fill;redunca redunca;species;mammalia;bohor reedbuck;Riedbock;Wikidata;"GBIF: Gemeiner Riedbok (2x); pictured species"
 check;reithrodon auritus;species;mammalia;hairy-soled conyrat;Haarsohlige Kaninchenratte;GBIF;one GBIF source
 check;reithrodon caurinus;species;mammalia;northwestern conyrat;Nordwestliche Kaninchenratte;GBIF;one GBIF source
 check;reithrodon typicus;species;mammalia;naked-soled conyrat;Nacktsohlige Kaninchenratte;GBIF;one GBIF source
@@ -2886,7 +2886,7 @@ check;salpingotus crassicauda;species;mammalia;thick-tailed pygmy jerboa;Dicksch
 check;salpingotus kozlovi;species;mammalia;kozlov's pygmy jerboa;Kozlov-Dreizehenzwergspringmaus;Wikidata;GBIF: Kozlovs Zwergspringmaus (2x)
 check;salpingotus thomasi;species;mammalia;thomas's pygmy jerboa;Thomas-Dreizehenzwergspringmaus;GBIF;one GBIF source
 check;sapajus apella;species;mammalia;brown capuchin;Apella;GBIF (2x);GBIF also: Faunaffe, Gehaubter Kapuziner, Großkopfkapuzineraffe, Haubenkapuziner
-check;sapajus cay;species;mammalia;hooded capuchin;Azarakapuzineraffe;Wikidata;GBIF: Azara-Kapuzineraffe (2x)
+fill;sapajus cay;species;mammalia;hooded capuchin;Azarakapuzineraffe;Wikidata;"GBIF: Azara-Kapuzineraffe (2x); pictured species"
 check;sapajus flavius;species;mammalia;blond capuchin;Blonder Kapuzineraffe;GBIF;one GBIF source
 check;sapajus libidinosus;species;mammalia;bearded capuchin;Rückenstreifen-Kapuzineraffe;GBIF (2x);GBIF also: Rickenstreifen-Kapuzineraffe, Rückenstreifenkapuziner
 check;sapajus nigritus;species;mammalia;black-horned capuchin;Schwarzer Kapuzineraffe;GBIF (2x);GBIF also: Schwarzer Kapuziner
@@ -3038,7 +3038,7 @@ check;sundasciurus tenuis;species;mammalia;slender squirrel;Sunda-Schlankhörnch
 check;surdisorex polulus;species;mammalia;mount kenya mole shrew;Mount-Kenya-Wihlspitzmaus;GBIF;"one GBIF source; GBIF also: Mount-Kenya-Wühlspitzmaus"
 check;surdisorex schlitteri;species;mammalia;schlitter's mole shrew;Mount-Elgon-Wühlspitzmaus;GBIF;"one GBIF source; GBIF also: Mount-Elgon-Wiihlspitzmaus"
 check;suricata suricatta;species;mammalia;meerkat;Erdmännchen;Wikidata;GBIF: Scharrtier (2x)
-check;sus domesticus;species;mammalia;pig;Wildschwein;GBIF (5x);GBIF also: Eurasisches Wildschwein, Europäisches Wildschwein, Keiler, Schwarzwild
+fill;sus domesticus;species;mammalia;pig;Hausschwein;GBIF (5x);"GBIF also: Eurasisches Wildschwein, Europäisches Wildschwein, Keiler, Schwarzwild; pictured species: GBIF"
 check;sylvilagus audubonii;species;mammalia;desert cottontail;Audubon-Baumwollschwanzkaninchen;Wikidata;GBIF: Audubonkaninchen (2x)
 check;sylvilagus floridanus;species;mammalia;eastern cottontail;Florida-Waldkaninchen;Wikidata;GBIF: Östliches Baumwollschwanzkaninchen (3x)
 check;sylvilagus varynaensis;species;mammalia;venezuelan lowland rabbit;Venezuela-Baumwollschwanzkaninchen;GBIF;"one GBIF source; GBIF also: Venezuela-Baumschwollschwanzkaninchen"
@@ -3149,13 +3149,13 @@ check;tolypeutes matacus;species;mammalia;southern three-banded armadillo;Südli
 check;tolypeutes tricinctus;species;mammalia;brazilian three-banded armadillo;Nördliches Kugelgürteltier;Wikidata;GBIF: Dreibinden-Kugelgürteltier (2x)
 check;tonkinomys daovantieni;species;mammalia;daovantien's limestone rat;Daovantien-Karstratte;GBIF;one GBIF source
 check;trachypithecus obscurus;species;mammalia;dusky langur;Südlicher Brillenlangur;Wikidata;GBIF: Rauchgrauer Blätteraffe (2x)
-check;tragelaphus angasii;species;mammalia;nyala;Nyala;Wikidata;same as the English name
+fill;tragelaphus angasii;species;mammalia;nyala;Nyala;Wikidata;"same as the English name; pictured species"
 check;tragelaphus derbianus;species;mammalia;giant eland;Reisenelenantilope;GBIF (2x);GBIF also: Riesen-Elenantilope
 check;tragelaphus eurycerus;species;mammalia;bongo;Bongo;Wikidata;same as the English name
-check;tragelaphus oryx;species;mammalia;common eland;Elen-Antilope;GBIF (2x);GBIF also: Elenantilope
-check;tragelaphus scriptus;species;mammalia;northern bushbuck;Buschbock;Wikidata;GBIF: Schirrantilope (2x)
+fill;tragelaphus oryx;species;mammalia;common eland;Elen-Antilope;GBIF (2x);"GBIF also: Elenantilope; pictured species"
+fill;tragelaphus scriptus;species;mammalia;northern bushbuck;Buschbock;Wikidata;"GBIF: Schirrantilope (2x); pictured species"
 check;tragelaphus spekii;species;mammalia;sitatunga;Sitatunga;Wikidata;"same as the English name; GBIF: Sumpfantilope (2x)"
-check;tragelaphus strepsiceros;species;mammalia;greater kudu;Grosskudu;GBIF;one GBIF source
+fill;tragelaphus strepsiceros;species;mammalia;greater kudu;Großer Kudu;GBIF;"one GBIF source; pictured species: GBIF"
 check;tragulus napu;species;mammalia;greater indo-malayan chevrotain;Großkantschil;Wikidata;GBIF: Großkautschill (2x)
 check;transandinomys bolivaris;species;mammalia;long-whiskered rice rat;Simon-BolivarReisratte;GBIF;one GBIF source
 check;transandinomys talamancae;species;mammalia;talamancan rice rat;Talamanca-Reisratte;GBIF;one GBIF source
@@ -3220,16 +3220,16 @@ check;zelotomys hildegardeae;species;mammalia;hildegarde's broad-headed mouse;Hi
 check;zyzomys maini;species;mammalia;arnhem land rock rat;Arnhemland-Dickschwanzratte;GBIF;one GBIF source
 check;zyzomys palatalis;species;mammalia;carpentarian rock rat;Carpentaria-Dickschwanzratte;GBIF;one GBIF source
 check;pinopsida;class;pinopsida;conifers;Nadelhölzer;GBIF;one GBIF source
-check;pinus sylvestris;species;pinopsida;scots pine;Waldkiefer;Wikidata;GBIF: Wald-Kiefer (4x)
-check;asplenium ceterach;species;polypodiopsida;rustyback;Schriftfarn;GBIF (5x);GBIF also: Milzfarn
-check;dryopteris filix-mas;species;polypodiopsida;male fern;Echter Wurmfarn;Wikidata;GBIF: Gewöhnlicher Wurmfarn (5x)
+fill;pinus sylvestris;species;pinopsida;scots pine;Waldkiefer;Wikidata;"GBIF: Wald-Kiefer (4x); pictured species"
+fill;asplenium ceterach;species;polypodiopsida;rustyback;Schriftfarn;GBIF (5x);"GBIF also: Milzfarn; pictured species"
+fill;dryopteris filix-mas;species;polypodiopsida;male fern;Echter Wurmfarn;Wikidata;"GBIF: Gewöhnlicher Wurmfarn (5x); pictured species"
 check;equisetaceae;family;polypodiopsida;horsetail family;Schachtelhalmgewächse;GBIF;one GBIF source
 check;equisetales;order;polypodiopsida;horsetails;Schachtelhalmartige;GBIF;one GBIF source
-check;acanthocercus atricollis;species;squamata;southern tree agama;Blaukehlagame;GBIF;one GBIF source
-check;agama mwanzae;species;squamata;mwanza flat-headed agama;Fliederagame;GBIF;"one GBIF source; GBIF also: Stahlblaue Felsenagame"
-check;gallotia stehlini;species;squamata;gran canaria giant lizard;Gran-Canaria-Rieseneidechse;Wikidata;GBIF: Riesenkanareneidechse (2x)
+fill;acanthocercus atricollis;species;squamata;southern tree agama;Blaukehlagame;GBIF;"one GBIF source; pictured species"
+fill;agama mwanzae;species;squamata;mwanza flat-headed agama;Fliederagame;GBIF;"one GBIF source; GBIF also: Stahlblaue Felsenagame; pictured species"
+fill;gallotia stehlini;species;squamata;gran canaria giant lizard;Gran-Canaria-Rieseneidechse;Wikidata;"GBIF: Riesenkanareneidechse (2x); pictured species"
 check;gekkonidae;family;squamata;geckos;Geckos;Wikidata;same as the English name
-check;podarcis virescens;species;squamata;geniez’s wall lizard;Grüne Mauereidechse;GBIF;one GBIF source
+fill;podarcis virescens;species;squamata;geniez’s wall lizard;Grüne Mauereidechse;GBIF;"one GBIF source; pictured species"
 check;varanidae;family;squamata;monitor lizards;Warane;GBIF;one GBIF source
 check;pelomedusidae;family;testudines;african mud terrapins;Pelomedusenschildkröten;Wikidata;starts like the scientific name
 check;tremellaceae;family;tremellomycetes;;Zitterlingsverwandte;GBIF;one GBIF source

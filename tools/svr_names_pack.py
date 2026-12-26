@@ -207,6 +207,9 @@ def gbif_names(names, cache_path):
     return cache
 
 
+from utils.name_spelling import accents as _accents, plain as _plain  # noqa: E402
+
+
 def gbif_pick(found, keep_case):
     """(name, sources, other names) — the name the most separate GBIF sources
     give, case folded together; its most common spelling wins."""
@@ -214,11 +217,13 @@ def gbif_pick(found, keep_case):
         return None
     groups = {}
     for name, sources in found.items():
-        groups.setdefault(name.casefold(), {})[name] = set(sources)
+        groups.setdefault(_plain(name), {})[name] = set(sources)
     def n_sources(g):
         return len(set().union(*g.values()))
     best = max(groups.values(), key=lambda g: (n_sources(g), -len(next(iter(g)))))
-    spelled = max(best, key=lambda x: (len(best[x]), x != x.lower()))
+    # "Leao" and "Leão" count as one name, written with its accents: a source
+    # without them usually lost them on the way, the accented one is official.
+    spelled = max(best, key=lambda x: (_accents(x), len(best[x]), x != x.lower()))
     others = [max(g, key=lambda x: len(g[x])) for g in groups.values() if g is not best]
     return (spelled if keep_case else spelled.lower()), n_sources(best), others
 
@@ -465,6 +470,94 @@ def fill(a):
     print(f"  backups: {backup}/pre-names-{lang}-{stamp}_*")
 
 
+PICTURED_FIELDS = ["Action", "ScientificName", "Group", "EnglishName", "HeldBack", "Name", "GBIF"]
+
+
+def pictured_species(master):
+    """{scientific name: class} of every species with a picture in the master."""
+    rows = read_csv(Path(master) / "metadata" / "active" / "data_pictures.csv")
+    out = {}
+    for r in rows:
+        sci = (r.get("WetSoortNaam") or "").strip().lower()
+        if " " in sci:
+            out[sci] = (r.get("Class") or "").strip().lower()
+    return out
+
+
+def pictured(a):
+    """Held-back names of species with a picture in a master: GBIF's first name.
+    Someone photographed these, so they are not the obscure rodents the review
+    holds back; a common species often has a name the review was unsure of
+    (the lion: "lion" in French is also the English word). Dry run: a proposal
+    file per language to review. --apply: the reviewed proposals go into the
+    language's review file (docs/names) and the pack is written from it."""
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    langs = [x.strip() for x in a.lang.split(",") if x.strip()]
+    if a.apply:
+        for code in langs:
+            _pictured_apply(code, out / f"names_{code}_pictured.csv")
+        return
+    have = pictured_species(a.master)
+    print(f"Species with a picture in the master: {len(have)}")
+    reviews = {code: read_csv(JUSTIFICATION / f"{code}_review.csv", encoding="utf-8-sig") for code in langs}
+    wanted = sorted({r["ScientificName"] for rows in reviews.values() for r in rows
+                     if r["ScientificName"] in have and r["Action"].strip().lower() == "check"})
+    gbif = gbif_names(wanted, out / "names_gbif_sources.json")
+    for code in langs:
+        lang = L.info(code)
+        rows = []
+        for r in reviews[code]:
+            sci = r["ScientificName"]
+            if sci not in have or r["Action"].strip().lower() != "check":
+                continue
+            g = gbif_pick(gbif.get(sci, {}).get(lang.gbif, {}), lang.keep_case)
+            held = r["Name"].strip()
+            # Wikidata's name is the article's title: held back only because the
+            # review was unsure of it (lion = the English word). For a species
+            # someone photographed it stands; GBIF's first name only where
+            # Wikidata had none, or gave the scientific name back.
+            wiki = r["Source"] == "Wikidata" and held and _plain(held) != _plain(sci)
+            name = held if wiki else (g[0] if g else held)
+            rows.append({"Action": "fill" if name and (wiki or g) else "check", "ScientificName": sci,
+                         "Group": r["Group"], "EnglishName": r["EnglishName"],
+                         "HeldBack": f"{held} ({r['Source']})", "Name": name,
+                         "GBIF": "; ".join(([g[0]] + g[2])[:5]) if g else ""})
+        path = out / f"names_{code}_pictured.csv"
+        with open(path, "w", encoding="utf-8-sig", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=PICTURED_FIELDS, delimiter=";")
+            w.writeheader()
+            w.writerows(rows)
+        print(f"{lang.name}: {len(rows)} held-back names of pictured species, "
+              f"{sum(1 for r in rows if r['Action'] == 'fill')} with a GBIF name -> {path}")
+
+
+def _pictured_apply(code, proposal):
+    """The reviewed proposal into docs/names/<code>_review.csv, then the pack."""
+    if not proposal.is_file():
+        sys.exit(f"No proposal file: {proposal}")
+    chosen = {r["ScientificName"]: r for r in read_csv(proposal, encoding="utf-8-sig")
+              if r["Action"].strip().lower() == "fill" and r["Name"].strip()}
+    review = JUSTIFICATION / f"{code}_review.csv"
+    rows = read_csv(review, encoding="utf-8-sig")
+    changed = 0
+    for r in rows:
+        c = chosen.get(r["ScientificName"])
+        if c and r["Action"].strip().lower() == "check":
+            note = "pictured species: GBIF" if c["Name"].strip() != r["Name"] else "pictured species"
+            r["Action"], r["Name"] = "fill", c["Name"].strip()
+            r["Note"] = "; ".join(x for x in (r["Note"], note) if x)
+            changed += 1
+    tmp = review.with_suffix(".tmp")
+    with open(tmp, "w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=FIELDS, delimiter=";")
+        w.writeheader()
+        w.writerows(rows)
+    tmp.replace(review)
+    print(f"{code}: {changed} names accepted in {review}")
+    apply(argparse.Namespace(lang=code, review=str(review)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -481,10 +574,15 @@ def main():
     f.add_argument("--master", required=True, help="the master's collection folder")
     f.add_argument("--out", default=".", help="folder for the review file")
     f.add_argument("--apply", action="store_true", help="write the reviewed rows (close SpeciesViewer first)")
+    q = sub.add_parser("pictured", help="held-back names of species with a picture: GBIF's first name")
+    q.add_argument("--master", help="the master's collection folder (dry run)")
+    q.add_argument("--lang", required=True, help="one code or several: fr,de,es,it,pt")
+    q.add_argument("--out", required=True, help="folder for the proposals and the GBIF answers")
+    q.add_argument("--apply", action="store_true", help="the reviewed proposals into the packs")
     a = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
-    {"build": build, "apply": apply, "fill": fill}[a.cmd](a)
+    {"build": build, "apply": apply, "fill": fill, "pictured": pictured}[a.cmd](a)
     return 0
 
 

@@ -667,8 +667,10 @@ class SpeciesClassification:
             for name in language_counts[l]:
                 name_counts[name] = name_counts.get(name, 0) + 1
 
-            sorted_names = sorted(name_counts.items(), key=lambda x: (-x[1], x[0]))
-            unique_names = [name for name, _ in sorted_names]
+            # "Löwe" and "Lowe" are one name, counted together and written
+            # with its accents (utils/name_spelling.py).
+            from utils.name_spelling import merge_spellings
+            unique_names = merge_spellings(name_counts)
             for name in unique_names:
                 language_totals[l].append(name)
             # print(f"sorted_names={sorted_names}\n unique_names={unique_names}")

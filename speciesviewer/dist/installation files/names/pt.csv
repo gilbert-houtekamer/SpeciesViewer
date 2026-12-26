@@ -35,6 +35,8 @@ accipiter poliogaster;tauató-pintado;IOC 15.2
 accipiter rufiventris;gavião-ruivo;IOC 15.2
 accipiter striatus;gavião-miúdo;IOC 15.2
 accipiter toussenelii;açor-de-peito-vermelho;Wikidata
+acer negundo;ácer-negundo;GBIF (2x)
+acer pseudoplatanus;plátano-bastardo;GBIF (2x)
 aceros nipalensis;calau-de-pescoço-ruivo;IOC 15.2
 achaetops pycnopygius;salta-pedras;IOC 15.2
 achillea millefolium;milefólio;Wikidata
@@ -116,7 +118,9 @@ actitis hypoleucos;maçarico-das-rochas;IOC 15.2
 actitis macularius;maçarico-pintado;IOC 15.2
 actophilornis africanus;jaçanã-africana;IOC 15.2
 actophilornis albinucha;jaçanã-de-madagáscar;IOC 15.2
+adansonia digitata;baobá;GBIF (2x)
 adelomyia melanogenys;beija-flor-mosqueado;IOC 15.2
+adenium obesum;rosa-do-deserto;GBIF (3x)
 aechmophorus clarkii;mergulhão-de-cara-branca;IOC 15.2
 aechmophorus occidentalis;mergulhão-de-cara-preta;IOC 15.2
 aegialomys xanthaeolus;oryzomys xantheolus;Wikidata
@@ -149,6 +153,7 @@ aegotheles terborghi;egotelo-do-karimui;IOC 15.2
 aegotheles wallacii;egotelo-malhado;IOC 15.2
 aegypius monachus;abutre-preto;IOC 15.2
 aenigmatolimnas marginalis;franga-de-água-raiada;IOC 15.2
+aepyceros melampus;impala;Wikidata
 aepypodius arfakianus;peru-do-mato-de-barbela;IOC 15.2
 aepypodius bruijnii;peru-do-mato-de-waigeo;IOC 15.2
 aerodramus amelis;salangana-cinzenta;IOC 15.2
@@ -183,6 +188,7 @@ aerospiza tachiro;açor-africano;IOC 15.2
 aeshna baicalensis;tira-olhos dos juncos;GBIF (2x)
 aeshna cyanea;tira-olhos variado;GBIF (2x)
 aeshna juncea;tira-olhos dos juncos;GBIF (2x)
+aeshna mixta;tira-olhos outonal;GBIF (2x)
 aethia cristatella;torda-de-penacho;IOC 15.2
 aethia psittacula;torda-papagaio;IOC 15.2
 aethia pusilla;torda-anã;IOC 15.2
@@ -218,6 +224,9 @@ aethopyga vigorsii;nectarínia-dos-gates-ocidentais;IOC 15.2
 afropavo congensis;pavão-congolês;IOC 15.2
 afrotis afra;abetarda-de-asa-preta;IOC 15.2
 afrotis afraoides;abetarda-de-asa-branca;IOC 15.2
+afruca tangeri;escava-terra;GBIF
+agalychnis callidryas;perereca-de-olhos-vermelhos;GBIF
+agama agama;agama-comum;GBIF
 agamia agami;garça-da-mata;IOC 15.2
 agapornis canus;inseparável-de-cabeça-cinzenta;IOC 15.2
 agapornis fischeri;inseparável-alaranjado;IOC 15.2
@@ -271,6 +280,7 @@ aimophila rufescens;tico-tico-avermelhado;IOC 15.2
 aimophila ruficeps;tico-tico-de-coroa-ruiva;IOC 15.2
 aix galericulata;pato-mandarim;IOC 15.2
 aix sponsa;pato-carolino;IOC 15.2
+ajuga reptans;búgula;GBIF
 akialoa ellisiana;aquialoa-de-oahu;IOC 15.2
 akialoa lanaiensis;aquialoa-da-grande-máui;IOC 15.2
 akialoa obscura;aquialoa-pequeno;IOC 15.2
@@ -357,8 +367,11 @@ alopochen aegyptiaca;ganso-do-egito;IOC 15.2
 alopochen kervazoi;ganso-da-reunião;IOC 15.2
 alopochen mauritiana;ganso-da-maurícia;IOC 15.2
 alouatta belzebul;guariba-de-mãos-ruivas;Wikidata
+alouatta caraya;bugio-preto;Wikidata
+alouatta guariba;bugio-ruivo;Wikidata
 alouatta pigra;bugio-da-guatemala;Wikidata
 alouatta sara;bugio-vermelho-da-bolívia;Wikidata
+althaea officinalis;alteia;GBIF
 amadina erythrocephala;degolado-de-cabeça-vermelha;IOC 15.2
 amadina fasciata;degolado-listrado;IOC 15.2
 amalocichla incerta;papinho-pitoide-pequeno;IOC 15.2
@@ -469,7 +482,12 @@ anabathmis newtonii;nectarínia-de-são-tomé;IOC 15.2
 anabathmis reichenbachii;nectarínia-ribeirinha;IOC 15.2
 anabazenops dorsalis;barranqueiro-de-topete;IOC 15.2
 anabazenops fuscus;trepador-coleira;IOC 15.2
+anacamptis collina;orchis collina;Wikidata
+anacamptis morio;erva-do-salepo;GBIF
+anacamptis papilionacea;satirião-borboleta;GBIF
+anacamptis pyramidalis;satirião-menor;GBIF
 anacardium occidentale;cajueiro;Wikidata
+anacyclus radiatus;pão-posto;GBIF
 anairetes alpinus;chifrudo-cinzento;IOC 15.2
 anairetes fernandezianus;chifrudo-das-juan-fernández;IOC 15.2
 anairetes flavirostris;chifrudo-de-bico-amarelo;IOC 15.2
@@ -502,6 +520,7 @@ anarhynchus sanctaehelenae;borrelho-de-santa-helena;IOC 15.2
 anarhynchus thoracicus;borrelho-de-madagáscar;IOC 15.2
 anarhynchus veredus;borrelho-oriental;IOC 15.2
 anarhynchus wilsonia;batuíra-bicuda;IOC 15.2
+anartia jatrophae;mariposa;GBIF
 anas acuta;arrábio-comum;IOC 15.2
 anas albogularis;marrequinha-das-andamão;IOC 15.2
 anas andium;marreca-andina;IOC 15.2
@@ -539,6 +558,7 @@ anastomus oscitans;bico-aberto-indiano;IOC 15.2
 anax ephippiger;tira-olhos migrador;GBIF (2x)
 anax imperator;tira-olhos imperador;GBIF (2x)
 anax parthenope;tira-olhos menor;GBIF (2x)
+anchusa officinalis;buglossa;GBIF
 ancistrops strigilatus;limpa-folha-picanço;IOC 15.2
 andigena cucullata;tucano-de-capuz;IOC 15.2
 andigena hypoglauca;tucano-de-peito-cinza;IOC 15.2
@@ -547,6 +567,8 @@ andigena nigrirostris;tucano-de-peito-azul;IOC 15.2
 androdon aequatorialis;beija-flor-de-bico-dentado;IOC 15.2
 andropadus importunus;tuta-sombria;IOC 15.2
 androphobus viridis;chicoteador-papua;IOC 15.2
+anemone hortensis;anêmona-dos-jardins;GBIF
+angelica archangelica;angélica;GBIF
 anhima cornuta;anhuma;IOC 15.2
 anhinga anhinga;biguatinga;IOC 15.2
 anhinga melanogaster;mergulhão-serpente-oriental;IOC 15.2
@@ -583,6 +605,7 @@ anser indicus;ganso-de-cabeça-listada;IOC 15.2
 anser rossii;ganso-das-neves-pequeno;IOC 15.2
 anser serrirostris;ganso-campestre-da-tundra;IOC 15.2
 anseranas semipalmata;ganso-alvinegro;IOC 15.2
+anthemis arvensis;falsa-camomilla;GBIF
 anthipes monileger;papa-moscas-de-gargantilha;IOC 15.2
 anthipes solitaris;papa-moscas-de-fronte-ruiva;IOC 15.2
 anthobaphes violacea;nectarínia-alaranjada;IOC 15.2
@@ -629,6 +652,7 @@ anthreptes rubritorques;nectarínia-cintada;IOC 15.2
 anthreptes seimundi;nectarínia-verde-pequena;IOC 15.2
 anthreptes simplex;nectarínia-modesta;IOC 15.2
 anthreptes tephrolaemus;nectarínia-de-bico-direito;IOC 15.2
+anthriscus sylvestris;cerefolho-do-campo;GBIF
 anthus antarcticus;caminheiro-da-geórgia-do-sul;IOC 15.2
 anthus australis;petinha-australiana;IOC 15.2
 anthus berthelotii;corre-caminho;IOC 15.2
@@ -809,6 +833,7 @@ aquila nipalensis;águia-das-estepes;IOC 15.2
 aquila rapax;águia-fulva;IOC 15.2
 aquila spilogaster;águia-dominó;IOC 15.2
 aquila verreauxii;águia-preta;IOC 15.2
+aquilegia vulgaris;columbina;GBIF
 ara ambiguus;arara-verde-grande;IOC 15.2
 ara ararauna;arara-canindé;IOC 15.2
 ara chloropterus;arara-vermelha;IOC 15.2
@@ -871,6 +896,7 @@ arcanator orostruthus;tordote-sarapintado;IOC 15.2
 archboldia papuensis;perguleiro-coroado;IOC 15.2
 archilochus alexandri;beija-flor-de-garganta-preta;IOC 15.2
 archilochus colubris;beija-flor-de-garganta-rubi;IOC 15.2
+arctium minus;bardana;GBIF
 arctocephalus australis;lobo-marinho-sul-americano;Wikidata
 arctocephalus forsteri;lobo-marinho-da-nova-zelândia;Wikidata
 arctocephalus galapagoensis;lobo-marinho-de-galápagos;Wikidata
@@ -914,6 +940,7 @@ ardeotis nigriceps;abetarda-indiana;IOC 15.2
 arecaceae;palmeira;Wikidata
 arenaria interpres;rola-do-mar-comum;IOC 15.2
 arenaria melanocephala;rola-do-mar-preta;IOC 15.2
+argentina anserina;ansarinha;GBIF
 argusianus argus;argos-real;IOC 15.2
 argya affinis;zaragateiro-de-bico-amarelo;IOC 15.2
 argya altirostris;zaragateiro-do-iraque;IOC 15.2
@@ -968,6 +995,7 @@ arremonops chloronotus;tico-tico-de-dorso-verde;IOC 15.2
 arremonops conirostris;tico-tico-cantor;IOC 15.2
 arremonops rufivirgatus;tico-tico-oliváceo;IOC 15.2
 arremonops tocuyensis;tico-tico-do-tocuyo;IOC 15.2
+arrhenatherum elatius;aveia-grande;GBIF
 arses insularis;monarca-de-pescoço-ruivo;IOC 15.2
 arses kaupi;monarca-alvinegro;IOC 15.2
 arses lorealis;monarca-do-cabo-york;IOC 15.2
@@ -984,6 +1012,7 @@ artamus minor;andorinha-do-mato-pequena;IOC 15.2
 artamus monachus;andorinha-do-mato-da-celebes;IOC 15.2
 artamus personatus;andorinha-do-mato-mascarada;IOC 15.2
 artamus superciliosus;andorinha-do-mato-de-sobrolho-branco;IOC 15.2
+artemisia vulgaris;artemísia;GBIF (3x)
 artemisiospiza belli;tico-tico-do-chaparral;IOC 15.2
 artemisiospiza nevadensis;tico-tico-das-artemísias;IOC 15.2
 arthropoda;artrópode;Wikidata
@@ -1009,7 +1038,10 @@ asio madagascariensis;mocho-de-madagáscar;IOC 15.2
 asio otus;bufo-pequeno;IOC 15.2
 asio solomonensis;coruja-das-salomão;IOC 15.2
 asio stygius;mocho-diabo;IOC 15.2
+asparagus aphyllus;espargo-bravo-maior;GBIF
 aspatha gularis;udu-de-papo-azul;IOC 15.2
+asphodelus fistulosus;abrótea-fina;GBIF
+asplenium ceterach;douradinha;GBIF
 asthenes anthoides;lenheiro-austral;IOC 15.2
 asthenes arequipae;lenheiro-de-asa-escura;IOC 15.2
 asthenes ayacuchensis;lenheiro-de-aiacucho;IOC 15.2
@@ -1066,8 +1098,10 @@ athene malaitae;mocho-de-malaita;IOC 15.2
 athene noctua;mocho-galego;IOC 15.2
 athene roseoaxillaris;mocho-de-makira;IOC 15.2
 athene superciliaris;mocho-de-sobrancelhas;IOC 15.2
+atilax paludinosus;mangusto-dos-pântanos;GBIF
 atimastillas flavicollis;tuta-de-garganta-amarela;IOC 15.2
 atimastillas flavigula;tuta-de-garganta-pálida;IOC 15.2
+atlantoxerus getulus;esquilo-terrestre-da-barbária;Wikidata
 atlapetes albiceps;tico-tico-de-cabeça-branca;IOC 15.2
 atlapetes albinucha;tico-tico-de-coroa-branca;IOC 15.2
 atlapetes albofrenatus;tico-tico-de-bigodes;IOC 15.2
@@ -1124,9 +1158,11 @@ aulacorhynchus derbianus;tucaninho-de-pontas-castanhas;IOC 15.2
 aulacorhynchus haematopygus;tucaninho-de-rabadilha-vermelha;IOC 15.2
 aulacorhynchus huallagae;tucaninho-do-hualhaga;IOC 15.2
 aulacorhynchus prasinus;tucaninho-esmeralda;IOC 15.2
+aulacorhynchus prasinus caeruleogularis;tucaninho-de-garganta-azul;GBIF
 aulacorhynchus sulcatus;tucaninho-de-bico-sulcado;IOC 15.2
 aulacorhynchus whitelianus;tucaninho-dos-tepuis;IOC 15.2
 auriparus flaviceps;chapim-de-faces-douradas;IOC 15.2
+autographa gamma;mariposa;GBIF
 automolus cervinigularis;barranqueiro-fulvo;IOC 15.2
 automolus exsertus;barranqueiro-do-chiriqui;IOC 15.2
 automolus infuscatus;barranqueiro-pardo;IOC 15.2
@@ -1240,14 +1276,20 @@ batrachostomus moniliger;boca-de-sapo-cingalês;IOC 15.2
 batrachostomus poliolophus;boca-de-sapo-de-samatra;IOC 15.2
 batrachostomus septimus;boca-de-sapo-filipino;IOC 15.2
 batrachostomus stellatus;boca-de-sapo-estrelado;IOC 15.2
+bellis perennis;bonina;GBIF (2x)
 berardius bairdii;baleia-bicuda-de-baird;Wikidata
+berberis vulgaris;berbis;GBIF (2x)
+berberomeloe castuo;arrebenta‑bois;GBIF
 berenicornis comatus;calau-penteado;IOC 15.2
 berlepschia rikeri;limpa-folha-do-buriti;IOC 15.2
 bermuteo avivorus;gavião-das-bermudas;IOC 15.2
 bernieria madagascariensis;tetraca-bicudo;IOC 15.2
+betonica officinalis;betónica;GBIF
 bias musicus;papa-moscas-preto-e-branco;IOC 15.2
 biatas nigropectus;papo-branco;IOC 15.2
+bituminaria bituminosa;trevo-bituminoso;GBIF (2x)
 biziura lobata;pato-de-papada;IOC 15.2
+blastocerus dichotomus;cervo-do-pantanal;Wikidata
 bleda canicapillus;chiricuata-cabeça-velha;IOC 15.2
 bleda eximius;chiricuata-de-cauda-verde;IOC 15.2
 bleda notatus;chiricuata-de-loro-amarelo;IOC 15.2
@@ -1265,14 +1307,17 @@ bolborhynchus lineola;periquito-catarina;IOC 15.2
 bolborhynchus orbygnesius;periquito-andino;IOC 15.2
 bolemoreus frenatus;papa-mel-frenado;IOC 15.2
 bolemoreus hindwoodi;papa-mel-de-eungella;IOC 15.2
+bombus pascuorum;abelhão-cardador;GBIF
 bombycilla cedrorum;picoteiro-americano;IOC 15.2
 bombycilla garrulus;picoteiro-comum;IOC 15.2
 bombycilla japonica;picoteiro-japonês;IOC 15.2
 bonasa umbellus;tetraz-enrufado;IOC 15.2
+borago officinalis;borragem;Wikidata
 bos gaurus;gauro;Wikidata
 bos mutus;iaque;Wikidata
 bos primigenius;auroque;Wikidata
 bos sauveli;boi-das-florestas-do-camboja;Wikidata
+bos taurus;boi;GBIF
 bostrychia bocagei;íbis-de-são-tomé;IOC 15.2
 bostrychia carunculata;íbis-de-barbela;IOC 15.2
 bostrychia hagedash;singanga;IOC 15.2
@@ -1313,6 +1358,7 @@ brachyramphus brevirostris;torda-de-bico-curto;IOC 15.2
 brachyramphus marmoratus;torda-marmoreada;IOC 15.2
 brachyramphus perdix;torda-pedrês;IOC 15.2
 brachythemis impartita;libélula de banda;GBIF (2x)
+brachytron pratense;tira-olhos peludos;GBIF (2x)
 bradornis comitatus;papa-moscas-ardósia;IOC 15.2
 bradornis mariquensis;papa-moscas-do-marico;IOC 15.2
 bradornis microrhynchus;papa-moscas-cinzento;IOC 15.2
@@ -1336,6 +1382,8 @@ branta hutchinsii;ganso-da-tundra;IOC 15.2
 branta leucopsis;ganso-marisco;IOC 15.2
 branta ruficollis;ganso-de-peito-ruivo;IOC 15.2
 branta sandvicensis;ganso-havaiano;IOC 15.2
+brassica rapa;nabo;GBIF
+bromus tectorum;bromo-felpudo;GBIF
 brotogeris chiriri;periquito-de-encontro-amarelo;IOC 15.2
 brotogeris chrysoptera;periquito-de-asa-dourada;IOC 15.2
 brotogeris cyanoptera;periquito-de-asa-azul;IOC 15.2
@@ -1477,6 +1525,8 @@ cacomantis sepulcralis;cuco-do-mato-da-sunda;IOC 15.2
 cacomantis sonneratii;cuco-baio-mascarado;IOC 15.2
 cacomantis variolosus;cuco-do-mato-de-saul;IOC 15.2
 cacomantis virescens;cuco-do-mato-da-celebes;IOC 15.2
+caiman crocodilus;jacaretinga;Wikidata
+caiman latirostris;jacaré-de-papo-amarelo;Wikidata
 caiman yacare;jacaré-do-pantanal;Wikidata
 cairina moschata;pato-do-mato;IOC 15.2
 calamanthus campestris;sedosinho-arruivado;IOC 15.2
@@ -1494,6 +1544,7 @@ calandrella brachydactyla;calhandrinha-galucha;IOC 15.2
 calandrella cinerea;calhandrinha-de-barrete-vermelho;IOC 15.2
 calandrella dukhunensis;calhandrinha-da-mongólia;IOC 15.2
 calandrella eremica;calhandrinha-de-barrete-ruivo;IOC 15.2
+calanthe tankervilleae;capuz-de-freira;GBIF
 calcarius lapponicus;escrevedeira-da-lapónia;IOC 15.2
 calcarius ornatus;escrevedeira-de-peito-preto;IOC 15.2
 calcarius pictus;escrevedeira-ocrácea;IOC 15.2
@@ -1508,6 +1559,7 @@ calendulauda sabota;cotovia-sabota;IOC 15.2
 calherodius leuconotus;goraz-de-dorso-branco;IOC 15.2
 calicalicus madagascariensis;vanga-de-cauda-vermelha;IOC 15.2
 calicalicus rufocarpalis;vanga-de-ombros-vermelhos;IOC 15.2
+calicotome villosa;giesta-cerdosa;GBIF
 calidris acuminata;pilrito-acuminado;IOC 15.2
 calidris alba;pilrito-das-praias;IOC 15.2
 calidris alpina;pilrito-de-peito-preto;IOC 15.2
@@ -1550,10 +1602,12 @@ callipepla douglasii;colim-elegante;IOC 15.2
 callipepla gambelii;colim-de-poupa;IOC 15.2
 callipepla squamata;colim-escamoso;IOC 15.2
 calliphlox amethystina;estrelinha-ametista;IOC 15.2
+callisaurus draconoides;lagarto-rabo-de-zebra;Wikidata
 callistomys pictus;rato-do-cacau;Wikidata
 callithrix aurita;sagui-da-serra-escuro;Wikidata
 callithrix flaviceps;sagui-da-serra;Wikidata
 callithrix geoffroyi;sagui-de-cara-branca;Wikidata
+callithrix jacchus;sagui-de-tufos-brancos;Wikidata
 callithrix kuhlii;sagui-de-wied;Wikidata
 callocephalon fimbriatum;catatua-de-cabeça-vermelha;IOC 15.2
 callonetta leucophrys;marreca-de-coleira;IOC 15.2
@@ -1567,6 +1621,7 @@ calonectris diomedea;cagarra-do-mediterrâneo;IOC 15.2
 calonectris edwardsii;cagarra-de-cabo-verde;IOC 15.2
 calonectris leucomelas;cagarra-do-pacífico;IOC 15.2
 caloperdix oculeus;perdiz-ferrugínea;IOC 15.2
+calopteryx virgo;gaitero azul;GBIF (2x)
 caloramphus fuliginosus;barbichas-fuliginoso;IOC 15.2
 caloramphus hayii;barbichas-pardo;IOC 15.2
 calothorax lucifer;beija-flor-luminoso;IOC 15.2
@@ -1688,6 +1743,7 @@ capito quinticolor;capitão-multicolor;IOC 15.2
 capito squamatus;capitão-de-fronte-laranja;IOC 15.2
 capito wallacei;capitão-de-loreto;IOC 15.2
 capra aegagrus;cabra-selvagem;Wikidata
+capra hircus;cabra;GBIF
 capra ibex;íbex;Wikidata
 capra sibirica;íbex-siberiano;Wikidata
 capreolus capreolus;corça;Wikidata
@@ -1734,6 +1790,8 @@ caprolagus hispidus;coelho-asiático;Wikidata
 capsiempis flaveola;marianinha-amarela;IOC 15.2
 caracara lutosa;carcará-de-guadalupe;IOC 15.2
 caracara plancus;carcará-de-poupa;IOC 15.2
+caracara plancus cheriway;carcará-do-norte;GBIF
+carcharodus alceae;axadrezada-das-malvas;GBIF
 cardellina canadensis;mariquita-do-canadá;IOC 15.2
 cardellina pusilla;mariquita-de-barrete-preto;IOC 15.2
 cardellina rubra;mariquita-vermelha;IOC 15.2
@@ -1750,6 +1808,7 @@ carex arenaria;junça-das-areas;GBIF (2x)
 cariama cristata;seriema-de-patas-vermelhas;IOC 15.2
 cariamidae;seriema;Wikidata
 caridonax fulgidus;martim-caçador-alvinegro;IOC 15.2
+carpobrotus edulis;chorão-das-praias;Wikidata
 carpococcyx radiceus;cuco-terrestre-de-bornéu;IOC 15.2
 carpococcyx renauldi;cuco-terrestre-de-bico-vermelho;IOC 15.2
 carpococcyx viridis;cuco-terrestre-de-samatra;IOC 15.2
@@ -1843,6 +1902,7 @@ cecropis melanocrissus;andorinha-acanelada;IOC 15.2
 cecropis rufula;andorinha-arruivada;IOC 15.2
 cecropis semirufa;andorinha-de-peito-ruivo;IOC 15.2
 cecropis senegalensis;andorinha-das-mesquitas;IOC 15.2
+celastrina argiolus;azul-celeste;GBIF
 celebesica abbotti;lagarteiro-serrano;IOC 15.2
 celeus castaneus;pica-pau-castanho;IOC 15.2
 celeus elegans;pica-pau-chocolate-do-leste;IOC 15.2
@@ -1856,6 +1916,9 @@ celeus ochraceus;pica-pau-ocráceo;IOC 15.2
 celeus spectabilis;pica-pau-lindo;IOC 15.2
 celeus torquatus;pica-pau-de-coleira;IOC 15.2
 celeus undatus;pica-pau-barrado;IOC 15.2
+centaurea cyanus;centáurea;GBIF (2x)
+centaurea jacea;jácea;GBIF
+centranthus ruber;boliana;GBIF
 centrocercus minimus;tetraz-de-gunnison;IOC 15.2
 centrocercus urophasianus;tetraz-das-artemísias;IOC 15.2
 centronyx bairdii;tico-tico-das-pradarias;IOC 15.2
@@ -1900,6 +1963,8 @@ cephalorhynchus hectori;golfinho-de-hector;Wikidata
 cepphus carbo;airo-de-óculos;IOC 15.2
 cepphus columba;airo-columbino;IOC 15.2
 cepphus grylle;airo-de-asa-branca;IOC 15.2
+cerastium glomeratum;orelha-de-rato;GBIF (2x)
+cerastium semidecandrum;rato-castanho;GBIF
 cerastoderma edule;berbigão;Wikidata
 ceratogymna atrata;calau-de-casquete-preto;IOC 15.2
 ceratogymna elata;calau-de-casquete-amarelo;IOC 15.2
@@ -1926,12 +1991,14 @@ cercomacroides nigrescens;chororó-negro-amazónico;IOC 15.2
 cercomacroides parkeri;chororó-colombiano;IOC 15.2
 cercomacroides serva;chororó-preto;IOC 15.2
 cercomacroides tyrannina;chororó-escuro;IOC 15.2
+cercopithecus mitis;macaco-azul;GBIF
 cercopithecus petaurista;nariz-branco;GBIF (2x)
 cercotrichas galactotes;rouxinol-do-mato-ruivo;IOC 15.2
 cercotrichas hartlaubi;rouxinol-do-mato-de-dorso-castanho;IOC 15.2
 cercotrichas leucophrys;rouxinol-do-mato-estriado;IOC 15.2
 cercotrichas paena;rouxinol-do-calaári;IOC 15.2
 cercotrichas podobe;rouxinol-do-mato-preto;IOC 15.2
+cerdocyon thous;cachorro-do-mato;Wikidata
 cereopsis novaehollandiae;ganso-cinzento;IOC 15.2
 ceriagrion tenellum;libelinha vermelha pequena;GBIF (2x)
 cerorhinca monocerata;torda-unicórnea;IOC 15.2
@@ -1956,6 +2023,7 @@ certhilauda subcoronata;cotovia-de-bico-comprido-do-carru;IOC 15.2
 certhionyx variegatus;papa-mel-alvinegro;IOC 15.2
 cervidae;cervídeo;Wikidata
 cervus canadensis;uapiti;Wikidata
+cervus elaphus;veado-vermelho;Wikidata
 ceryle rudis;pica-peixe-malhado;IOC 15.2
 cettia brunnifrons;rouxinol-bravo-de-flancos-cinzentos;IOC 15.2
 cettia castaneocoronata;rouxinol-bravo-de-cabeça-castanha;IOC 15.2
@@ -2016,6 +2084,7 @@ chalcites meyerii;cuco-de-orelha-branca;IOC 15.2
 chalcites minutillus;cuco-miúdo;IOC 15.2
 chalcites osculans;cuco-de-orelha-preta;IOC 15.2
 chalcites ruficollis;cuco-de-cabeça-ruiva;IOC 15.2
+chalcolestes viridis;lestes comum;GBIF (2x)
 chalcomitra adelberti;nectarínia-de-papo-claro;IOC 15.2
 chalcomitra amethystina;nectarínia-ametista;IOC 15.2
 chalcomitra balfouri;nectarínia-de-socotorá;IOC 15.2
@@ -2127,6 +2196,7 @@ chloris monguilloti;verdilhão-vietnamita;IOC 15.2
 chloris sinica;verdilhão-oriental;IOC 15.2
 chloris spinoides;verdilhão-de-peito-amarelo;IOC 15.2
 chlorocebus aethiops;cercopithecus aethiops;Wikidata
+chlorocebus pygerythrus;macaco-vervet;GBIF
 chlorocebus sabaeus;macaco-verde;Wikidata
 chloroceryle aenea;martim-pescador-miúdo;IOC 15.2
 chloroceryle amazona;martim-pescador-verde;IOC 15.2
@@ -2143,6 +2213,7 @@ chlorocichla simplex;tuta-discreta;IOC 15.2
 chlorodrepanis flava;amaquii-de-oahu;IOC 15.2
 chlorodrepanis stejnegeri;amaquii-de-kauai;IOC 15.2
 chlorodrepanis virens;amaquii-havaiano;IOC 15.2
+chloromyia formosa;mosca-soldado-verde;GBIF
 chlorophanes spiza;saí-verde;IOC 15.2
 chlorophoneus bocagei;picanço-de-sobrancelha-branca;IOC 15.2
 chlorophoneus kupeensis;picanço-do-kupé;IOC 15.2
@@ -2269,6 +2340,7 @@ cichladusa ruficauda;tordo-das-palmeiras-de-cauda-vermelha;IOC 15.2
 cichlocolaptes leucophrus;trepador-sobrancelha;IOC 15.2
 cichlocolaptes mazarbarnetti;trepador-do-nordeste;IOC 15.2
 cichlopsis leucogenys;sabiá-castanho;IOC 15.2
+cichorium intybus;chicória;Wikidata
 cicinnurus regius;ave-do-paraíso-real;IOC 15.2
 ciconia abdimii;cegonha-de-barriga-branca;IOC 15.2
 ciconia boyciana;cegonha-oriental;IOC 15.2
@@ -2414,6 +2486,7 @@ circus spilonotus;águia-sapeira-oriental;IOC 15.2
 circus spilothorax;tartaranhão-papua;IOC 15.2
 ciridops anna;ula-ai-havane;IOC 15.2
 cirsium arvense;cardo-das-vinhas;Wikidata
+cirsium vulgare;cardo;GBIF (2x)
 cissa chinensis;pega-verde-ocidental;IOC 15.2
 cissa hypoleuca;pega-verde-indochinesa;IOC 15.2
 cissa jefferyi;pega-verde-de-bornéu;IOC 15.2
@@ -2479,6 +2552,7 @@ cistothorus palustris;corruíra-dos-pauis;IOC 15.2
 cistothorus platensis;corruíra-do-campo;IOC 15.2
 cistothorus stellaris;corruíra-dos-prados;IOC 15.2
 cistus ladanifer;esteva;Wikidata
+cistus salviifolius;estevinha;GBIF
 cittura cyanotis;martim-caçador-orelhudo;IOC 15.2
 cittura sanghirensis;martim-caçador-das-sanguir;IOC 15.2
 cladorhynchus leucocephalus;pernilongo-de-peito-vermelho;IOC 15.2
@@ -2522,6 +2596,7 @@ cnemoscopus rubrirostris;pipira-de-capuz-cinzento;IOC 15.2
 cnemotriccus fuscatus;guaracavuçu;IOC 15.2
 cnipodectes subbrunneus;flautim-pardo;IOC 15.2
 cnipodectes superrufus;flautim-rufo;IOC 15.2
+coccinella septempunctata;joaninha-de-sete-pintas;GBIF
 coccinellidae;joaninha;Wikidata
 coccopygia bocagei;bico-de-lacre-de-angola;IOC 15.2
 coccopygia melanotis;bico-de-lacre-de-garganta-preta;IOC 15.2
@@ -2566,6 +2641,7 @@ coeligena wilsoni;inca-pardo;IOC 15.2
 coenagrion caerulescens;libelinha mediterrânica;GBIF (2x)
 coenagrion mercuriale;libelinha de mercúrio;GBIF (2x)
 coenagrion puella;libelinha comum;GBIF (2x)
+coenagrion scitulum;libelinha delicada;GBIF (2x)
 coendou baturitensis;porco-espinho-de-baturité;GBIF (2x)
 coendou prehensilis;ouriço-caixeiro;Wikidata
 coenocorypha aucklandica;narceja-subantártica;IOC 15.2
@@ -2589,6 +2665,7 @@ colaptes rivolii;pica-pau-carmesim;IOC 15.2
 colaptes rubiginosus;pica-pau-oliváceo;IOC 15.2
 colaptes rupicola;pica-pau-andino;IOC 15.2
 coleoptera;besouro;Wikidata
+coleus neochilus;boldo-miúdo;GBIF
 colibri coruscans;beija-flor-violeta;IOC 15.2
 colibri cyanotus;beija-flor-de-orelha-azul;IOC 15.2
 colibri delphinae;beija-flor-marrom;IOC 15.2
@@ -2618,6 +2695,7 @@ colluricincla harmonica;sibilante-cinzento;IOC 15.2
 colluricincla megarhyncha;sibilante-de-arafura;IOC 15.2
 colluricincla tenebrosa;sibilante-sombrio;IOC 15.2
 colluricincla woodwardi;sibilante-das-rochas;IOC 15.2
+colobus guereza;colobo-guereza;Wikidata
 colobus polykomos;macaco-fidalgo-preto;Wikidata
 coloeus dauuricus;gralha-dáurica;IOC 15.2
 coloeus monedula;gralha-de-nuca-cinzenta;IOC 15.2
@@ -2681,6 +2759,7 @@ conirostrum rufum;figuinha-ruiva;IOC 15.2
 conirostrum sitticolor;figuinha-de-dorso-azul;IOC 15.2
 conirostrum speciosum;figuinha-de-rabo-castanho;IOC 15.2
 conirostrum tamarugense;figuinha-dos-tamarugais;IOC 15.2
+connochaetes taurinus;gnu-azul;GBIF
 conopias albovittatus;bem-te-vi-do-chocó;IOC 15.2
 conopias cinchoneti;bem-te-vi-de-sobrancelha-amarela;IOC 15.2
 conopias parvus;bem-te-vi-da-copa;IOC 15.2
@@ -2717,6 +2796,7 @@ contopus punensis;piuí-de-tumbes;IOC 15.2
 contopus sordidulus;piuí-do-oeste;IOC 15.2
 contopus virens;piuí-do-leste;IOC 15.2
 conuropsis carolinensis;periquito-da-carolina;IOC 15.2
+convolvulus althaeoides;corriola-rosada;GBIF
 copsychus albiventris;xama-das-andamão;IOC 15.2
 copsychus albospecularis;pisco-de-madagáscar;IOC 15.2
 copsychus barbouri;xama-de-maratua;IOC 15.2
@@ -2781,10 +2861,12 @@ corapipo altera;dançarino-de-barba-branca;IOC 15.2
 corapipo gutturalis;dançarino-de-garganta-branca;IOC 15.2
 corapipo leucorrhoa;dançarino-de-pescoço-branco;IOC 15.2
 corcorax melanorhamphos;corvino-negro;IOC 15.2
+cordulegaster boltonii;libélula anelada;GBIF (2x)
 coreus marginatus;percevejo-de-escudo;Wikidata
 cormobates leucophaea;corre-troncos-de-garganta-branca;IOC 15.2
 cormobates placens;corre-troncos-papua;IOC 15.2
 cornigomphus guineensis;tragogomphus guineensis;Wikidata
+cornu aspersum;caracoleta;GBIF
 corthylio calendula;estrelinha-de-fogo;IOC 15.2
 corvinella corvina;picanço-de-bico-amarelo;IOC 15.2
 corvus albicollis;corvo-de-nuca-branca;IOC 15.2
@@ -2795,6 +2877,7 @@ corvus capensis;gralha-do-cabo;IOC 15.2
 corvus celebensis;gralha-da-celebes;IOC 15.2
 corvus corax;corvo-comum;IOC 15.2
 corvus corone;gralha-preta;IOC 15.2
+corvus corone cornix;gralha-cinzenta;GBIF (2x)
 corvus coronoides;corvo-australiano;IOC 15.2
 corvus crassirostris;corvo-de-bico-grosso;IOC 15.2
 corvus cryptoleucus;corvo-da-planície;IOC 15.2
@@ -2835,6 +2918,7 @@ corvus validus;gralha-de-bico-comprido;IOC 15.2
 corvus violaceus;gralha-azeviche;IOC 15.2
 corvus woodfordi;gralha-de-bico-branco;IOC 15.2
 corydon sumatranus;bocarra-sombrio;IOC 15.2
+corylus avellana;avelã;Wikidata
 corypha africana;cotovia-de-nuca-vermelha;IOC 15.2
 corypha apiata;cotovia-batedora-do-cabo;IOC 15.2
 corypha athi;cotovia-sentinela;IOC 15.2
@@ -2932,6 +3016,7 @@ crax rubra;mutum-grande;IOC 15.2
 creagrus furcatus;gaivota-rabo-de-andorinha;IOC 15.2
 creatophora cinerea;estorninho-carunculado;IOC 15.2
 crecopsis egregia;codornizão-africano;IOC 15.2
+crepis capillaris;barba-de-falcão;GBIF
 creurgops dentatus;tiê-ardósia;IOC 15.2
 creurgops verticalis;tiê-de-coroa-ruiva;IOC 15.2
 crex crex;codornizão-eurasiático;IOC 15.2
@@ -2985,6 +3070,8 @@ crithagra tristriata;canário-de-sobre-pardo;IOC 15.2
 crithagra whytii;canário-de-sobrancelha-amarela;IOC 15.2
 crithagra xantholaema;canário-de-coleira-preta;IOC 15.2
 crithagra xanthopygia;canário-de-sobre-amarelo;IOC 15.2
+crocodylus niloticus;crocodilo-do-nilo;Wikidata
+crocothemis erythraea;libélula escarlata;GBIF (2x)
 crocuta crocuta;hiena-malhada;Wikidata
 crossleyia tenebrosa;tetraca-escuro;IOC 15.2
 crossleyia xanthophrys;tetraca-de-sobrancelha-amarela;IOC 15.2
@@ -3057,6 +3144,7 @@ curruca communis;papa-amoras-comum;IOC 15.2
 curruca conspicillata;toutinegra-tomilheira;IOC 15.2
 curruca crassirostris;toutinegra-oriental;IOC 15.2
 curruca curruca;papa-amoras-cinzento;IOC 15.2
+curruca curruca althaea;papa-amoras-cinzento;GBIF
 curruca deserti;toutinegra-do-sara;IOC 15.2
 curruca deserticola;toutinegra-do-atlas;IOC 15.2
 curruca hortensis;toutinegra-real;IOC 15.2
@@ -3170,6 +3258,7 @@ cygnus columbianus;cisne-pequeno;IOC 15.2
 cygnus cygnus;cisne-bravo;IOC 15.2
 cygnus melancoryphus;cisne-de-pescoço-preto;IOC 15.2
 cygnus olor;cisne-mudo;IOC 15.2
+cymbalaria muralis;ruínas;GBIF
 cymbilaimus lineatus;papa-formiga-barrado;IOC 15.2
 cymbilaimus sanctaemariae;choca-do-bambu;IOC 15.2
 cymbirhynchus macrorhynchos;bocarra-rubrinegro;IOC 15.2
@@ -3180,6 +3269,7 @@ cynanthus forficatus;esmeralda-de-cozumel;IOC 15.2
 cynanthus latirostris;beija-flor-de-bico-largo-comum;IOC 15.2
 cynanthus lawrencei;beija-flor-de-três-marias;IOC 15.2
 cynogale bennettii;civeta-lontra;Wikidata
+cynoglossum creticum;cinoglossa-de-flor-listrada;GBIF
 cynomys gunnisoni;cão-da-pradaria-de-cauda-curta;Wikidata
 cynomys parvidens;cão-da-pradaria-de-utah;Wikidata
 cyornis banyumas;papa-moscas-azul-de-java;IOC 15.2
@@ -3246,10 +3336,14 @@ dacnis lineata;saí-de-máscara-preta;IOC 15.2
 dacnis nigripes;saí-de-pernas-pretas;IOC 15.2
 dacnis venusta;saí-de-calças-vermelhas;IOC 15.2
 dacnis viguieri;saí-esverdeado;IOC 15.2
+dactylis glomerata;dactilo;GBIF (2x)
 dactylomys dactylinus;toró;Wikidata
 dactylortyx thoracicus;colim-cantor;IOC 15.2
 dama dama;gamo;Wikidata
 dama mesopotamica;gamo-persa;Wikidata
+damaliscus lunatus;cacu;GBIF
+damaliscus pygargus;bonteboque;GBIF
+danaus gilippus;mariposa;GBIF
 danaus plexippus;borboleta-monarca;Wikidata
 daphoenositta chrysoptera;trepadeirinha-australiana;IOC 15.2
 daphoenositta miranda;trepadeirinha-preta;IOC 15.2
@@ -3271,7 +3365,9 @@ dasyornis brachypterus;espinhoso-castanho;IOC 15.2
 dasyornis broadbenti;espinhoso-ruivo;IOC 15.2
 dasyornis longirostris;espinhoso-ocidental;IOC 15.2
 dasypodidae;tatu;Wikidata
+dasyprocta azarae;cutia;GBIF
 dasyprocta fuliginosa;cutia-preta;Wikidata
+dasyprocta punctata;cutia-centro-americana;GBIF
 dasypus kappleri;tatu-de-quinze-quilos;Wikidata
 dasypus novemcinctus;tatu-galinha;Wikidata
 dasyurus maculatus;gato-tigre;Wikidata
@@ -3359,6 +3455,7 @@ dessonornis caffer;cossifa-do-cabo;IOC 15.2
 dessonornis humeralis;cossifa-de-peito-branco;IOC 15.2
 devioeca papuana;papinho-papua;IOC 15.2
 diaphorapteryx hawkinsi;frango-de-água-gigante-das-chatham;IOC 15.2
+diastatops pullata;libélula;GBIF
 dicaeum aeneum;pica-flor-das-salomão;IOC 15.2
 dicaeum annae;pica-flor-de-rabadilha-dourada;IOC 15.2
 dicaeum anthonyi;pica-flor-de-coroa-dourada;IOC 15.2
@@ -3469,6 +3566,8 @@ diomedea sanfordi;albatroz-real-setentrional;IOC 15.2
 diopsittaca nobilis;maracanã-pequena;IOC 15.2
 diphyllodes magnificus;ave-do-paraíso-magnífica;IOC 15.2
 diphyllodes respublica;ave-do-paraíso-republicana;IOC 15.2
+diplotaxis erucoides;rúcula;GBIF
+diplotaxis muralis;rúcula;GBIF
 dipodomys gravipes;rato-canguru de san quintin;Wikidata
 diptera;mosca;Wikidata
 discosura conversii;rabo-de-espinho-verde;IOC 15.2
@@ -3505,6 +3604,7 @@ dromas ardeola;caranguejeiro;IOC 15.2
 dromiciops gliroides;colocolo;Wikidata
 dromococcyx pavoninus;peixe-frito-pavonino;IOC 15.2
 dromococcyx phasianellus;peixe-frito-verdadeiro;IOC 15.2
+dryas iulia;mariposa;GBIF
 drymocichla incana;prínia-de-asa-castanha;IOC 15.2
 drymodes beccarii;papinho-do-mato-papua;IOC 15.2
 drymodes brunneopygia;papinho-do-mato-meridional;IOC 15.2
@@ -3605,12 +3705,14 @@ dysithamnus stictothorax;choquinha-de-peito-pintado;IOC 15.2
 dysithamnus striaticeps;choquinha-de-coroa-estriada;IOC 15.2
 dysithamnus xanthopterus;choquinha-de-asa-ferrugem;IOC 15.2
 dysmorodrepanis munroi;bico-de-papagaio-de-lanai;IOC 15.2
+echium plantagineum;borragem;GBIF
 echium vulgare;viperina;Wikidata
 eclectus cornelia;papagaio-eclético-de-sumba;IOC 15.2
 eclectus infectus;papagaio-eclético-oceânico;IOC 15.2
 eclectus polychloros;papagaio-eclético-papua;IOC 15.2
 eclectus riedeli;papagaio-eclético-das-tanimbar;IOC 15.2
 eclectus roratus;papagaio-eclético-das-molucas;IOC 15.2
+ectophylla alba;morcego-branco-das-honduras;GBIF
 ectopistes migratorius;pombo-viajante;IOC 15.2
 edolisoma admiralitatis;lagarteiro-do-almirantado;IOC 15.2
 edolisoma amboinense;lagarteiro-das-molucas-meridionais;IOC 15.2
@@ -3771,6 +3873,7 @@ empidonax virescens;papa-mosquitos-acadiano;IOC 15.2
 empidonax wrightii;papa-mosquitos-cinzento;IOC 15.2
 empidonomus varius;bem-te-vi-peitica;IOC 15.2
 empidornis semipartitus;papa-moscas-prateado;IOC 15.2
+enallagma cyathigerum;libelinha de cogumelo;GBIF (2x)
 enhydra lutris;lontra-marinha;Wikidata
 enicognathus ferrugineus;periquito-austral;IOC 15.2
 enicognathus leptorhynchus;periquito-de-bico-fino;IOC 15.2
@@ -3809,11 +3912,14 @@ epinecrophylla leucophthalma;choquinha-de-olho-branco;IOC 15.2
 epinecrophylla ornata;choquinha-ornada;IOC 15.2
 epinecrophylla spodionota;choquinha-tropandina;IOC 15.2
 epipactis palustris;heleborina-dos-brejos;GBIF (2x)
+episyrphus balteatus;mosca-das-flores-comum;GBIF
 epthianura albifrons;pica-mel-de-fronte-branca;IOC 15.2
 epthianura aurifrons;pica-mel-alaranjado;IOC 15.2
 epthianura crocea;pica-mel-amarelo;IOC 15.2
 epthianura tricolor;pica-mel-escarlate;IOC 15.2
+equisetum arvense;cavalinha;GBIF
 equus africanus;asno-selvagem-africano;Wikidata
+equus asinus;asno;GBIF
 equus hemionus;hemíono;Wikidata
 equus quagga;zebra-da-planície;Wikidata
 equus zebra;zebra-das-montanhas;Wikidata
@@ -3841,6 +3947,7 @@ eremopterix signatus;pastor-de-cabeça-castanha;IOC 15.2
 eremopterix verticalis;pastor-de-dorso-cinzento;IOC 15.2
 erignathus barbatus;foca-barbuda;Wikidata
 erinaceus europaeus;ouriço-cacheiro;Wikidata
+erinus alpinus;bálsamo-dos-andes;GBIF
 eriocnemis aline;calçudo-de-peito-branco;IOC 15.2
 eriocnemis cupreoventris;calçudo-de-barriga-bronzeada;IOC 15.2
 eriocnemis derbyi;calçudo-de-patas-pretas;IOC 15.2
@@ -3852,10 +3959,14 @@ eriocnemis mirabilis;calçudo-multicolor;IOC 15.2
 eriocnemis mosquera;calçudo-de-peito-dourado;IOC 15.2
 eriocnemis nigrivestis;calçudo-de-peito-preto;IOC 15.2
 eriocnemis vestita;calçudo-reluzente;IOC 15.2
+eristalis tenax;mosca-zângão europeia;GBIF
 erithacus rubecula;pisco-de-peito-ruivo;IOC 15.2
+erodium cicutarium;repimpim;GBIF
 erpornis zantholeuca;verdinho-de-poupa;IOC 15.2
 eruca vesicaria;rúcula;Wikidata
+eryngium campestre;cardo-corredor;GBIF
 erythemis peruviana;libélula-gavião-da-lagoa;Wikidata
+erythrocebus patas;macaco-pata;GBIF
 erythrocercus holochlorus;papa-moscas-amarelinho;IOC 15.2
 erythrocercus livingstonei;papa-moscas-dourado;IOC 15.2
 erythrocercus mccallii;papa-moscas-coroado;IOC 15.2
@@ -3868,6 +3979,7 @@ erythrogenys mcclellandi;tagarela-de-peito-manchado;IOC 15.2
 erythrogenys swinhoei;tagarela-de-flancos-cinzentos;IOC 15.2
 erythrogonys cinctus;borrelho-de-cinta-preta;IOC 15.2
 erythromachus leguati;frango-de-água-da-rodrigues;IOC 15.2
+erythromma lindenii;libelinha de vaso grego;GBIF (2x)
 erythromma viridulum;libelinha de olhos vermelhos;GBIF (2x)
 erythropitta arquata;pita-de-colar;IOC 15.2
 erythropitta celebensis;pita-da-celebes;IOC 15.2
@@ -3968,6 +4080,8 @@ eunymphicus cornutus;periquito-cornudo;IOC 15.2
 eunymphicus uvaeensis;periquito-de-ouvéa;IOC 15.2
 euodice cantans;bico-de-chumbo-africano;IOC 15.2
 euodice malabarica;bico-de-chumbo-indiano;IOC 15.2
+eupatorium cannabinum;trevo-cervino;GBIF
+eupeodes corollae;mosca-das-corolas;GBIF
 eupetes macrocerus;tordal-raloide;IOC 15.2
 eupetomena cirrochloris;beija-flor-cinza;IOC 15.2
 eupetomena macroura;beija-flor-tesoura;IOC 15.2
@@ -4003,6 +4117,9 @@ euphonia saturata;gaturamo-de-coroa-laranja;IOC 15.2
 euphonia trinitatis;gaturamo-da-trindade;IOC 15.2
 euphonia violacea;gaturamo-verdadeiro;IOC 15.2
 euphonia xanthogaster;fim-fim-grande;IOC 15.2
+euphorbia characias;trovisco;GBIF (2x)
+euphorbia esula;leiteira-folhosa;GBIF
+euphydryas aurinia;fritilária-dos-lameiros;GBIF
 euplectes afer;bispo-de-coroa-amarela;IOC 15.2
 euplectes albonotatus;bispo-de-asa-branca;IOC 15.2
 euplectes ardens;bispo-de-colar-vermelho;IOC 15.2
@@ -4062,7 +4179,9 @@ eutoxeres aquila;bico-de-foice-de-pontas-brancas;IOC 15.2
 eutoxeres condamini;bico-de-foice-de-cauda-canela;IOC 15.2
 eutrichomyias rowleyi;papa-moscas-cerúleo;IOC 15.2
 eutriorchis astur;águia-serpentária-de-madagáscar;IOC 15.2
+exosoma lusitanicum;besouro‑das-folhas‑lusitano;GBIF
 fabriciana adippe;argynnis adippe;Wikidata
+fagopyrum esculentum;trigo sarraceno;Wikidata
 falcipennis falcipennis;tetraz-siberiano;IOC 15.2
 falco alopex;peneireiro-vulpino;IOC 15.2
 falco amurensis;falcão-do-amur;IOC 15.2
@@ -4108,6 +4227,7 @@ falcunculus frontatus;cabeçudinho-oriental;IOC 15.2
 falcunculus leucogaster;cabeçudinho-ocidental;IOC 15.2
 falcunculus whitei;cabeçudinho-nortenho;IOC 15.2
 felidae;felídeos;Wikidata
+felis catus;gato;GBIF
 felis chaus;gato-da-selva;Wikidata
 felis margarita;gato-do-deserto;Wikidata
 felis nigripes;gato-bravo-de-patas-negras;Wikidata
@@ -4149,6 +4269,7 @@ ficedula timorensis;papa-moscas-de-timor;IOC 15.2
 ficedula tricolor;papa-moscas-azul-ardósia;IOC 15.2
 ficedula westermanni;papa-moscas-alvinegro;IOC 15.2
 ficedula zanthopygia;papa-moscas-de-uropígio-amarelo;IOC 15.2
+ficus carica;figueira-comum;Wikidata
 florisuga fusca;beija-flor-preto;IOC 15.2
 florisuga mellivora;beija-flor-azul-de-rabo-branco;IOC 15.2
 fluvicola albiventer;lavadeira-de-cara-branca;IOC 15.2
@@ -4275,6 +4396,8 @@ galerida modesta;cotovia-da-savana;IOC 15.2
 galerida theklae;cotovia-escura;IOC 15.2
 galictis cuja;furão-pequeno;Wikidata
 galictis vittata;furão-grande;Wikidata
+galium mollugo;gálio-comum;GBIF
+galium verum;gálio-amarelo;GBIF
 gallicolumba crinigera;rola-apunhalada-de-mindanau;IOC 15.2
 gallicolumba keayi;rola-apunhalada-de-negros;IOC 15.2
 gallicolumba luzonica;rola-apunhalada-de-lução;IOC 15.2
@@ -4366,6 +4489,7 @@ gavia stellata;mobelha-pequena;IOC 15.2
 gavicalis fasciogularis;papa-mel-dos-mangais;IOC 15.2
 gavicalis versicolor;papa-mel-versicolor;IOC 15.2
 gavicalis virescens;papa-mel-cantor;IOC 15.2
+gazella arabica;gazela-árabe;GBIF
 gecinulus grantia;pica-bambu-de-coroa-clara;IOC 15.2
 gecinulus rafflesii;peto-de-dorso-oliváceo;IOC 15.2
 gecinulus viridis;pica-bambu-de-coroa-vermelha;IOC 15.2
@@ -4454,6 +4578,7 @@ geotrygon purpurata;rolinha-de-nuca-violeta;IOC 15.2
 geotrygon saphirina;juriti-safira;IOC 15.2
 geotrygon versicolor;rolinha-jamaicana;IOC 15.2
 geotrygon violacea;juriti-vermelha;IOC 15.2
+geranium molle;gerânio-bico-de-pombo-menor;GBIF
 geranium robertianum;erva de são roberto;Wikidata
 geranoaetus albicaudatus;gavião-de-rabo-branco;IOC 15.2
 geranoaetus melanoleucus;águia-serrana;IOC 15.2
@@ -4482,6 +4607,9 @@ gerygone palpebrosa;gerígono-duende;IOC 15.2
 gerygone ruficollis;gerígono-de-peito-pardo;IOC 15.2
 gerygone sulphurea;gerígono-sulfúreo;IOC 15.2
 gerygone tenebrosa;gerígono-sombrio;IOC 15.2
+giraffa giraffa;girafa-do-sul;GBIF
+giraffa tippelskirchi;girafa-masai;Wikidata
+gladiolus italicus;calças-de-cuco;GBIF
 glareola cinerea;perdiz-do-mar-cinzenta;IOC 15.2
 glareola isabella;perdiz-do-mar-australiana;IOC 15.2
 glareola lactea;perdiz-do-mar-pequena;IOC 15.2
@@ -4522,7 +4650,9 @@ glaucidium tephronotum;mochinho-de-peito-vermelho;IOC 15.2
 glaucis aeneus;balança-rabo-bronzeado;IOC 15.2
 glaucis dohrnii;balança-rabo-canela;IOC 15.2
 glaucis hirsutus;balança-rabo-de-bico-torto;IOC 15.2
+glaucium flavum;papoila-das-praias;GBIF
 glauconycteris superba;morcego-panda;Wikidata
+glechoma hederacea;malvela;Wikidata
 gliciphila melanops;papa-mel-coroado;IOC 15.2
 gliciphila notabilis;papa-mel-de-vanuatu;IOC 15.2
 gliciphila undulata;papa-mel-barrado;IOC 15.2
@@ -4535,6 +4665,7 @@ goldmania bella;beija-flor-do-pirre;IOC 15.2
 goldmania violiceps;beija-flor-de-barrete-violáceo;IOC 15.2
 gomphus pulchellus;gonfos comum;GBIF (2x)
 gomphus simillimus;gonfos mediterrânico;GBIF (2x)
+gonepteryx rhamni;borboleta‑limão;GBIF
 goodfellowia miranda;mainato-de-mindanau;IOC 15.2
 gorsachius goisagi;goraz-japonês;IOC 15.2
 gorsachius melanolophus;goraz-malaio;IOC 15.2
@@ -4793,6 +4924,7 @@ heliangelus strophianus;helianjo-de-cauda-azul;IOC 15.2
 heliangelus viola;helianjo-de-garganta-violeta;IOC 15.2
 heliangelus zusii;colibri-de-bogotá;Wikidata
 helicolestes hamatus;gavião-do-igapó;IOC 15.2
+heliconius erato;mariposa;GBIF
 heliobletus contaminatus;trepadorzinho;IOC 15.2
 heliodoxa aurescens;beija-flor-estrela;IOC 15.2
 heliodoxa branickii;brilhante-de-asa-ruiva;IOC 15.2
@@ -4813,9 +4945,11 @@ heliornis fulica;picaparra;IOC 15.2
 heliothraupis oneilli;tiê-sol;IOC 15.2
 heliothryx auritus;beija-flor-de-bochecha-azul;IOC 15.2
 heliothryx barroti;beija-flor-de-coroa-púrpura;IOC 15.2
+helleborus foetidus;erva-besteira;GBIF
 hellmayrea gularis;espinheiro-de-sobrancelhas;IOC 15.2
 helmitheros vermivorum;mariquita-vermívora;IOC 15.2
 helogale parvula;mangusto-anão;Wikidata
+helophilus pendulus;mosca-do-sol;GBIF
 helopsaltes amnicola;cigarrinha-grande-de-sacalina;IOC 15.2
 helopsaltes certhiola;cigarrinha-siberiana;IOC 15.2
 helopsaltes fasciolatus;cigarrinha-grande-da-taiga;IOC 15.2
@@ -4942,9 +5076,11 @@ hierococcyx pectoralis;cuco-falcão-filipino;IOC 15.2
 hierococcyx sparverioides;cuco-falcão-grande;IOC 15.2
 hierococcyx vagans;cuco-falcão-de-bigodes;IOC 15.2
 hierococcyx varius;cuco-falcão-indiano;IOC 15.2
+himantoglossum robertianum;salepeira-grande;GBIF
 himantopus himantopus;pernilongo-comum;IOC 15.2
 himantopus leucocephalus;pernilongo-australasiático;IOC 15.2
 himantopus mexicanus;pernilongo-de-costas-negras;IOC 15.2
+himantopus mexicanus melanurus;pernilongo-de-costas-brancas;GBIF
 himantopus novaezelandiae;pernilongo-preto;IOC 15.2
 himantornis haematopus;frango-de-água-de-pés-vermelhos;IOC 15.2
 himatione fraithii;apapane-de-laysan;IOC 15.2
@@ -4954,7 +5090,9 @@ hippolais icterina;felosa-icterina;IOC 15.2
 hippolais languida;felosa-cinzenta;IOC 15.2
 hippolais olivetorum;felosa-das-oliveiras;IOC 15.2
 hippolais polyglotta;felosa-poliglota;IOC 15.2
+hippopotamus amphibius;hipopótamo-comum;Wikidata
 hippopotamus lemerlei;hipopótamo-de-madagáscar;Wikidata
+hippotragus niger;palanca-negra;GBIF
 hirundapus caudacutus;andorinhão-de-ferradura;IOC 15.2
 hirundapus celebensis;andorinhão-violáceo;IOC 15.2
 hirundapus cochinchinensis;andorinhão-da-cochinchina;IOC 15.2
@@ -4980,7 +5118,9 @@ hirundo tahitica;andorinha-do-taiti;IOC 15.2
 histrionicus histrionicus;pato-arlequim;IOC 15.2
 histurgops ruficauda;tecelão-de-rabo-ruivo;IOC 15.2
 holochilus sciureus;rato-do-brejo-do-cerrado;GBIF (2x)
+homo sapiens;ser humano;GBIF
 hoploxypterus cayanus;mexeriqueira;IOC 15.2
+hordeum murinum;cevada-dos-ratos;GBIF (2x)
 horizocerus albocristatus;calau-de-poupa-branca-ocidental;IOC 15.2
 horizocerus cassini;calau-de-poupa-branca-oriental;IOC 15.2
 horizocerus granti;calau-anão-preto-oriental;IOC 15.2
@@ -5216,6 +5356,7 @@ iduna pallida;felosa-pálida;IOC 15.2
 iduna rama;felosa-das-estepes;IOC 15.2
 iduna similis;felosa-amarela-da-montanha;IOC 15.2
 ifrita kowaldi;ifrita-de-coroa-azul;IOC 15.2
+iguana iguana;sinimbu;GBIF (2x)
 ilicura militaris;tangarazinho;IOC 15.2
 illadopsis albipectus;iladópsis-de-peito-cinzento;IOC 15.2
 illadopsis cleaveri;iladópsis-de-barrete-preto;IOC 15.2
@@ -5273,6 +5414,10 @@ iridosornis jelskii;saíra-de-pescoço-dourado;IOC 15.2
 iridosornis porphyrocephalus;saíra-de-capa-azul;IOC 15.2
 iridosornis reinhardti;saíra-de-lenço-amarelo;IOC 15.2
 iridosornis rufivertex;saíra-de-coroa-dourada;IOC 15.2
+iris pseudacorus;íris-amarelo;GBIF (2x)
+iris tuberosa;hermodáctilo;GBIF
+ischnura pumilio;libelinha anâ;GBIF (2x)
+ischnura ramburii;libélula;GBIF
 isleria guttata;choquinha-de-barriga-ruiva;IOC 15.2
 isleria hauxwelli;choquinha-de-garganta-clara;IOC 15.2
 ispidina lecontei;martinzinho;IOC 15.2
@@ -5295,12 +5440,15 @@ jacamaralcyon tridactyla;cuitelão;IOC 15.2
 jacamerops aureus;jacamaraçu;IOC 15.2
 jacana jacana;jaçanã-de-fronte-vermelha;IOC 15.2
 jacana spinosa;jaçanã-de-fronte-amarela;IOC 15.2
+jacobaea vulgaris;tasna;GBIF
 jubula lettii;coruja-de-crina;IOC 15.2
 junco bairdi;junco-da-baixa-califórnia;IOC 15.2
 junco hyemalis;junco-comum;IOC 15.2
 junco insularis;junco-da-guadalupe;IOC 15.2
 junco phaeonotus;junco-de-olho-amarelo;IOC 15.2
 junco vulcani;junco-dos-vulcões;IOC 15.2
+juniperus phoenicea;sabina-da-praia;GBIF
+junonia coenia;castanheira;GBIF
 juscelinomys candango;rato-candango;Wikidata
 jynx ruficollis;torcicolo-de-garganta-castanha;IOC 15.2
 jynx torquilla;torcicolo-eurasiático;IOC 15.2
@@ -5382,6 +5530,11 @@ lalage sueurii;lagarteirinho-de-ombros-brancos;IOC 15.2
 lalage tricolor;lagarteirinho-de-asa-branca;IOC 15.2
 lalage typica;lagarteiro-da-maurícia;IOC 15.2
 lama glama;lhama;Wikidata
+lamium album;urtiga-branca;GBIF (2x)
+lamium amplexicaule;chupapitos;GBIF
+lamium maculatum;lâmio-maculado;GBIF
+lamium purpureum;lâmio-roxo;GBIF
+lampides boeticus;azul-de-cauda-longa;GBIF
 lampornis amethystinus;beija-flor-de-garganta-ametista;IOC 15.2
 lampornis calolaemus;beija-flor-de-garganta-púrpura;IOC 15.2
 lampornis castaneoventris;beija-flor-de-garganta-branca;IOC 15.2
@@ -5480,6 +5633,7 @@ lanius tigrinus;picanço-tigrino;IOC 15.2
 lanius validirostris;picanço-filipino;IOC 15.2
 lanius vittatus;picanço-de-dorso-castanho;IOC 15.2
 laonastes aenigmamus;rato-da-pedra-laociano;Wikidata
+lapsana communis;labresto;Wikidata
 laridae;larídeos;Wikidata
 larosterna inca;trinta-réis-de-bigodes;IOC 15.2
 larus argentatus;gaivota-prateada-europeia;IOC 15.2
@@ -5515,6 +5669,7 @@ larvivora namiyei;pisco-de-oquinava;IOC 15.2
 larvivora ruficeps;pisco-de-cabeça-ruiva;IOC 15.2
 larvivora sibilans;pisco-rabirruivo;IOC 15.2
 larvivora tanensis;pisco-de-izu;IOC 15.2
+lasiommata megera;mégera;GBIF
 laterallus albigularis;sanã-de-papo-branco;IOC 15.2
 laterallus exilis;sanã-do-capim;IOC 15.2
 laterallus flaviventer;sanã-amarela;IOC 15.2
@@ -5529,8 +5684,11 @@ laterallus spiloptera;sanã-cinza;IOC 15.2
 lathamus discolor;periquito-migrador;IOC 15.2
 lathrotriccus euleri;enferrujado;IOC 15.2
 lathrotriccus griseipectus;papa-moscas-de-peito-cinzento;IOC 15.2
+lathyrus cicera;chícharo-miudo;GBIF (3x)
+lathyrus clymenum;cisirão-de-torres;GBIF (2x)
 laticilla burnesii;tordina-rabilonga;IOC 15.2
 laticilla cinerascens;tordina-dos-caniços;IOC 15.2
+lavandula pedunculata;arçã;Wikidata
 legatus leucophaius;bem-te-vi-pirata;IOC 15.2
 leiopicus mahrattensis;pica-pau-marata;IOC 15.2
 leioptila annectens;sibia-de-dorso-ruivo;IOC 15.2
@@ -5640,6 +5798,8 @@ lesbia nuna;beija-flor-de-longa-cauda-verde;IOC 15.2
 lesbia victoriae;beija-flor-de-longa-cauda-preta;IOC 15.2
 lessonia oreas;colegial-andino;IOC 15.2
 lessonia rufa;colegial-austral;IOC 15.2
+lestes barbarus;lestes mourisco;GBIF (2x)
+lestes virens;lestes menor;GBIF
 leucippus fallax;beija-flor-camurça;IOC 15.2
 leucocarbo atriceps;biguá-imperial;IOC 15.2
 leucocarbo bougainvilliorum;biguá-do-guano;IOC 15.2
@@ -5681,6 +5841,7 @@ lewinia mirifica;frango-de-água-de-lução;IOC 15.2
 lewinia muelleri;frango-de-água-das-auckland;IOC 15.2
 lewinia pectoralis;frango-de-água-de-peito-cinzento;IOC 15.2
 lewinia striata;frango-de-água-de-peito-azulado;IOC 15.2
+libellula fulva;libélula delgada;GBIF (2x)
 libellula quadrimaculata;libélula de quatro pintas;GBIF (2x)
 lichenostomus cratitius;papa-mel-de-boqueiras;IOC 15.2
 lichenostomus melanops;papa-mel-de-tufos-amarelos;IOC 15.2
@@ -5693,6 +5854,7 @@ lichmera indistincta;papa-mel-castanho;IOC 15.2
 lichmera monticola;papa-mel-de-seram;IOC 15.2
 lichmera notabilis;papa-mel-de-colar-preto;IOC 15.2
 lichmera squamata;papa-mel-escamoso;IOC 15.2
+limax maximus;lesma tigre;GBIF
 limenitis archippus;borboleta vice-rei;Wikidata
 limnoctites rectirostris;arredio-do-gravatá;IOC 15.2
 limnoctites sulphuriferus;arredio-de-papo-manchado;IOC 15.2
@@ -5876,6 +6038,7 @@ lorius garrulus;lóri-das-molucas-setentrionais;IOC 15.2
 lorius hypoinochrous;lóri-de-ventre-roxo;IOC 15.2
 lorius lory;lóri-de-barrete-preto;IOC 15.2
 lotus corniculatus;cornichão;GBIF (3x)
+lotus pedunculatus;lótus-serrano;GBIF
 loxia curvirostra;cruza-bico-comum;IOC 15.2
 loxia leucoptera;cruza-bico-listado;IOC 15.2
 loxia megaplaga;cruza-bico-haitiano;IOC 15.2
@@ -5895,6 +6058,7 @@ loxops ochraceus;aquepa-de-máui;IOC 15.2
 loxops wolstenholmei;aquepa-de-oahu;IOC 15.2
 lullula arborea;cotovia-dos-bosques;IOC 15.2
 lunaria annua;dólar-de-prata;Wikidata
+lupinus angustifolius;tremoçeiro-azul;GBIF (2x)
 lupinus pilosus;tremoço-de-flor-azul;Wikidata
 lurocalis rufiventris;bacurau-de-barriga-ruiva;IOC 15.2
 lurocalis semitorquatus;tuju;IOC 15.2
@@ -5919,6 +6083,7 @@ lycalopex sechurae;pseudalopex sechurae;Wikidata
 lycaon pictus;mabeco;Wikidata
 lycocorax obiensis;corvo-do-paraíso-das-obi;IOC 15.2
 lycocorax pyrrhopterus;corvo-do-paraíso-de-halmahera;IOC 15.2
+lygodactylus capensis;lagartixa-anã-do-cabo;GBIF
 lymnocryptes minimus;narceja-galega;IOC 15.2
 lyncornis macrotis;noitibó-orelhudo;IOC 15.2
 lyncornis temminckii;noitibó-malaio;IOC 15.2
@@ -5927,6 +6092,7 @@ lynx lynx;lince-euroasiático;Wikidata
 lynx rufus;lince-pardo;Wikidata
 lyrurus mlokosiewiczi;tetraz-do-cáucaso;IOC 15.2
 lyrurus tetrix;tetraz-lira;IOC 15.2
+lysimachia arvensis;morrião-vermelho;GBIF
 lythrum salicaria;erva-carapau;Wikidata
 macgregoria pulchra;papa-mel-carunculado-papua;IOC 15.2
 machaerirhynchus flaviventer;bico-de-punhal-amarelo;IOC 15.2
@@ -6031,11 +6197,14 @@ malurus leucopterus;fadinha-de-asa-branca;IOC 15.2
 malurus melanocephalus;fadinha-de-xaile;IOC 15.2
 malurus pulcherrimus;fadinha-de-peito-azul;IOC 15.2
 malurus splendens;fadinha-esplêndida;IOC 15.2
+malva multiflora;malvão;GBIF
+malva sylvestris;malva;Wikidata
 manacus aurantiacus;rendeira-de-pescoço-laranja;IOC 15.2
 manacus candei;rendeira-de-pescoço-branco;IOC 15.2
 manacus manacus;rendeira-branca;IOC 15.2
 manacus vitellinus;rendeira-de-pescoço-dourado;IOC 15.2
 mandingoa nitidula;pintadinho-verde;IOC 15.2
+maniola jurtina;loba;GBIF
 manis crassicaudata;pangolim-indiano;Wikidata
 manis javanica;pangolim-malaio;Wikidata
 manis pentadactyla;pangolim-chinês;Wikidata
@@ -6063,6 +6232,7 @@ margarornis squamiger;trepador-perlado;IOC 15.2
 margarornis stellatus;trepador-de-barba-branca;IOC 15.2
 marmaronetta angustirostris;pardilheira;IOC 15.2
 marmosa mexicana;cuíca-mexicana;Wikidata
+marmota marmota;marmota;GBIF
 martes flavigula;marta-de-garganta-amarela;Wikidata
 martes foina;fuinha;Wikidata
 martes martes;marta do pinheiro europeia;Wikidata
@@ -6086,6 +6256,7 @@ mecocerculus leucophrys;alegrinho-de-garganta-branca;IOC 15.2
 mecocerculus minor;alegrinho-sulfúreo;IOC 15.2
 mecocerculus poecilocercus;alegrinho-de-cauda-branca;IOC 15.2
 mecocerculus stictopterus;alegrinho-de-asa-listrada;IOC 15.2
+medicago falcata;luzerna-de-sequeiro;GBIF (2x)
 medicago sativa;alfafa;Wikidata
 megabyas flammulatus;papa-moscas-picanço;IOC 15.2
 megaceryle alcyon;martim-pescador-cintado;IOC 15.2
@@ -6248,6 +6419,7 @@ melierax poliopterus;açor-cantor-oriental;IOC 15.2
 melignomon eisentrauti;indicador-de-patas-amarelas;IOC 15.2
 melignomon zenkeri;indicador-oliváceo;IOC 15.2
 melilestes megarhynchus;papa-mel-de-bico-comprido;IOC 15.2
+melilotus albus;meliloto-branco;GBIF (2x)
 melionyx fuscus;papa-mel-fuliginoso;IOC 15.2
 melionyx nouhuysi;papa-mel-de-barbicha;IOC 15.2
 melionyx princeps;papa-mel-barbudo;IOC 15.2
@@ -6366,6 +6538,7 @@ metriopelia aymara;rolinha-de-ombros-dourados;IOC 15.2
 metriopelia ceciliae;rolinha-de-olho-amarelo;IOC 15.2
 metriopelia melanoptera;rolinha-de-asa-negra;IOC 15.2
 metriopelia morenoi;rolinha-de-olho-laranja;IOC 15.2
+mico melanurus;sagui-de-rabo-preto;GBIF (2x)
 mico munduruku;sagui-dos-munduruku;GBIF (3x)
 micrastur buckleyi;falcão-de-nuca-branca;IOC 15.2
 micrastur gilvicollis;falcão-mateiro;IOC 15.2
@@ -6476,6 +6649,7 @@ mirafra pulpa;cotovia-assobiadora;IOC 15.2
 mirafra williamsi;cotovia-do-quénia;IOC 15.2
 mirounga angustirostris;elefante-marinho-do-norte;Wikidata
 mirounga leonina;elefante-marinho-do-sul;Wikidata
+misopates orontium;focinho-de-rato;GBIF
 mitrephanes olivaceus;piuí-oliváceo;IOC 15.2
 mitrephanes phaeocercus;piuí-de-penacho;IOC 15.2
 mitrospingus cassinii;pipira-enfarruscada;IOC 15.2
@@ -6548,6 +6722,7 @@ monticola solitarius;melro-azul;IOC 15.2
 montifringilla adamsi;pardal-das-neves;IOC 15.2
 montifringilla henrici;pardal-tibetano;IOC 15.2
 montifringilla nivalis;pardal-alpino;IOC 15.2
+moraea sisyrinchium;maios-pequenos;GBIF
 morococcyx erythropygus;jacuzinho;IOC 15.2
 morphnarchus princeps;gavião-barrado;IOC 15.2
 morphnus guianensis;uiraçu;IOC 15.2
@@ -6562,6 +6737,7 @@ motacilla cinerea;alvéola-cinzenta;IOC 15.2
 motacilla citreola;alvéola-citrina;IOC 15.2
 motacilla clara;alvéola-rabilonga;IOC 15.2
 motacilla flava;alvéola-amarela-comum;IOC 15.2
+motacilla flava feldegg;alvéola-amarela-balcânica;GBIF
 motacilla flaviventris;alvéola-de-madagáscar;IOC 15.2
 motacilla grandis;alvéola-japonesa;IOC 15.2
 motacilla maderaspatensis;alvéola-indiana;IOC 15.2
@@ -6573,8 +6749,10 @@ mulleripicus fulvus;pica-troncos-fulvo;IOC 15.2
 mulleripicus funebris;pica-troncos-enlutado;IOC 15.2
 mulleripicus pulverulentus;pica-troncos-ardósia;IOC 15.2
 mundia elpenor;frango-de-água-de-ascensão;IOC 15.2
+mungos mungo;mangusto-listrado;GBIF
 mus cypriacus;rato-cipriota;Wikidata
 muscardinus avellanarius;arganaz-castanho;Wikidata
+muscari comosum;jacinto-das-searas;GBIF
 muscicapa adusta;papa-moscas-sombrio;IOC 15.2
 muscicapa aquatica;papa-moscas-dos-pauis;IOC 15.2
 muscicapa cassini;papa-moscas-ribeirinho;IOC 15.2
@@ -6627,6 +6805,7 @@ myadestes ralloides;tordo-dos-andes;IOC 15.2
 myadestes townsendi;tordo-nortenho;IOC 15.2
 myadestes unicolor;tordo-ardósia;IOC 15.2
 myadestes woahensis;tordo-grande-de-oahu;IOC 15.2
+myathropa florea;mosca-zangão amarela;GBIF
 mycerobas affinis;bico-grossudo-de-colar;IOC 15.2
 mycerobas carnipes;bico-grossudo-de-asa-branca;IOC 15.2
 mycerobas icterioides;bico-grossudo-aurinegro;IOC 15.2
@@ -6763,6 +6942,8 @@ myophonus melanurus;tordo-assobiador-de-samatra;IOC 15.2
 myophonus robinsoni;tordo-assobiador-de-malaca;IOC 15.2
 myopornis boehmi;papa-moscas-malhado;IOC 15.2
 myornis senilis;tapaculo-cinzento;IOC 15.2
+myosotis arvensis;miosótis;GBIF
+myosotis sylvatica;miosótis;GBIF
 myotis blythii;morcego-rato-pequeno;GBIF (2x)
 myotis emarginatus;morcego-lanudo;Wikidata
 myotis myotis;morcego-rato-grande;GBIF (2x)
@@ -6896,6 +7077,7 @@ napothera pasquieri;bicuda-de-garganta-branca;IOC 15.2
 nasalis larvatus;macaco-narigudo;Wikidata
 nasica longirostris;arapaçu-de-bico-comprido;IOC 15.2
 nasua narica;quati-de-nariz-branco;Wikidata
+nasua nasua;quati-de-cauda-anelada;Wikidata
 neacomys spinosus;rato-espinhoso;Wikidata
 neafrapus boehmi;rabo-espinhoso-morcego;IOC 15.2
 neafrapus cassini;rabo-espinhoso-grande;IOC 15.2
@@ -7156,6 +7338,8 @@ nyctiprogne leucopyga;bacurau-de-cauda-barrada;IOC 15.2
 nyctiprogne vielliardi;bacurau-do-são-francisco;IOC 15.2
 nyctyornis amictus;abelharuco-barba-ruiva;IOC 15.2
 nyctyornis athertoni;abelharuco-azuláceo;IOC 15.2
+nymphaea rubra;nenúfar;GBIF
+nymphalis antiopa;antiopa;GBIF
 nymphicus hollandicus;caturra;IOC 15.2
 nystalus chacuru;joão-bobo;IOC 15.2
 nystalus maculatus;rapazinho-dos-velhos;IOC 15.2
@@ -7268,6 +7452,8 @@ onychoprion lunatus;gaivina-de-dorso-cinzento;IOC 15.2
 onychorhynchus coronatus;maria-leque-tropical;IOC 15.2
 onychorhynchus swainsoni;maria-leque-do-sudeste;IOC 15.2
 onychostruthus taczanowskii;pardal-das-marmotas;IOC 15.2
+ophrys sphegodes;abelheira-porta-aranhas;GBIF
+ophrys tenthredinifera;erva-abelhão;GBIF
 ophrysia superciliosa;codorniz-do-himalaia;IOC 15.2
 opisthocomus hoazin;cigana;IOC 15.2
 opisthoprora euryptera;beija-flor-agulha;IOC 15.2
@@ -7275,6 +7461,7 @@ oporornis agilis;mariquita-de-cabeça-cinzenta;IOC 15.2
 orcaella brevirostris;golfinho-do-irrawaddy;Wikidata
 orchesticus abeillei;sanhaço-pardo;IOC 15.2
 orchidaceae;orquídea;Wikidata
+orchis italica;flor-dos-macaquinhos;GBIF
 orcinus orca;orca;Wikidata
 oreocharis arfaki;papa-bagas-chapim;IOC 15.2
 oreoica gutturalis;carrilhoneiro-de-poupa;IOC 15.2
@@ -7294,6 +7481,7 @@ oreostruthus fuliginosus;rabo-de-fogo-montês;IOC 15.2
 oreothlypis gutturalis;mariquita-de-papo-laranja;IOC 15.2
 oreothlypis superciliosa;mariquita-medalhada;IOC 15.2
 oreothraupis arremonops;toqui-avermelhado;IOC 15.2
+oreotragus oreotragus;antílope-salta-rochas;GBIF
 oreotrochilus adela;estrela-de-flancos-vermelhos;IOC 15.2
 oreotrochilus chimborazo;estrela-do-chimboraço;IOC 15.2
 oreotrochilus cyanolaemus;estrela-de-garganta-azul;IOC 15.2
@@ -7391,6 +7579,9 @@ ortygornis pondicerianus;francolim-cinzento;IOC 15.2
 ortygornis sephaena;francolim-de-poupa;IOC 15.2
 ortygospiza atricollis;bico-de-lacre-codorniz;IOC 15.2
 ortyxelos meiffrenii;toirão-de-asa-branca;IOC 15.2
+oryx gazella;órix;GBIF
+oryza glaberrima;arroz;GBIF
+osmia bicornis;alverneira-ruiva;GBIF
 otaria flavescens;leão-marinho-da-patagônia;Wikidata
 otidiphaps nobilis;pombo-faisão;IOC 15.2
 otis tarda;abetarda-grande;IOC 15.2
@@ -7457,6 +7648,9 @@ otus umbra;mocho-de-orelhas-de-simeulue;IOC 15.2
 ovibos moschatus;boi-almiscarado;Wikidata
 ovis canadensis;carneiro-selvagem;Wikidata
 ovis dalli;carneiro-de-dall;Wikidata
+oxalis acetosella;azedinha;GBIF
+oxalis corniculata;azedinha;GBIF (2x)
+oxalis pes-caprae;azeda;GBIF (2x)
 oxygastra curtisii;libélula esmeralda;GBIF (2x)
 oxylabes madagascariensis;tetraca-de-papo-branco;IOC 15.2
 oxypogon cyanolaemus;barbudito-de-santa-marta;IOC 15.2
@@ -7464,6 +7658,7 @@ oxypogon guerinii;barbudito-oriental;IOC 15.2
 oxypogon lindenii;barbudito-de-mérida;IOC 15.2
 oxypogon stuebelii;barbudito-do-nevado-del-ruiz;IOC 15.2
 oxyruncus cristatus;araponga-do-horto;IOC 15.2
+oxythyrea funesta;escaravelho-das-flores;GBIF
 oxyura australis;pato-de-bico-azul;IOC 15.2
 oxyura jamaicensis;pato-rabo-alçado-americano;IOC 15.2
 oxyura leucocephala;pato-rabo-alçado-europeu;IOC 15.2
@@ -7566,7 +7761,9 @@ padda fuscata;pardal-de-timor;IOC 15.2
 padda oryzivora;pardal-de-java;IOC 15.2
 pagodroma nivea;petrel-nival;IOC 15.2
 pagophila eburnea;gaivota-marfim;IOC 15.2
+pallenis spinosa;pampilho-espinhoso;GBIF
 palmeria dolei;acuecué;IOC 15.2
+palomena prasina;percevejo-verde-comum;GBIF
 paludipasser locustella;bico-de-lacre-gafanhoto;IOC 15.2
 pampa curvipennis;asa-de-sabre-mexicano;IOC 15.2
 pampa rufa;asa-de-sabre-ruivo;IOC 15.2
@@ -7585,7 +7782,10 @@ pampusana stairi;rola-terrestre-das-fiji;IOC 15.2
 pampusana xanthonura;rola-terrestre-das-marianas;IOC 15.2
 pan troglodytes;chimpanzé-comum;Wikidata
 pandion haliaetus;guincho;IOC 15.2
+pantala flavescens;libélula;GBIF
 panterpe insignis;beija-flor-garganta-de-fogo;IOC 15.2
+panthera leo;leão;Wikidata
+panthera onca;onça-pintada;Wikidata
 panthera pardus;leopardo;Wikidata
 panthera tigris;tigre;Wikidata
 panthera uncia;leopardo-das-neves;Wikidata
@@ -7593,10 +7793,13 @@ panurus biarmicus;chapim-de-bigodes;IOC 15.2
 panyptila cayennensis;andorinhão-estofador;IOC 15.2
 panyptila sanctihieronymi;andorinhão-tesoura;IOC 15.2
 papasula abbotti;alcatraz-do-índico;IOC 15.2
+papaver dubium;papoula-pequena;GBIF
 papaver rhoeas;papoila;Wikidata
+papilio machaon;borboleta-cauda-de-andorinha;GBIF (2x)
 papio anubis;babuíno-anúbis;Wikidata
 papio cynocephalus;cinocephalo;Wikidata
 papio hamadryas;babuíno-sagrado;Wikidata
+papio papio;babuíno da guiné;GBIF (2x)
 papio ursinus;babuíno-do-cabo;Wikidata
 parabuteo leucorrhous;gavião-de-sobre-branco;IOC 15.2
 parabuteo unicinctus;gavião-asa-de-telha;IOC 15.2
@@ -7626,6 +7829,7 @@ paragallinula angulata;galinha-de-água-pequena;IOC 15.2
 parahyaena brunnea;hiena-castanha;Wikidata
 paramythia montium;papa-bagas-de-poupa-oriental;IOC 15.2
 paramythia olivacea;papa-bagas-de-poupa-ocidental;IOC 15.2
+pararge aegeria;ariana;GBIF
 paraxerus cepapi;esquilo-da-savana;Wikidata
 parayuhina diademata;iuína-de-bandolete;IOC 15.2
 pardalotus punctatus;pardalote-pontilhado;IOC 15.2
@@ -7881,6 +8085,7 @@ phacellodomus sibilatrix;tio-tio-pequeno;IOC 15.2
 phacellodomus striaticeps;espinheiro-andino;IOC 15.2
 phacellodomus striaticollis;tio-tio-sardento;IOC 15.2
 phacochoerus aethiopicus;facoquero-oriental;Wikidata
+phacochoerus africanus;facocero-comum;GBIF (2x)
 phaenicophaeus curvirostris;malcoa-de-peito-castanho;IOC 15.2
 phaenicophaeus diardi;malcoa-de-barriga-preta;IOC 15.2
 phaenicophaeus oeneicaudus;malcoa-das-mentawai;IOC 15.2
@@ -8035,6 +8240,7 @@ phoebastria nigripes;albatroz-de-patas-pretas;IOC 15.2
 phoebetria fusca;albatroz-preto;IOC 15.2
 phoebetria palpebrata;albatroz-tisnado;IOC 15.2
 phoebis philea;borboleta-amarela;Wikidata
+phoebis sennae;borboleta-amarela;GBIF
 phoenicircus carnifex;saurá-fogo;IOC 15.2
 phoenicircus nigricollis;saurá-de-pescoço-preto;IOC 15.2
 phoeniconaias minor;flamingo-pequeno;IOC 15.2
@@ -8264,6 +8470,9 @@ picus viridanus;peto-de-peito-riscado;IOC 15.2
 picus viridis;peto-real-europeu;IOC 15.2
 picus vittatus;peto-de-bigode-preto;IOC 15.2
 picus xanthopygaeus;peto-de-garganta-riscada;IOC 15.2
+pieris brassicae;borboleta‑da‑couve;GBIF
+pieris napi;borboleta-de-nervuras-verdes;GBIF
+pieris rapae;borboleta-das-couves;GBIF (2x)
 pieris wollastoni;borboleta branca da madeira;Wikidata
 piezorina cinerea;pipira-cinzenta;IOC 15.2
 pilherodius pileatus;garça-real-neotropical;IOC 15.2
@@ -8279,6 +8488,7 @@ pinarornis plumosus;chasco-das-rochas;IOC 15.2
 pinguinus impennis;torda-grande;IOC 15.2
 pinheyschna meruensis;aeshna meruensis;Wikidata
 pinicola enucleator;bico-duro-boreal;IOC 15.2
+pinus sylvestris;pinheiro-da-escócia;Wikidata
 pionites leucogaster;marianinha-de-cabeça-amarela;IOC 15.2
 pionites melanocephalus;marianinha-da-cabeça-preta;IOC 15.2
 pionopsitta pileata;cuiú-cuiú;IOC 15.2
@@ -8329,6 +8539,7 @@ piranga olivacea;sanhaço-escarlate;IOC 15.2
 piranga roseogularis;sanhaço-de-garganta-rosa;IOC 15.2
 piranga rubra;sanhaço-vermelho;IOC 15.2
 piranga rubriceps;sanhaço-de-capuz-vermelho;IOC 15.2
+pistacia lentiscus;lentisco;Wikidata
 pitangus sulphuratus;bem-te-vi-de-coroa;IOC 15.2
 pithecia albicans;parauacu-branco;Wikidata
 pithecophaga jefferyi;águia-filipina;IOC 15.2
@@ -8361,6 +8572,8 @@ pitta vigorsii;pita-de-banda;IOC 15.2
 pittasoma michleri;torom-de-peito-escamoso;IOC 15.2
 pittasoma rufopileatum;torom-de-sobrancelhas;IOC 15.2
 pityriasis gymnocephala;gimnocéfalo-de-bornéu;IOC 15.2
+plantago lanceolata;tanchagem-menor;GBIF (2x)
+plantago major;santage;Wikidata
 platalea ajaja;colhereiro-americano;IOC 15.2
 platalea alba;colhereiro-africano;IOC 15.2
 platalea flavipes;colhereiro-de-bico-amarelo;IOC 15.2
@@ -8374,6 +8587,7 @@ platycercus elegans;periquito-carmesim;IOC 15.2
 platycercus eximius;periquito-omnicolor;IOC 15.2
 platycercus icterotis;periquito-de-orelha-amarela;IOC 15.2
 platycercus venustus;periquito-gracioso;IOC 15.2
+platycnemis acutipennis;libelinha laranja;GBIF (2x)
 platycnemis latipes;libelinha branca;GBIF (2x)
 platylophus galericulatus;gaio-de-poupa;IOC 15.2
 platyrinchus cancrominus;patinho-nortenho;IOC 15.2
@@ -8493,6 +8707,8 @@ pnoepyga albiventer;microúra-do-himalaia;IOC 15.2
 pnoepyga formosana;microúra-da-formosa;IOC 15.2
 pnoepyga immaculata;microúra-imaculada;IOC 15.2
 pnoepyga pusilla;microúra-pigmeia;IOC 15.2
+poa annua;grama-azul;GBIF
+podarcis virescens;lagartixa-verde;GBIF
 podargus ocellatus;boca-de-sapo-marmoreado;IOC 15.2
 podargus papuensis;boca-de-sapo-papua;IOC 15.2
 podargus strigoides;boca-de-sapo-australiano;IOC 15.2
@@ -8612,9 +8828,11 @@ polioptila plumbea;balança-rabo-de-chapéu-preto;IOC 15.2
 polioptila schistaceigula;balança-rabo-de-peito-ardósia;IOC 15.2
 polyboroides radiatus;gavião-secretário-de-madagáscar;IOC 15.2
 polyboroides typus;gavião-secretário-africano;IOC 15.2
+polycarpon tetraphyllum;saboneteira;Wikidata
 polyerata amabilis;beija-flor-de-peito-turquesa;IOC 15.2
 polyerata decora;beija-flor-encantador;IOC 15.2
 polyerata rosenbergi;beija-flor-de-peito-lilás;IOC 15.2
+polygonia c-album;coma;GBIF
 polyonymus caroli;cometa-de-cauda-bronzeada;IOC 15.2
 polyplectron bicalcaratum;pavãozinho-cinzento;IOC 15.2
 polyplectron chalcurum;pavãozinho-de-cauda-bronzeada;IOC 15.2
@@ -8660,6 +8878,7 @@ pomatostomus temporalis;gárrulo-de-coroa-cinzenta;IOC 15.2
 pongo abelii;orangotango-de-sumatra;Wikidata
 pongo pygmaeus;orangotango-de-bornéu;Wikidata
 pongo tapanuliensis;orangotango-de-tapanuli;Wikidata
+pontederia crassipes;pavoã;GBIF
 poodytes albolimbatus;capineiro-esbranquiçado;IOC 15.2
 poodytes carteri;capineiro-do-spinifex;IOC 15.2
 poodytes gramineus;capineirinho;IOC 15.2
@@ -8691,8 +8910,11 @@ porphyrolaema porphyrolaema;anambé-de-garganta-encarnada;IOC 15.2
 porzana carolina;franga-de-água-americana;IOC 15.2
 porzana fluminea;franga-de-água-australiana;IOC 15.2
 porzana porzana;franga-de-água-malhada;IOC 15.2
+potamochoerus larvatus;porco-bravo-africano;GBIF
 potamogale velox;musaranho-lontra;Wikidata
+potentilla indica;morango-bravo;GBIF
 potos flavus;jupará;Wikidata
+prasium majus;prásio;GBIF
 premnoplex brunnescens;joão-malhado;IOC 15.2
 premnoplex tatei;joão-de-garganta-branca;IOC 15.2
 premnornis guttuliger;trepador-pequeno;IOC 15.2
@@ -8760,6 +8982,7 @@ priotelus roseigaster;surucuá-haitiano;IOC 15.2
 priotelus temnurus;surucuá-cubano;IOC 15.2
 probosciger aterrimus;catatua-das-palmeiras;IOC 15.2
 procarduelis nipalensis;pintarroxo-escuro;IOC 15.2
+procavia capensis;damão-do-cabo;GBIF
 procellaria aequinoctialis;pardela-de-mento-branco;IOC 15.2
 procellaria cinerea;pardela-cinza;IOC 15.2
 procellaria conspicillata;pardela-de-óculos;IOC 15.2
@@ -8811,12 +9034,14 @@ prunella ocularis;ferreirinha-do-cáucaso;IOC 15.2
 prunella rubeculoides;ferreirinha-de-peito-laranja;IOC 15.2
 prunella rubida;ferreirinha-japonesa;IOC 15.2
 prunella strophiata;ferreirinha-de-peito-ruivo;IOC 15.2
+prunella vulgaris;brunéla;GBIF
 psalidoprocne albiceps;andorinha-de-cabeça-branca;IOC 15.2
 psalidoprocne fuliginosa;andorinha-dos-camarões;IOC 15.2
 psalidoprocne nitens;andorinha-rabicurta;IOC 15.2
 psalidoprocne obscura;andorinha-riça;IOC 15.2
 psalidoprocne pristoptera;andorinha-preta;IOC 15.2
 psaltriparus minimus;chapim-rabilongo-americano;IOC 15.2
+psammomys obesus;gerbil-gordinho;GBIF
 psarisomus dalhousiae;bocarra-rabilongo;IOC 15.2
 psarocolius angustifrons;japu-pardo;IOC 15.2
 psarocolius atrovirens;japu-verde-escuro;IOC 15.2
@@ -8963,6 +9188,7 @@ psophodes cristatus;bico-de-cunha-chilreador;IOC 15.2
 psophodes nigrogularis;chicoteador-ocidental;IOC 15.2
 psophodes occidentalis;bico-de-cunha-harmónico;IOC 15.2
 psophodes olivaceus;chicoteador-oriental;IOC 15.2
+psyllobora vigintiduopunctata;joaninha-de-vinte-e-duas-pintas;GBIF
 pteridophora alberti;ave-do-paraíso-embandeirada;IOC 15.2
 pternistis adspersus;francolim-de-bico-vermelho;IOC 15.2
 pternistis afer;francolim-de-gola-vermelha;IOC 15.2
@@ -9264,13 +9490,16 @@ pyrilia vulturina;curica-urubu;IOC 15.2
 pyrocephalus nanus;papa-moscas-das-galápagos;IOC 15.2
 pyrocephalus rubinus;príncipe;IOC 15.2
 pyroderus scutatus;pavó;IOC 15.2
+pyronia tithonus;guarda-portões;GBIF
 pyrope pyrope;olho-de-fogo;IOC 15.2
 pyrrhocorax graculus;gralha-de-bico-amarelo;IOC 15.2
 pyrrhocorax pyrrhocorax;gralha-de-bico-vermelho;IOC 15.2
+pyrrhocoris apterus;percevejo-da-tília;GBIF
 pyrrholaemus brunneus;sedosinho-de-papo-vermelho;IOC 15.2
 pyrrholaemus sagittatus;sedosinho-mosqueado;IOC 15.2
 pyrrhomyias cinnamomeus;birro-canela;IOC 15.2
 pyrrhoplectes epauletta;tentilhão-de-nuca-dourada;IOC 15.2
+pyrrhosoma nymphula;libelinha vermelha grande;GBIF (2x)
 pyrrhula aurantiaca;dom-fafe-laranja;IOC 15.2
 pyrrhula erythaca;dom-fafe-de-cabeça-cinzenta;IOC 15.2
 pyrrhula erythrocephala;dom-fafe-de-cabeça-vermelha;IOC 15.2
@@ -9371,6 +9600,7 @@ ramphocelus bresilia;tiê-sangue;IOC 15.2
 ramphocelus carbo;pipira-vermelha;IOC 15.2
 ramphocelus dimidiatus;pipira-de-dorso-vermelho;IOC 15.2
 ramphocelus flammigerus;pipira-flamejante;IOC 15.2
+ramphocelus flammigerus icteronotus;pipira-de-sobre-amarelo;GBIF
 ramphocelus melanogaster;pipira-do-hualhaga;IOC 15.2
 ramphocelus nigrogularis;pipira-de-máscara;IOC 15.2
 ramphocelus passerinii;pipira-de-sobre-vermelho;IOC 15.2
@@ -9389,6 +9619,8 @@ ramsayornis fasciatus;papa-mel-de-peito-riscado;IOC 15.2
 ramsayornis modestus;papa-mel-de-dorso-castanho;IOC 15.2
 randia pseudozosterops;tetraca-cinzento;IOC 15.2
 rangifer tarandus;rena;Wikidata
+ranunculus asiaticus;ranúnculo;GBIF
+ranunculus repens;botão-d'ouro;GBIF
 raphus cucullatus;dodó;IOC 15.2
 rattus exulans;rato-do-pacífico;Wikidata
 rattus rattus;rato-preto;Wikidata
@@ -9399,6 +9631,7 @@ recurvirostra andina;alfaiate-andino;IOC 15.2
 recurvirostra avosetta;alfaiate-comum;IOC 15.2
 recurvirostra novaehollandiae;alfaiate-australiano;IOC 15.2
 redunca arundinum;cob-grande-dos-juncais;Wikidata
+redunca redunca;redunca-de-nagor;GBIF
 regulus goodfellowi;estrelinha-da-formosa;IOC 15.2
 regulus ignicapilla;estrelinha-real;IOC 15.2
 regulus madeirensis;bis-bis;IOC 15.2
@@ -9411,6 +9644,7 @@ remiz consobrinus;chapim-chinês;IOC 15.2
 remiz coronatus;chapim-coroado;IOC 15.2
 remiz macronyx;chapim-de-cabeça-preta;IOC 15.2
 remiz pendulinus;chapim-de-mascarilha;IOC 15.2
+reseda lutea;minhonete;GBIF
 rhabdornis grandis;estriado-grande;IOC 15.2
 rhabdornis inornatus;estriado-castanho;IOC 15.2
 rhabdornis mystacalis;estriado-preto;IOC 15.2
@@ -9421,6 +9655,7 @@ rhabdotorrhinus leucocephalus;calau-coralino;IOC 15.2
 rhabdotorrhinus waldeni;calau-de-panai;IOC 15.2
 rhagologus leucostigma;guarda-bagas-sarapintado;IOC 15.2
 rhagomys rufescens;rato-do-mato-laranja;Wikidata
+rhagonycha fulva;cantarídeo-vermelho;GBIF
 rhamphococcyx calyorhynchus;malcoa-da-celebes;IOC 15.2
 rhaphidura leucopygialis;rabo-espinhoso-prateado;IOC 15.2
 rhaphidura sabini;rabo-espinhoso-alvinegro;IOC 15.2
@@ -9535,6 +9770,7 @@ rhynchocyclus brevirostris;bico-chato-de-óculos;IOC 15.2
 rhynchocyclus fulvipectus;bico-chato-de-peito-ruivo;IOC 15.2
 rhynchocyclus olivaceus;bico-chato-grande;IOC 15.2
 rhynchocyclus pacificus;bico-chato-do-chocó;IOC 15.2
+rhynchonycteris naso;morcego-de-tromba;GBIF
 rhynchophanes mccownii;escrevedeira-bicuda;IOC 15.2
 rhynchopsitta pachyrhyncha;papagaio-de-testa-vermelha;IOC 15.2
 rhynchopsitta terrisi;papagaio-de-fronte-castanha;IOC 15.2
@@ -9578,6 +9814,7 @@ rollandia microptera;mergulhão-do-titicaca;IOC 15.2
 rollandia rolland;mergulhão-de-orelha-branca;IOC 15.2
 rollulus rouloul;perdiz-coroada;IOC 15.2
 roraimia adusta;joão-de-roraima;IOC 15.2
+rorippa amphibia;agrião-amarelo-maior;GBIF
 rostratula australis;narceja-colorida;IOC 15.2
 rostratula benghalensis;narceja-pintada;IOC 15.2
 rostrhamus sociabilis;gavião-caramujeiro;IOC 15.2
@@ -9597,6 +9834,7 @@ rufirallus viridis;sanã-castanha;IOC 15.2
 rufirallus xenopterus;sanã-de-cara-ruiva;IOC 15.2
 rukia longirostra;olho-branco-bicudo;IOC 15.2
 rukia ruki;olho-lacrimoso;IOC 15.2
+rumex acetosella;azedinha;GBIF
 rupicapra pyrenaica;camurça-dos-pirineus;Wikidata
 rupicapra rupicapra;camurça;Wikidata
 rupicola peruvianus;galo-das-rochas;IOC 15.2
@@ -9635,7 +9873,12 @@ saltator striatipectus;bicudo-listrado;IOC 15.2
 saltatricula atricollis;batuqueiro-de-bico-laranja;IOC 15.2
 saltatricula multicolor;batuqueiro-chaquenho;IOC 15.2
 salvadorina waigiuensis;marrequinha-papua;IOC 15.2
+salvator merianae;tiú;GBIF
+salvia fruticosa;sálvia;GBIF
+salvia pratensis;sálvia-dos-prados;GBIF
+sapajus cay;macaco-prego;GBIF (2x)
 sapayoa aenigma;sapaioa;IOC 15.2
+saponaria officinalis;erva-saboeira;GBIF (2x)
 sappho sparganurus;cometa-de-cauda-vermelha;IOC 15.2
 sarcogyps calvus;abutre-de-cabeça-vermelha;IOC 15.2
 sarcophanops samarensis;bocarra-das-vissaias;IOC 15.2
@@ -9722,7 +9965,9 @@ sciuridae;esquilo;Wikidata
 sciurus aestuans;caxinguelê;Wikidata
 sciurus anomalus;esquilo-persa;Wikidata
 sciurus carolinensis;esquilo-cinzento;Wikidata
+sciurus granatensis;esquilo-de-cauda-vermelha;GBIF
 sciurus lis;esquilo-japonês;Wikidata
+sciurus variegatoides;esquilo-centro-americano;GBIF
 sciurus vulgaris;esquilo-vermelho;Wikidata
 sclateria naevia;papa-formiga-do-igarapé;IOC 15.2
 scleroptila afra;francolim-de-asa-cinzenta;IOC 15.2
@@ -9749,6 +9994,7 @@ scolopax rochussenii;galinhola-das-molucas;IOC 15.2
 scolopax rosenbergii;galinhola-da-nova-guiné;IOC 15.2
 scolopax rusticola;galinhola-eurasiática;IOC 15.2
 scolopax saturata;galinhola-escura;IOC 15.2
+scolopendra cingulata;lacraia;GBIF
 scopus umbretta;pássaro-martelo;IOC 15.2
 scotinomys teguina;camundongo-cantor-de-alston;Wikidata
 scotocerca inquieta;fuinha-dos-espinheiros;IOC 15.2
@@ -9805,6 +10051,9 @@ scytalopus vicinior;tapaculo-de-narinho;IOC 15.2
 scytalopus whitneyi;tapaculo-de-ampai;IOC 15.2
 scytalopus zimmeri;tapaculo-das-quebradas;IOC 15.2
 scythrops novaehollandiae;cuco-tucano;IOC 15.2
+sedum acre;carpete-dourado;GBIF
+sedum dasyphyllum;lágrima-azul;GBIF
+segestria florentina;mígala-dos-muros;GBIF
 seiurus aurocapilla;mariquita-de-coroa-ruiva;IOC 15.2
 selasphorus ardens;beija-flor-ardente;IOC 15.2
 selasphorus calliope;beija-flor-de-garganta-rajada;IOC 15.2
@@ -9905,6 +10154,7 @@ sheppardia montana;pisco-dos-usambara;IOC 15.2
 sheppardia poensis;pisco-de-cauda-curta;IOC 15.2
 sheppardia polioptera;pisco-de-asa-cinzenta;IOC 15.2
 sheppardia sharpei;pisco-da-tanzânia;IOC 15.2
+sherardia arvensis;granza;Wikidata
 sholicola albiventris;pisco-azul-de-barriga-branca;IOC 15.2
 sholicola major;pisco-azul-dos-nilguiri;IOC 15.2
 sialia currucoides;azulino-da-montanha;IOC 15.2
@@ -9925,11 +10175,13 @@ sicalis raimondii;canário-da-costa;IOC 15.2
 sicalis taczanowskii;canário-sulfúreo;IOC 15.2
 sicalis uropygialis;canário-de-orelha-cinzenta;IOC 15.2
 sigelus silens;papa-moscas-fiscal;IOC 15.2
+silene latifolia;alfinetes;GBIF
 silvicultrix diadema;pitajo-de-barriga-amarela;IOC 15.2
 silvicultrix frontalis;pitajo-coroado-setentrional;IOC 15.2
 silvicultrix jelskii;pitajo-de-sobrancelha-branca;IOC 15.2
 silvicultrix pulchella;pitajo-de-sobrancelha-dourada;IOC 15.2
 silvicultrix spodionota;pitajo-coroado-meridional;IOC 15.2
+silybum marianum;cardo leiteiro;GBIF (2x)
 siphonorhis americana;bacurau-jamaicano;IOC 15.2
 siphonorhis brewsteri;bacurauzinho-haitiano;IOC 15.2
 sipia berlepschi;formigueiro-preto-do-pacífico;IOC 15.2
@@ -9937,6 +10189,7 @@ sipia laemosticta;guarda-ribeira-ocidental;IOC 15.2
 sipia nigricauda;formigueiro-cinzento-do-pacífico;IOC 15.2
 sipia palliata;guarda-ribeira-oriental;IOC 15.2
 sipodotus wallacii;fadinha-pintada;IOC 15.2
+siproeta stelenes;mariposa;GBIF
 siptornis striaticollis;musgueiro;IOC 15.2
 sirystes albocinereus;gritador-de-sobre-branco;IOC 15.2
 sirystes albogriseus;gritador-do-chocó;IOC 15.2
@@ -9984,13 +10237,16 @@ smithornis sharpei;bocarra-de-cabeça-cinzenta;IOC 15.2
 smutsornis africanus;corredeira-de-duas-golas;IOC 15.2
 snowornis cryptolophus;tropeiro-oliváceo;IOC 15.2
 snowornis subalaris;tropeiro-de-rabo-cinzento;IOC 15.2
+solanum dulcamara;doce-amarga;GBIF
 somateria fischeri;êider-de-lunetas;IOC 15.2
 somateria mollissima;êider-grande;IOC 15.2
 somateria spectabilis;êider-real;IOC 15.2
+sonchus oleraceus;serralha;GBIF
 sooretamys angouya;oryzomys ratticeps;Wikidata
 sorex granarius;musaranho-de-dentes-vermelhos;GBIF (2x)
 sorex minutus;musaranho-anão-de-dentes-vermelhos;GBIF (2x)
 spartonoica maluroides;boininha;IOC 15.2
+spathodea campanulata;espatódea;Wikidata
 spatula clypeata;pato-colhereiro-comum;IOC 15.2
 spatula cyanoptera;marreca-colorada;IOC 15.2
 spatula discors;marreca-de-asa-azul;IOC 15.2
@@ -10020,6 +10276,7 @@ spermophaga poliogenys;bico-azul-de-nuca-preta;IOC 15.2
 spermophaga ruficapilla;bico-azul-de-cabeça-vermelha;IOC 15.2
 spesbona angusta;metacnemis angusta;Wikidata
 speyeria aglaja;argynnis aglaja;Wikidata
+sphaerophoria scripta;mosca-das-flores-alongada;GBIF
 sphecotheres hypoleucus;papa-figos-verde-de-wetar;IOC 15.2
 sphecotheres vieilloti;papa-figos-australasiático;IOC 15.2
 sphecotheres viridis;papa-figos-verde-de-timor;IOC 15.2
@@ -10167,6 +10424,7 @@ steatornis caripensis;guácharo;IOC 15.2
 stelgidillas gracilirostris;tuta-de-bico-fino;IOC 15.2
 stelgidopteryx ruficollis;andorinha-serradora-do-sul;IOC 15.2
 stelgidopteryx serripennis;andorinha-serradora-do-norte;IOC 15.2
+stenella frontalis;golfinho-pintado-do-atlântico;Wikidata
 stenostira scita;papa-moscas-duende;IOC 15.2
 stephanoaetus coronatus;águia-coroada;IOC 15.2
 stephanophorus diadematus;sanhaço-frade;IOC 15.2
@@ -10235,6 +10493,7 @@ stizorhina finschi;tordo-mosqueiro-de-cauda-branca;IOC 15.2
 stizorhina fraseri;tordo-mosqueiro-ruivo;IOC 15.2
 stomiopera flava;papa-mel-amarelo;IOC 15.2
 stomiopera unicolor;papa-mel-unicolor;IOC 15.2
+stomorhina lunata;mosca-gafanhoto;GBIF
 strepera fuliginosa;carrauongue-fuliginoso;IOC 15.2
 strepera graculina;carrauongue-malhado;IOC 15.2
 strepera versicolor;carrauongue-cinzento;IOC 15.2
@@ -10316,6 +10575,7 @@ surniculus dicruroides;cuco-drongo-de-cauda-forcada;IOC 15.2
 surniculus lugubris;cuco-drongo-de-cauda-quadrada;IOC 15.2
 surniculus musschenbroeki;cuco-drongo-das-molucas;IOC 15.2
 surniculus velutinus;cuco-drongo-filipino;IOC 15.2
+sus domesticus;porco;GBIF (2x)
 sus scrofa;javali;Wikidata
 suthora alphonsiana;bico-adunco-de-asa-vermelha;IOC 15.2
 suthora atrosuperciliaris;bico-adunco-de-loro-azul;IOC 15.2
@@ -10337,6 +10597,7 @@ sylvia borin;toutinegra-das-figueiras;IOC 15.2
 sylvia dohrni;chibi-peito-branco;IOC 15.2
 sylvia galinieri;toutinegra-da-abissínia;IOC 15.2
 sylvia nigricapillus;toutinegra-de-bico-amarelo;IOC 15.2
+sylvicapra grimmia;cabrito-cinzento;GBIF
 sylvietta brachyura;rabicurta-nortenha;IOC 15.2
 sylvietta denti;rabicurta-limão;IOC 15.2
 sylvietta isabellina;rabicurta-isabelina;IOC 15.2
@@ -10361,6 +10622,7 @@ sympetrum fonscolombii;libélula de nervuras vermelhas;GBIF (2x)
 sympetrum meridionale;libélula meridional;GBIF (2x)
 sympetrum sanguineum;libélula cor-de-sangue;GBIF (2x)
 sympetrum striolatum;libélula comum;GBIF (2x)
+sympetrum vulgatum;simpétrum europeu vulgar;GBIF
 symphytum officinale;confrei;Wikidata
 symposiachrus axillaris;monarca-preto;IOC 15.2
 symposiachrus barbatus;monarca-das-salomão;IOC 15.2
@@ -10526,6 +10788,7 @@ talegalla jobiensis;peru-do-mato-de-colar;IOC 15.2
 talpa caeca;toupeira-cega;GBIF (2x)
 talpa europaea;toupeira-europeia;GBIF (3x)
 tamiasciurus hudsonicus;esquilo-vermelho-americano;Wikidata
+tanacetum parthenium;rainha-das-ervas;GBIF (2x)
 tangara arthus;saíra-dourada;IOC 15.2
 tangara brasiliensis;cambada-de-chaves;IOC 15.2
 tangara callophrys;saíra-opala;IOC 15.2
@@ -10574,6 +10837,7 @@ taphrolesbia griseiventris;cometa-de-barriga-cinzenta;IOC 15.2
 taphrospilus hypostictus;beija-flor-carijó;IOC 15.2
 tapirus bairdii;anta-de-baird;Wikidata
 tapirus pinchaque;anta-de-montanha;Wikidata
+tapirus terrestris;anta-brasileira;Wikidata
 taraba major;choró-boi;IOC 15.2
 tarphonomus certhioides;joão-chaquenho;IOC 15.2
 tarphonomus harterti;bandurrita-boliviana;IOC 15.2
@@ -10599,10 +10863,12 @@ tauraco schalowi;turaco-de-poupa-verde;IOC 15.2
 tauraco schuettii;turaco-de-bico-preto;IOC 15.2
 tauraco violaceus;turaco-violeta;IOC 15.2
 taxidea taxus;texugo-americano;Wikidata
+tayassu pecari;queixada;Wikidata
 tchagra australis;picanço-assobiador-de-coroa-castanha;IOC 15.2
 tchagra jamesi;picanço-assobiador-trilistado;IOC 15.2
 tchagra senegalus;picanço-assobiador-de-coroa-preta;IOC 15.2
 tchagra tchagra;picanço-assobiador-austral;IOC 15.2
+tecomaria capensis;tecomária;GBIF
 telacanthura melanopygia;rabo-espinhoso-preto;IOC 15.2
 telacanthura ussheri;rabo-espinhoso-malhado;IOC 15.2
 teledromas fuscus;tapaculo-arenoso;IOC 15.2
@@ -10648,6 +10914,7 @@ tesia everetti;cauda-cortada-de-cabeça-avermelhada;IOC 15.2
 tesia olivea;cauda-cortada-olivácea;IOC 15.2
 tesia superciliaris;cauda-cortada-de-java;IOC 15.2
 testudines;tartaruga;Wikidata
+testudo hermanni;tartaruga de hermann;GBIF
 tetrao urogalloides;tetraz-de-bico-preto;IOC 15.2
 tetrao urogallus;tetraz-real;IOC 15.2
 tetraogallus altaicus;galo-das-neves-do-altai;IOC 15.2
@@ -10660,6 +10927,7 @@ tetraophasis szechenyii;perdiz-faisão-de-papo-fulvo;IOC 15.2
 tetrastes bonasia;galinha-montês;IOC 15.2
 tetrastes sewerzowi;tetraz-chinês;IOC 15.2
 tetrax tetrax;sisão;IOC 15.2
+tettigonia viridissima;esperança;GBIF
 thalassarche bulleri;albatroz-de-bico-pintado-neozelandês;IOC 15.2
 thalassarche carteri;albatroz-de-bico-pintado-do-índico;IOC 15.2
 thalassarche cauta;albatroz-arisco;IOC 15.2
@@ -10784,6 +11052,8 @@ thryophilus sinaloa;garrinchão-de-sinaloa;IOC 15.2
 thryorchilus browni;corruíra-do-bambu;IOC 15.2
 thryothorus ludovicianus;carriça-carolina;IOC 15.2
 thylacinus cynocephalus;tilacino;Wikidata
+thymelicus lineola;douradinha-de-antenas-pretas;GBIF
+thymelicus sylvestris;douradinha-silvestre;GBIF
 thymus serpyllum;tomilho;GBIF (2x)
 thymus zygis;tomilhinha;Wikidata
 tiaris olivaceus;papa-capim-de-cara-amarela;IOC 15.2
@@ -10867,6 +11137,7 @@ tolmomyias poliocephalus;bico-chato-de-cabeça-cinza;IOC 15.2
 tolmomyias sulphurescens;bico-chato-de-orelha-preta;IOC 15.2
 tolmomyias traylori;bico-chato-de-olho-laranja;IOC 15.2
 tolmomyias viridiceps;bico-chato-esverdeado;IOC 15.2
+tolpis barbata;olho-de-môcho;GBIF
 topaza pella;beija-flor-brilho-de-fogo;IOC 15.2
 topaza pyra;topázio-de-fogo;IOC 15.2
 torgos tracheliotos;abutre-real;IOC 15.2
@@ -10891,9 +11162,12 @@ toxostoma longirostre;debulhador-de-bico-comprido;IOC 15.2
 toxostoma ocellatum;debulhador-mosqueado;IOC 15.2
 toxostoma redivivum;debulhador-da-califórnia;IOC 15.2
 toxostoma rufum;debulhador-ruivo;IOC 15.2
+trachemys scripta;tartaruga-do-rio;GBIF
 trachylaemus goffinii;barbaças-de-bico-amarelo-ocidental;IOC 15.2
 trachylaemus purpuratus;barbaças-de-bico-amarelo-oriental;IOC 15.2
+trachylepis striata;lagartixa-com-listas;GBIF
 trachyphonus darnaudii;barbaças-marmoreado;IOC 15.2
+trachyphonus darnaudii usambiro;barbaças-massai;GBIF
 trachyphonus erythrocephalus;barbaças-de-cabeça-vermelha;IOC 15.2
 trachyphonus margaritatus;barbaças-perlado;IOC 15.2
 trachyphonus vaillantii;barbaças-de-poupa;IOC 15.2
@@ -10962,7 +11236,9 @@ tricholestes criniger;bulbul-cabeludo;IOC 15.2
 trichoptera;tricóptero;GBIF (2x)
 trichothraupis melanops;tiê-de-topete;IOC 15.2
 triclaria malachitacea;sabiá-cica;IOC 15.2
+trifolium campestre;trevão;GBIF
 trifolium fragiferum;trevo-morango;GBIF (2x)
+trifolium pratense;trevo-violeta;GBIF (2x)
 trigonoceps occipitalis;abutre-de-cabeça-branca;IOC 15.2
 tringa brevipes;maçarico-de-cauda-cinzenta;IOC 15.2
 tringa erythropus;perna-vermelha-bastardo;IOC 15.2
@@ -11047,7 +11323,10 @@ trogon viridis;surucuá-de-barriga-amarela;IOC 15.2
 tropicoperdix charltonii;perdiz-de-colar-castanho;IOC 15.2
 tropicoperdix chloropus;perdiz-de-pernas-verdes;IOC 15.2
 tropicoperdix graydoni;perdiz-de-sabá;IOC 15.2
+tropidacris collaris;gafanhoto-soldadinho;GBIF
+tropidurus torquatus;calango-de-muro;GBIF (2x)
 trugon terrestris;pombo-de-bico-grosso;IOC 15.2
+tuberaria guttata;tuberária-mosqueada;GBIF
 tunchiornis ochraceiceps;vite-vite-uirapuru;IOC 15.2
 turacoena manadensis;rola-cuco-de-faces-brancas;IOC 15.2
 turacoena modesta;rola-cuco-ardósia;IOC 15.2
@@ -11197,11 +11476,13 @@ turnix tanki;toirão-de-pernas-amarelas;IOC 15.2
 turnix varius;toirão-colorido;IOC 15.2
 turnix velox;toirão-pequeno;IOC 15.2
 turnix worcesteri;toirão-de-lução;IOC 15.2
+tursiops truncatus;golfinho-roaz;Wikidata
 turtur abyssinicus;rola-do-sael;IOC 15.2
 turtur afer;rola-de-manchas-azuis;IOC 15.2
 turtur brehmeri;rola-de-cabeça-azul;IOC 15.2
 turtur chalcospilos;rola-esmeraldina;IOC 15.2
 turtur tympanistria;rola-de-papo-branco;IOC 15.2
+tussilago farfara;tussilagem;GBIF
 tychaedon barbata;rouxinol-do-miombo;IOC 15.2
 tychaedon coryphoeus;rouxinol-do-carru;IOC 15.2
 tychaedon leucosticta;rouxinol-do-mato-de-sobrancelhas;IOC 15.2
@@ -11231,6 +11512,7 @@ tyrannus savana;tesourinha-do-campo;IOC 15.2
 tyrannus tyrannus;suiriri-valente;IOC 15.2
 tyrannus verticalis;suiriri-ocidental;IOC 15.2
 tyrannus vociferans;suiriri-gritador;IOC 15.2
+tyria jacobaeae;sangrenta-da-tasna;GBIF
 tyto alba;coruja-das-torres-ocidental;IOC 15.2
 tyto aurantia;coruja-mascarada-dourada;IOC 15.2
 tyto capensis;coruja-do-capim;IOC 15.2
@@ -11246,6 +11528,7 @@ tyto prigoginei;coruja-baia-de-itombué;IOC 15.2
 tyto rosenbergii;coruja-mascarada-da-celebes;IOC 15.2
 tyto soumagnei;coruja-vermelha-de-madagáscar;IOC 15.2
 tyto tenebricosa;coruja-sombria;IOC 15.2
+tytthaspis sedecimpunctata;joaninha-de-dezasseis-pintas;GBIF
 umbilicus rupestris;bacelos;Wikidata
 upucerthia albigula;bandurrita-de-garganta-branca;IOC 15.2
 upucerthia dumetaria;bandurrita-das-moitas;IOC 15.2
@@ -11301,6 +11584,8 @@ ursus americanus;urso-negro;Wikidata
 ursus arctos;urso-pardo;Wikidata
 ursus maritimus;urso-polar;Wikidata
 ursus thibetanus;urso-negro-asiático;Wikidata
+vaccinium myrtillus;mirtilo;GBIF (2x)
+valeriana dioica;valeriana-dos-arroios;GBIF (2x)
 vampyrum spectrum;morcego-espectral;Wikidata
 vanellus albiceps;abibe-de-coroa-branca;IOC 15.2
 vanellus armatus;abibe-preto-e-branco;IOC 15.2
@@ -11325,6 +11610,7 @@ vanellus superciliosus;abibe-de-peito-castanho;IOC 15.2
 vanellus tectus;abibe-de-cabeça-preta;IOC 15.2
 vanellus tricolor;abibe-tricolor;IOC 15.2
 vanellus vanellus;abibe-comum;IOC 15.2
+vanessa cardui;bela-dama;GBIF
 vanga curvirostris;vanga-bicudo;IOC 15.2
 varanus exanthematicus;linguana de mato;GBIF (2x)
 varanus niloticus;lagarto-do-nilo;Wikidata
@@ -11350,7 +11636,14 @@ veniliornis spilogaster;pica-pau-verde-carijó;IOC 15.2
 vermivora bachmanii;mariquita-de-peito-preto;IOC 15.2
 vermivora chrysoptera;mariquita-de-asa-amarela;IOC 15.2
 vermivora cyanoptera;mariquita-de-asa-azul;IOC 15.2
+veronica arvensis;verônica-do-campo;GBIF
+veronica chamaedrys;verónicas;GBIF
+veronica persica;verónica-da-pérsia;GBIF (2x)
 verreauxia africana;pica-pau-pigmeu;IOC 15.2
+vespula vulgaris;vespa-comum;GBIF
+vicia cracca;cisirão;GBIF (2x)
+vicia sativa;ervilhaca-comum;GBIF (2x)
+vicia villosa;ervilhaca;GBIF
 vidua camerunensis;viúva-dos-camarões;IOC 15.2
 vidua chalybeata;viúva-azul;IOC 15.2
 vidua codringtoni;viúva-do-zambeze;IOC 15.2
@@ -11371,6 +11664,7 @@ vidua regia;viúva-seta;IOC 15.2
 vidua togoensis;viúva-do-paraíso-do-togo;IOC 15.2
 vidua wilsoni;viúva-de-asa-clara;IOC 15.2
 viduidae;vidua;Wikidata
+vinca minor;pervinca-menor;GBIF (2x)
 vini amabilis;lóri-de-garganta-vermelha;IOC 15.2
 vini australis;lóri-de-coroa-azul;IOC 15.2
 vini diadema;lóri-de-barrete-azul;IOC 15.2
@@ -11421,6 +11715,7 @@ vireolanius melitophrys;assobiador-de-flancos-castanhos;IOC 15.2
 vireolanius pulchellus;assobiador-verde;IOC 15.2
 viridonia sagittirostris;amaquii-grande;IOC 15.2
 volatinia jacarina;tiziu;IOC 15.2
+volucella zonaria;mosca-imita-vespa;GBIF
 vormela peregusna;toirão-jaspeado;GBIF (2x)
 vosea whitemanensis;papa-mel-da-nova-bretanha;IOC 15.2
 vulpes bengalensis;raposa-de-bengala;Wikidata
@@ -11492,6 +11787,7 @@ xiphorhynchus susurrans;arapaçu-cacau;IOC 15.2
 xiphorhynchus triangularis;arapaçu-de-dorso-oliva;IOC 15.2
 xolmis irupero;noivinha-nívea;IOC 15.2
 xolmis velatus;noivinha-branca;IOC 15.2
+xylaria polymorpha;dedo-de-bruxa;GBIF
 yuhina bakeri;iuína-de-nuca-branca;IOC 15.2
 yuhina brunneiceps;iuína-da-formosa;IOC 15.2
 yuhina flavicollis;iuína-de-bigodes;IOC 15.2
@@ -11704,3 +12000,4 @@ zosterornis latistriatus;zaragateiro-listrado-de-panai;IOC 15.2
 zosterornis nigrorum;zaragateiro-tracejado-de-negros;IOC 15.2
 zosterornis striatus;zaragateiro-listrado-de-lução;IOC 15.2
 zosterornis whiteheadi;zaragateiro-corado-de-lução;IOC 15.2
+zygaena filipendulae;zugaina-de-seis-pintas;GBIF
