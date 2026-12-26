@@ -9,6 +9,9 @@ drift apart (a hand-made copy once scaled every ORF/XMP/HEIC score down ~10×).
              HEIC without either); a
              colour without stars counts as stars: Red 4, Yellow 2, Green 1
   size       × (longest JPG side / 1500, at most 1), × 1.5 for a cropped JPG
+  AI         + 0..14 for what the AI saw: the animal's size in the camera
+             frame and its sharpness (engine/ai_points.py); 7 when not
+             measured or no animal was found. Below one star (15) on purpose.
   extras     + 8 for a PhotoLab edit (.dop/.dng), + 15 for a description
 
 INVARIANT: read-only. The website's per-FILE score (projectlib.
@@ -18,6 +21,8 @@ measure on purpose and stays separate.
 from __future__ import annotations
 
 import re
+
+from engine.ai_points import ai_points
 
 
 def picture_rate(upn_row: dict, files_dict: dict) -> int:
@@ -96,6 +101,7 @@ def picture_rate(upn_row: dict, files_dict: dict) -> int:
         saved_multiplier = max(saved_multiplier, multiplier)
 
     computation = int(float(computation) * saved_multiplier)
+    computation += ai_points(upn_row)
     if dxo_used:
         computation += 8
     if upn_row.get("Description", ""):

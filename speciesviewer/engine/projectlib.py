@@ -3,6 +3,7 @@
 import os
 import re
 from pathlib import Path
+from engine.ai_points import ai_points
 from urllib.parse import urljoin
 import time
 import shutil
@@ -1460,6 +1461,8 @@ class Project:
         saved_multiplier = max(saved_multiplier, multiplier)
 
         computation = int(float(computation)*saved_multiplier)             
+        # what the AI saw of the picture this file shows (engine/ai_points.py)
+        computation += ai_points(self.UniquePictureName_dict.get(file.get('UniquePictureName', ''), {}))
         if "dxo" in file['File:FileName'].lower():
             computation += 8
         

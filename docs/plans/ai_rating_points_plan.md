@@ -1,6 +1,6 @@
 # AI points in the picture score — plan
 
-Status: **step 1 done** (c0aa5c2), the two per-picture scores merged into engine/picture_rate.py (229dd04); **step 2 written**, awaiting the MacBook → BigBoy test (2026-12-26). The decisions below are Gilbert's.
+Status: steps 1–3 done (2026-12-26): ai_points (c0aa5c2), the measurement saved with the picture (649e83b), the AI points in both scores. Tester 23 Nov: 7 distinct Rates → 24; demo master 19 → 53, best picture changed for 6 of 300 species (5 were ties). Next: step 4 (tune; master JPGs are crops, so their size points run high). The decisions below are Gilbert's.
 
 ## Why
 
