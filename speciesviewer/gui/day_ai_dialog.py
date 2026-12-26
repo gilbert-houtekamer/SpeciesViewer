@@ -64,6 +64,31 @@ def yardstick_note(sources: dict) -> str:
             said.append(f"Out of focus ({cam}): not judged — nothing to compare it with.")
     return "\n".join(said)
 
+
+def among_line(pics) -> str:
+    """What the day's names were chosen from, for the summary: the list MOST
+    pictures were named from, then how many fell back to everything the AI
+    knows (a blurry picture where nothing on the list fits) — not the first
+    picture's case for the whole day (it said "everything the AI knows" for a
+    day named from the Netherlands list, 2026-12-26)."""
+    from collections import Counter
+    animals = Counter(p["among"] for p in pics if p.get("among") and not p.get("plant_pose"))
+    plants = Counter(p["among"] for p in pics if p.get("among") and p.get("plant_pose"))
+    open_ = [a for a in animals if a.startswith("everything the AI knows")]
+    lists = Counter({a: n for a, n in animals.items() if a not in open_})
+    if lists:
+        line = lists.most_common(1)[0][0]
+        fell = sum(animals[a] for a in open_)
+        if fell:
+            line += (f"; {fell} picture{'s' if fell != 1 else ''} from everything "
+                     "the AI knows (nothing on the list fits)")
+    else:
+        line = animals.most_common(1)[0][0] if animals else ""
+    if plants:
+        top = plants.most_common(1)[0][0]
+        line = f"{line}; plants: {top}" if line else top
+    return line
+
 class _BusyDialog(QDialog):
     """A dialog that cannot be closed while it writes (busy)."""
     busy = False
@@ -652,12 +677,7 @@ class DayAiDialog(QDialog):
         st = day_ai.summary(self._pics, self._groups)
         why = st["why"]
         reasons = ", ".join(f"{n} {w}" for w, n in sorted(why.items(), key=lambda x: -x[1]))
-        among = next((p.get("among") for p in self._pics
-                      if p.get("among") and not p.get("plant_pose")), "")
-        plants = next((p.get("among") for p in self._pics
-                       if p.get("among") and p.get("plant_pose")), "")
-        if plants:
-            among = f"{among}; plants: {plants}" if among else plants
+        among = among_line(self._pics)
         self._stats.setText(
             f"<b>{st['pictures']}</b> pictures in <b>{st['poses']}</b> poses"
             f"{' · ' + self._region if self._region else ''}<br>"

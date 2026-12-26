@@ -998,7 +998,7 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
             if MyProject.Trip != None:
                 directory = MyProject.Trip.getMasterBiotaWebRoot()     # path to current main repository, NOT to trip also for subdirectories
             workstr = "	<h4>" + MyProject.word('links') + "</h4>\n	<div class=""\"content\""">\n		<ul class= ""\"w3-ul w3-hoverable\""">\n"
-            workstr += '			<li class=""\"first\"""><a href="'+ blogIndexHref(MyProject, BiotaWebRoot) +'">' + MyProject.word('recent') + '</a></li>\n'
+            workstr += '			<li class="first"><a href="'+ blogIndexHref(MyProject, BiotaWebRoot) +'">' + MyProject.word('recent') + '</a></li>\n'
             if MyProject.Trip != None:
                 workstr += '            <li><a href="' + directory + 'tripindex-' + MyProject.sfx(language) + '.html">' + MyProject.word('trips') + '</a></li>'
                 soorten = MyProject.word('trip_species')
@@ -1449,6 +1449,12 @@ def formatToken(tokenno, MyProject, species_param, file, picture):
                             + '</a></td><td>' + MyProject.shown(n[second] or '', second) + '</td><td><i>'
                             + n['ScientificName'].capitalize() + '</i></td><td>' + str(count) + '</td></tr>\n')
             return workstr + '</TABLE>\n'
+        elif tokenno == 189:         # all-species page: "a photo of all these" — or of how many
+            total = int(MyProject.getSpeciesCount('biota') or 0)
+            shown = countSpeciesWithPhoto(MyProject, 'biota')
+            if shown >= total:
+                return MyProject.word('below_you_will_find_a_photo_of_all_these')
+            return MyProject.word('below_you_will_find_a_photo_of_some', shown=shown)
         elif tokenno == 188:         # vogelfoto.html (no language of its own): the photo's tooltip
             return MyProject.word('open_full_size', MyProject.getLanguage())
         elif tokenno == 187:         # species page: the Wikipedia block (backlog 4.4)
@@ -1567,6 +1573,25 @@ def addAllSpeciesWrapper(MyProject, speciesname, textCreated):
     except Exception as e:
         logger.warning(f"addAllSpeciesWrapper('{speciesname}') failed: {e}")
     return textCreated
+
+def countSpeciesWithPhoto(MyProject, speciesname) -> int:
+    """How many species the all-species page shows: those with a website JPG —
+    the same test as addAllSpeciesPage, which writes one card for each. A
+    species without a JPG is counted in the sentence above but has no card
+    (the CardDemo swan and barnacle goose, 2026-12-26)."""
+    n = 0
+    for leaf in MyProject.orderedLeaves(MyProject.getSpecies(speciesname)['Leaves']):
+        species = MyProject.sp.species_dict[leaf]
+        if _folded_subspecies(MyProject, leaf):
+            continue
+        if (int(species['iPicturesWithJPGsCollection']) + int(species['iPicturesWithJPGsThisRun'])) > 0:
+            if species['Level'] == Level.SPECIES:
+                if species['BestJPG'] and species['BestJPGPathName']:
+                    n += 1
+            else:
+                n += countSpeciesWithPhoto(MyProject, leaf)
+    return n
+
 
 # create overview page for all species, in order of classification
 def addAllSpeciesPage(MyProject, speciesname, temptextfile):

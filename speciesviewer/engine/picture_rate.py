@@ -11,7 +11,8 @@ drift apart (a hand-made copy once scaled every ORF/XMP/HEIC score down ~10×).
   size       × (longest JPG side / 1500, at most 1), × 1.5 for a cropped JPG
   AI         + 0..14 for what the AI saw: the animal's size in the camera
              frame and its sharpness (engine/ai_points.py); 7 when not
-             measured or no animal was found. Below one star (15) on purpose.
+             measured or for a plant or fungus, 3 when no animal was
+             found. Below one star (15) on purpose.
   extras     + 8 for a PhotoLab edit (.dop/.dng), + 15 for a description
 
 INVARIANT: read-only. The website's per-FILE score (projectlib.
