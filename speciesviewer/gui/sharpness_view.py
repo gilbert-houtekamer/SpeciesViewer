@@ -14,7 +14,8 @@ learn from it:
   - with the optional AI models installed (engine.ai_models): the animal box
     (green) and three bars — sharp ON the animal (against your own master
     pictures from the same camera), the animal's size, and the species
-    confidence — with the top 3 species in words (engine.ai_measure).
+    confidence — with the top 3 species in words (engine.ai_measure); the
+    first name goes to the Editor's Species panel as an "AI: …" button.
 
 "Keep this spot" holds the spot while you step through a burst, so every frame
 is compared on the same part of the scene — the way the suggestion itself
@@ -327,7 +328,25 @@ class _AiPanel(QWidget):
         self._names.setText("<br>".join(rows))
 
 
+def first_name(res: dict) -> dict:
+    """The AI's first species name for the picture, for the Editor's Species
+    panel ("AI: …" button) — {} when it found no animal, has no names, or is not
+    sure (below the "name from" threshold of the AI… window)."""
+    res = res or {}
+    names = res.get("names") or []
+    if not res.get("box") or not names:
+        return {}
+    from gui.day_ai_dialog import remembered_settings
+    if names[0].get("prob", 0) * 100 < remembered_settings().threshold:
+        return {}
+    return dict(names[0])
+
+
 class SharpnessView(QWidget):
+    # The AI's first name for the picture on screen (first_name), once it has
+    # looked: the Editor offers it in the Species panel.
+    named = pyqtSignal(dict)
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self._gen = 0
@@ -458,6 +477,7 @@ class SharpnessView(QWidget):
         self._ai_res = res
         self._frame.animal = res.get("box")
         self._ai.show_result(res)
+        self.named.emit(first_name(res))
         if self._result:
             self._render()           # the spot moves to the animal
         else:

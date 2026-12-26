@@ -1191,6 +1191,8 @@ class LargeImageView(QDialog):
         # to the sidecars) and "ai" (AI: name a part — nothing written).
         self._crop_purpose = "crop"
         self._part_names: dict[str, dict] = {}   # key → the name you picked for a part
+        self._sharp_names: dict[str, dict] = {}  # key → the Sharpness tab's AI name
+        self._species_state = None               # the Species panel as built (untouched?)
 
         # ── Root layout ───────────────────────────────────────────────────────
         root = QVBoxLayout(self)
@@ -1421,6 +1423,7 @@ class LargeImageView(QDialog):
         self._TAB_SHARP, self._TAB_FIT, self._TAB_EMBED, self._TAB_FULLRES = 0, 1, 2, 3
         from gui.sharpness_view import SharpnessView
         self._sharp_view = SharpnessView()
+        self._sharp_view.named.connect(self._on_sharp_named)
         self._sharp_key = None
         self._view_tabs.addTab(self._sharp_view, "Sharpness")
         self._view_tabs.addTab(self._stage, "Fit")
@@ -3522,6 +3525,36 @@ class LargeImageView(QDialog):
     # ── Species section rebuild ───────────────────────────────────────────────
 
     def _rebuild_species_section(self, item, key: str):
+        self._build_species_section(item, key)
+        self._species_state = self._species_panel_state()
+
+    def _species_panel_state(self):
+        """What you can change in the Species panel (the texts, the pressed
+        buttons) — to tell whether you have touched it since it was built."""
+        from PyQt6.QtWidgets import QAbstractButton
+        box = self._species_container
+        return ([e.text() for e in box.findChildren(QLineEdit)],
+                [b.isChecked() for b in box.findChildren(QAbstractButton)])
+
+    def _on_sharp_named(self, name: dict):
+        """The Sharpness tab's AI named the picture on screen: offer that name in
+        the Species panel ("AI: …"), when you have not started on the panel —
+        redrawing it then would throw away what you typed or pressed."""
+        key = self._sharp_key
+        if not key:
+            return
+        if not name:
+            if self._sharp_names.pop(key, None) is None:
+                return
+        elif self._sharp_names.get(key) == name:
+            return
+        else:
+            self._sharp_names[key] = name
+        if (self._item is not None and self._item.key == key
+                and self._species_state == self._species_panel_state()):
+            self._rebuild_species_section(self._item, key)
+
+    def _build_species_section(self, item, key: str):
         # _clear_layout deletes the widgets, so drop the reference first — reading
         # a deleted QCheckBox raises RuntimeError.
         self._species_all_box = None
@@ -4231,8 +4264,9 @@ class LargeImageView(QDialog):
 
     def _ai_name_for(self, keys):
         """The AI… window's name for these pictures, from the grid behind
-        this view (None when AI… is not open). A name you picked with "AI: name
-        a part" wins: you showed the AI what to look at."""
+        this view, else the Sharpness tab's AI name (None when neither has
+        one). A name you picked with "AI: name a part" wins: you showed the AI
+        what to look at."""
         keys = list(keys)
         mine = [self._part_names[k] for k in keys if k in self._part_names]
         if mine:
@@ -4242,7 +4276,18 @@ class LargeImageView(QDialog):
             best["of"] = len(keys)
             return best
         ai = getattr(self.parent(), "ai_name_for", None)
-        return ai(keys) if ai else None
+        found = ai(keys) if ai else None
+        if found:
+            return found
+        # Else the Sharpness tab's AI, for the pictures it has looked at.
+        seen = [self._sharp_names[k] for k in keys if k in self._sharp_names]
+        if not seen:
+            return None
+        best = dict(seen[-1])
+        best["count"] = sum(1 for k in keys
+                            if self._sharp_names.get(k, {}).get("sci") == best["sci"])
+        best["of"] = len(keys)
+        return best
 
     def _species_subject_of(self, key):
         """This picture's stored species subject — the literal XMP:Subject via

@@ -105,3 +105,21 @@ def test_strip_cell_shows_the_frame():
     assert cell._thumb_lbl._veil.isVisibleTo(cell._thumb_lbl)
     cell.set_suggestion("", False)
     assert not cell._thumb_lbl._veil.isVisibleTo(cell._thumb_lbl)
+
+
+def test_first_name_goes_to_the_species_panel_only_when_sure(monkeypatch):
+    """The Sharpness tab's AI hands its first name to the Editor's Species
+    panel ("AI: …") — not when it found no animal or is below the threshold."""
+    import gui.day_ai_dialog as dlg
+    from gui.sharpness_view import first_name
+    monkeypatch.setattr(dlg, "remembered_settings",
+                        lambda: type("S", (), {"threshold": 50})())
+    mannikin = {"name": "madagascar mannikin", "sci": "Lepidopygia nana",
+                "how": "renamed", "prob": 0.98}
+    got = first_name({"box": (0.2, 0.2, 0.6, 0.7), "names": [mannikin]})
+    assert got == mannikin and got is not mannikin
+    assert first_name({"box": (0.2, 0.2, 0.6, 0.7),
+                       "names": [dict(mannikin, prob=0.30)]}) == {}   # not sure
+    assert first_name({"box": None, "names": [mannikin]}) == {}       # no animal
+    assert first_name({"box": (0.2, 0.2, 0.6, 0.7), "names": []}) == {}
+    assert first_name({}) == {} and first_name(None) == {}
