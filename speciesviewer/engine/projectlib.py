@@ -1378,20 +1378,14 @@ class Project:
         return str
 
     def computeRating(self, upn):
-        computation = 0
-        DxOUsed = False
-        # HEIC-only pictures carry their rating in the HEIC itself (SpeciesViewer
-        # + LR/DxO write it there); score them like an XMP. Guarded so a HEIC
-        # alongside a JPG/XMP doesn't override the sidecar that already scores.
-        has_sidecar = any(
-            self.files_dict[f]['WindowsExtension'] in ['xmp', 'jpg', 'jpeg']
-            for f in upn['Files'] if f in self.files_dict)
-        # file type logic
+        """The picture's Rate (engine/picture_rate.py), plus what only the
+        pipeline does: a colour without stars is written into the file rows as
+        stars (Red 4, Yellow 2, Green 1), and the picture keeps its best stars."""
+        from engine.picture_rate import picture_rate
         for filename in upn['Files']:
             file = self.files_dict.get(filename)
             if file is None:
                 continue
-            # copy Label to Rating
             if file['XMP:Rating'] in ['0', ''] and file['XMP:Label'] != '':
                 label = file['XMP:Label']
                 if label == 'Red':
@@ -1400,30 +1394,7 @@ class Project:
                     file['XMP:Rating'] = 2
                 elif label == 'Green':
                     file['XMP:Rating'] = 1
-            #
-            filetype = file['WindowsExtension']
-            if filetype in ['xmp']:
-                if file['XMP:Rating'] == "":
-                    computation = 5
-                else:
-                    computation = 15 * (1 + int(file['XMP:Rating']))
-            elif filetype in ['dop', 'dng']:
-                DxOUsed = True
-            elif filetype in ['jpg', 'jpeg']:
-                if len(upn['Files']) != 1:
-                    if file['XMP:Rating'] == "":
-                        computation = 5
-                    else:
-                        computation = 15 * (1 + int(file['XMP:Rating']))
-                elif file['XMP:Rating'] in ['0', ''] and file['XMP:Label'] == "":
-                        computation = 3
-            elif filetype in ['heic'] and not has_sidecar:
-                if file['XMP:Rating'] == "":
-                    computation = 5
-                else:
-                    computation = 15 * (1 + int(file['XMP:Rating']))
 
-        # save new Rating for Picture
         bestresult = 0
         for filename in upn['Files']:
             filedata = self.files_dict.get(filename)
@@ -1434,33 +1405,8 @@ class Project:
                 bestresult = max(bestresult, int(rating))
         upn['Rating'] = bestresult
 
-        # Penalties for very small pics
-        saved_multiplier = 0.1
-        multiplier = 1
-        for filename in upn['Files']:
-            file = self.files_dict.get(filename)
-            if file is None:
-                continue
-            if file['WindowsExtension'] in ['jpg', 'jpeg'] and file['ImageSize'] != "":
-                width_jpg, heigth_jpg = map(int, re.split('[x ]', file['ImageSize']))
-                multiplier = float(min(1500, max(width_jpg, heigth_jpg))) / 1500.0
-                if upn['ImageSize'] != "":  # should be true
-                    width_camera, heigth_camera = map(int, re.split('[x ]',upn['ImageSize']))
-                    if ((width_camera >= (1.5 * width_jpg)) or (heigth_camera >= (1.5 * heigth_jpg))):				# most likely better crop
-                        multiplier = multiplier * 1.5
+        return picture_rate(upn, self.files_dict)
 
-            saved_multiplier = max(saved_multiplier, multiplier)
-
-        computation = int(float(computation)*saved_multiplier)             
-        if DxOUsed:
-            computation += 8
-        if upn['Description'] != "":
-            computation += 15        
-        
-        return int(computation)
-
-
-    # logic from C++ version
     def computeRatingFile(self, file):
         computation = 0
         DxOUsed = False

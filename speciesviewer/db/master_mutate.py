@@ -318,7 +318,7 @@ def set_label(db, master_root, upn: str, label: str) -> None:
     picture back."""
     from engine.exif_writer import exiftool_write
     from engine.sidecarlib import push_metadata_to_dop
-    from gui.rating_editor import _compute_rate
+    from engine.picture_rate import picture_rate as _compute_rate
     from utils.raw_extensions import DXO_RAW, bare
     from utils.sidecar_policy import (color_rating_to_dop_enabled,
                                       color_rating_to_xmp_enabled)
