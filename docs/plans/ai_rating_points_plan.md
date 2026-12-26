@@ -1,0 +1,101 @@
+# AI points in the picture score — plan
+
+Status: **step 1 in progress** (2026-12-26). The decisions below are Gilbert's.
+
+## Why
+
+The picture score (`Rate`) is made almost entirely from stars: every star is
+15 points, `15 × (1 + stars)`, times a size multiplier (small JPG penalty,
+×1.5 for a cropped JPG), plus +8 for a PhotoLab edit and +15 for a description.
+A day culled with colours only therefore gets two or three values: in the demo
+set every yellow picture is 67 and every green one 45. The score cannot tell the
+best of ten yellow pictures, yet that is what the website uses to pick a
+species' best picture.
+
+The AI already measures, per picture, how big the animal is and how sharp it
+is on the animal (`engine/ai_measure.py`). That view is now thrown away
+between computers: it lives only in an app-data cache. This plan saves it with
+the picture and adds it to the score as a tie-breaker inside a star level.
+
+## The AI points: 0 to 14
+
+| Part | Points | Rule |
+|---|---|---|
+| Size | 0–9 | the animal's share of the frame, `f = max(box width / frame width, box height / frame height)`: `10 × f` up to 90 % (= 9 points); **above 90 % penalty points**: 1 point less per 2 % more, so a frame filled to the edges (100 %) gives 4 |
+| Sharpness | 0–5 | `5 × sharp_pct / 100`: the percentile against your own pictures from the same camera; no cap |
+| Not measured | 7 | no AI measurement saved (older pictures, or a day the AI did not see): neutral, so measured pictures do not push out older ones |
+| No animal found | 7 | the AI looked but found no animal (a landscape, a plant): neutral as well, so plants and landscapes are not ranked below animals (MegaDetector finds animals only) |
+
+The 90 % rule replaces a separate "touches the edges" rule: an animal that
+fills more than 90 % of the frame along a side is usually cut off or cramped,
+while a tall bird that just fits the height is not punished by an edge test.
+The penalty step (1 point per 2 %) is a starting value, tuned in step 4.
+
+The maximum, 14, stays below one star (15): the AI orders pictures within a
+star level, it never lifts a picture past one with a star more.
+
+The points are added **after** the size multiplier, next to the +8 and +15.
+
+Sharpness measures edge contrast, so a dull bird on bright gravel scores lower
+(decided 2026-12-10: leave the measure as it is).
+
+Not in this plan: what a person sees beyond size and sharpness (a warbler at
+30 % pleases more than a swan at 30 %; a small bird well placed in a
+landscape; a V of geese). That is for a later version.
+
+## Saving the AI's view
+
+**What:** the measurement, not the points, so the formula can change without
+measuring again. Per picture (UPN):
+
+| Column | Meaning |
+|---|---|
+| `AIBox` | the animal's box as fractions of the upright frame, `x0 y0 x1 y1`; empty when no animal was found |
+| `AISharpPct` | sharpness on the animal, percentile 0–100 |
+| `AIMeasured` | the model and score version, e.g. `md5b/4`; empty = never measured |
+
+These are appended at the **end** of `data_pictures.csv` (frozen CSVs are
+re-headed by position).
+
+**How it travels:** the AI runs at card read and in culling, often on the
+laptop, while the pipeline step that writes `data_pictures.csv`
+(`sv3WritePictures`) may run on another computer. So the AI step writes its
+measurements to a small file **in the day folder**, which moves with the
+pictures, and `Project.UpdatePicture` copies them into the picture row. From
+there they go with the trip into the master, like every other column.
+
+**Open:** the name and form of the day file (one CSV per day, keyed by file
+name, is the simplest).
+
+## One score, three places, kept apart on purpose
+
+The score is computed in three places, and they differ for a reason:
+
+- `projectlib.computeRating`: per **picture** (UPN), over all its files;
+- `websupport.computeRatingFile`: per **file**, for the website;
+- `rating_editor._compute_rate`: per picture, live while you edit.
+
+They stay separate. Only the AI part is shared: one small function,
+`ai_points(row) -> int`, in a module of its own, that all three call. The
+per-file score uses the measurement of the picture the file belongs to.
+
+The size is measured on the **camera frame**, also for a cropped JPG: the
+animal's real size in the picture as taken, not in the crop.
+
+## Steps
+
+1. **`ai_points`**: the pure function and its tests (the size curve and its
+   penalty above 90 %, sharpness, not measured / no animal = 7). Changes nothing yet.
+2. **Save the measurement**: the AI step writes the day file;
+   `UpdatePicture` fills the three columns. Check that a trip moved from the
+   MacBook to BigBoy keeps them.
+3. **Use it**: the three score functions add `ai_points`. Rebuild the demo
+   set and the showcase; compare the spread of `Rate` before and after
+   (today: 45 and 67), and look at which picture each species' page now shows.
+4. **Tune** the neutral 7 and the penalty step above 90 % on that result.
+5. **Later**: measure the master's existing pictures in one run on BigBoy
+   (overnight; a tool with a dry run that writes the columns, backup first).
+   Until then they count as neutral.
+
+The website recomputes `Rate` when it builds a page, so the effect shows on
+the next website build; no separate recompute is needed.
