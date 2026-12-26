@@ -27,3 +27,9 @@ def test_scoring_changes_nothing():
     files = {"a.xmp": f("xmp", "0", "Green")}
     picture_rate({"Files": ["a.xmp"]}, files)
     assert files["a.xmp"]["XMP:Rating"] == "0"
+
+
+def test_the_file_with_the_most_stars_counts_whatever_the_order():
+    files = {"a.orf": f("orf"), "a.xmp": f("xmp", "2"), "a.jpg": f("jpg", "", "", "1500x1000")}
+    for order in (["a.orf", "a.xmp", "a.jpg"], ["a.jpg", "a.xmp", "a.orf"]):
+        assert picture_rate({"Files": order}, files) == 45

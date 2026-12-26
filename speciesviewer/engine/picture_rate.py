@@ -5,7 +5,8 @@ rows, and change nothing. The pipeline (projectlib.computeRating), the
 Rating Editor and the viewers all call this one function, so they cannot
 drift apart (a hand-made copy once scaled every ORF/XMP/HEIC score down ~10×).
 
-  stars      15 × (1 + stars) from the XMP (or a JPG/HEIC without one); a
+  stars      15 × (1 + stars) of the file with the most stars (XMP, JPG, or a
+             HEIC without either); a
              colour without stars counts as stars: Red 4, Yellow 2, Green 1
   size       × (longest JPG side / 1500, at most 1), × 1.5 for a cropped JPG
   extras     + 8 for a PhotoLab edit (.dop/.dng), + 15 for a description
@@ -52,17 +53,21 @@ def picture_rate(upn_row: dict, files_dict: dict) -> int:
             elif label == "Green":
                 rating_str = "1"
 
+        # The file with the most stars counts, wherever it is in the list: a
+        # JPG without stars no longer overrules a rated XMP (it used to be
+        # the LAST file that counted, so a 2-star picture could drop to 5).
+        stars = 5 if not rating_str else 15 * (1 + int(rating_str))
         if ext == "xmp":
-            computation = 5 if not rating_str else 15 * (1 + int(rating_str))
+            computation = max(computation, stars)
         elif ext in ("dop", "dng"):
             dxo_used = True
         elif ext in ("jpg", "jpeg"):
             if len(files) != 1:
-                computation = 5 if not rating_str else 15 * (1 + int(rating_str))
+                computation = max(computation, stars)
             elif rating_str in ("0", "") and not label:
-                computation = 3
+                computation = max(computation, 3)
         elif ext == "heic" and not has_sidecar:
-            computation = 5 if not rating_str else 15 * (1 + int(rating_str))
+            computation = max(computation, stars)
 
     # Small-picture penalty: multiplier starts
     # at 1 and is only recomputed from a JPG's pixel size, so a picture with no

@@ -1,6 +1,6 @@
 # AI points in the picture score — plan
 
-Status: **step 1 in progress** (2026-12-26). The decisions below are Gilbert's.
+Status: **step 1 done** (c0aa5c2), the two per-picture scores merged into engine/picture_rate.py (229dd04); next: step 2 (2026-12-26). The decisions below are Gilbert's.
 
 ## Why
 
