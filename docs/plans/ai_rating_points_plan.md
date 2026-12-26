@@ -1,6 +1,6 @@
 # AI points in the picture score — plan
 
-Status: steps 1–3 done (2026-12-26): ai_points (c0aa5c2), the measurement saved with the picture (649e83b), the AI points in both scores. Tester 23 Nov: 7 distinct Rates → 24; demo master 19 → 53, best picture changed for 6 of 300 species (5 were ties). Next: step 4 (tune; master JPGs are crops, so their size points run high). The decisions below are Gilbert's.
+Status: steps 1–4 done (2026-12-26): ai_points (c0aa5c2), the measurement saved with the picture (649e83b), the AI points in both scores (51c0e33), tuned on the Madagascar trip: neutral 7 kept, penalty step 1.5 % (see Tuning). Next: step 5 (measure the master). The decisions below are Gilbert's.
 
 ## Why
 
@@ -21,7 +21,7 @@ the picture and adds it to the score as a tie-breaker inside a star level.
 
 | Part | Points | Rule |
 |---|---|---|
-| Size | 0–9 | the animal's share of the frame, `f = max(box width / frame width, box height / frame height)`: `10 × f` up to 90 % (= 9 points); **above 90 % penalty points**: 1 point less per 2 % more, so a frame filled to the edges (100 %) gives 4 |
+| Size | 0–9 | the animal's share of the frame, `f = max(box width / frame width, box height / frame height)`: `10 × f` up to 90 % (= 9 points); **above 90 % penalty points**: 1 point less per 1.5 % more, so a frame filled to the edges (100 %) gives about 2 |
 | Sharpness | 0–5 | `5 × sharp_pct / 100`: the percentile against your own pictures from the same camera; no cap |
 | Not measured | 7 | no AI measurement saved (older pictures, or a day the AI did not see): neutral, so measured pictures do not push out older ones |
 | No animal found | 7 | the AI looked but found no animal (a landscape, a plant): neutral as well, so plants and landscapes are not ranked below animals (MegaDetector finds animals only) |
@@ -29,7 +29,7 @@ the picture and adds it to the score as a tie-breaker inside a star level.
 The 90 % rule replaces a separate "touches the edges" rule: an animal that
 fills more than 90 % of the frame along a side is usually cut off or cramped,
 while a tall bird that just fits the height is not punished by an edge test.
-The penalty step (1 point per 2 %) is a starting value, tuned in step 4.
+The penalty step started at 1 point per 2 % and was set to 1.5 % in step 4.
 
 The maximum, 14, stays below one star (15): the AI orders pictures within a
 star level, it never lifts a picture past one with a star more.
@@ -106,6 +106,21 @@ animal's real size in the picture as taken, not in the crop.
 5. **Later**: measure the master's existing pictures in one run on BigBoy
    (overnight; a tool with a dry run that writes the columns, backup first).
    Until then they count as neutral.
+
+## Tuning (step 4, Madagascar trip, 1,389 pictures measured on the RAWs)
+
+- **Neutral 7 kept.** The measured animals score a median of 7 (mean 6.9), so
+  an unmeasured picture sits in the middle. The neutral value decided no
+  species' best picture (tried 4 to 9): the 4 species won by a picture without
+  a found animal won on stars. Three of them are a dragonfly, a butterfly and
+  a plant, which the animal finder does not see; 7 keeps them from dropping.
+- **Penalty step 1.5 %** (was 2 %). 26 pictures were above 90 %, nearly all upright
+  frames where the animal fills the height (owls, lemurs, chameleons) at 35–50 %
+  of the width. With 2 % they get 9–11 points, and the truly cramped ones
+  (a lemur cut off on three sides, a blurred false find) 4–8. With 1 % a good
+  owl portrait dropped to 4; with 5 % there was hardly a penalty. Gilbert
+  chose 1.5 %: the owl that just does not fit (and often an elephant) should
+  lose a little more than with 2 %.
 
 The website recomputes `Rate` when it builds a page, so the effect shows on
 the next website build; no separate recompute is needed.

@@ -5,8 +5,10 @@ No Qt, no files: a row in, a number out (docs/plans/ai_rating_points_plan.md).
 
   size       0–9   the animal's share of the camera frame, f = max(box width,
                    box height) as fractions of the frame: 10 × f up to 90 %
-                   (9 points); above 90 % one point less per 2 % more, so a
-                   frame filled to its edges gives 4 (cut off or cramped)
+                   (9 points); above 90 % one point less per 1.5 % more, so a
+                   frame filled to its edges gives about 2 (cut off or cramped:
+                   the owl or elephant that does not fit). Tuned on the
+                   Madagascar trip, 2026-12-26.
   sharpness  0–5   5 × the sharpness percentile on the animal (against your
                    own pictures from the same camera)
   neutral    7     not measured, or the AI found no animal (a landscape, a
@@ -24,7 +26,7 @@ from __future__ import annotations
 MAX_POINTS = 14
 NEUTRAL = 7
 SIZE_FULL_AT = 0.90         # 9 points at 90 % of the frame …
-SIZE_PENALTY_STEP = 0.02    # … then one point less per 2 % more
+SIZE_PENALTY_STEP = 0.015   # … then one point less per 1.5 % more
 SHARP_MAX = 5
 SHARP_UNKNOWN = 2.5         # an animal found, but no yardstick to judge its sharpness
 

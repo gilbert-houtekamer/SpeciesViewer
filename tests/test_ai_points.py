@@ -13,8 +13,8 @@ def test_size_rises_to_nine_at_ninety_percent():
 
 
 def test_above_ninety_percent_gives_penalty_points():
-    assert abs(size_points(0.95) - 6.5) < 1e-9
-    assert abs(size_points(1.0) - 4) < 1e-9
+    assert abs(size_points(0.95) - (9 - 0.05 / 0.015)) < 1e-9     # 5.7
+    assert abs(size_points(1.0) - (9 - 0.10 / 0.015)) < 1e-9      # 2.3
 
 
 def test_the_longer_side_of_the_box_counts():
