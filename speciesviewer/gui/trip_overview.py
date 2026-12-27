@@ -384,7 +384,7 @@ def _format_total_files_item(pictures, health, on_card=None):
         total = f"{pictures} + {n_card} on card" if pictures else f"{n_card} on card"
     if health is None:
         text = str(total)
-        tooltip = "Read Directory not yet run for this day."
+        tooltip = "Read & Summarize has not run for this day yet."
     else:
         warnings, no_gps, obscured = health
         # Priority: a real species typo (⚠️) outranks an obscured-location
@@ -417,7 +417,7 @@ def _format_gps_item(pictures, health):
     from PyQt6.QtGui import QColor
     if health is None:
         item = QTableWidgetItem("")
-        item.setToolTip("Read Directory not yet run for this day.")
+        item.setToolTip("Read & Summarize has not run for this day yet.")
     else:
         total = pictures
         _warnings, no_gps, _obscured = health
@@ -575,7 +575,7 @@ def _format_geotag_item(day_name, gpslogs_root):
                        "file yourself."
                        if gpslogs_root else
                        "Geotag from tracklog — no GPS logs folder configured "
-                       "(Settings ▸ Repositories). Opens so you can browse for a "
+                       "(Master ▸ Masters ▸ Repository Settings…). Opens so you can browse for a "
                        "GPX or log file yourself.")
     item.setForeground(QColor(theme.INK_FAINT))   # theme-aware, readable on both
     return item

@@ -27,7 +27,7 @@ as you last saw it (chapters 0–4) or as first written (5–10, never reviewed)
 | [3. Days](03-days.md) | **The Days panel** (new); Add to Master's free-space check and *Delete originals after commit*. |
 | [4. Trips](04-trips.md) | **The Trip panel** (new — every column and sphere); Read SD-card rewritten (day table, time-zone warning, unreadable pictures, "all arrived"); Empty a Card's three steps; Write Blog's configuration; Publish Day (order no longer matters); Count Species; **Trash (deleted pictures)** (new). |
 | [5. To Master](05-to-master.md) | Merge: free-space check, *Nothing to add* on a second merge. |
-| [6. Master](06-master.md) | What only the master Species Viewer does (move species, Uncertain only, crop/Make JPG/Rescan, blue delete with JPGs); Species Map tray; **Undo Last Species Move**, **Empty Master Trash**, **Recount Species Counters** (new); local names. |
+| [6. Master](06-master.md) | What only the master Species Viewer does (move species, Uncertain only, crop/Make JPG/Rescan, blue delete with JPGs); Species Map tray; **Undo Last Species Move**, **Master Trash**, **Check the Master** with its *Recount…* (new); local names. |
 | [7. Albums](07-albums.md) | **The Album panel** (new); album picture and banner; **Count Species** (new). |
 | [8. Utilities](08-utilities.md) | Rebuild all: its four choices. |
 | [9. Help](09-help.md) | The four connection lamps; About's credits. |
@@ -77,7 +77,7 @@ document that is still to be written.
 
 | How to | What is described |
 |---|---|
-| [Refresh Master Database (admin reconcile)](howto_refresh_master_database.md) | When the master's CSVs drift from what is on disk, and how Review/Apply reconcile them. Detail behind [Master ▸ Maintain Master Database](06-master.md). |
+| [Refresh Master Database (admin reconcile)](howto_refresh_master_database.md) | When the master's CSVs drift from what is on disk, and how Review/Apply reconcile them. Detail behind [Master ▸ Check the Master…](06-master.md) (*Lists vs. Files on Disk*). |
 | [How a trip gets listed on the website](howto_trip_index_publication.md) | The web slug's seven homes, why the live index is always the base, and the one mistake no button can undo. Detail behind the two *Manage … Publication* dialogs ([Trips](04-trips.md), [Albums](07-albums.md)). |
 | [Create a render that the master picks up (DxO PhotoLab)](howto_create_render_procedure.md) | Getting a JPG render as far as the website — the order matters. Explains the `+ JPG` badge in [The viewers](10-viewers.md). |
 
@@ -183,7 +183,7 @@ These are not part of the manual but answer neighbouring questions:
 - [The GPS how-to](howto_gps_and_places.md) — how a picture gets a position
   and a place name, and where each tool is.
 - [The Refresh how-to](howto_refresh_master_database.md) — the detail behind
-  Master ▸ Maintain Master Database.
+  Master ▸ Check the Master… (*Lists vs. Files on Disk*).
 - [The trip-index how-to](howto_trip_index_publication.md) — the detail behind
   the two "Manage … Publication" dialogs.
 

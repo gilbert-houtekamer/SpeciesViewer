@@ -297,8 +297,8 @@ def _check_locked(db, con, act, rep: "Report", t0: float) -> "Report":
         rep.findings.append(Finding(
             "warn", f"{wrong_on + wrong_off} species row(s) count wrongly",
             f"{wrong_on} count as a species without a certain picture, {wrong_off} have one "
-            f"but don't count. To fix: Master ▸ Maintain Master Database ▸ "
-            f"Recount Species Counters…"))
+            f"but don't count. To fix: Master ▸ Check the Master…, then Recount… "
+            f"under Species Counters."))
 
     rep.seconds = time.time() - t0
     return rep

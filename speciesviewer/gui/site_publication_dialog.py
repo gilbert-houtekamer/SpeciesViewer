@@ -68,7 +68,7 @@ class SitePublicationDialog(QDialog):
 
     def __init__(self, parent):
         super().__init__(parent)
-        self.setWindowTitle("Manage Site Publication")
+        self.setWindowTitle("Manage Trip & Album Publication")
         self.COLUMNS = shown_columns(self.COLUMNS)   # English only: the English title
         self.resize(900, 520)
         self.logger = logging.getLogger("speciesviewer")

@@ -2,8 +2,7 @@
 
 This used to be a field at the bottom of Global Settings, which put the DxO
 options in three unrelated places (Global, PhotoLab Denoise, Sidecar Behaviour).
-They now live together under File ▸ Settings ▸ Interfaces to Lightroom and
-PhotoLab, and this is the "where is it" half of that group.
+They now live together under File ▸ Settings ▸ Lightroom & PhotoLab, and this is the "where is it" half of that group.
 
 The key itself is unchanged — [Global] dxo_path — so nothing that reads it has to
 move with it (large_image_view.dxo_executable is the reader).

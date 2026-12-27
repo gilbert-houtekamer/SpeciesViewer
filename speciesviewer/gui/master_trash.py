@@ -1,4 +1,4 @@
-"""Master ▸ Empty Master Trash… — the one way to make master deletes final.
+"""Master ▸ Master Trash… — the one way to make master deletes final.
 
 ONE job: show what is in the master trash in the units you think in (pictures,
 species, dates, size), and only on an explicit "Delete permanently" hand it to

@@ -99,7 +99,7 @@ def main(args, config):
     if not sources:
         raise RuntimeError(
             f"No species list found in {MyProject.Repository}. Put the list "
-            f"there, or pick one in Utilities ▸ AviBase, and run this again."
+            f"there, or pick one in Utilities ▸ Bird Checklist (Excel)…, and run this again."
         )
 
     avibase_dict = {}
@@ -120,7 +120,7 @@ def main(args, config):
         raise RuntimeError(
             "None of the species lists in the trip folder could be read — see "
             "the warnings above for which, and mark their columns in "
-            "Utilities ▸ AviBase ▸ Columns…."
+            "Utilities ▸ Bird Checklist (Excel)… ▸ Columns…."
         )
     add_species_info(avibase_dict, sc, Reference_sp)
 
@@ -199,7 +199,7 @@ def main(args, config):
         # it looks exactly like a working one until it is loaded in PhotoMechanic.
         logger.warning(
             f"No {second_name()} names in this list, so the {second_name()} keyword file is empty. "
-            f"Mark a {second_name()} name column in Utilities ▸ AviBase ▸ Columns…, or use "
+            f"Mark a {second_name()} name column in Utilities ▸ Bird Checklist (Excel)… ▸ Columns…, or use "
             "a list that carries one."
         )
 

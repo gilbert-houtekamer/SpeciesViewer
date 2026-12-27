@@ -610,7 +610,7 @@ class TripCreationDialog(QDialog):
             return
         if trip_name not in names:
             self.logger.info("This trip is not on the website's trip list, so only "
-                             "trip.ini was saved. Trip ▸ Manage Trip Publication "
+                             "trip.ini was saved. Trips ▸ 5. Manage Trip Publication… "
                              "puts it on the site.")
             return
         import batch.svr4UpdateTrips
@@ -1073,7 +1073,7 @@ class PublishDayDialog(QDialog):
     into the master. Uses ChainedBatchRunner so the two statemachine keys
     (Freeze first, then WriteCommit) are set in order — mirrors Read & Summarize.
     The individual Freeze / Write Website Commit items remain under
-    Trip ▸ Advanced (legacy)."""
+    File ▸ Developer Tools ▸ Legacy Steps."""
 
     def __init__(self, parent, menu_spec):
         super().__init__(parent)
@@ -3785,7 +3785,7 @@ class PhotoMechanicDialog(BaseTripModuleDialog):
         if self.lists_widget.count() == 0:
             self.status_label.setText(
                 "❌ No species list in the trip data folder. Add one with "
-                "Utilities ▸ AviBase (Browse… or Paste…) and come back."
+                "Utilities ▸ Bird Checklist (Excel)… (Browse… or Paste…) and come back."
             )
 
     def _ticked_lists(self):
@@ -4037,7 +4037,7 @@ class ImportTripDialog(QDialog):
         form.addRow("ZIP file:", zip_row)
 
         trips_root = get_trips_root()
-        self.root_edit = QLineEdit(trips_root or "(not configured — set it in Settings ▸ Repositories)")
+        self.root_edit = QLineEdit(trips_root or "(not configured — set it in Master ▸ Masters ▸ Repository Settings…)")
         self.root_edit.setReadOnly(bool(trips_root))
         form.addRow("Trips root:", self.root_edit)
         layout.addLayout(form)
@@ -4135,7 +4135,7 @@ class ImportTripDialog(QDialog):
         if not dest:
             lines.append(
                 f"<span style='color:{_theme.ALERT};'><b>Cannot import.</b> No Trips root is "
-                "configured — set it in Settings ▸ Repositories first.</span>")
+                "configured — set it in Master ▸ Masters ▸ Repository Settings… first.</span>")
             self._blocked = True
         elif os.path.isdir(dest):
             existing = resolve(dest, kind="trip")
@@ -4195,7 +4195,7 @@ class ImportTripDialog(QDialog):
                     f"<span style='color:{_theme.WARN};'>📁 This trip's pictures live in "
                     f"<b>{_e(rel)}</b>, but the CurrentPictures root is not set on this "
                     f"machine, so they cannot be found. Set it in "
-                    f"Settings ▸ Repositories.</span>")
+                    f"Master ▸ Masters ▸ Repository Settings…</span>")
 
         self.summary_label.setText("<br>".join(lines))
         self.import_btn.setEnabled(not self._blocked)
@@ -4355,7 +4355,7 @@ class ImportTripDialog(QDialog):
             # be resolved. Naming the setting beats printing a placeholder.
             notes.append(f"⚠ This trip's pictures live in {rel}, but the CurrentPictures "
                          f"root is not set on this machine, so they cannot be found. "
-                         f"Set it in Settings ▸ Repositories, then re-select the trip.")
+                         f"Set it in Master ▸ Masters ▸ Repository Settings…, then re-select the trip.")
         elif not picture_root or not os.path.isdir(picture_root):
             notes.append(f"⚠ The {source_days} day folders are not here yet — copy them to "
                          f"{os.path.normpath(os.path.join(cp_root, rel))}, "

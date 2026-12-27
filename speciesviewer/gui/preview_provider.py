@@ -207,7 +207,7 @@ class PreviewItem(PictureItem):
     # Rating + colour are only editable when the picture has a file we can write
     # the value into (an XMP sidecar or a JPG). HEIC-only / PNG-only pictures
     # have neither — a star/colour set on them would live only in the CSV and be
-    # lost on the next Read Directory — so the card greys those controls. (The
+    # lost on the next Read & Summarize — so the card greys those controls. (The
     # durable-HEIC-capture follow-up is tracked in project memory.)
     @property
     def can_edit_rating(self) -> bool:
@@ -2222,7 +2222,7 @@ class PreviewCollection(PictureCollection):
         """Write XMP:Rating/Label (+ EXIF:Rating) INTO the HEIC (or PNG) itself —
         the single source of truth Lightroom, DxO PhotoLab, and our own Read
         Directory all read. Updates the cached file row so Rate recomputes now;
-        the next Read Directory re-reads the embedded values. (Abandons the old
+        the next Read & Summarize re-reads the embedded values. (Abandons the old
         'HEIC immutable' convention for metadata — pixels are untouched.)"""
         src = src_row = None
         for fname in self._files(upn_key):

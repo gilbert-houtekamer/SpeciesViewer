@@ -200,10 +200,10 @@ class ManageCachesDialog(QDialog):
             dict(
                 kind="exif", pie_index=2,
                 title="EXIF cache — day/trip",
-                subtitle="Cached EXIF reads for day/trip Read Directory (all trips)",
+                subtitle="Cached EXIF reads of Read & Summarize, for days and trips",
                 stat_fn=self._exif_daytrip_stats,
                 clear_fn=self._clear_exif_daytrip,
-                warning="Rebuilds on the next Read Directory (one slow scan).",
+                warning="Rebuilds on the next Read & Summarize (one slow scan).",
                 edit_stat_fn=self._exif_stats,   # relocate moves the whole folder
             ),
             dict(
@@ -758,7 +758,7 @@ class ManageCachesDialog(QDialog):
         self._clear_exif_files(
             self._exif_daytrip_files(), self._exif_daytrip_stats(),
             "Clear day/trip EXIF cache",
-            "The day/trip cache rebuilds on the next Read Directory (one slow "
+            "The day/trip cache rebuilds on the next Read & Summarize (one slow "
             "scan). The master cache is untouched. Output is unaffected.")
 
     def _clear_exif_master(self, row: dict) -> None:
@@ -801,7 +801,7 @@ class ManageCachesDialog(QDialog):
         msg = f"Delete all cached data ({_fmt(grand_total)} total)?\n\n{lines}"
         exif_present = slice_counts[2] > 0
         if exif_present:
-            msg += ("\n\n⚠  The EXIF cache rebuilds on the next Read Directory "
+            msg += ("\n\n⚠  The EXIF cache rebuilds on the next Read & Summarize "
                     "(a slow scan).")
         if QMessageBox.question(self, "Clear All Caches", msg) != QMessageBox.StandardButton.Yes:
             return

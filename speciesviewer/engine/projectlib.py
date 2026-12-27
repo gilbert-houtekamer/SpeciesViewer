@@ -1289,8 +1289,8 @@ class Project:
                          and d.get('BestJPG', '') == ""
                          and int(d.get('iPictureCollectionCount', 0) or 0) > 0)
             if no_jpg:
-                hint = (" — see Master ▸ Maintain Master Database ▸ Species Without a "
-                        "Website Picture…" if self.isMasterRepository() else "")
+                hint = (" — see Master ▸ Species Without a Website Picture…"
+                        if self.isMasterRepository() else "")
                 logger.info(f"{no_jpg} species have pictures but no JPG to show "
                             f"on the website yet{hint}.")
 

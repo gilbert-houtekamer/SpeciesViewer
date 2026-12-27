@@ -13,7 +13,7 @@ The chains are chosen so "English / …" never silently falls back to Dutch — 
 American reader lands on English/Scientific — while an African bird with no
 Dutch name simply drops the empty line.
 
-One setting, global (Global Settings ▸ Preferred names), used identically by
+One setting, global (File ▸ Settings ▸ Global ▸ Preferred names), used identically by
 every viewer. There used to be a per-trip/per-virttrip override on top of it,
 set once at trip creation — dropped because it went stale the moment you
 changed your global preference later, and half the viewers ignored it anyway
@@ -97,7 +97,7 @@ def _chain(key: str) -> list:
 
 
 def global_profile() -> str:
-    """The machine-wide default (Global Settings ▸ Preferred names). In an
+    """The machine-wide default (File ▸ Settings ▸ Global ▸ Preferred names). In an
     English-only master a profile with the second language reads as English /
     Scientific; the setting itself is left alone (it is per computer, and
     another master may have a second language)."""

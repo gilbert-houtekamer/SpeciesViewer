@@ -134,8 +134,8 @@ class GlobalSettingsDialog(QDialog):
             "Sent with every map and place-name request, as OpenStreetMap's usage "
             "policy asks — so they can reach you, not somebody else.")
         layout.addWidget(web)
-        # The DxO PhotoLab path moved to File ▸ Settings ▸ Interfaces to Lightroom
-        # and PhotoLab ▸ PhotoLab Location, so the three DxO options sit together
+        # The DxO PhotoLab path moved to File ▸ Settings ▸ Lightroom & PhotoLab
+        # ▸ PhotoLab location, so the three DxO options sit together
         # instead of one being stranded here. The [Global] dxo_path key is unchanged.
 
         layout.addStretch(1)     # spare height goes here, not between the rows

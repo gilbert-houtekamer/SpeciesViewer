@@ -533,7 +533,7 @@ class MainWindow(QMainWindow):
                 if res and not res.get("ok") and self.logger:
                     self.logger.error(
                         f"master backup skipped — {res.get('error')} "
-                        f"Fix the master and use Database Settings ▸ Back up now.")
+                        f"Fix the master and use File ▸ Settings ▸ Database ▸ Back up now.")
             except Exception as e:
                 if self.logger:
                     self.logger.warning(f"master: daily backup failed: {e}")
