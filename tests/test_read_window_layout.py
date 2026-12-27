@@ -143,3 +143,99 @@ def test_after_a_scan_everything_shows_without_scrolling(monkeypatch):
         assert dlg.height() == big                       # never made smaller while it runs
     finally:
         dlg.close()
+
+
+def test_which_days_gives_the_dates_to_copy_without_a_scan(monkeypatch):
+    """GH 2026-12-27: "Only today" and a date range go straight to copying —
+    no Scan days, no ticking; after a scan only the scanned days inside count."""
+    from datetime import date
+    from PyQt6.QtCore import QDate
+    dlg = _window(0, monkeypatch)
+    try:
+        assert dlg.bucket_by_date and dlg.write_sidecars     # no longer a choice
+        dlg.days_scan_radio.setChecked(True)
+        assert dlg._days_from_choice() is None               # Read alone: every day
+        dlg.days_today_radio.setChecked(True)
+        assert dlg._days_from_choice() == {date.today().isoformat()}
+        dlg.days_range_radio.setChecked(True)
+        dlg.days_from.setDate(QDate(2024, 7, 11))
+        dlg.days_to.setDate(QDate(2024, 7, 9))               # typed backwards: still a range
+        assert dlg._days_from_choice() == {"2024-07-09", "2024-07-10", "2024-07-11"}
+        dlg._populate_days([("2024-07-08", 5), ("2024-07-10", 7)])
+        assert dlg._days_from_choice() == {"2024-07-10"}     # only what the card has
+        assert dlg._selected_file_count({"2024-07-10"}) == 7
+    finally:
+        dlg.close()
+
+
+def test_the_options_sit_in_boxes_and_the_tracklog_folder_shows(monkeypatch):
+    dlg = _window(0, monkeypatch)
+    try:
+        titles = {b.title() for b in (dlg.days_box, dlg.choose_box, dlg.gps_box, dlg.ai_box)}
+        assert titles == {"Which days", "Choose before copying", "GPS and location", "AI"}
+        assert "…" not in dlg.tracklog_checkbox.text()       # it opened no window
+        text = dlg.tracklog_folder_label.text()
+        assert text.startswith("Tracklogs:") or text == "No tracklog folder set."
+    finally:
+        dlg.close()
+
+
+def test_a_range_outside_the_trip_is_refused_with_the_way_out(monkeypatch):
+    from PyQt6.QtCore import QDate
+    dlg = _window(0, monkeypatch)
+    try:
+        monkeypatch.setattr(dlg, "_trip_range", lambda: ("2024-07-09", "2024-07-10"))
+        dlg.days_range_radio.setChecked(True)
+        dlg.days_from.setDate(QDate(2024, 7, 9))
+        dlg.days_to.setDate(QDate(2024, 7, 10))
+        assert dlg._outside_trip_dates(dlg._days_from_choice()) == ""
+        dlg.days_to.setDate(QDate(2024, 7, 12))
+        msg = dlg._outside_trip_dates(dlg._days_from_choice())
+        assert "2024-07-09 to 2024-07-12" in msg and "2 day(s) outside" in msg
+        assert "Select or Update Trip" in msg
+        dlg.days_scan_radio.setChecked(True)                # the table decides there
+        assert dlg._outside_trip_dates({"2030-01-01"}) == ""
+    finally:
+        dlg.close()
+
+
+def test_a_read_without_a_scan_gets_a_row_per_day_for_the_ai(monkeypatch):
+    dlg = _window(0, monkeypatch)
+    try:
+        assert dlg._day_row("2024-07-10") is None           # no read running: no row
+        dlg._rows_as_they_come = True
+        dlg._on_ai_state("2024-07-10", "looking for the animals 10/250")
+        assert dlg.days_table.rowCount() == 1
+        assert dlg.days_table.item(0, sr.AI_COL).text().startswith("looking")
+        dlg._fill_copied_column({"2024-07-10": {"copied": 250, "skipped": 1},
+                                 "2024-07-11": {"copied": 3}})
+        assert dlg.days_table.rowCount() == 2
+        assert dlg.days_table.item(0, sr.FILES_COL).text() == "251"
+        assert dlg.days_table.item(0, sr.COPIED_COL).text() == "251 ✓"
+    finally:
+        dlg.close()
+
+
+def test_scan_days_with_a_range_ticks_those_days_and_reads(monkeypatch):
+    """GH 2026-12-27: with "Only today" or a range, Scan days goes on to Read
+    by itself — the days ticked, no "Proceed?" to answer."""
+    from PyQt6.QtCore import QDate, Qt
+    dlg = _window(0, monkeypatch)
+    try:
+        started = []
+        monkeypatch.setattr(sr.QTimer, "singleShot", lambda _ms, fn: started.append(fn))
+        dlg._populate_days([("2026-06-17", 4), ("2026-06-18", 59)])
+        dlg.days_range_radio.setChecked(True)
+        dlg.days_from.setDate(QDate(2026, 6, 18))
+        dlg.days_to.setDate(QDate(2026, 6, 18))
+        dlg._read_after_scan(63, 2)
+        ticks = [dlg.days_table.item(r, sr.DAY_COL).checkState() for r in range(2)]
+        assert ticks == [Qt.CheckState.Unchecked, Qt.CheckState.Checked]
+        assert started == [dlg.on_read] and dlg._auto_read
+        started.clear()
+        dlg._auto_read = False
+        dlg.days_scan_radio.setChecked(True)                # the old way: you tick
+        dlg._read_after_scan(63, 2)
+        assert not started
+    finally:
+        dlg.close()

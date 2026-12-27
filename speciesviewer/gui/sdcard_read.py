@@ -559,30 +559,82 @@ class ReadSDCardDialog(QDialog):
         self.prefix_field.field.textChanged.connect(lambda *_: self._check_prefix())
         self._check_prefix()
 
-        # Date bucketing: copy into dest/<YYYY-MM-DD>/ using EXIF capture time,
-        # shifted by the timezone offset BEFORE the date is taken so near-midnight
-        # shots land in the intended day.
-        date_row = QHBoxLayout()
-        self.bucket_checkbox = QCheckBox("Sort into date subfolders (YYYY-MM-DD)")
-        # Remembered between runs; defaults ON (date-per-day is the normal layout).
-        self.bucket_checkbox.setChecked(get_cache_gui_section("sdcard_ingest", "by_date") != "0")
-        if days_mode or unfiled_mode or self.own_folder:
-            # A Day — and an unfiled day — IS a YYYY-MM-DD folder, so date-bucketing
-            # is what makes the folder, not an option. Own-folder mode exists to
-            # make day folders, so the same holds there.
-            self.bucket_checkbox.setChecked(True)
-            self.bucket_checkbox.setEnabled(False)
-        date_row.addWidget(self.bucket_checkbox)
-        date_row.addSpacing(20)
+        # Two things that used to be tick boxes are always done now (GH,
+        # 2026-12-27): every later step works per day (Read & Summarize, the AI,
+        # the tracklog, the blog), and the XMP sidecar is where everything is
+        # written afterwards (colours, stars, species, GPS, place names).
+        # Turned off they only ever produced a flat folder the rest could not use.
+        self.bucket_by_date = True
+        self.write_sidecars = True
+
+        # The options, in boxes, two columns: the window is wide anyway.
+        #   left:  Which days · Choose before copying
+        #   right: GPS and location · AI
+        from PyQt6.QtWidgets import QGroupBox, QGridLayout, QRadioButton, QButtonGroup
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(14)
+        grid.setVerticalSpacing(12)
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
+        left = QVBoxLayout()
+        right = QVBoxLayout()
+        left.setSpacing(12)
+        right.setSpacing(12)
+        grid.addLayout(left, 0, 0, Qt.AlignmentFlag.AlignTop)
+        grid.addLayout(right, 0, 1, Qt.AlignmentFlag.AlignTop)
+
+        # ── Which days ───────────────────────────────────────────────────────
+        # "Choose after Scan days" is how it always worked: Read without a scan
+        # copies every day, a scan lets you tick days. "Only today" and a date
+        # range go straight to copying: the copy itself reads the capture dates
+        # and keeps only those days (sv0ReadSDCard include_dates).
+        self.days_box = QGroupBox("Which days")
+        days_box_l = QVBoxLayout(self.days_box)
+        days_box_l.setSpacing(6)
+        self.days_choice = QButtonGroup(self)
+        self.days_scan_radio = QRadioButton("Choose after Scan days (Read alone copies every day)")
+        self.days_today_radio = QRadioButton("Only today")
+        self.days_range_radio = QRadioButton("From")
+        self.days_today_radio.setToolTip("Scan days or Read: copies today's pictures straight away")
+        self.days_range_radio.setToolTip("Scan days or Read: copies these days' pictures straight away")
+        for i, rb in enumerate((self.days_scan_radio, self.days_today_radio, self.days_range_radio)):
+            self.days_choice.addButton(rb, i)
+        days_box_l.addWidget(self.days_scan_radio)
+        days_box_l.addWidget(self.days_today_radio)
+        range_row = QHBoxLayout()
+        range_row.addWidget(self.days_range_radio)
+        from PyQt6.QtWidgets import QDateEdit
+        from PyQt6.QtCore import QDate
+        self.days_from = QDateEdit()
+        self.days_to = QDateEdit()
+        span = self._trip_range()
+        for w, iso in ((self.days_from, span[0] if span else ""),
+                       (self.days_to, span[1] if span else "")):
+            w.setCalendarPopup(True)
+            w.setDisplayFormat("yyyy-MM-dd")
+            d = QDate.fromString(iso, "yyyy-MM-dd") if iso else QDate()
+            w.setDate(d if d.isValid() else QDate.currentDate())
+            w.dateChanged.connect(lambda *_: self.days_range_radio.setChecked(True))
+        range_row.addWidget(self.days_from)
+        range_row.addWidget(QLabel("to"))
+        range_row.addWidget(self.days_to)
+        range_row.addStretch()
+        days_box_l.addLayout(range_row)
+        choice = get_cache_gui_section("sdcard_ingest", "which_days") or "scan"
+        {"today": self.days_today_radio, "range": self.days_range_radio}.get(
+            choice, self.days_scan_radio).setChecked(True)
+        self.days_choice.idToggled.connect(lambda *_: self._update_days_choice())
+
         # Offset default, in order: the OPEN TRIP's own, then the last run's,
         # then zero — the same precedence as the prefix above, and for the same
         # reason: it decides which day folder a picture lands in, so it has to
-        # survive this machine.
+        # survive this machine. It lives here because it decides the day.
         self.tz_offset_field = LabeledTextFieldQt(
             "Timezone offset (hours)",
             self._trip_recorded_tz
             or get_cache_gui_section("sdcard_ingest", "tz_offset") or "0", inline=True)
         self.tz_offset_field.field.setMaximumWidth(60)
+        self.tz_offset_field.setMaximumWidth(260)     # the field beside its label
         _tz_tip = ("Added to the camera's clock only when choosing each photo's date "
                    "folder. Set it when the camera time is on a different timezone than "
                    "where you shot (e.g. left on home time, or not switched to summer "
@@ -590,70 +642,7 @@ class ReadSDCardDialog(QDialog):
                    "stored in the photo.")
         for _w in (self.tz_offset_field, self.tz_offset_field.label, self.tz_offset_field.field):
             _w.setToolTip(_tz_tip)
-        date_row.addWidget(self.tz_offset_field)
-        date_row.addStretch()
-        input_layout.addLayout(date_row)
-
-        # XMP sidecars: the durable, RAW-immutable carrier for culling metadata
-        # the grid reads/edits. Default ON, remembered between runs.
-        self.sidecar_checkbox = QCheckBox("Write XMP sidecars for RAWs (date, GPS, EXIF — for culling)")
-        self.sidecar_checkbox.setChecked(get_cache_gui_section("sdcard_ingest", "write_sidecars") != "0")
-        input_layout.addWidget(self.sidecar_checkbox)
-
-        # Reverse-geocode the copied pictures' GPS → write place names into the
-        # sidecars (online; dedup-by-distance + throttle). Default off.
-        self.location_checkbox = QCheckBox("Add location names (reverse-geocode GPS — needs internet)")
-        self.location_checkbox.setChecked(get_cache_gui_section("sdcard_ingest", "add_location") == "1")
-        input_layout.addWidget(self.location_checkbox)
-
-        # Per-day tracklog auto-geotag: silently fills GPS/altitude from
-        # <gpslogs_root>/<year>/<yyyymmdd>.log (or .gpx) BEFORE the location-names
-        # step above runs, so a picture that gets GPS here also gets a place name
-        # in the same Read (Add location names always re-reads GPS fresh off the
-        # sidecar, so sequencing alone makes this cascade — see _finish_read).
-        # No dialog, no typed offset: the camera's UTC offset is read from the
-        # pictures themselves (EXIF OffsetTimeOriginal, carried into the sidecar
-        # — engine.geo.camera_offset_from_dates). A day whose pictures don't
-        # state one is skipped rather than guessed at.
-        from utils.config import get_gpslogs_root
-        self._gpslogs_root = get_gpslogs_root()
-        self.tracklog_checkbox = QCheckBox("Geotag from each day's tracklog…")
-        self.tracklog_checkbox.setChecked(bool(self._gpslogs_root))
-        input_layout.addWidget(self.tracklog_checkbox)
-        self.bucket_checkbox.toggled.connect(self._update_tracklog_checkbox_enabled)
-        self._update_tracklog_checkbox_enabled()
-
-        # The AI looks at each day while the card copies the next one (a card is
-        # slow, the AI uses the processor): AI… on a day then opens at once.
-        # Only with the AI models installed, and only into day folders.
-        self.ai_checkbox = QCheckBox("Let the AI look at the pictures while copying "
-                                     "(AI… then opens at once)")
-        self.ai_checkbox.setChecked(get_cache_gui_section("sdcard_ingest", "ai") != "0")
-        # Asked as a flag, never with isVisible(): the box sits on the Input tab,
-        # and Read switches to the SD card tab first — a widget on a hidden tab
-        # says "not visible", which once kept the AI from ever starting.
-        try:
-            from engine import ai_models
-            self._ai_available = ai_models.available()
-        except Exception:
-            self._ai_available = False
-        self.ai_checkbox.setVisible(self._ai_available)
-        input_layout.addWidget(self.ai_checkbox)
-        # … and, when the read is done, open the pictures with AI… on top, ready
-        # for Accept… — nothing is written until you press it. Off unless ticked.
-        self.ai_open_checkbox = QCheckBox(
-            "When the read is done, open the pictures with AI… ready to accept")
-        self.ai_open_checkbox.setChecked(
-            get_cache_gui_section("sdcard_ingest", "ai_open") == "1")
-        self.ai_open_checkbox.setToolTip(
-            "The pictures open in the culling viewer with the AI's suggestion on them "
-            "(names, and a bin on what could go). Nothing is written until you press "
-            "Accept… in AI….")
-        self.ai_open_checkbox.setVisible(self._ai_available)
-        input_layout.addWidget(self.ai_open_checkbox)
-        self.bucket_checkbox.toggled.connect(self._update_ai_checkbox_enabled)
-        self.ai_checkbox.toggled.connect(self._update_ai_checkbox_enabled)
-        self._update_ai_checkbox_enabled()
+        days_box_l.addWidget(self.tz_offset_field)
 
         # Re-apply the culling on a restore. A card holds every frame ever shot,
         # including the ones deleted during the trip, so a plain re-read undoes
@@ -667,18 +656,28 @@ class ReadSDCardDialog(QDialog):
             "always copied in full.")
         self.recull_checkbox.setChecked(True)
         self.recull_checkbox.setVisible(False)
-        input_layout.addWidget(self.recull_checkbox)
-        self._refresh_recull()
+        days_box_l.addWidget(self.recull_checkbox)
+        left.addWidget(self.days_box)
+        # Import Trip scans the days itself, as soon as the window opens; the
+        # day choice there is the table's.
+        self.days_box.setVisible(not self.trip_mode)
+        if self.trip_mode:
+            self.days_scan_radio.setChecked(True)
+            for w in (self.recull_checkbox, self.tz_offset_field):
+                days_box_l.removeWidget(w)
+                left.addWidget(w)
 
-        # Choose before copying (docs/plans/cull_on_card_plan.md, step 1): Read
-        # then records the ticked days in the trip and keeps a preview of each
-        # picture, and copies nothing. Trips only. Remembered, like the
+        # ── Choose before copying (docs/plans/cull_on_card_plan.md, step 1) ──
+        # Read then records the ticked days in the trip and keeps a preview of
+        # each picture, and copies nothing. Trips only. Remembered, like the
         # other boxes here (sdcard_ingest choose_first).
         self._catalogue_ok = bool(self.trip_picture_root) and not (
             days_mode or unfiled_mode or self.own_folder or self.trip_mode)
-        cat_row = QHBoxLayout()
+        self.choose_box = QGroupBox("Choose before copying")
+        choose_l = QVBoxLayout(self.choose_box)
+        choose_l.setSpacing(6)
         self.catalogue_checkbox = QCheckBox(
-            "Choose before copying: keep a preview of each picture, copy nothing yet")
+            "Keep a preview of each picture, copy nothing yet")
         self.catalogue_checkbox.setToolTip(
             "Read then notes which pictures of the ticked days are on this card, "
             "in the trip, and keeps a preview of each on this computer. "
@@ -686,26 +685,94 @@ class ReadSDCardDialog(QDialog):
             "The previews stay until you release them in Settings ▸ Cards.")
         self.catalogue_checkbox.setChecked(
             get_cache_gui_section("sdcard_ingest", "choose_first") == "1")
-        self.catalogue_checkbox.setVisible(self._catalogue_ok)
-        cat_row.addWidget(self.catalogue_checkbox)
-        cat_row.addStretch()
-        input_layout.addLayout(cat_row)
-        # The buttons on a row of their own: beside the long tick-box text they
-        # were pushed out of sight to the right.
-        cat_row = QHBoxLayout()
-        cat_row.setContentsMargins(24, 0, 0, 0)
+        choose_l.addWidget(self.catalogue_checkbox)
+        keep_row = QHBoxLayout()
         self.keepers_btn = QPushButton("Copy the keepers…")
         self.keepers_btn.setToolTip(
             "For days you chose before copying: copies every picture that is not "
             "blue or purple into the trip, next to its XMP. The blue and purple ones "
             "stay on the card only. Opens a window to choose the days.")
         self.keepers_btn.clicked.connect(self._on_copy_keepers)
-        self.keepers_btn.setVisible(self._catalogue_ok)
-        cat_row.addWidget(self.keepers_btn)
-        cat_row.addStretch()
-        input_layout.addLayout(cat_row)
+        keep_row.addWidget(self.keepers_btn)
+        keep_row.addStretch()
+        choose_l.addLayout(keep_row)
+        left.addWidget(self.choose_box)
+        self.choose_box.setVisible(self._catalogue_ok)
+
+        # ── GPS and location — in the order they run: the tracklog fills GPS
+        # first, so a picture that gets GPS there also gets a place name in the
+        # same Read (Add location names re-reads GPS fresh off the sidecar).
+        # No dialog, no typed offset: the camera's UTC offset is read from the
+        # pictures themselves (EXIF OffsetTimeOriginal — engine.geo.
+        # camera_offset_from_dates). A day whose pictures don't state one is
+        # skipped rather than guessed at.
+        self.gps_box = QGroupBox("GPS and location")
+        gps_l = QVBoxLayout(self.gps_box)
+        gps_l.setSpacing(6)
+        from utils.config import get_gpslogs_root
+        self._gpslogs_root = get_gpslogs_root()
+        self.tracklog_checkbox = QCheckBox("Geotag from each day's tracklog")
+        self.tracklog_checkbox.setChecked(bool(self._gpslogs_root))
+        gps_l.addWidget(self.tracklog_checkbox)
+        folder_row = QHBoxLayout()
+        folder_row.setContentsMargins(24, 0, 0, 0)
+        self.tracklog_folder_label = QLabel("")
+        self.tracklog_folder_label.setWordWrap(True)
+        self.tracklog_folder_label.setStyleSheet(f"color: {_th.INK_SOFT}; font-size: 9pt;")
+        folder_row.addWidget(self.tracklog_folder_label, 1)
+        self.tracklog_folder_btn = QPushButton("Change…")
+        self.tracklog_folder_btn.setToolTip(
+            "The folder with one tracklog per day: <folder>/<year>/<yyyymmdd>.log or .gpx")
+        self.tracklog_folder_btn.clicked.connect(self._choose_tracklog_folder)
+        folder_row.addWidget(self.tracklog_folder_btn, 0, Qt.AlignmentFlag.AlignTop)
+        gps_l.addLayout(folder_row)
+        self.location_checkbox = QCheckBox("Add location names (needs internet)")
+        self.location_checkbox.setToolTip(
+            "Looks up the place name for each picture's GPS position and writes it "
+            "into the XMP sidecar.")
+        self.location_checkbox.setChecked(get_cache_gui_section("sdcard_ingest", "add_location") == "1")
+        gps_l.addWidget(self.location_checkbox)
+        right.addWidget(self.gps_box)
+        self._update_tracklog_checkbox_enabled()
+
+        # ── AI — it looks at each day while the card copies the next one (a card
+        # is slow, the AI uses the processor): AI… on a day then opens at once.
+        # Only with the AI models installed.
+        self.ai_box = QGroupBox("AI")
+        ai_l = QVBoxLayout(self.ai_box)
+        ai_l.setSpacing(6)
+        self.ai_checkbox = QCheckBox("Look at the pictures while copying "
+                                     "(AI… then opens at once)")
+        self.ai_checkbox.setChecked(get_cache_gui_section("sdcard_ingest", "ai") != "0")
+        # Asked as a flag, never with isVisible(): the box sits on the Input tab,
+        # and Read switches to the SD card tab first — a widget on a hidden tab
+        # says "not visible", which once kept the AI from ever starting.
+        try:
+            from engine import ai_models
+            self._ai_available = ai_models.available()
+        except Exception:
+            self._ai_available = False
+        ai_l.addWidget(self.ai_checkbox)
+        # … and, when the read is done, open the pictures with AI… on top, ready
+        # for Accept… — nothing is written until you press it. Off unless ticked.
+        self.ai_open_checkbox = QCheckBox(
+            "When the read is done, open the pictures with AI… ready to accept")
+        self.ai_open_checkbox.setChecked(
+            get_cache_gui_section("sdcard_ingest", "ai_open") == "1")
+        self.ai_open_checkbox.setToolTip(
+            "The pictures open in the culling viewer with the AI's suggestion on them "
+            "(names, and a bin on what could go). Nothing is written until you press "
+            "Accept… in AI….")
+        ai_l.addWidget(self.ai_open_checkbox)
+        right.addWidget(self.ai_box)
+        self.ai_box.setVisible(self._ai_available)
+        self.ai_checkbox.toggled.connect(self._update_ai_checkbox_enabled)
+        self._update_ai_checkbox_enabled()
+        self._refresh_recull()
+        self._update_days_choice()
 
         layout.addWidget(self.input_frame)
+        layout.addLayout(grid)
         layout.addStretch(1)
 
         # ── Tab 2: "SD card" — the day picker, camera-clock warning, live
@@ -1450,32 +1517,101 @@ class ReadSDCardDialog(QDialog):
         self.dest_note.setVisible(True)
 
     def _update_ai_checkbox_enabled(self):
-        bucketed = self.bucket_checkbox.isChecked()
-        self.ai_checkbox.setEnabled(bucketed)
-        self.ai_open_checkbox.setEnabled(bucketed and self.ai_checkbox.isChecked())
+        self.ai_open_checkbox.setEnabled(self.ai_checkbox.isChecked())
         self.ai_checkbox.setToolTip(
             "Each day is measured as soon as it is copied (sharpness, the animals, "
             "a closer look at each pose) while the card copies the next day. "
-            "Nothing is written to your pictures; the names come when you open AI…"
-            if bucketed else
-            "Needs \"Sort into date subfolders\" ticked — the AI looks at a day at a time")
+            "Nothing is written to your pictures; the names come when you open AI…")
 
     def _update_tracklog_checkbox_enabled(self):
-        """Auto-geotag needs each entry grouped by its destination day-folder
-        (see _build_tracklog_entries) — meaningless without date-subfolder
-        bucketing, so disable rather than silently no-op without it."""
-        bucketed = self.bucket_checkbox.isChecked()
-        enabled = bool(self._gpslogs_root) and bucketed
-        self.tracklog_checkbox.setEnabled(enabled)
-        if not self._gpslogs_root:
-            self.tracklog_checkbox.setToolTip(
-                "Configure a GPS logs folder in Settings ▸ Repositories first")
-        elif not bucketed:
-            self.tracklog_checkbox.setToolTip(
-                "Needs \"Sort into date subfolders\" ticked — each day's tracklog "
-                "match depends on which day-folder a picture landed in")
+        """The tracklog folder, said on its own line under the tick box: the
+        "…" the box used to carry promised a window that never came, and the
+        folder itself was set somewhere nobody looked from here."""
+        root = self._gpslogs_root
+        self.tracklog_checkbox.setEnabled(bool(root))
+        if not root:
+            self.tracklog_folder_label.setText("No tracklog folder set.")
+            self.tracklog_checkbox.setToolTip("Choose the folder with your tracklogs first")
         else:
-            self.tracklog_checkbox.setToolTip("")
+            missing = "" if os.path.isdir(root) else "  (not found)"
+            self.tracklog_folder_label.setText(f"Tracklogs: {root}{missing}")
+            self.tracklog_checkbox.setToolTip(
+                "Fills missing GPS and the altitude from that day's tracklog, "
+                "matched by time: <folder>/<year>/<yyyymmdd>.log or .gpx")
+
+    def _choose_tracklog_folder(self):
+        """The same setting as Master ▸ Repository Settings ▸ GPS logs root."""
+        from PyQt6.QtWidgets import QFileDialog
+        from utils.start_folder import start_folder
+        chosen = QFileDialog.getExistingDirectory(
+            self, "Choose the folder with your tracklogs", start_folder(self._gpslogs_root))
+        if not chosen:
+            return
+        from utils.config import set_setting
+        set_setting("gpslogs", "rootdirectory", chosen)
+        self._gpslogs_root = chosen
+        self.tracklog_checkbox.setChecked(True)
+        self._update_tracklog_checkbox_enabled()
+
+    def _update_days_choice(self):
+        """Scan days only means something for "Choose after Scan days"; with a
+        day or a range, Read goes straight to copying."""
+        rng = self.days_range_radio.isChecked()
+        self.days_from.setEnabled(rng)
+        self.days_to.setEnabled(rng)
+
+    def _outside_trip_dates(self, include_dates) -> str:
+        """The message when "Only today" or a date range asks for days outside
+        the trip's dates; "" when it is all inside (or there is no trip)."""
+        if self._which_days() == "scan" or not include_dates:
+            return ""
+        span = self._trip_range()
+        if not span:
+            return ""
+        start, end = span
+        out = sorted(d for d in include_dates if not (start <= d <= end))
+        if not out:
+            return ""
+        asked = (min(include_dates) if len(include_dates) == 1 else
+                 f"{min(include_dates)} to {max(include_dates)}")
+        return (f"You asked for {asked}, but this trip runs from {start} to {end}"
+                f" ({len(out)} day(s) outside it).\n\n"
+                f"Change the trip's dates first (Trips ▸ Select or Update Trip…), "
+                f"or choose days within the trip. Nothing was copied; your choices "
+                f"in this window are kept.")
+
+    def _which_days(self) -> str:
+        if self.days_today_radio.isChecked():
+            return "today"
+        if self.days_range_radio.isChecked():
+            return "range"
+        return "scan"
+
+    def _days_from_choice(self):
+        """The days Read copies: a set of 'YYYY-MM-DD', or None for every day.
+
+        "scan": the ticked days of the table, or None without a scan (as it
+        always was). "today" / "range": those dates — straight from the choice,
+        so no scan is needed; after a scan, only the scanned days inside it."""
+        mode = self._which_days()
+        if mode == "scan":
+            return self._selected_days()
+        from datetime import date, timedelta
+        if mode == "today":
+            first = last = date.today()
+        else:
+            first = self.days_from.date().toPyDate()
+            last = self.days_to.date().toPyDate()
+            if last < first:
+                first, last = last, first
+        wanted = {(first + timedelta(days=i)).isoformat()
+                  for i in range((last - first).days + 1)}
+        scanned = self._selected_days()
+        if scanned is not None:
+            n = self.days_table.rowCount()
+            on_card = {self.days_table.item(r, DAY_COL).text() for r in range(n)}
+            return wanted & on_card
+        return wanted
 
     def _set_progress(self, text):
         """Live progress in the green block (shown only while something runs)."""
@@ -1513,10 +1649,8 @@ class ReadSDCardDialog(QDialog):
         self.dest_field.field.setReadOnly(True)
         self.dest_field.browse_btn.setEnabled(False)
         self.prefix_field.field.setReadOnly(True)
-        self.bucket_checkbox.setChecked(True)
-        self.bucket_checkbox.setEnabled(False)
         tip = "Set by the trip — opened from Import Trip."
-        for w in (self.dest_field.field, self.prefix_field.field, self.bucket_checkbox):
+        for w in (self.dest_field.field, self.prefix_field.field):
             w.setToolTip(tip)
         name = Path(self.trip_picture_root).name if self.trip_picture_root else ""
         if name:
@@ -1622,6 +1756,32 @@ class ReadSDCardDialog(QDialog):
             f"Found {total} picture(s) across {len(days)} day(s). "
             f"Tick the days to copy, then Read.{extra}{note}")
         self._fit_to_content()          # last: the status can be several lines
+        self._read_after_scan(total, len(days), note)
+
+    def _read_after_scan(self, total, n_days, note=""):
+        """"Only today" / a date range: Scan days goes straight on to Read with
+        those days ticked — no stop to tick them, no "Proceed?" (GH 2026-12-27:
+        "avoid the wait for manual day confirmation"). Days already copied are
+        ticked too: the copy skips them, and the GPS and AI steps still run."""
+        if self.trip_mode or self._which_days() == "scan":
+            return
+        wanted = self._days_from_choice() or set()
+        self.days_table.blockSignals(True)
+        try:
+            for r in range(self.days_table.rowCount()):
+                item = self.days_table.item(r, DAY_COL)
+                item.setCheckState(Qt.CheckState.Checked if item.text() in wanted
+                                   else Qt.CheckState.Unchecked)
+        finally:
+            self.days_table.blockSignals(False)
+        self._refresh_all_days_checkbox()
+        if not wanted:
+            self.status_label.setText(
+                f"Found {total} picture(s) across {n_days} day(s), none of them on the "
+                f"day(s) you chose under Which days — nothing was copied.{note}")
+            return
+        self._auto_read = True
+        QTimer.singleShot(0, self.on_read)
 
     def _populate_days(self, days):
         """Fill the day table with one checkable row per (date, count), all ticked."""
@@ -1973,6 +2133,17 @@ class ReadSDCardDialog(QDialog):
         table = getattr(self, "days_table", None)
         if table is None or not per_day:
             return
+        if getattr(self, "_rows_as_they_come", False):
+            for day in sorted(per_day):
+                tally = per_day[day] or {}
+                r = self._day_row(day)
+                n = sum(tally.get(k, 0) for k in ("copied", "skipped", "failed"))
+                if r is not None and n:
+                    cell = QTableWidgetItem(str(n))
+                    cell.setFlags(Qt.ItemFlag.ItemIsEnabled)
+                    cell.setTextAlignment(Qt.AlignmentFlag.AlignRight
+                                          | Qt.AlignmentFlag.AlignVCenter)
+                    table.setItem(r, FILES_COL, cell)
         table.blockSignals(True)
         try:
             for r in range(table.rowCount()):
@@ -2160,8 +2331,8 @@ class ReadSDCardDialog(QDialog):
         return {self.days_table.item(r, DAY_COL).text() for r in range(n)
                 if self.days_table.item(r, DAY_COL).checkState() == Qt.CheckState.Checked}
 
-    def _selected_file_count(self):
-        """Pictures the ticked days would copy.
+    def _selected_file_count(self, days=None):
+        """Pictures the ticked days would copy (or `days`, a set of dates).
 
         Where the culling is being re-applied that is the day's survivor count,
         not its file count — otherwise the confirm box offers to copy 352
@@ -2171,7 +2342,9 @@ class ReadSDCardDialog(QDialog):
                   and self.recull_checkbox.isChecked())
         total = 0
         for r in range(self.days_table.rowCount()):
-            if self.days_table.item(r, DAY_COL).checkState() != Qt.CheckState.Checked:
+            item = self.days_table.item(r, DAY_COL)
+            if (item.text() not in days) if days is not None \
+                    else item.checkState() != Qt.CheckState.Checked:
                 continue
             kept = self._kept_on_day(self.days_table.item(r, DAY_COL).text()) if recull else None
             if kept is not None:
@@ -2242,7 +2415,10 @@ class ReadSDCardDialog(QDialog):
         else:
             self.logger.info(f"✅ Read complete. {text}")
 
-    def on_read(self):
+    def on_read(self, *_):
+        # Started by Scan days ("Only today" / a range): no "Proceed?". Taken and
+        # cleared first, so a Read that stops early leaves no flag behind.
+        auto, self._auto_read = getattr(self, "_auto_read", False), False
         # status_label/progress_label live on the "SD card" tab (everything
         # Read reports lands there, success or failure), so switch to it up
         # front — otherwise a validation error below would set text on a tab
@@ -2293,8 +2469,8 @@ class ReadSDCardDialog(QDialog):
         update_cache_gui_section("sdcard_ingest", "last_dest", dest)
 
         prefix = self.prefix_field.get_text()
-        bucket_by_date = self.bucket_checkbox.isChecked()
-        write_sidecars = self.sidecar_checkbox.isChecked()
+        bucket_by_date = self.bucket_by_date
+        write_sidecars = self.write_sidecars
         try:
             tz_offset = float(self.tz_offset_field.get_text() or "0")
         except ValueError:
@@ -2306,10 +2482,10 @@ class ReadSDCardDialog(QDialog):
         # and the sort-into-days there was forced, not chosen.
         if not self.own_folder:
             update_cache_gui_section("sdcard_ingest", "source", source)
-            update_cache_gui_section("sdcard_ingest", "by_date", "1" if bucket_by_date else "0")
             update_cache_gui_section("sdcard_ingest", "prefix", prefix)
         update_cache_gui_section("sdcard_ingest", "tz_offset", str(tz_offset))
-        update_cache_gui_section("sdcard_ingest", "write_sidecars", "1" if write_sidecars else "0")
+        if not self.trip_mode:
+            update_cache_gui_section("sdcard_ingest", "which_days", self._which_days())
         update_cache_gui_section("sdcard_ingest", "add_location",
                                  "1" if self.location_checkbox.isChecked() else "0")
         if self._ai_available:
@@ -2320,8 +2496,15 @@ class ReadSDCardDialog(QDialog):
 
         # Day selection (None = no scan done → copy every day). Guard against a
         # stale scan from a different source folder, and against ticking nothing.
-        include_dates = self._selected_days()
-        if include_dates is not None and self._scanned_source \
+        include_dates = self._days_from_choice()
+        # "Only today" / a range: days outside the trip's dates would land in the
+        # trip's folder but not in the trip (GH 2026-12-27: "it does not work").
+        # Refused, with the way out; the options above are already remembered.
+        outside = self._outside_trip_dates(include_dates)
+        if outside:
+            QMessageBox.information(self, "Outside the trip's dates", outside)
+            return
+        if self._which_days() == "scan" and include_dates is not None and self._scanned_source \
                 and self._scanned_source != os.path.normpath(source):
             QMessageBox.information(
                 self, "Re-scan needed",
@@ -2329,8 +2512,11 @@ class ReadSDCardDialog(QDialog):
                 "Please press “Scan days” again before reading.")
             return
         if include_dates is not None and not include_dates:
-            QMessageBox.information(self, "No days selected",
-                                    "Tick at least one day to copy, or press “Scan days”.")
+            QMessageBox.information(
+                self, "No days selected",
+                "Tick at least one day to copy, or press “Scan days”."
+                if self._which_days() == "scan" else
+                "The card has no pictures of those days.")
             return
 
         self._catalogue_xmps = []
@@ -2347,14 +2533,19 @@ class ReadSDCardDialog(QDialog):
         # Confirm what will happen — destination + filename prefix + scope.
         if include_dates is None:
             scope = "all pictures on the card"
+        elif self._selected_days() is None:          # today / a range, not scanned
+            first, last = min(include_dates), max(include_dates)
+            scope = (f"the pictures taken on {first}" if first == last else
+                     f"the pictures taken from {first} to {last}")
         else:
-            scope = f"{self._selected_file_count()} picture(s) from {len(include_dates)} day(s)"
+            scope = (f"{self._selected_file_count(include_dates)} picture(s) "
+                     f"from {len(include_dates)} day(s)")
         confirm = (f"Copy {scope} to:\n\n    {dest}\n\n"
                    f'Filenames prefixed with "{prefix}".' if prefix
                    else f"Copy {scope} to:\n\n    {dest}\n\nFilenames kept as-is (no prefix).")
-        if bucket_by_date:
-            confirm += "\nSorted into YYYY-MM-DD subfolders."
-        if QMessageBox.question(self, "Read Card or Folder", confirm + "\n\nProceed?") \
+        confirm += "\nSorted into one folder per day."
+        if not auto and QMessageBox.question(
+                self, "Read Card or Folder", confirm + "\n\nProceed?") \
                 != QMessageBox.StandardButton.Yes:
             return
 
@@ -2365,6 +2556,7 @@ class ReadSDCardDialog(QDialog):
             set_setting("days", "location", dest)   # remember the Days location
         self._remember_trip_read_settings(prefix, tz_offset, dest)
         self._include_dates = include_dates
+        self._rows_as_they_come = self.days_table.rowCount() == 0
         self._cancelled = False
         self._read_failed = 0
         self.read_btn.setEnabled(False)
@@ -2471,7 +2663,7 @@ class ReadSDCardDialog(QDialog):
         self._last_dest = self.dest_field.get_path()
         # The AI looks at each day once it is catalogued, on the previews
         # (gui.card_ai; the days are handed over in _after_catalogue).
-        self._start_ai(self.bucket_checkbox.isChecked())
+        self._start_ai(True)
         self._thread = QThread()
         self._worker = _CatalogueWorker(source, trip_root, trip_id,
                                         self._files_by_day, days,
@@ -2751,13 +2943,37 @@ class ReadSDCardDialog(QDialog):
         table = getattr(self, "days_table", None)
         if table is None:
             return
+        r = self._day_row(day)
+        if r is not None:
+            cell = QTableWidgetItem(text)
+            cell.setFlags(Qt.ItemFlag.ItemIsEnabled)
+            table.setItem(r, AI_COL, cell)
+
+    def _day_row(self, day: str):
+        """The table row of `day`. A read without a scan ("Only today", a date
+        range, or Read alone) starts with an empty table: there a day gets its
+        row when it arrives, so the AI and the copy have somewhere to say how
+        far they are — without it the read looked as if it only copied."""
+        table = self.days_table
         for r in range(table.rowCount()):
             item = table.item(r, DAY_COL)
             if item is not None and item.text() == day:
-                cell = QTableWidgetItem(text)
-                cell.setFlags(Qt.ItemFlag.ItemIsEnabled)
-                table.setItem(r, AI_COL, cell)
-                return
+                return r
+        if not getattr(self, "_rows_as_they_come", False):
+            return None
+        table.blockSignals(True)
+        try:
+            r = table.rowCount()
+            table.insertRow(r)
+            item = QTableWidgetItem(day)
+            item.setFlags(Qt.ItemFlag.ItemIsEnabled)     # nothing to tick: it is read
+            table.setItem(r, DAY_COL, item)
+            table.setItem(r, FILES_COL, QTableWidgetItem(""))
+        finally:
+            table.blockSignals(False)
+        self.days_container.setVisible(True)
+        self._size_days_table()
+        return r
 
     def _on_ai_done(self, total: dict):
         if self._ai is not None:

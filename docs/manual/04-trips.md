@@ -266,7 +266,23 @@ backup covers those days — on another computer, or after a trip:
 also shows **To copy** and **Metadata on this source**.
 
 Tick the days to copy, then **Read**. Alongside the pictures it carries the
-sidecars it finds (`.xmp`, `.dop`).
+sidecars it finds (`.xmp`, `.dop`), and it writes an XMP sidecar for every RAW:
+that is where your colours, stars, names and places go later.
+
+The options sit in four boxes below the folders:
+
+- **Which days.** *Choose after Scan days* works as above; *Read* without a
+  scan copies every day. *Only today*, or *From … to …*, skips the scan: *Read*
+  copies the pictures taken on those days straight away. The **time zone
+  offset** is here too, because it decides which day a picture belongs to.
+- **Choose before copying** (trips only): see below.
+- **GPS and location.** *Geotag from each day's tracklog* fills missing GPS and
+  the altitude from that day's GPS log; the line under it shows the folder the
+  logs are in, and **Change…** picks another. *Add location names* then looks up
+  a place name for every picture with a position (it needs internet).
+- **AI** (with the AI models installed). The AI looks at each day while the
+  next one copies, so *AI…* opens at once; tick the second box to have it open
+  by itself when the read is done.
 
 Only the days within the trip's dates start ticked. A card, or a folder with a
 whole year of pictures, often holds more than this trip: the other days are
@@ -294,8 +310,8 @@ hands a day to PhotoLab, and **Geotag from tracklog…** fills missing GPS.
 
 #### Choose before copying
 
-Tick **Choose before copying: keep a preview of each picture, copy nothing
-yet** to choose your pictures first and copy only the keepers later — with the
+In the **Choose before copying** box, tick **Keep a preview of each picture,
+copy nothing yet** to choose your pictures first and copy only the keepers later — with the
 card out, on the road, without filling the laptop. The tick is remembered. It is
 offered in *Trips ▸ Read Card or Folder* only (not in Days, Unfiled or Import
 Trip).
