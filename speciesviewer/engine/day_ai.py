@@ -259,9 +259,12 @@ def _find(groups, measure_one, load, cache, done, n, progress, stopped, join, cl
                 except Exception as e:
                     # One picture that cannot be decoded (a damaged preview in
                     # the RAW, 2023 augustus-P8030779.ORF) must not stop the
-                    # day: it is looked at as a picture without an animal.
+                    # day: it is shown as a picture without an animal, but
+                    # marked failed so it is never SAVED as "no animal" (3
+                    # points for a file the AI never saw; master run 2026-12-26).
                     logger.warning(f"AI: could not read {Path(src).name} ({e}) — skipped")
-                    p.update({"box": None, "names": [], "px": 0, "sharp_pct": 0.0})
+                    p.update({"box": None, "names": [], "px": 0, "sharp_pct": 0.0,
+                              "ai_failed": True})
                     prev = None
                     if progress and (i % 5 == 0 or i == n):
                         progress(i, n)

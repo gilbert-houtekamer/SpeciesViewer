@@ -393,3 +393,24 @@ def test_name_runs_cut_where_the_animal_changes():
     assert [len(r) for r in name_runs([cormorant, cormorant, gadwall])] == [2, 1]
     assert [len(r) for r in name_runs([bare, duck, bare, duck2])] == [4]   # one animal
     assert name_runs([]) == [[]]
+
+
+def test_a_picture_that_cannot_be_read_is_shown_empty_but_never_saved():
+    # A damaged RAW (master run 2026-12-26): the day goes on, the picture shows
+    # without an animal, but it is not saved as "no animal" (3 points).
+    from engine.ai_saved import row_of
+    frames = {"k0": _frame(100, seed=0)}
+    pics = [dict(pic(i, i), src=f"k{i}") for i in range(2)]
+
+    def load(s):
+        if s not in frames:
+            raise OSError("Input/output error")
+        return frames[s]
+
+    def measure_one(p, im, box):
+        p["box"] = (0.25, 0.4, 0.4, 0.6)
+
+    day_ai.find_animals(pics, measure_one, load, _FakeCache())
+    assert pics[1]["box"] is None and pics[1]["ai_failed"]
+    assert row_of(pics[1], "MDV5A/4") is None
+    assert row_of(pics[0], "MDV5A/4") is not None
