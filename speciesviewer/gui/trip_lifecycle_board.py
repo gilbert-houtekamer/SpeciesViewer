@@ -279,6 +279,21 @@ class TripLifecycleBoard(QDialog):
         self._refresh_on_activate = True
         from PyQt6.QtCore import QTimer
         QTimer.singleShot(0, self._rebuild)
+        # An action that goes on in the background (Retire Trip to Album) stamps
+        # "done" only at its end, and its result message hands the focus to the
+        # main window, not back to this board: so refresh when it finishes
+        # (after that message closes — its handler is connected first).
+        worker = getattr(self.main_window, "_vtpipe_worker", None)
+        if worker is not None:
+            worker.finished.connect(lambda *_: QTimer.singleShot(0, self._rebuild_if_open))
+
+    def _rebuild_if_open(self):
+        # The board may have been closed while the action ran on.
+        try:
+            if self.isVisible():
+                self._rebuild()
+        except RuntimeError:                 # its C++ side is gone already
+            pass
 
     def changeEvent(self, event):
         super().changeEvent(event)
