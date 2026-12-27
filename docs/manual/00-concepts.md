@@ -76,7 +76,7 @@ computer. The caches never belong there.
 
 **Keeping Current Pictures small.** Once the master holds a trip's pictures,
 *Delete Local Files* removes the originals — only those with a copy of the same
-size in the master, and through a `.trash` folder first. Or move them to an
+size in the master. That delete is permanent: the master's copy is the backup. Or move them to an
 archive, such as a NAS, as many photographers do before deleting.
 
 ### How a trip's pictures are laid out
@@ -382,7 +382,8 @@ picture: by then the master holds the pictures and the album holds the story.
   nothing is ever left half-copied.
 - **Originals are deleted only against the real copy.** *Delete Local Files*
   looks on the disk for each picture's copy in the master, the same size, before
-  it removes your original, and even then it goes to a `.trash` folder first.
+  it removes your original. Only then is the original deleted, permanently: the
+  window shows what will go, and nothing happens until you confirm.
 
 ---
 
