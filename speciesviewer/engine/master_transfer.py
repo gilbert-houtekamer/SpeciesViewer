@@ -174,10 +174,17 @@ def open_plan(collection: Path) -> dict:
                         plan["carried"][(cs, ck)] = _clean(v)
     else:
         plan["name"] = collection.parent.name or collection.name
+        # The folder's name as it is on disk: on Windows and macOS "albums"
+        # also finds "Albums", and the window should show what the user sees.
+        try:
+            on_disk = {p.name.casefold(): p.name for p in collection.parent.iterdir()
+                       if p.is_dir()}
+        except OSError:
+            on_disk = {}
         for key, names in _USUAL.items():
             for n in names:
-                if (collection.parent / n).is_dir():
-                    rel[key] = "../" + n
+                if n.casefold() in on_disk:
+                    rel[key] = "../" + on_disk[n.casefold()]
                     break
     for key, _section, _skey, label in FOLDERS:
         r = rel.get(key, "")
