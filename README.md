@@ -108,7 +108,7 @@ can be set up: trips, albums and a website, each only if you want it.
 
 Bug reports, questions and ideas are welcome as
 [GitHub issues](../../issues), or by e-mail to
-[speciesviewer@houtekamer.com](mailto:speciesviewer@houtekamer.com).
+[support@speciesviewer.com](mailto:support@speciesviewer.com).
 
 Code contributions are welcome too. Please open an issue first to talk about what you have in
 mind, so your work fits in and is not done twice. Contributions are accepted under the same

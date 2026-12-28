@@ -6,7 +6,7 @@ so every bug report, idea and fix is welcome.
 ## Reporting a bug or an idea
 
 Open a [GitHub issue](../../issues), or e-mail
-[speciesviewer@houtekamer.com](mailto:speciesviewer@houtekamer.com). For a bug, it helps to
+[support@speciesviewer.com](mailto:support@speciesviewer.com). For a bug, it helps to
 include:
 
 - what you did, what you expected, and what happened instead;

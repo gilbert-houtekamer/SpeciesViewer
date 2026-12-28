@@ -70,7 +70,7 @@ Good to know
 
 Questions and ideas
 -------------------
-speciesviewer@houtekamer.com
+support@speciesviewer.com
 https://github.com/gilbert-houtekamer/SpeciesViewer
 
 Copyright (c) 2023-2026 Gilbert Houtekamer. Free software under the
