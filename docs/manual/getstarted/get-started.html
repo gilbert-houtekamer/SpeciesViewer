@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Getting started with SpeciesViewer</title><style>
+:root { --bg:#F4EDE1; --card:#FBF7F0; --ink:#2E2A24; --muted:#6B6257; --accent:#B4532A; --line:#DCCFBA; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+       font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 40px 20px 72px; }
+header { border-bottom: 1px solid var(--line); margin-bottom: 28px; padding-bottom: 16px; }
+header h1 { font-size: 2.2rem; margin: 0 0 4px; }
+header .sub { color: var(--muted); font-size: .95rem; }
+.top { display: flex; gap: 24px; align-items: center; margin: 0 0 32px; }
+nav { flex: 1; align-self: stretch; background: var(--card); border: 1px solid var(--line);
+      border-radius: 8px; padding: 12px 20px; }
+nav ol { margin: 6px 0 0; padding-left: 1.3em; }
+.cover { width: 320px; height: 320px; object-fit: cover; border-radius: 8px;
+         border: 1px solid var(--line); box-shadow: 0 4px 18px rgba(0,0,0,.10); }
+@media (max-width: 640px) { .top { flex-direction: column-reverse; } .cover { width: 100%; height: auto; } }
+h1 { font-size: 2.2rem; margin: .2em 0 .6em; }
+h2 { font-size: 1.5rem; margin: 48px 0 10px; color: var(--accent); clear: both; }
+h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+h4 { font-size: 1.05em; margin-top: 1.3em; }
+img { max-width: 100%; height: auto; border-radius: 6px; }
+p > img:only-child, .pic img { display: block; margin: 24px 0 8px; border: 1px solid var(--line);
+       box-shadow: 0 4px 18px rgba(0,0,0,.10); background: #fff; }
+img[align=right] { margin: .3em 0 1em 1.4em; border: 1px solid var(--line);
+       box-shadow: 0 4px 18px rgba(0,0,0,.10); }
+.pic { margin: 0 0 28px; }
+table { border-collapse: collapse; margin: 1em 0; font-size: .92em; background: var(--card); }
+th, td { border: 1px solid var(--line); padding: 6px 9px; vertical-align: top; text-align: left; }
+th { background: #EFE5D4; }
+code { font-size: .9em; background: var(--card); padding: 1px 4px; border-radius: 3px; }
+pre { font-size: .9em; background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+      padding: 10px 14px; overflow-x: auto; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+.note { background: #FFF3C4; border-left: 4px solid #E0B000; padding: 6px 12px; margin: 1em 0;
+        font-size: .88em; color: #5a4a00; white-space: pre-wrap; border-radius: 4px; }
+span.note { display: inline; padding: 1px 6px; margin: 0; border-left-width: 3px; }
+.note::before { content: "Note for the author: "; font-weight: 600; }
+a { color: var(--accent); }
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  nav { display: none; }
+  .cover { width: 60mm; height: 60mm; margin: 0 auto; }
+  h2 { break-after: avoid; }
+  .pic { break-inside: avoid; }
+  img { box-shadow: none !important; }
+  a { color: inherit; text-decoration: none; }
+}
+</style></head><body><main>
+<header><h1>Getting started with SpeciesViewer</h1><div class="sub">Built 2026-12-28</div></header>
+<div class="top"><nav><strong>Contents</strong><ol><li><a href="#why-speciesviewer-works-this-way">Why SpeciesViewer works this way</a></li><li><a href="#the-demo-on-the-web">The demo on the web</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#a-first-look-the-trip-madagascar">A first look: the trip Madagascar</a></li><li><a href="#how-the-ai-works">How the AI works</a></li><li><a href="#your-own-card">Your own card</a></li><li><a href="#make-jpgs">Make JPGs</a></li><li><a href="#write-a-blog">Write a blog</a></li><li><a href="#publish">Publish</a></li><li><a href="#the-master-and-albums">The master and albums</a></li><li><a href="#deleting-the-pictures-and-the-trip">Deleting the pictures and the trip</a></li><li><a href="#pictures-you-already-have">Pictures you already have</a></li><li><a href="#congratulations">Congratulations</a></li></ol></nav><img class="cover" src="images/gs-cover-pygmy-goose.jpg" alt=""></div>
+<p>Most software you download, install and start using. SpeciesViewer works a little differently. It does not open a folder of pictures; it keeps a collection that grows over years, organised by species. Before you start, it helps to know what that means and where your pictures will go. This chapter explains why SpeciesViewer works this way. Then it shows you a demo on the web and a demo set to try on your own computer.</p>
+<h2 id="why-speciesviewer-works-this-way">Why SpeciesViewer works this way</h2>
+<h3>Why I made SpeciesViewer</h3>
+<p>I wanted a tool that organises my pictures by species, following the scientific classification, and that publishes the best of them on a website. The AI that is available today made a much stronger product possible. It suggests a species name for animals and plants worldwide, and it recommends which pictures to keep and which to discard. These are only recommendations: you decide.</p>
+<p>Just as important to me: during a trip I work on a laptop and start sorting in the evening. At home I have a large computer with plenty of storage, which I call BigBoy. The work has to move from one to the other without losing anything.</p>
+<figure class="pic"><img src="images/gs-intro-laptop-and-desktop.jpg" alt="On the trip with a laptop, at home with a large computer: the work moves from one to the other. An illustration, made from screenshots of SpeciesViewer with the demo set."></figure>
+<p>I started with Adobe Lightroom Classic. It was slow for this work and knows nothing about species. Later I added Photo Mechanic: fast, but it knows nothing about biology either, and at the time it could not show a picture at 100%, pixel for pixel. Moving pictures from the laptop to BigBoy, I often lost metadata on the way.</p>
+<p>For me, SpeciesViewer has replaced that combination. It can crop, to judge the best framing, but for developing the RAW files I keep and making the final JPG I rely on DxO PhotoLab.</p>
+<h3>A lot of data</h3>
+<p>A RAW file is 20 to 60 MB. A good day of birding gives 1,000 to 2,500 pictures, many of them nearly the same. That is 20 GB on a quiet day and up to 150 GB on a busy one with a fullframe camera. Looking at each picture for just 10 seconds takes about 3 hours for 1,000 pictures. That is why sorting pictures takes so long.</p>
+<p>Even a laptop with a 2 TB disk holds no more than a few weeks of birding, or of insects, or whatever you photograph. So pictures have to move through stages. This is the usual route.</p>
+<p><strong>During the trip, on the laptop:</strong></p>
+<ul><li><strong>Create a trip</strong>: the days of a holiday or a guided tour. For SpeciesViewer a trip is mostly a place to keep the metadata (rating and species names) you add to the pictures.</li><li><strong>Read the memory card every evening.</strong> The pictures go into one folder per day, under a folder called <em>Current Pictures</em>. You will want to discard at least half of them.</li><li><strong>Let the AI do the first pass, it does 3 images per second.</strong><ul><li>It suggests a species name for every animal or plant it recognises.</li><li>It groups pictures that are nearly the same: the same bird on the same branch within five minutes.</li><li>It recommends what to discard: pictures that are not sharp, or the hundredth picture of that bird on that branch.</li></ul></li></ul>
+<p>Its suggestions are stored as keywords and colour labels.</p>
+<ul><li><strong>Check the names.</strong> The AI is good at a duck, but a gull or a warbler often needs a human eye.</li><li><strong>Write a blog</strong>, if you like, with the day's interesting species. SpeciesViewer makes the JPGs for it.</li><li><strong>Discard</strong> the pictures you do not want, as time permits.</li></ul>
+<p><strong>At home, with a large computer:</strong></p>
+<ul><li>Move the trip to the large computer, with only the pictures you kept.</li><li>Go on naming and culling until you are happy.</li><li>Add the trip to the <strong>master</strong>: the place where all your kept pictures live, where your lifers are counted, and where you can thin out over time when you have enough egrets.</li><li>Make an <strong>album</strong> of the trip: its story and website, with the pictures taken from the master by date.</li><li>Archive or remove the trip. The best RAW files are now in the master.</li><li>Look at your collection in SpeciesViewer's own browsers, or as a website on your computer or on the internet.</li></ul>
+<p><strong>With only a laptop</strong> (preferably a recent Mac with Apple silicon, or a powerful Windows laptop with a good graphics card), the route is the same without the move:</p>
+<ul><li>Go on naming and culling until you are happy.</li><li>Add the pictures you keep, with their information, to the master.</li><li>Archive the RAW files you no longer need on a NAS or an external disk, and remove them from the laptop.</li><li>Make an album of the trip, and look at your collection as above.</li></ul>
+<figure class="pic"><img src="images/gs-intro-sanderlings.jpg" alt="A beach full of sanderlings: a good day of birding gives a thousand pictures, many of them nearly the same."></figure>
+<h3>Fast and slow storage</h3>
+<p>SpeciesViewer handles a lot of data, and it keeps a collection built up over years. The pictures of the last days or weeks belong on a fast disk, helped by caches. Your collection can sit on ordinary storage, and an archive on a NAS.</p>
+<p>Most photo programs ask for one thing: a folder of pictures to browse. SpeciesViewer asks for more places, because a picture passes through several stages: shot and culled, written up in a trip, kept in your collection. Each stage has its own place on your disks, and you choose where each one is.</p>
+<table><thead><tr><th></th><th>Place</th><th>What it holds</th><th>How long</th><th>How big</th></tr></thead><tbody><tr><td>1</td><td><strong>Master</strong></td><td>Your collection: the kept pictures, filed by species in a tree that follows the scientific classification (kingdom, class, family …), with their sidecars, the species lists and the master's website</td><td>Permanent</td><td>The largest place, mostly RAWs: well over 1 TB for twenty years of pictures</td></tr><tr><td>2</td><td><strong>Trips</strong></td><td>One folder per trip: its days, blogs and website. Once you publish, a copy of every published picture — RAW, sidecars and JPG — because the trip's species report is built from them</td><td>Until the trip is retired to an album</td><td>Small until you publish; then as large as the pictures you published</td></tr><tr><td>3</td><td><strong>Current Pictures</strong></td><td>The RAW files and JPGs from your trip, as you read them off the card, and the JPGs you make; this is where you cull</td><td>Your call</td><td>Up to hundreds of GB of pictures not culled yet</td></tr><tr><td>4</td><td><strong>Albums</strong></td><td>Trips you have finished: their story and website. The pictures themselves come from the master</td><td>Permanent</td><td>Small, about 1 % of the master</td></tr><tr><td>5</td><td><strong>Caches</strong></td><td>Previews and data SpeciesViewer has read, kept so it can show things fast</td><td>Always there; rebuilt when deleted</td><td>Tens of GB for a large master, mostly previews</td></tr></tbody></table>
+<p>You choose the first four in the Setup Checklist, the first time you start SpeciesViewer. The caches sit on this computer, outside Dropbox, and can be moved to another disk with File ▸ Manage Caches. By default they are in <code>C:\Users\&lt;you&gt;\AppData\Local\SpeciesViewer</code> on Windows, and in <code>~/Library/Application Support/SpeciesViewer</code> on a Mac.</p>
+<p><strong>Fast disks first.</strong> The caches gain most from the fastest disk, then Current Pictures, then Trips. The master can sit on a slower disk, or a NAS.</p>
+<figure class="pic"><img src="images/gs-intro-storage-levels.jpg" alt="Where pictures can live: the computer&#x27;s own SSD, an internal hard disk, an external SSD and a NAS."></figure>
+<p><strong>Dropbox</strong> suits the master, trips and albums when you work on more than one computer, or when you use Dropbox as a backup. The caches never belong there.</p>
+<p><strong>Keeping Current Pictures small.</strong> Once the master holds a trip's pictures, <em>Delete Local Files</em> removes the originals — only those with a copy of the same size in the master, and permanently, so think first. Or move them to an archive, such as a NAS, as many photographers do before deleting.</p>
+<h3>AI is part of the work, not an extra</h3>
+<p>After a day outside I want to know two things: how did the pictures come out, and which species did I see? Before SpeciesViewer had its AI, that meant going through every picture and adding a name when I remembered it (often the guide's name for it), while doing the usual culling.</p>
+<p>SpeciesViewer changes that. While it reads the memory card, it looks at every picture:</p>
+<ul><li>it names the species it finds;</li><li>it rates the sharpness;</li><li>it recommends which pictures to keep.</li></ul>
+<p>It is not always right; more on that below. But it does this while the card is being copied: for most of the time, reading the card and the AI run side by side. A card with 2,561 pictures from one day took about 12 minutes from the card to a pre-sorted day, with place names added, on my MacBook and on my Windows computer alike: about 3.5 pictures a second. That was an SD card of 200 MB a second, a good match for both computers. A CFexpress Type B card, rated at well over 1,000 MB a second, delivers the pictures faster than the AI can look at them; then the computer sets the pace. On Windows the graphics card matters most for the AI. And whatever the card, use a fast card reader on a fast port: a slow one took three times as long.</p>
+<p>You then get a table of the species found. Click a species to see all its pictures. When you disagree with the AI, you change the name for all of the pictures or only some. When you agree, you accept it.</p>
+<p>Birds are named best, because there are so many pictures of every bird species. Mammals, butterflies, dragonflies and damselflies come close. Smaller insects are harder, because the AI has seen far fewer pictures of them.</p>
+<p>The AI uses two open models:</p>
+<ul><li><strong>MegaDetector</strong> finds where the animal is in the picture.</li><li><strong>BioCLIP 2</strong> says what it is.</li></ul>
+<p>To keep the names realistic, it chooses only among the species known from the picture's country:</p>
+<ul><li>for birds, from eBird's list for that country;</li><li>for other groups, from the species people photographed there on iNaturalist.</li></ul>
+<figure class="pic"><img src="images/gs-intro-ai-window.png" alt="The top of the AI window for one day in Madagascar: what could go, what stays, and the lists the names came from."></figure>
+<h3>In your own language</h3>
+<p>The program itself is in English, but the species names and the websites come in English plus a second language: Dutch, German, French, Spanish, Italian or Portuguese (Brazil). You choose that language when you create a master. The viewers show both names, a blog has a page for each language, and the website comes in both. In a German master a lion is a Löwe: you can type Löwe when you name a picture, and the German pages of the website say Löwe. For birds, nearly every species has a name in each of these languages; for mammals and other groups the names come from Wikidata and are less complete.</p>
+<h3>Windows and Mac</h3>
+<p>SpeciesViewer runs on Windows and on Macs with Apple silicon (M1 or later). Most of it was written on Windows, yet the Mac is the better platform, especially a MacBook compared with a Windows laptop.</p>
+<p>I travel with an M6 MacBook and work at home on a Windows computer with two large screens. During a trip I name and cull, but most of the work waits until I am home. Then I export the trip from the MacBook to the Windows computer, over an SSD or the network.</p>
+<figure class="pic"><img src="images/gs-01b-windows-and-mac.jpg" alt="The same master on Windows (left) and on a Mac (right): the album views and the viewers look alike."></figure>
+<h2 id="the-demo-on-the-web">The demo on the web</h2>
+<p>See for yourself: <strong>https://speciesviewer.com/demo/</strong></p>
+<img src="images/gs-00-demo-languages.jpg" align="right" width="300"
+     alt="The demo's front page: a trip to Kenya and an album of Extremadura, in seven languages.">
+<p>The demo holds two small websites that SpeciesViewer generated: a three-day trip to Kenya and a three-day album of Extremadura. Every species has its own page, filed under its family, order and class. Every day has a story and a slide show.</p>
+<p>The demo shows birds and a few mammals, but it works the same for any plant or animal, as long as it has a scientific name.</p>
+<p>Each site comes in seven languages: English plus Dutch, German, French, Spanish, Italian or Portuguese. Pick one and see the species names and the page texts change. For birds, nearly every species has a name in each of these languages.</p>
+<p>This is the website SpeciesViewer makes, not the program itself. To see how the program works, try it with the demo set.</p>
+<br clear="right">
+<h2 id="try-it-yourself">Try it yourself</h2>
+<p>The best way to get a feel for SpeciesViewer is to play with real pictures. So install it, and open the demo set: pictures from my own trips, ready to use, with nothing to set up. Installing gives you the complete program with a first <strong>master</strong>: a set of folders that holds trips, albums and the collection itself. The demo set brings its own master.</p>
+<h3>A few words first</h3>
+<p>Everything in SpeciesViewer happens in one of four places. This table comes back throughout the manual:</p>
+<table><thead><tr><th>Scope</th><th>Lives in</th><th>Owns pictures?</th><th>Has a website?</th><th>Lifetime</th></tr></thead><tbody><tr><td><strong>Day</strong></td><td>any <code>YYYY-MM-DD</code> folder you point at</td><td>The originals, in place</td><td>No</td><td>As long as you want; it is just a folder you registered</td></tr><tr><td><strong>Trip</strong></td><td><code>…\trips\&lt;name&gt;db</code></td><td>A copy of each published picture (RAW, sidecars, JPG); the pictures you cull live in Current Pictures</td><td>Yes — <code>/trips/&lt;slug&gt;</code></td><td>The working area until its pictures are in the master and an album has taken over; then retired</td></tr><tr><td><strong>Master</strong></td><td><code>…\naturedb</code></td><td><strong>Yes — the permanent store</strong></td><td>Yes — <code>/nature</code></td><td>Permanent</td></tr><tr><td><strong>Album</strong></td><td><code>…\virttrips\&lt;name&gt;</code></td><td>None — its pages are built from the master</td><td>Yes — <code>/trips/&lt;slug&gt;</code></td><td>Permanent, cheap</td></tr></tbody></table>
+<p>A <em>trip</em> here is two things at once: a real trip, such as a birding holiday, and in SpeciesViewer the range of days that belong to it, in one country or close to home.</p>
+<h3>Install</h3>
+<p>SpeciesViewer is free. Download it from <a href="https://speciesviewer.com/">https://speciesviewer.com/</a>, or directly from the <a href="https://github.com/gilbert-houtekamer/SpeciesViewer/releases/latest">latest release</a>. Nothing is installed in the usual sense: the download is a zip file.</p>
+<p><strong>On Windows</strong></p>
+<ol><li>Download <code>SpeciesViewer-&lt;version&gt;-windows.zip</code> and unzip it to a folder of your own, for example <code>C:\Programs\SpeciesViewer</code>. Keep the folder together: the program needs the files beside it.</li><li>Start <code>SpeciesViewer.exe</code>. Windows may say <em>"Windows protected your PC"</em>, because SpeciesViewer has no paid signing certificate. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</li></ol>
+<p><strong>On a Mac</strong> (M1 or later)</p>
+<ol><li>First install ExifTool, the tool SpeciesViewer uses to read and write the information inside your pictures. From <a href="https://exiftool.org">https://exiftool.org</a> choose the <strong>MacOS Package</strong>, double-click it and follow the installer. (On Windows it comes with SpeciesViewer.)</li><li>Download <code>SpeciesViewer-&lt;version&gt;-macos.zip</code>, double-click it, and drag <code>SpeciesViewer.app</code> into <strong>Applications</strong>.</li><li>Double-click it. The first time the Mac says Apple could not verify it. Click <strong>Done</strong> (not <em>Move to Trash</em>), open <strong>System Settings ▸ Privacy &amp; Security</strong>, scroll down and click <strong>Open Anyway</strong>, then once more <strong>Open Anyway</strong> and your password. After that it starts normally.</li></ol>
+<p>On the first start SpeciesViewer opens the <strong>Setup Checklist</strong>. For the demo you don't need it yet: close it. It comes back from <strong>Help ▸ Setup Checklist</strong> when you set up your own pictures.</p>
+<figure class="pic"><img src="images/gs-00b-setup-checklist.jpg" alt="The Setup Checklist: every place and program, with a tick when it is ready."></figure>
+<img src="images/gs-00c-ai-models.png" align="right" width="400"
+     alt="The AI Models window after the download: everything runs on this computer.">
+<p><strong>The AI models.</strong> The AI is a separate download of about 2.3 GB, done once: <strong>File ▸ Settings ▸ AI Models…</strong>. A broken download carries on where it stopped, and after that the AI works without internet. Everything else in SpeciesViewer works without it, but most of this guide uses the AI, so start the download now: it can run while you open the demo.</p>
+<br clear="right">
+<h3>The demo set</h3>
+<p>The demo set is a 1.35 GB download, <em>SpeciesViewer Demo v2.zip</em>, from the <a href="https://github.com/gilbert-houtekamer/SpeciesViewer/releases/tag/demo-data-v2">demo data page</a>. The same download works on Windows and on a Mac.</p>
+<ol><li><strong>Unzip it</strong> on your computer's own disk, for example in your Pictures folder. You get a folder <em>SpeciesViewer Demo v2</em> with <em>Master</em>, <em>Trips</em>, <em>Albums</em> and <em>CurrentPictures</em> inside. (On a Mac, don't use an external drive formatted for Windows: macOS then adds hidden "._" files to it.)</li><li>In SpeciesViewer choose <strong>Master ▸ Masters ▸ Open Master from Folder…</strong>, click <strong>Choose Folder…</strong> and choose the folder <em>SpeciesViewer Demo v2</em> (or the <em>Master</em> folder inside it). The window shows what it found: the master, its trips and albums folders, and a website on this computer. Click <strong>Open</strong>.</li><li>SpeciesViewer asks to <strong>restart</strong>. Say yes: it opens again with the demo master. The first start reads the whole master once, which takes a little longer.</li><li>Choose <strong>Master ▸ Rebuild Websites…</strong>, leave everything ticked, and start it. This makes the demo's website on your own computer, so you can look at it in your browser without internet. It takes less than a minute.</li></ol>
+<figure class="pic"><img src="images/gs-00d-open-master-from-folder.png" alt="Open Master from Folder: what SpeciesViewer found in the demo folder."></figure>
+<p>Your other masters, if you have any, are not touched. You switch between them in <strong>Master ▸ Masters</strong>. When you are done with the demo, <strong>Master ▸ Masters ▸ Remove Master…</strong> takes it off the list; it asks first whether to delete the demo's files too.</p>
+<p>The demo set holds four albums (Sri Lanka 2018, Costa Rica 2024, Gambia 2025 and Brazil 2026) and two trips: Madagascar 2026, still a trip so you can try the steps of a day, and <em>AI Samples</em>, with pictures that have no names yet. Almost all pictures are JPGs; a few RAWs (Sri Lanka and Brazil) show how RAW files are handled. All folders and settings are done for you, so you can start right away.</p>
+<h2 id="a-first-look-the-trip-madagascar">A first look: the trip Madagascar</h2>
+<p>Click <strong>Trip</strong> (1) at the top left, then <strong>madagascardb</strong> (2). The Trip Overview shows the days of this trip.</p>
+<figure class="pic"><img src="images/gs-01-trips-madagascar.png" alt="The Trip Overview of Madagascar: one row per day."></figure>
+<p>Each row shows a day: the number of <strong>pictures</strong> (one per press of the shutter) and the number of <strong>JPG files</strong>. For SpeciesViewer a RAW and a JPG are equally good, but a website needs JPGs. GPS comes later. Click the picture count of the second day (3).</p>
+<h3>The Image Viewer</h3>
+<p>The Image Viewer shows that day's pictures, one card per picture.</p>
+<figure class="pic"><img src="images/gs-02-image-viewer.jpg" alt="The Image Viewer: the pictures of 1 November, with their stars and colours."></figure>
+<p>When a picture has a RAW and a (cropped) JPG, you see the JPG. When one RAW has several JPGs, you see the best of them by its <strong>Rate</strong>: a score made of the stars and the colour, the size of the JPG and a few more things. Most of the points come from the stars and colours, so the score is in your hands.</p>
+<p>I use the colours like this:</p>
+<ul><li><strong>Red</strong>: a very special picture.</li><li><strong>Yellow</strong>: a nice picture.</li><li><strong>Green</strong>: sharp, shows the animal or plant clearly: a keeper.</li><li><strong>Blue</strong>: you decided this picture can go.</li><li><strong>Purple</strong>: the AI suggests this picture can go: it is not sharp, or it is one of the 57 pictures of a rare bird sitting still on the same branch.</li></ul>
+<p>Every star is worth 15 points in the Rate. A colour counts only when a picture has no stars yet: red counts as 4 stars, yellow as 2 and green as 1. The AI adds up to 14 points for how large and how sharp the animal is.</p>
+<p>Click a star or a colour on a card to change it; SpeciesViewer remembers it.</p>
+<p>At the top right are six coloured squares: the five colours, and grey for "no colour yet", the state of a picture fresh from the camera. Click one or more of them to show only the pictures with those colours. Below, only yellow is shown:</p>
+<figure class="pic"><img src="images/gs-03-colour-filter.png" alt="Only the yellow pictures are shown."></figure>
+<p>Right of the squares, <strong>✖B</strong> and <strong>✖P</strong> delete all blue or all purple pictures, after asking. They go to a trash folder beside your pictures, so a mistake can be undone.</p>
+<h3>The Editor</h3>
+<p>Double-click the first picture. This opens the <strong>Editor</strong>: here you see the picture's information, change things like the species name, check what the AI found, and look at the RAW at 100 %.</p>
+<figure class="pic"><img src="images/gs-04b-editor-ai-button.jpg" alt="The Editor, with its four areas marked 1 to 4."></figure>
+<ol><li><strong>The tabs.</strong> <em>Sharpness</em> shows the picture the way the AI and the sharpness measurement see it; SpeciesViewer does this even when you never asked for the AI. <em>Fit</em> shows the whole picture in the window, usually the JPG the camera hid inside the RAW. <em>Camera JPEG</em> shows that JPG at full size; you can zoom with the mouse. The last tab decodes the RAW itself; it cannot zoom, but you can move around in it with the mouse and the scroll bars.</li><li><strong>What the boxes mean.</strong> The coloured boxes on the picture come from three sources: the sharpness measurement, the AI, and the camera's own focus point. The legend under the picture says what each colour marks and what was found there.</li><li><strong>What the AI thinks.</strong> Three bars: how sharp the animal is, how large it is, and how sure the AI is of the species, with its three best names. Keep in mind that the AI can give the right name at 30 % and a wrong one at 99 %.</li><li><strong>The species.</strong> The name, the AI's suggestion as a button (click it to fill in the name), and optional details: sex, age, plumage (for birds) and how certain you are. Nothing is written until you press <strong>Commit</strong>.</li></ol>
+<h3>Cropping and making a JPG</h3>
+<p>A JPG starts with a crop that frames the animal well. Press <strong>Crop</strong> at the top right of the Editor. A crop section appears at the top of the right column.</p>
+<figure class="pic"><img src="images/gs-05-crop.jpg" alt="Cropping in the Editor: the crop section at the top right."></figure>
+<p>Choose a shape: <em>Original</em> keeps the camera's own proportions, 4:3 on an Olympus. Choose landscape or portrait. You can also straighten the horizon. Drag on the picture to draw the crop, move it, or drag a corner to resize it. The size of the crop shows under it in white.</p>
+<p><strong>Size</strong> says how large the JPG becomes. <em>100 %</em> keeps the pixels of the crop. You can also ask for a fixed size; here 3240 × 2160. The crop is 3088 × 2059, smaller than that, so SpeciesViewer warns in orange that the JPG would be enlarged.</p>
+<figure class="pic"><img src="images/gs-06-crop-too-tight.jpg" alt="A fixed JPG size larger than the crop: the warning in orange."></figure>
+<p>Press <strong>Apply</strong>, then <strong>Make JPG</strong>. When the picture already has a JPG that Make JPG made earlier, SpeciesViewer asks whether to replace it or write a new file beside it. A JPG from PhotoLab or from the camera is never overwritten: Make JPG leaves it alone and says so.</p>
+<p>For the best JPG, press the <strong>PL</strong> button: it opens the picture in DxO PhotoLab, with your crop already in place.</p>
+<figure class="pic"><img src="images/gs-07-photolab-export.jpg" alt="PhotoLab opens with the crop made in SpeciesViewer."></figure>
+<p>When you export from PhotoLab, watch the resize setting in <em>Export to Disk</em>: PhotoLab also enlarges. If SpeciesViewer already set the size, switch resizing off. For a website, 2000 pixels is plenty; for a small bird it is often hard enough to get even that from the crop.</p>
+<h2 id="how-the-ai-works">How the AI works</h2>
+<p>The AI does two things: it finds the animal in the picture, and it suggests the species. An ordinary image filter (OpenCV's Laplacian) measures where the picture is sharp.</p>
+<p>The animal is found by <a href="https://microsoft.github.io/MegaDetector/">MegaDetector</a>, from the Microsoft AI for Good Lab: an open model made to find animals (and people and vehicles) in camera-trap pictures. SpeciesViewer uses only the animals.</p>
+<p>The coloured boxes in the Sharpness tab:</p>
+<ul><li><strong>Light blue</strong>: the sharpest parts of the picture, by the image filter. They show whether the camera focused on or near the animal.</li><li><strong>Green</strong>: the animal MegaDetector found. The species is named from what is inside this box, and the sharpness is measured there too: <em>Sharp on the animal</em> under the picture on the right.</li><li><strong>Orange</strong>: a larger area around the animal, shown at 100 % on the right.</li><li><strong>Yellow</strong>: where the camera focused. Only a RAW file records it, and only from some cameras: OM System and Olympus, Canon, Sony, and a few Nikons (where the point is an estimate). A JPG never has it.</li></ul>
+<p>When MegaDetector does not find the animal, there is no green box, as in the picture on the right below. In the AI window, SpeciesViewer then assumes the frame shows the same animal as the frame just before, when it was taken seconds later: here it suggests rock nuthatch for every picture of that pose.</p>
+<figure class="pic"><img src="images/gs-08-no-animal-found.jpg" alt="Left: the bird found, in the green box. Right: no bird found, no name."></figure>
+<p>The species is named by <strong>BioCLIP 2</strong>, from the <a href="https://imageomics.org/">Imageomics Institute</a>. It learned from the <a href="https://huggingface.co/datasets/imageomics/TreeOfLife-200M"><em>TreeOfLife-200M</em></a> collection: 233 million pictures of 933,798 kinds of plants, animals and fungi.</p>
+<h3>RAW or JPG</h3>
+<p>A RAW has more information, but the AI does not need it. To be fast, SpeciesViewer looks at the JPG the camera hides inside every RAW. A JPG has everything the AI uses; only the camera's focus point is missing.</p>
+<h3>More than one species</h3>
+<p>The AI names one species per picture. Below there are two birds: a great cormorant in the orange box, and a pygmy cormorant, on which the camera focused (the yellow box). Both are at the same distance, so they are equally sharp. The AI named the great cormorant.</p>
+<figure class="pic"><img src="images/gs-09-two-cormorants.jpg" alt="Two cormorants: the AI names the great cormorant."></figure>
+<p>Press <strong>AI: name a part</strong>, draw a box around the pygmy cormorant, and press Enter. The AI names that bird: pygmy cormorant.</p>
+<figure class="pic"><img src="images/gs-10-name-a-part.jpg" alt="AI: name a part, around the pygmy cormorant."></figure>
+<p>Click the name you want. It appears in the Species section on the right, and the AI remembers it for this picture. Nothing is written until you press <strong>Commit</strong> (or <strong>Set species</strong>).</p>
+<p>A landscape full of birds does not stop the AI from picking "the best" one:</p>
+<figure class="pic"><img src="images/gs-11-landscape-birds.jpg" alt="Many birds; the AI picks a northern lapwing of 97 px."></figure>
+<p>Here it chose a northern lapwing. There are also gadwalls, great cormorants and, I think, Eurasian wigeons. Useful to prove you saw a species, but not a picture to show. You decide how small an animal may be before the AI names it: <strong>Too small below</strong> in the AI window, 250 pixels by default. Sometimes 100 pixels gives a believable name; for some species 300 pixels is not enough.</p>
+<figure class="pic"><img src="images/gs-12-minimum-size.jpg" alt="The AI window: &quot;Too small below&quot; set to 200 px."></figure>
+<h3>Species and regions</h3>
+<p>The AI names only species that live in the picture's country. It knows the country from the picture's GPS, or asks you for it.</p>
+<ul><li>Birds come from eBird's list for that country.</li><li>Other groups come from iNaturalist: the species people photographed there. You choose which groups per country in File ▸ Settings ▸ AI species lists; for a new country it starts with birds and mammals.</li></ul>
+<p>The lists are fetched once, the first time a country needs them, and then work without internet.</p>
+<figure class="pic"><img src="images/gs-13-species-considered.png" alt="Settings ▸ AI species lists: what the AI names, per country."></figure>
+<p>When nothing on the list fits, for example a butterfly in a country where you chose only birds and mammals, the AI looks among everything it knows and says so. Keep in mind that it knows most insects and plants far less well than birds and mammals.</p>
+<p>The country matters most when species look alike. The house wrens of Europe, North America and Brazil are three different species that look very much the same. In this table the same three pictures were named as if taken in each country. The country decided the name more than the picture did:</p>
+<figure class="pic"><img src="images/gs-15-wrens.jpg" alt="Three wrens, named as if taken in the Netherlands, the US, Brazil, or nowhere."></figure>
+<p><strong>Why the place matters.</strong> A wrong place does more than mix up look-alikes. Below are two southern giraffes from South Africa and a Maasai giraffe from Tanzania. Said to be taken in Tanzania, one of the southern giraffes became a Maasai giraffe. Said to be taken in the United States, where no giraffe lives, the Maasai giraffe became a marabou stork: the AI picked the best it could from the wrong list.</p>
+<figure class="pic"><img src="images/gs-14-giraffes.jpg" alt="Three giraffes, named as if taken in five places."></figure>
+<p>So give your pictures a place: the AI can only be as good as the list it chooses from.</p>
+<h2 id="your-own-card">Your own card</h2>
+<p>Now let's read a memory card. I cannot read yours, so the demo comes with a very small one to download: https://github.com/gilbert-houtekamer/SpeciesViewer/releases/tag/demo-data-v2</p>
+<p>Unpack it into a temporary folder.</p>
+<p>First, where should the pictures go? SpeciesViewer prefers one folder per day, in a folder per trip, under Current Pictures:</p>
+<pre><code>&lt;Current Pictures&gt; \ &lt;year&gt; \ &lt;trip name&gt; \ &lt;date&gt;</code></pre>
+<p>This chapter uses that layout. A layout without the trip folder works too:</p>
+<pre><code>&lt;Current Pictures&gt; \ &lt;year&gt; \ &lt;date&gt;</code></pre>
+<p>Then the trip itself says which days belong together.</p>
+<p>The demo master already has its folder for trips. Choose <strong>Create Trip</strong> and call it <em>CardDemo</em>, with 20 December 2026 as its day.</p>
+<p>Then choose <strong>Read SD-card or Folder…</strong> in the Trips menu. Pick the unpacked card as the <em>Card / source folder</em>. Tick every box except the last one, <em>Choose before copying</em>.</p>
+<figure class="pic"><img src="images/gs-16-read-card.png" alt="Read Card or Folder: every box ticked except the last."></figure>
+<p>Press <strong>Scan days</strong>: the <em>SD card</em> tab finds 15 pictures on 20 December 2026. Then press <strong>Read</strong> and wait while SpeciesViewer:</p>
+<ul><li>copies the pictures and puts <em>2026 NL - </em> in front of each name;</li><li>reads the GPS and looks up the place names;</li><li>lets the AI look at every picture;</li><li>opens the windows to work in.</li></ul>
+<p>That fills a large screen. You are not limited to one window, and with more screens you can spread them out.</p>
+<figure class="pic"><img src="images/gs-17-panels.jpg" alt="After the read: the AI window, the main window and the Image Viewer."></figure>
+<h3>The AI window</h3>
+<p>Start with the AI window. Select the greater white-fronted goose (<em>Anser albifrons</em>). The language here is Dutch, so the second column shows the Dutch name. The button in the third column copies the scientific name, to look the species up on the web, on Wikipedia for example.</p>
+<p>The Image Viewer now shows the three geese: two purple, one yellow. Yellow is the best picture of this species: sharp and large. Open it in the Editor:</p>
+<figure class="pic"><img src="images/gs-18-ai-panel-goose.jpg" alt="The goose in the Editor: the camera focused where it should."></figure>
+<p>The yellow box shows that the camera focused where we wanted, and the sharpest parts (light blue) agree. The AI is not impressed by the sharpness, mostly because the bird's colours are dull. The 100 % view on the right shows the human eye that the picture is sharp.</p>
+<p>The AI is 77 % sure of greater white-fronted goose, and gives the lesser white-fronted goose 19 %. They are much alike, but the lesser has a clear white ring around the eye.</p>
+<img src="images/gs-19-name-a-part-goose.png" align="right" width="320"
+     alt="AI: name a part on the blurry goose: barnacle goose, 100 %.">
+<p>The second picture is interesting too. The AI found just one sharp goose, in the yellow and green boxes: the camera and the AI agree. The goose in the middle is out of focus, but you can still ask the AI: press <strong>AI: name a part</strong>, draw a box around that goose, and press Enter. However blurry, the AI is sure: a barnacle goose, whose colours are hard to mistake in the Netherlands.</p>
+<br clear="right">
+<p>Now that the name is confirmed, press <strong>Name 3</strong>: the name goes on these three pictures. Some species are only purple: the northern shoveler is not sharp and too far away. The swan is sharp, but it was a very dark Dutch afternoon.</p>
+<p>To accept all suggestions, the names and, as you like, the colours, press <strong>Accept…</strong>:</p>
+<figure class="pic"><img src="images/gs-20-accepted.png" alt="Accept the AI&#x27;s suggestion: names, purple, green and yellow."></figure>
+<p>Nothing is deleted here: purple pictures go only when you delete purple. And <em>Undo the last accept</em> puts everything back.</p>
+<p>The colours mean:</p>
+<ul><li><strong>red</strong>: a very good picture, as you judge it; the AI never gives red. A picture of small birds far away, like the sanderlings, can still deserve red.</li><li><strong>yellow</strong>: the best of this species in this AI run</li><li><strong>green</strong>: a good picture</li><li><strong>blue</strong> or <strong>purple</strong>: suggested to delete</li></ul>
+<p>With the default settings the AI keeps almost every picture. With <em>Thin out very similar pictures</em> switched on in the AI window, many more of the nearly identical pictures turn purple:</p>
+<figure class="pic"><img src="images/gs-20b-thin-out.jpg" alt="Left: the default settings keep almost every picture. Right: with &quot;Thin out&quot; on, many more of the same pictures are marked purple."></figure>
+<p>On second thought, you want to keep the swan. Brighten it a little (+1 on the slider above the picture) and make it green. You have just overruled the AI. The AI never overwrites what you chose, though it keeps suggesting its own name when you disagree.</p>
+<h3>GPS and the map</h3>
+<p>Only the swan had a GPS position. In my case GPS is often missing because I forget to start the app on my phone. It also happens with the first picture after switching the camera on, before it has connected. SpeciesViewer usually notices, and uses the position of a picture taken just after.</p>
+<p>Press <strong>Map</strong> at the top left of the Image Viewer. The dots are where pictures were taken; click one to see its pictures below the map.</p>
+<figure class="pic"><img src="images/gs-21-map.jpg" alt="The map of the day: one picture with GPS, ten without."></figure>
+<p>To place a picture, SpeciesViewer suggests the last position it knows, here the swan. Move the red circle to the place as you remember it and press <strong>Place here</strong>. For the next bird, the crow, SpeciesViewer suggests a place from the time in between. You usually need to follow the road: we do not fly as the crow does. You can also drag pictures without GPS onto the map.</p>
+<figure class="pic"><img src="images/gs-22-place-here.jpg" alt="Ten pictures placed; the purple ones are left without GPS."></figure>
+<p>With the yellow and green pictures placed, you are done: the purple ones go anyway. On a real day every stop is one place, maybe 50 pictures: select them together and place them in one go.</p>
+<p>Now delete the purple pictures with <strong>✖P</strong>, and confirm.</p>
+<h2 id="make-jpgs">Make JPGs</h2>
+<p>My camera writes only RAWs; yours may write JPGs too. For a blog you need JPGs. First finish the culling with step 1 of the trip, <strong>Read &amp; Summarize</strong>:</p>
+<figure class="pic"><img src="images/gs-23-read-summarize.png" alt="Read &amp; Summarize, the first step of the day."></figure>
+<p>Then select the pictures you want in the blog. Press <strong>[</strong> on the first and <strong>]</strong> on the last to select a block, or right-click a picture and choose <em>Add to selection</em>. Selected pictures get an orange-brown frame. Right-click for what you can do with all of them at once: set the species or the rating, and more; see the reference manual.</p>
+<figure class="pic"><img src="images/gs-24-select-create-jpg.jpg" alt="Seven pictures selected, with the right-click menu."></figure>
+<p>Choose <strong>Create JPG (embedded + crop)</strong>. After a short while SpeciesViewer says it is done. Run <strong>Read &amp; Summarize</strong> again to add the seven JPGs to the day.</p>
+<h2 id="write-a-blog">Write a blog</h2>
+<p>Step 2, <strong>Write Blog</strong>, can be used now. Press it.</p>
+<figure class="pic"><img src="images/gs-25-write-blog.png" alt="Write the blog: the text in your own language, with a Translate button."></figure>
+<p>Write the title and the text in your own language, and press the large <strong>Translate</strong> button for the other language. Here the English tab shows the translation. Press <strong>Create Blog</strong>, and the blog opens in your browser.</p>
+<p>Translating works in both directions, and without any setup, through Google's free translation page. For better and steadier translations, get a key for Google's Cloud Translation service and enter it in <em>File ▸ Settings ▸ Global</em>, under <em>Google Translate key</em>. Google explains how in <a href="https://cloud.google.com/translate/docs/setup">Set up Cloud Translation</a>; a key that may only use the Cloud Translation API is the safest.</p>
+<figure class="pic"><img src="images/gs-26-blog.jpg" alt="The blog, in Dutch."></figure>
+<p>Click a picture to see it large, with less text around it.</p>
+<h2 id="publish">Publish</h2>
+<p>Step 3, <strong>Publish Day</strong>, works the same way: click the dot in the <em>3 Publish Day</em> column. Then click <strong>Trip species</strong> in the browser, <em>Trip soorten</em> in Dutch, for an overview of the species you saw:</p>
+<figure class="pic"><img src="images/gs-27-trip-species.jpg" alt="All species seen in CardDemo."></figure>
+<p>Click the mallard (<em>wilde eend</em>) for its page: a female and a male. You could have said so in the Editor, with <em>female</em> and <em>male</em>.</p>
+<p>Two steps finish the trip:</p>
+<ul><li><strong>Trips ▸ 4. Make the Blogs Clickable</strong> links the names in the blog to their species pages, now that those pages exist.</li><li><strong>Trips ▸ 5. Manage Trip Publication</strong> (the <em>Publish Trip</em> button) puts the trip on the site's list of trips.</li></ul>
+<p>Now you can click around in your own pictures!</p>
+<h2 id="the-master-and-albums">The master and albums</h2>
+<p>You have now finished a trip of one day. A real trip often covers two weeks or so, but one day is enough to show the last part: how the trip goes into the master, and how it becomes an album with the same pages the trip had.</p>
+<p>The <strong>master</strong> is where every picture you want to keep is stored. I keep all my RAWs and JPGs in it, and this chapter assumes you do too.</p>
+<p>An <strong>album</strong> holds no pictures of its own. It is a set of pages built from what the master holds for a range of dates: here the dates of CardDemo, with its one day, 20 December 2026. You can make an album by hand, but for a trip that has just gone into the master it is made for you, when you <em>retire</em> the trip.</p>
+<p>All of this, from the merge to the album and cleaning up afterwards, happens in one window: <strong>To Master ▸ Trip to Master Dashboard…</strong>.</p>
+<figure class="pic"><img src="images/gs-28-dashboard.png" alt="The Trip to Master dashboard for CardDemo: the trip&#x27;s steps are done, the merge is next."></figure>
+<p>A green tile is done; a blue tile can be done now, or again. <em>Publish trip</em> is done, but stays blue because you can change it later. Grey tiles are not possible yet.</p>
+<p><strong>Merge Pictures into Master.</strong> The second column puts the trip into the master. Click the tile, and a window shows the four steps it takes. Press <strong>Run</strong> to do them in order. For a large trip, steps 3 and 4 can take a while; if a step fails, the next Run carries on from there.</p>
+<figure class="pic"><img src="images/gs-29-merge-into-master.png" alt="Adding the trip&#x27;s pictures to the master: four steps, all done."></figure>
+<p>For our small trip it takes a moment. The tile turns green, and <strong>Retire Trip to Album</strong> turns blue.</p>
+<p><strong>Retire Trip to Album.</strong> Again it is one button: <strong>Retire to Album</strong>. You can change the album's title; its web address stays the same as the trip's, because the blog and pictures are already published there.</p>
+<figure class="pic"><img src="images/gs-30-retire-to-album.png" alt="Retire Trip to Album: the album takes over the trip&#x27;s web address."></figure>
+<p>On the website an album looks almost the same as a trip. The difference is that all of its pictures now come from the master.</p>
+<h2 id="deleting-the-pictures-and-the-trip">Deleting the pictures and the trip</h2>
+<p>Once the album is there, you can clean up. Two tiles in the last column do that. <strong>Both delete for real: there is no trash folder and no way back.</strong></p>
+<p><strong>Delete Local Files</strong> removes the trip's pictures from Current Pictures, the copies you read from the card. First it compares every file with the master, and only a file with an exact copy in the master can go. The window shows what it found before anything happens; nothing is deleted until you press <strong>Delete N files</strong>. If you want to keep the complete set of pictures, in an archive for example, don't run this step.</p>
+<figure class="pic"><img src="images/gs-31-delete-local-files.png" alt="Delete Local Files: 25 files of 9 pictures are confirmed in the master."></figure>
+<p><strong>Delete Trip</strong> removes the trip's own folder: the working copy SpeciesViewer used for the blog, the website and the steps. That is always safe once the merge is done and the album works.</p>
+<h2 id="pictures-you-already-have">Pictures you already have</h2>
+<p>So far the pictures came from a card. Pictures already on your disk work too, as long as SpeciesViewer can find the days. It keeps a trip's pictures in <strong>one folder per day</strong>, named after its date as year-month-day, inside a folder for the trip:</p>
+<pre><code>D:\CurrentPictures\2026\2026 Extremadura\2026-04-06\
+D:\CurrentPictures\2026\2026 Extremadura\2026-04-07\</code></pre>
+<p>A day folder may hold RAW files, JPGs or both. Lightroom Classic often uses this layout already.</p>
+<p>Create a trip with <strong>Trips ▸ Create Trip…</strong> and choose the trip folder under <em>Your pictures</em>. When it finds the day folders, the orange text says so:</p>
+<figure class="pic"><img src="images/gs-32-create-trip-existing.png" alt="Create Trip with an existing folder: &quot;Exists, 8 day folders — this trip will use them.&quot;"></figure>
+<p>Your day folders may also be named your own way, like <code>17-03-2016</code>, <code>2016_03_17</code> or <code>20160317 Monteverde</code>. SpeciesViewer recognises the date in the name, checks it against the dates the pictures were taken, and offers <strong>Use my day folders as they are</strong>. Nothing is renamed or moved.</p>
+<p>When a trip's pictures are all in one folder, without day folders, SpeciesViewer offers <strong>Copy these pictures into the trip…</strong>. After <em>Create Trip</em>, a window copies your pictures into a new folder for the trip, sorted into days by the date they were taken. Your own folder stays as it is.</p>
+<figure class="pic"><img src="images/gs-33-create-trip-no-days.png" alt="Create Trip with a folder without day folders: the orange warning, and the button to copy the pictures into the trip."></figure>
+<p>From there it works as with a card: open a day in the Image Viewer, and press <strong>AI…</strong> in the Trip Overview to let the AI look at the pictures.</p>
+<p><strong>On the Mac:</strong> pictures in the Apple <strong>Photos</strong> app are not in folders that SpeciesViewer can read. Export them to a folder first (in Photos: <em>File ▸ Export ▸ Export Unmodified Original…</em>), then use that folder. The first time SpeciesViewer opens your Pictures or Documents folder, or an external disk, the Mac asks whether it may: click <strong>Allow</strong>.</p>
+<h2 id="congratulations">Congratulations</h2>
+<p>You have worked through the whole of Getting Started, and you have a good idea of what SpeciesViewer can do. It is only a part of the program. The reference manual takes you further, and <strong>F1</strong> opens the help for the window you are in. When you get stuck, write to support@speciesviewer.com.</p>
+<p>When something does not work the way you expect, please send a screenshot with your mail. It says more than a description: the whole window, or the whole screen when more windows are involved. Mark what you mean with a circle or an arrow if you like, and tell what you did just before. Mention Windows or Mac, and the version number in the title bar of the main window. With that I can usually see what happened, and fix it.</p>
+</main></body></html>

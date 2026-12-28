@@ -7,6 +7,7 @@ Start here when you are looking for "which file explains X".
 | Document | Answers |
 |---|---|
 | [manual/](manual/) | **The reference manual.** One chapter per menu, every item explained, plus the Day/Trip/Album/Master concepts, the viewers and their filters, and a "why is this greyed out" table. Build it into one browsable/printable page with `python tools/svr_manual_build.py --open`. |
+| [manual/getstarted/](manual/getstarted/get-started.md) | **Getting Started**: why SpeciesViewer works the way it does, then a walk through the demo set, from a card to the master. Draft; meant to replace the Quick Start. Build the page with `python tools/svr_md_preview.py docs/manual/getstarted/get-started.md --cover images/gs-cover-pygmy-goose.jpg`. |
 | [release_notes.md](release_notes.md) | What is new in each release. |
 | [SpeciesViewer_Capabilities.html](SpeciesViewer_Capabilities.html) | What the application can do, chapter by chapter — the capability history. |
 | [SpeciesViewer_Backlog.html](SpeciesViewer_Backlog.html) | What is planned, in progress, or parked, and why. |
