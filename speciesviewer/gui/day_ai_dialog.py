@@ -342,7 +342,7 @@ class DayAiDialog(QDialog):
             "you never photographed, down to 4 of one you have on 32 days or more")
         self._use_master.toggled.connect(self._recompute)
         form.addRow(self._use_master)
-        self._thin = QCheckBox("Thin out: also too many of the same")
+        self._thin = QCheckBox("Thin out very similar pictures")
         self._thin.setChecked(d.thin)
         self._thin.setToolTip(
             "Off (a first look at a new day): only pictures out of focus, too small or "

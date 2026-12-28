@@ -115,7 +115,7 @@ better.
 After the AI has run, each picture has a thin coloured frame: **green** for a good picture,
 **yellow** for the best of each species, and **purple** for a picture that could go (out of
 focus, for example). With the default settings almost all pictures are kept (left in the
-picture below); with *Thin out: also too many of the same* switched on (right), many more of
+picture below); with *Thin out very similar pictures* switched on (right), many more of
 the same pictures turn purple.
 
 ![Left: the default settings keep almost every picture. Right: with "Thin out" on, many more of the same pictures are marked purple.](images/qs-192513.jpg)
