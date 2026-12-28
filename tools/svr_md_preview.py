@@ -40,7 +40,7 @@ header .sub { color: var(--muted); font-size: .95rem; }
 nav { flex: 1; align-self: stretch; background: var(--card); border: 1px solid var(--line);
       border-radius: 8px; padding: 12px 20px; }
 nav ol { margin: 6px 0 0; padding-left: 1.3em; }
-.cover { width: 230px; height: 230px; object-fit: cover; border-radius: 8px;
+.cover { width: 320px; height: 320px; object-fit: cover; border-radius: 8px;
          border: 1px solid var(--line); box-shadow: 0 4px 18px rgba(0,0,0,.10); }
 @media (max-width: 640px) { .top { flex-direction: column-reverse; } .cover { width: 100%; height: auto; } }
 h1 { font-size: 2.2rem; margin: .2em 0 .6em; }
