@@ -84,6 +84,13 @@ def test_lists_go_only_with_lists_and_the_run_own_lists_stay(tmp_path, capsys):
         (d / "statemachine.ini").write_text(
             f"[state]\nsv6freeze = True\nsv7writecommit = {state}\n", encoding="utf-8")
 
+    # the master's own species list covers what the copies name
+    names = b"Level;ScientificName\nLevel.SPECIES;anas crecca\n"
+    _put(master / "metadata/active/speciescollection.csv", names)
+    for run in ("done", "half"):
+        for n in ("speciescollection.csv", "speciescollection.csvold"):
+            _put(master / "metadata/review" / run / "frozen" / n, names)
+
     _put(master / "metadata/review/master_partial/frozen/allspecies.csv", b"x")  # Rebuild's own
     assert tool.main([str(master), "--lists"]) == 0             # dry run: nothing goes
     assert (master / "metadata/review/done/frozen/allspecies.csv").exists()
@@ -99,3 +106,60 @@ def test_lists_go_only_with_lists_and_the_run_own_lists_stay(tmp_path, capsys):
     assert all((half / "frozen" / n).exists() for n in tool.MASTER_LISTS)
     assert (master / "metadata/review/master_partial/frozen/allspecies.csv").exists()
     assert "Removed 5 lists" in capsys.readouterr().out
+
+
+def _merged(tmp_path, collection=b"Level;ScientificName\nLevel.SPECIES;anas crecca\n"):
+    active, frozen = tmp_path / "active", tmp_path / "frozen"
+    for n in ("data_files.csv", "data_pictures.csv"):
+        _put(active / n, b"the same " + n.encode())
+        _put(frozen / f"frozen_{n}", b"the same " + n.encode())
+    _put(active / "speciescollection.csv",
+         b"Level;ScientificName\nLevel.SPECIES;anas crecca\nLevel.SPECIES;anas acuta\n")
+    _put(frozen / "speciescollection.csv", collection)
+    _put(frozen / "allspecies.csv", b"x")
+    _put(frozen / "species.csv", b"the run's own")
+    _put(frozen / "._species.csv", b"m")
+    return frozen, active
+
+
+def test_after_the_commit_the_copies_of_the_masters_lists_go(tmp_path):
+    frozen, active = _merged(tmp_path)
+    msg = merge_copies.clear_lists(frozen, active)
+    assert msg.startswith("Removed 4 copies") and "stay" not in msg
+    assert sorted(p.name for p in frozen.iterdir()) == ["._species.csv", "species.csv"]
+    assert len(list(active.iterdir())) == 3                      # the master is untouched
+    assert merge_copies.clear_lists(frozen, active) == ""        # a second time: nothing
+
+
+def test_a_list_that_differs_from_the_masters_stays(tmp_path):
+    frozen, active = _merged(
+        tmp_path, b"Level;ScientificName\nLevel.SPECIES;only here\n")
+    (active / "data_files.csv").write_bytes(b"the same data_files.cs?")   # same size, other text
+    msg = merge_copies.clear_lists(frozen, active)
+    assert (frozen / "speciescollection.csv").exists()
+    assert (frozen / "frozen_data_files.csv").exists()
+    assert not (frozen / "frozen_data_pictures.csv").exists()
+    assert "2 stay" in msg
+
+
+def test_an_unreadable_master_list_keeps_the_copies(tmp_path):
+    frozen, active = _merged(tmp_path)
+    for p in active.iterdir():
+        p.unlink()
+    merge_copies.clear_lists(frozen, active)
+    assert (frozen / "speciescollection.csv").exists()
+    assert (frozen / "frozen_data_files.csv").exists()
+    assert (frozen / "frozen_data_pictures.csv").exists()
+
+
+def test_the_commit_step_says_a_finished_merge_is_finished(tmp_path):
+    import pytest
+    import batch.sv7WriteCommit as sv7
+    from engine import SVException
+
+    class P:
+        def ReviewFrozen(self): return str(tmp_path)
+        def isMasterRepository(self): return True
+    (tmp_path / "species.csv").write_text("x")
+    with pytest.raises(SVException, match="already in the master"):
+        sv7.checkFrozenData(P())

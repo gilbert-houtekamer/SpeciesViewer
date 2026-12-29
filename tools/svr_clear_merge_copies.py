@@ -41,9 +41,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "speciesviewer"))
 
-# The copies of the whole master's lists a merge run keeps after its commit.
-MASTER_LISTS = ("allspecies.csv", "frozen_data_files.csv", "frozen_data_pictures.csv",
-                "speciescollection.csv", "speciescollection.csvold")
+# The copies of the whole master's lists a merge run kept after its commit.
+# Since 29 Dec 2026 the commit removes them itself; this is for earlier runs.
+from engine.merge_copies import MASTER_LISTS, species_in_master  # noqa: E402
 
 
 def runs(master: Path):
@@ -89,6 +89,11 @@ def main(argv=None) -> int:
             line += f"; {found['kept']} stay (e.g. {found['kept_examples'][0]})"
         lists = [run / "frozen" / x for x in MASTER_LISTS
                  if (run / "frozen" / x).is_file()] if a.lists else []
+        # A species list naming a species the master lacks stays, and is named.
+        for f in [f for f in lists if f.name.startswith("speciescollection")
+                  and not species_in_master(f, m / "metadata" / "active")]:
+            lists.remove(f)
+            line += f"; {f.name} stays, the master's species list does not cover it"
         if lists:
             lb = sum(f.stat().st_size for f in lists)
             line += f"; {len(lists)} lists, {lb / 1e6:.0f} MB"

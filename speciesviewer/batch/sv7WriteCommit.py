@@ -38,6 +38,13 @@ logger = logging.getLogger("speciesviewer")
 
 def checkFrozenData(MyProject):
     frozendir = MyProject.ReviewFrozen()
+    # A finished merge removes its copies of the master's lists
+    # (engine/merge_copies.py), so this step cannot run twice on one merge.
+    if (MyProject.isMasterRepository()
+            and os.path.exists(os.path.join(frozendir, "species.csv"))
+            and not os.path.exists(os.path.join(frozendir, "frozen_data_files.csv"))):
+        raise SVException("This merge is already in the master. To merge the trip "
+                          "again, start at step 1.")
         # sanity checks - at least present
     if not os.path.exists(os.path.join(frozendir, "frozen_data_files.csv")) or \
         not os.path.exists(os.path.join(frozendir, "frozen_data_pictures.csv")) or \
@@ -341,6 +348,9 @@ def main(args, config):
                 from engine import merge_copies
                 print(merge_copies.clear(MyProject.ReviewFrozen(),
                                          MyProject.getRepositoryPath()))
+                print(merge_copies.clear_lists(
+                    MyProject.ReviewFrozen(),
+                    os.path.join(MyProject.getMetaDir(), "active")))
             except Exception as e:
                 logger.warning(f"WriteCommit: the working copies stay ({e}).")
         # TODO rewrite the Blog with active links to species

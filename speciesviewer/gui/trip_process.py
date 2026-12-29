@@ -3141,6 +3141,10 @@ class MasterPipelineDialog(QDialog):
                 return None
             path = (os.path.join(review, "data_files.csv") if kind == "ingest"
                     else os.path.join(review, "frozen", "frozen_data_files.csv"))
+            # A finished merge removes that copy of the master's list
+            # (engine/merge_copies.py); species.csv, written by the same step, stays.
+            if kind != "ingest" and not os.path.isfile(path):
+                path = os.path.join(review, "frozen", "species.csv")
         if not path or not os.path.isfile(path):
             return None
         try:
@@ -3251,6 +3255,13 @@ class MasterPipelineDialog(QDialog):
         self.run_all_btn.setEnabled(False)
         self._run_step(start)
 
+    def _merge_lists_ready(self) -> bool:
+        """Did the steps before the last one leave lists to put in the master?
+        A finished merge has removed them (engine/merge_copies.py)."""
+        review = self._trip_review_dir()
+        return bool(review) and os.path.isfile(
+            os.path.join(review, "frozen", "frozen_data_files.csv"))
+
     def _nothing_new(self) -> bool:
         """Merged before: check, before any step runs, that the trip still has
         files the master lacks. Says so and returns True when it has none."""
@@ -3281,6 +3292,16 @@ class MasterPipelineDialog(QDialog):
     def _run_step(self, idx):
         # Step 3 (last) — confirm re-commit on a previously-committed
         # picture directory before letting sv7 append duplicates.
+        if (idx == len(self.rows) - 1 and self._committed_at()
+                and not self._merge_lists_ready()):
+            QMessageBox.information(
+                self, "Already in the master",
+                f"These pictures are in the master since {self._committed_at()}, and "
+                f"that merge is finished.\n\nChanged the trip since? Start again "
+                f"from step 1.")
+            self._stop_chain()
+            self._refresh_buttons()
+            return
         if idx == len(self.rows) - 1 and self._committed_at():
             ans = QMessageBox.question(
                 self, "Re-commit?",
