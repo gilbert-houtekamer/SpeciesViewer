@@ -46,6 +46,7 @@ import logging
 import re
 import shutil
 import subprocess
+import threading
 from utils import no_window
 import time
 from datetime import date, datetime
@@ -103,6 +104,21 @@ def _is_jpg(file_row: dict) -> bool:
 
 def trash_root(master_root) -> Path:
     return Path(master_root) / ".trash"
+
+
+_batch_lock = threading.Lock()
+_last_batch_ms = 0
+
+
+def _new_batch(day: str) -> str:
+    """The id of one change: "<day>_<milliseconds>", never the same twice in
+    this run. Two changes in one millisecond (a fast computer, a loop) once got
+    the same id: the second undo snapshot overwrote the first, and undoing one
+    change also put back the files of the other."""
+    global _last_batch_ms
+    with _batch_lock:
+        _last_batch_ms = max(int(time.time() * 1000), _last_batch_ms + 1)
+        return f"{day}_{_last_batch_ms}"
 
 
 def _manifest_path(master_root: Path) -> Path:
@@ -183,7 +199,7 @@ def delete_picture(db, master_root, upn: str, *, allow_jpg: bool = False) -> dic
     # Snapshot for undo BEFORE we mutate the DB.
     snapshot = {"upn": upn, "picture": picture, "files": list(files.values())}
     day = date.today().isoformat()
-    batch = f"{day}_{int(time.time()*1000)}"
+    batch = _new_batch(day)
 
     # DB-first (durable), then trash the files.
     fnames = db.apply_delete_upn(upn)
@@ -226,7 +242,7 @@ def delete_file(db, master_root, upn: str, fname: str) -> dict:
         return delete_picture(db, master_root, upn)
 
     day = date.today().isoformat()
-    batch = f"{day}_{int(time.time()*1000)}"
+    batch = _new_batch(day)
     snapshot = {"upn": upn, "picture": picture, "files": [fr], "single_file": fname}
     if not db.apply_delete_file(upn, fname):
         raise MasterMutateError(f"DB delete_file failed for {fname!r}.")
@@ -280,7 +296,7 @@ def delete_jpg(db, master_root, upn: str, fname: str) -> dict:
         return delete_picture(db, master_root, upn, allow_jpg=True)
 
     day = date.today().isoformat()
-    batch = f"{day}_{int(time.time()*1000)}"
+    batch = _new_batch(day)
     snapshot = {"upn": upn, "picture": picture,
                 "files": [files[f] for f in victims], "single_file": fname}
     if not db.apply_delete_jpg(upn, victims):
@@ -829,7 +845,7 @@ def move_picture_to_species(db, master_root, upn: str, target: dict, *,
     dest_dir = master_root / target_rel
 
     day = date.today().isoformat()
-    batch = f"{day}_{int(time.time()*1000)}"
+    batch = _new_batch(day)
     snapshot = {"op": "move_species", "upn": upn, "picture": picture,
                 "files": list(files.values()), "src_rel": src_rel,
                 "target_rel": target_rel, "target_sci": target_sci,

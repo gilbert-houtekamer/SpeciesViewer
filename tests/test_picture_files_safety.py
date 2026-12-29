@@ -126,3 +126,12 @@ def test_one_rule_whatever_the_order():
     assert best_jpg(names) == best_jpg(reversed(names)) == "N1_DxO.jpg"
     assert best_jpg(["N1.jpg", "N1-JPG-1.jpg"]) == "N1-JPG-1.jpg"
     assert best_jpg(["N1-small.jpg", "N1.ORF"]) == ""
+
+
+def test_two_changes_in_one_millisecond_get_their_own_batch(monkeypatch):
+    """A fast Mac deleted and moved within one millisecond: both got the same
+    batch, and undoing the delete tried to put back the move's files too."""
+    monkeypatch.setattr(mm.time, "time", lambda: 1798552043.367)
+    ids = [mm._new_batch("2026-12-29") for _ in range(3)]
+    assert len(set(ids)) == 3
+    assert all(i.startswith("2026-12-29_") for i in ids)
