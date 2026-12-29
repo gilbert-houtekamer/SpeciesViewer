@@ -231,7 +231,8 @@ def test_scan_days_with_a_range_ticks_those_days_and_reads(monkeypatch):
         dlg._read_after_scan(63, 2)
         ticks = [dlg.days_table.item(r, sr.DAY_COL).checkState() for r in range(2)]
         assert ticks == [Qt.CheckState.Unchecked, Qt.CheckState.Checked]
-        assert started == [dlg.on_read] and dlg._auto_read
+        # Other timers may start too (on the Mac the scroll bar's range changes).
+        assert started.count(dlg.on_read) == 1 and dlg._auto_read
         started.clear()
         dlg._auto_read = False
         dlg.days_scan_radio.setChecked(True)                # the old way: you tick
