@@ -52,6 +52,13 @@ fixed in 37a25d9 (two master changes in one millisecond shared an undo id) and d
 too strict about timers); a trial Mac build from 0.6.4.dev passed its HEIC check (159 MB).
 
 1. OK: no crash after closing ten times.
+2. Compare and delete OK; two faults, fixed on the Mac, awaiting his retest: (a) in the Editor
+   opened by a card read, a deleted JPG went to `<day>/.trash`, which no trash window shows: a read
+   into a trip now gives the Editor its pictures folder and the JPG goes to the trip's trash of its
+   day (`sdcard_read._reads_into_trip`, `image_viewer.picture_files_trash`); Days keep their own
+   trash. (b) The trash window showed no image: the Mac's `._` file beside the JPG sorted first
+   (`trip_trash.trash_pictures` leaves them out). Colour deletes after a card read: backlog 3.12.
+   Also: "Keep a preview of each picture" was remembered; now off each time (f2e386d).
 3. OK.
 6. No error; but the warning "has no blog title of your own yet" only comes when BOTH titles
    are still the placeholder. Type a Dutch title, forget Translate, and the missing English
