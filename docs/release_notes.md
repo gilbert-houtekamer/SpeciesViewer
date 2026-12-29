@@ -63,6 +63,10 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
   only today, or a range of days, in one go.
 - **Days without a blog title of your own** are named after **Write Blog** and
   marked orange in the trip, before the blog goes along to an album.
+- **A blog in two languages:** when you wrote or changed one language and not the
+  other, **Write Blog** for one day asks first, so you can still translate.
+- **Keep a preview of each picture** in **Read Card or Folder** is off each time the
+  window opens. It was remembered, and the next card read then copied nothing.
 
 **Fixed**
 
@@ -77,7 +81,11 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
 - **A new blog linked to species pages that were not there yet**: those links gave
   *File not found*. A blog written before beta 6 keeps them until its day is published
   or you press **Write All Blogs** once more.
+- **The trip's Trash** showed no pictures on a drive that is also used with a Mac.
+- Two changes in the master made in the same instant shared one undo, so undoing one
+  could put back the pictures of the other.
 - A JPG whose RAW is not there was shown cropped twice.
+- A long message in the large picture view ran off the edge.
 - The Editor opens quickly again on a day without GPS.
 - Canon's exposure compensation shows in thirds: +1/3 was shown as +1.
 

@@ -669,8 +669,8 @@ class ReadSDCardDialog(QDialog):
 
         # ── Choose before copying (docs/plans/cull_on_card_plan.md, step 1) ──
         # Read then records the ticked days in the trip and keeps a preview of
-        # each picture, and copies nothing. Trips only. Remembered, like the
-        # other boxes here (sdcard_ingest choose_first).
+        # each picture, and copies nothing. Trips only. Off each time the
+        # window opens, unlike the other boxes here.
         self._catalogue_ok = bool(self.trip_picture_root) and not (
             days_mode or unfiled_mode or self.own_folder or self.trip_mode)
         self.choose_box = QGroupBox("Choose before copying")
