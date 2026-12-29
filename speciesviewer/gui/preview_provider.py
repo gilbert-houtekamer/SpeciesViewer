@@ -32,7 +32,7 @@ from gui.image_loader import AsyncImageLoader
 from gui.load_image import load_upright
 from gui.rating_editor import _compute_rate
 from engine.exif_writer import exiftool_write
-from engine.sidecarlib import push_metadata_to_dop
+from engine.sidecarlib import push_metadata_to_dop, sidecars_for_marks
 from utils.sidecar_policy import (
     color_rating_to_xmp_enabled, color_rating_to_dop_enabled,
 )
@@ -1429,8 +1429,8 @@ class PreviewCollection(PictureCollection):
 
     def has_writable_sidecar(self, upn_key: str) -> bool:
         """True if rating/colour can be persisted for this picture — either an
-        existing XMP/JPG to write, or a source image (HEIC/PNG/RAW) we can drop a
-        standard <stem>.xmp sidecar beside (see apply / _create_xmp_sidecar).
+        existing XMP/JPG to write, the HEIC/PNG itself, or a RAW we can make an
+        .xmp for (engine.sidecarlib.sidecars_for_marks).
         Only false for the degenerate case of a UPN with no on-disk image file
         (e.g. a stray .dop), so the card greys nothing in practice — and for a
         read-only collection, which may look but not touch."""
@@ -1977,6 +1977,8 @@ class PreviewCollection(PictureCollection):
 
         # Record the desired state on the UPN first — the single source of truth
         # for the HEIC write below and the immediate card/Rate refresh.
+        before = (upn_row.get("Rating", ""), upn_row.get("Label", ""))
+        not_written = False       # a RAW's .xmp did not take it
         if new_stars is not None:
             upn_row["Rating"] = str(new_stars)
         if new_color is not None:
@@ -2018,6 +2020,8 @@ class PreviewCollection(PictureCollection):
                         wrote_file = True
                     except Exception as e:
                         logger.error(f"exiftool write failed for {fpath.name}: {e}")
+                        not_written = True
+                        continue          # the row keeps what the file still has
                     if ext == "xmp":
                         _dbg("apply AFTER write", upn_key, fpath,
                              f"wanted={new_color!r}")
@@ -2028,6 +2032,21 @@ class PreviewCollection(PictureCollection):
                     frow["XMP:Rating"] = str(new_stars)
                 if new_color is not None:
                     frow["XMP:Label"] = new_color
+            if color_rating_to_xmp_enabled():
+                # A RAW without an .xmp in the day's list: make it, or use the one
+                # made since. Its colour was silently lost (2026-12-29).
+                extra, failed = sidecars_for_marks({upn_key: self._file_rows(upn_key)},
+                                                   create=bool(new_color or new_stars))
+                not_written = bool(failed)
+                args = ([] if new_stars is None else [f"-XMP:Rating={new_stars}"]) + \
+                       ([] if new_color is None else [f"-XMP:Label={new_color}"])
+                if args and upn_key in extra:
+                    try:
+                        exiftool_write(Path(extra[upn_key]), args)
+                        wrote_file = True
+                    except Exception as e:
+                        not_written = True
+                        logger.error(f"exiftool write failed for {extra[upn_key]}: {e}")
             side = self._video_sidecar_to_create(upn_key)
             if side is not None and color_rating_to_xmp_enabled():
                 args = []
@@ -2055,6 +2074,11 @@ class PreviewCollection(PictureCollection):
                         _v = "(no .dop)"
                     logger.debug(f"[colour] apply .dop AFTER      {upn_key:34} "
                                 f"dop_ColorLabel={_v!r} wanted={new_color!r}")
+
+        if not_written and not wrote_file:
+            upn_row["Rating"], upn_row["Label"] = before
+            logger.error(f"{upn_key}: the colour or stars could not be written to its "
+                         f".xmp file, so nothing was changed.")
 
         new_rate = _compute_rate(upn_row, self.fpr.fi.files_dict)
         upn_row["Rate"] = str(new_rate)
@@ -2099,11 +2123,13 @@ class PreviewCollection(PictureCollection):
 
         dxo_raw_exts = bare(DXO_RAW)  # canonical table — see utils/raw_extensions.py
         batch_paths, touched_rows, raw_paths, heic_keys = [], [], [], []
+        before = {}               # what each picture had, for when a write fails
 
         for i, key in enumerate(keys):
             if progress:
                 progress(i, len(keys))
             upn_row = self.fpr.upn.UniquePictureName_dict[key]
+            before[key] = (upn_row.get("Rating", ""), upn_row.get("Label", ""))
             if new_stars is not None:
                 upn_row["Rating"] = str(new_stars)
             if new_color is not None:
@@ -2127,6 +2153,15 @@ class PreviewCollection(PictureCollection):
                 if fpath.exists():
                     batch_paths.append(str(fpath))
                 touched_rows.append(frow)
+
+        not_written = set()       # pictures whose file did not take the value
+        if color_rating_to_xmp_enabled():
+            # RAWs without an .xmp in the day's list: see apply()
+            alone = set(heic_keys)
+            extra, not_written = sidecars_for_marks(
+                {k: self._file_rows(k) for k in keys if k not in alone},
+                create=bool(new_color or new_stars))
+            batch_paths.extend(extra.values())
 
         args = []
         if new_stars is not None:
@@ -2179,6 +2214,22 @@ class PreviewCollection(PictureCollection):
                     except Exception as e:
                         logger.warning(f"apply_many: .dop write failed for {rp}: {e}")
 
+        # A picture whose file did not take it keeps what it had, so the window
+        # does not show a colour that the next read would drop. After a failed
+        # batch each picture is tried on its own: one locked file must not cost
+        # the others their colour.
+        retry = [] if landed or not batch_paths else \
+            [k for k in keys if k not in not_written and k not in heic_keys]
+        for key in [*not_written, *retry]:
+            row = self.fpr.upn.UniquePictureName_dict[key]
+            row["Rating"], row["Label"] = before[key]
+        heic_keys += retry
+        if retry:
+            wrote = True
+        if not_written:
+            logger.error(f"{len(not_written)} picture(s) keep their old colour and "
+                         f"stars: the new ones could not be written to their files.")
+
         # HEIC-only ones (and a movie without .xmp) go the single-picture route,
         # CSVs and all.
         for key in heic_keys:
@@ -2201,7 +2252,10 @@ class PreviewCollection(PictureCollection):
         self._self_write_ts = _time.monotonic()
         if progress:
             progress(len(keys), len(keys))
-        return len(keys)
+        return len(keys) - len(not_written)
+
+    def _file_rows(self, upn_key: str) -> list:
+        return [r for r in map(self.fpr.fi.files_dict.get, self._files(upn_key)) if r]
 
     def _heic_only_upn(self, upn_key: str) -> bool:
         """True when the picture has no JPG and no RAW — i.e. HEIC-only /

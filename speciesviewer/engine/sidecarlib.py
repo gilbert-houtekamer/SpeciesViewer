@@ -837,6 +837,50 @@ def ensure_xmp(raw_path):
     return ensure_xmps([raw_path]).get(str(raw_path))
 
 
+def sidecars_for_marks(rows_by_key: dict, create: bool) -> tuple[dict, set]:
+    """The .xmp files a colour or star must ALSO go to because the day's file
+    list does not have them: {key: file rows} -> ({key: xmp path}, failed keys).
+
+    A colour was written to the .xmp and JPG files in that list only. A RAW that
+    never had an .xmp (a folder copied by hand, not read from a card) has neither,
+    so its colour lived in the list alone and the next Read & Summarize dropped
+    it: 712 of 714 on one day (2026-12-29). An .xmp made since the last read, by
+    naming the species, is not in the list either.
+
+    `create` makes the missing .xmp, by the same rule as a species name: only for
+    a RAW with no file that can hold it. Pass False when clearing a mark."""
+    from utils.raw_extensions import RAW, VIDEO
+    found, todo = {}, {}
+    for key, rows in rows_by_key.items():
+        source, has_jpg, listed = None, False, False
+        for row in rows:
+            ext = "." + (row.get("WindowsExtension") or "").lower()
+            path = row.get("WindowsFileName") or ""
+            if ext not in (".xmp", ".jpg", ".jpeg") and ext not in RAW and ext not in VIDEO:
+                continue
+            if not path or not os.path.exists(path):
+                continue
+            listed = listed or ext == ".xmp"
+            has_jpg = has_jpg or ext in (".jpg", ".jpeg")
+            if source is None and (ext in RAW or ext in VIDEO):
+                source = (path, ext in RAW)
+        if listed or source is None:
+            continue
+        xmp = existing_xmp(source[0])
+        if xmp:
+            found[key] = xmp
+        elif create and source[1] and not has_jpg:     # a movie's is made by its own route
+            todo[key] = source[0]
+    made = ensure_xmps(todo.values()) if todo else {}
+    failed = set()
+    for key, raw in todo.items():
+        if raw in made:
+            found[key] = made[raw]
+        else:
+            failed.add(key)
+    return found, failed
+
+
 def _hold_dop_for_photolab(raw_path, res) -> bool:
     """True when the .dop write must wait because PhotoLab is running.
 

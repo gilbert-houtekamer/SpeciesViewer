@@ -31,7 +31,7 @@ from gui.load_image import load_upright
 from gui.preview_provider import preview_cache_dir_for, cached_jpg_for
 from gui.rating_editor import _compute_rate, _safe_int
 from engine.exif_writer import exiftool_write
-from engine.sidecarlib import push_metadata_to_dop
+from engine.sidecarlib import push_metadata_to_dop, sidecars_for_marks
 from utils.sidecar_policy import (
     color_rating_to_xmp_enabled, color_rating_to_dop_enabled,
 )
@@ -1972,6 +1972,20 @@ class RatingEditorCollection(PictureCollection):
             if new_color is not None:
                 frow["XMP:Label"] = new_color
             any_landed = True
+        if color_rating_to_xmp_enabled():
+            # A RAW without an .xmp in the list: make it, or use the one made since.
+            rows = [r for r in map(self.fpr.fi.files_dict.get, files) if r]
+            extra, failed = sidecars_for_marks({upn_key: rows},
+                                               create=bool(new_color or new_stars))
+            had_target = had_target or bool(extra or failed)
+            args = ([] if new_stars is None else [f"-XMP:Rating={new_stars}"]) + \
+                   ([] if new_color is None else [f"-XMP:Label={new_color}"])
+            if args and upn_key in extra:
+                try:
+                    exiftool_write(Path(extra[upn_key]), args)
+                    wrote_file = any_landed = True
+                except Exception as e:
+                    logger.error(f"exiftool write failed for {extra[upn_key]}: {e}")
         # Colour/rating into the DxO .dop (PhotoLab reads it on 'import sidecars').
         if raw_path and color_rating_to_dop_enabled():
             push_metadata_to_dop(raw_path, color=new_color, rating=new_stars)
@@ -2032,6 +2046,20 @@ class RatingEditorCollection(PictureCollection):
                 fpath = Path(frow.get("WindowsFileName", ""))
                 if fpath.exists():
                     targets[k].append((frow, fpath))
+        if color_rating_to_xmp_enabled():
+            # RAWs without an .xmp in the list: see apply()
+            table = self.fpr.fi.files_dict
+            extra, no_xmp = sidecars_for_marks(
+                {k: [r for r in map(table.get, self.fpr.upn.UniquePictureName_dict[k]
+                                    .get("Files") or []) if r] for k in keys},
+                create=bool(colour))
+            for k, xmp in extra.items():
+                targets[k].append(({}, Path(xmp)))
+            if no_xmp:
+                logger.error(f"{len(no_xmp)} picture(s) keep their old colour: no .xmp "
+                             f"file could be made for them.")
+                failed |= no_xmp
+                keys = [k for k in keys if k not in no_xmp]
         files = [str(f) for t in targets.values() for _r, f in t]
         shows: dict[str, str] = {}
         if files:
