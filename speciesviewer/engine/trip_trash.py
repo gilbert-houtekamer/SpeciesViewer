@@ -71,6 +71,33 @@ def trash_pictures(pictures_root, day: str) -> list:
     return out
 
 
+def trash_files(files, trash_dir, picture: str) -> list:
+    """Move some files of a picture that STAYS (one JPG and what belongs to it)
+    to <trash_dir>/<picture>/, where the trash window can restore them.
+
+    All or nothing: raises OSError, with every file back in place, when one does
+    not move. Never overwrites: when the trash holds one of these names already,
+    a folder "<picture> (2)" is used, so each file keeps its own name."""
+    from utils.safe_move import move_file
+    files = [Path(f) for f in files]
+    dest, n = Path(trash_dir) / picture, 1
+    while any((dest / f.name).exists() for f in files):
+        n += 1
+        dest = Path(trash_dir) / f"{picture} ({n})"
+    moved = []
+    try:
+        for f in files:
+            moved.append((f, move_file(f, dest / f.name)))
+    except OSError:
+        for src, there in reversed(moved):
+            move_file(there, src)
+        if dest.is_dir() and not any(dest.iterdir()):
+            dest.rmdir()                  # an empty folder would read as a deleted picture
+        raise
+    logger.info(f"Moved to the trash: {', '.join(f.name for f in files)} ({dest}).")
+    return [there for _src, there in moved]
+
+
 def restore_picture(picture_dir, day_folder) -> tuple:
     """Move one trashed picture's files back into its day folder.
 

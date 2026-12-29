@@ -324,12 +324,24 @@ def newer_side(card_ns, disk_ns) -> str:
 
 def _trashed_pictures(day_dir) -> set:
     """The pictures deleted from this day on this computer: one folder per
-    picture in the day's trash, named by its unique picture name."""
+    picture in the day's trash, named by its unique picture name.
+
+    Not a picture that still has a picture file in the day folder: then only one
+    of its JPGs was deleted (Files of this picture), and the picture was kept."""
     from engine.trip_trash import day_trash_dir
+    from utils.raw_extensions import is_picture, is_video
     try:
-        return {p.name.lower() for p in day_trash_dir(day_dir).iterdir() if p.is_dir()}
+        trashed = {p.name.lower() for p in day_trash_dir(day_dir).iterdir() if p.is_dir()}
     except OSError:
         return set()
+    if not trashed:
+        return trashed
+    try:
+        here = {deriveUniquePictureName(p.name) for p in Path(day_dir).iterdir()
+                if is_picture(p) or is_video(p)}
+    except OSError:
+        here = set()
+    return trashed - here
 
 
 def plan_day(zip_path, day_dir) -> dict:

@@ -2813,6 +2813,7 @@ class MasterDB:
         is no row to put numbers in, so that case is still left to Count Species."""
         upn = picture.get("UniquePictureName", "")
         con = self._connect()
+        picture = self._restored_picture(con, picture, files)
         spec_updates = self._species_restore_updates(con, picture, files)
         entry = {"op": "restore", "ts": time.time(), "upn": upn,
                  "pictures_insert": {upn: picture},
@@ -2828,6 +2829,42 @@ class MasterDB:
             for s, fields in spec_updates.items():
                 self._set_species_fields(con, s, fields)
         MasterCheckpointWorker.get(self.master_root).notify()
+
+    def _restored_picture(self, con: sqlite3.Connection, snapshot: dict,
+                          files: list[dict]) -> dict:
+        """The picture row a restore writes. A picture that was deleted comes back
+        as it was. A picture still in the master (one of its files was deleted)
+        keeps its row as it is NOW, and only gains the returning files: writing the
+        old row back undid every star, colour and move made since, and listed files
+        that were deleted later and are still in the trash (2026-12-29)."""
+        upn = snapshot.get("UniquePictureName", "")
+        row = con.execute('SELECT * FROM pictures WHERE "UniquePictureName"=?',
+                          (upn,)).fetchone()
+        if row is None:
+            return snapshot
+        now = self._picture_row_to_dict(row)
+        back = {fr.get("File:FileName", ""): fr for fr in files}
+        have = list(now["Files"])
+        now["Files"] = have + [f for f in back if f not in have]
+        # A pin released because its file was deleted comes back with that file.
+        pin = snapshot.get("BestJPGPinned", "") or ""
+        if not now.get("BestJPGPinned") and pin.lower() in {f.lower() for f in back}:
+            now["BestJPGPinned"] = pin
+        sizes = {r["f"]: r["s"] or "" for r in con.execute(
+            'SELECT "File:FileName" AS f, "ImageSize" AS s FROM files'
+            ' WHERE "UniquePictureName"=? AND LOWER("WindowsExtension") IN ("jpg","jpeg")',
+            (upn,))}
+        sizes.update({f: fr.get("ImageSize", "") or "" for f, fr in back.items()
+                      if (fr.get("WindowsExtension") or "").lower() in ("jpg", "jpeg")})
+        pick: dict = {}
+        for f, size in sizes.items():
+            _offer_jpg(pick, upn, f, size, now.get("BestJPGPinned", "") or "")
+        if upn in pick:
+            now["BestJPG"] = pick[upn][-1]
+            now["JPGSize"] = sizes[now["BestJPG"]]
+            now["BestJPGPathName"] = (now.get("BestJPGPathName") or now.get("TargetPath")
+                                      or snapshot.get("BestJPGPathName", ""))
+        return now
 
     def _species_restore_updates(self, con: sqlite3.Connection, picture: dict,
                                  files: list[dict]) -> dict:
@@ -2879,8 +2916,13 @@ class MasterDB:
                     con, sci, upn, best, rel,
                     _coerce_rate(picture.get("Rate")) or 0).items():
                 updates.setdefault(s, {}).update(fields)
+        else:                     # another of its JPGs may stand for it again
+            for a in chain:
+                if (a["BestUPN"] or "") == upn and (a["BestJPG"] or "") != best:
+                    updates.setdefault(a["ScientificName"], {})["BestJPG"] = best
         for s, fields in self._jpgmap_update(
-                con, sci, override={upn: (best, sizes[best])}).items():
+                con, sci, override={upn: (best, sizes[best])},
+                exclude_files=[fr.get("File:FileName", "") for fr in have]).items():
             updates.setdefault(s, {}).update(fields)
         return updates
 

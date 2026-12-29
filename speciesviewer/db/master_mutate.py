@@ -52,6 +52,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from utils.paths import to_fs_path
+from utils.safe_move import move_file
 from utils.exiftool_path import exe as exiftool_exe
 
 logger = logging.getLogger("speciesviewer")
@@ -131,7 +132,7 @@ def _move_to_trash(master_root: Path, src: Path, day: str, upn: str) -> Path:
     """Move src into a SHALLOW <master>/.trash/<day>/<upn>/<filename> (grouped by
     deleted picture, not a deep mirror of the biota tree), deduplicating name
     collisions. The manifest keeps the absolute original path for restore.
-    shutil.move is cross-device-safe."""
+    Raises OSError when the file cannot be moved; it is then still in place."""
     dest_dir = trash_root(master_root) / day / _safe_upn(upn)
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / src.name
@@ -141,8 +142,7 @@ def _move_to_trash(master_root: Path, src: Path, day: str, upn: str) -> Path:
         while dest.exists():
             dest = dest.with_name(f"{stem}__{n}{suf}")
             n += 1
-    shutil.move(str(src), str(dest))
-    return dest
+    return move_file(src, dest)
 
 
 def _belongs_to_upn(filename: str, upn: str) -> bool:
@@ -290,7 +290,17 @@ def delete_jpg(db, master_root, upn: str, fname: str) -> dict:
     for v in victims:
         p = _abs_path(master_root, picture, files[v])
         if p and p.exists():
-            dest = _move_to_trash(master_root, p, day, upn)
+            try:
+                dest = _move_to_trash(master_root, p, day, upn)
+            except OSError as e:
+                # Another program holds the file. Put everything back, lists too:
+                # else the JPG stays in the folder and the master no longer knows it.
+                for r in manifest_rows:
+                    move_file(r["trashed_path"], r["orig_abspath"])
+                db.apply_restore(picture, snapshot["files"])
+                raise MasterMutateError(
+                    f"{v} could not be moved to the trash. Is it open in another "
+                    f"program? Nothing was deleted.\n\n{e}") from e
             trashed.append(str(dest))
             try:
                 rel = str(p.relative_to(master_root))
@@ -1303,12 +1313,25 @@ def undo_delete(db, master_root, batch: str) -> dict:
     """Reverse a delete batch: move the trashed files back and re-insert the
     snapshotted picture/file rows into the DB, with the species rollups the
     delete moved (MasterDB.apply_restore). Only a delete that emptied its
-    species still needs Count Species: its species row is gone."""
+    species still needs Count Species: its species row is gone.
+
+    When the picture is still in the master (only a file of it was deleted) the
+    files go to the folder it is in NOW: it may have been moved to another
+    species since. Never overwrites: a file with the same name refuses the whole
+    batch, with nothing moved."""
     master_root = Path(master_root)
     sp = _snapshot_path(master_root, batch)
     if not sp.exists():
         raise MasterMutateError(f"No snapshot for batch {batch}.")
     snap = json.loads(sp.read_text(encoding="utf-8"))
+
+    current = db.picture(snap["picture"].get("UniquePictureName", ""))
+    folder = None
+    if current and _rel_dir(current) and _rel_dir(current) != _rel_dir(snap["picture"]):
+        folder = master_root / _rel_dir(current)
+        for fr in snap["files"]:
+            fr["File:Directory"] = str(folder)
+            fr["WindowsFileName"] = str(folder / fr.get("File:FileName", ""))
 
     # Move files back from the manifest rows for this batch.
     import csv
@@ -1317,13 +1340,22 @@ def undo_delete(db, master_root, batch: str) -> dict:
     if mp.exists():
         with open(mp, newline="", encoding="utf-8") as fh:
             rows = [r for r in csv.DictReader(fh, delimiter=";") if r.get("batch") == batch]
+        plan = []
         for r in rows:
             tp = Path(r["trashed_path"])
             orig = Path(r["orig_abspath"])
+            if folder is not None:
+                orig = folder / orig.name
             if tp.exists():
-                orig.parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(tp), str(orig))
-                restored.append(str(orig))
+                plan.append((tp, orig))
+        taken = [o.name for _t, o in plan if o.exists()]
+        if taken:
+            raise MasterMutateError(
+                f"The master has a newer file with the same name: {', '.join(taken)}. "
+                f"Nothing was put back.")
+        for tp, orig in plan:
+            move_file(tp, orig)
+            restored.append(str(orig))
 
     db.apply_restore(snap["picture"], snap["files"])
     logger.info(f"Undid delete batch {batch}: {len(restored)} files restored.")

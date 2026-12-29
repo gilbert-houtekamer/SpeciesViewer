@@ -1209,6 +1209,11 @@ class Project:
                 
 
             # find JPG (if there is more than 1, find the best JPG)
+            from engine.picture_files import best_jpg
+            chosen = best_jpg(f for f in picture['Files'] if f in self.files_dict)
+            # the species shows the same JPG as the picture (it took the first one)
+            shown = (chosen if picture['BestJPG'] == "" or 'dxo' in chosen.lower()
+                     else picture['BestJPG'])
             for filename in picture['Files']:
                 try:
                     thisfile = self.files_dict[filename]
@@ -1217,7 +1222,7 @@ class Project:
                 rating = 0
                 if thisfile['WindowsExtension'] in ['jpg','jpeg']:
                     if filename.find('-small') != -1: continue                          # do not -small picture for BestJPG etc.
-                    if (picture['BestJPG'] == "") or ('dxo' in thisfile['File:FileName'].lower()):
+                    if filename == chosen and (picture['BestJPG'] == "" or 'dxo' in filename.lower()):
                         picture['BestJPGPathName'] = upn['TargetPath']
                         picture['BestJPG'] = thisfile['File:FileName']
                     # Only update the per-species record when this UPN is actually attributed
@@ -1228,7 +1233,7 @@ class Project:
                         if (species['BestJPG'] == "") or \
                             (int(species['currentHighestRating']) < int(picture['Rate'])):
                             species['BestJPGPathName'] = upn['TargetPath']
-                            species['BestJPG'] = thisfile['File:FileName']
+                            species['BestJPG'] = shown
                             species['BestUPN'] = upn['UniquePictureName']
                             species['TargetPath'] = upn['TargetPath']
                             species['currentHighestRating'] = int(picture['Rate'])      # so we know if there are better pictures
