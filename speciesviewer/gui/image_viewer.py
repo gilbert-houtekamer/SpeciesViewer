@@ -2,11 +2,12 @@ import json
 import os
 import logging
 import subprocess
+import threading
 from pathlib import Path
 from PyQt6.QtWidgets import (
     QApplication, QButtonGroup, QDialog, QVBoxLayout, QScrollArea, QWidget, QGridLayout, QSpinBox, QPushButton, QSizePolicy,
     QLabel, QMessageBox, QHBoxLayout, QProgressDialog, QStyle, QLineEdit)
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from engine.filepicture import FilePicture
 from gui.window_title import window_title
 from gui.species_editor import SpeciesInfoDialog
@@ -119,6 +120,51 @@ class ColorFilterBar(QWidget):
             btn.setChecked(name in wanted)
 
 
+def _read_gps(wanted: dict, seen: dict):
+    """(files per picture, {file: (position, latitude)}, {file: its size and time}) for
+    `wanted` {picture: its files}, .xmp files included. Files that are as they were
+    in `seen` are not read. Runs on a helper thread; raises when ExifTool fails."""
+    probes_by_key, read = {}, {}
+    for key, names in wanted.items():
+        probes = []
+        for name in names:
+            if not name:
+                continue
+            p = Path(name)
+            here = [p] + [x for x in (p.with_suffix(".xmp"), p.with_suffix(".XMP"))
+                          if x.exists()][:1]
+            for f in here:
+                try:
+                    st = f.stat()
+                except OSError:
+                    continue
+                probes.append(f)
+                if seen.get(str(f)) != (st.st_size, st.st_mtime_ns):
+                    read[str(f)] = (st.st_size, st.st_mtime_ns)
+        probes_by_key[key] = probes
+    if not read:
+        return probes_by_key, {}, {}
+    # Argfile, not the command line: on a freshly read day this is every picture,
+    # far past Windows' ~32 KB limit (see run_exiftool_files).
+    from engine.exif_writer import run_exiftool_files
+    result = run_exiftool_files(
+        ["-G", "-json", "-q",
+         "-Composite:GPSPosition",
+         "-EXIF:GPSLatitude", "-EXIF:GPSLongitude",
+         "-XMP:GPSLatitude", "-XMP:GPSLongitude"],
+        list(read), timeout=120)
+    if not result.stdout:
+        raise RuntimeError(f"exiftool returned nothing (rc={result.returncode}, "
+                           f"{(result.stderr or '').strip()!r})")
+    gps_by_source = {}
+    for entry in json.loads(result.stdout):
+        gps_pos = entry.get("Composite:GPSPosition", "")
+        gps_lat = entry.get("EXIF:GPSLatitude", "") or entry.get("XMP:GPSLatitude", "")
+        if gps_pos or gps_lat:
+            gps_by_source[entry.get("SourceFile", "")] = (gps_pos, gps_lat)
+    return probes_by_key, gps_by_source, read
+
+
 class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
     """Per-picture (UPN) contact sheet, rendered from a picture-provider
     collection (the same seam the Rating Editor uses). Three modes:
@@ -128,6 +174,8 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
     Each card is a shared PictureCard; the badge row (status / 📝 / 📍) and the
     warnings / missing-GPS filters only apply in the fpr mode.
     """
+
+    _no_gps_read = pyqtSignal(object)      # what _read_gps found, None when it failed
 
     # A real trip cull may trash a JPG that isn't published in a blog
     # (_batch_delete_color relaxes the never-trash-a-JPG rule). Subclasses over a
@@ -362,6 +410,9 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         self._active_filter = None
         self.warnings_only = False
         self.no_gps_only = False
+        self._no_gps_seen: dict = {}      # {file: its size and time when GPS was read}
+        self._no_gps_busy = self._no_gps_again = False
+        self._no_gps_read.connect(self._on_no_gps_read)
         self.no_species_only = False
         self.uncertain_only = False
         self.show_all = False
@@ -1873,6 +1924,8 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             except RuntimeError:
                 pass
             self._large_view = None
+        import time
+        t0 = time.perf_counter()
         dlg = LargeImageView(self, self._collection, keys, keys.index(key),
                              settings_key="SpeciesPreview", auto_advance=True,
                              initial_selection=set(self._selected_keys),
@@ -1889,6 +1942,9 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         self._large_view = dlg
         dlg.finished.connect(lambda _=0: self._on_large_view_closed())
         dlg.show()
+        # After show(), when everything that was waiting has run: what you waited for.
+        QTimer.singleShot(0, lambda: (time.perf_counter() - t0 > 3) and logger.info(
+            f"The Editor took {time.perf_counter() - t0:.0f} s to open."))
 
     def _play_video(self, _key):
         """'v' — the Quick view is the one window in the app with a player, and it
@@ -3831,69 +3887,52 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         Triggered on ApplicationActive when the no-GPS filter is on — catches GPS
         that Lightroom (or another tool) wrote to the XMP sidecar while the user
         was away. The RAW file itself doesn't change, so we also probe the .xmp
-        sibling explicitly."""
+        sibling explicitly.
+
+        On a helper thread, and only files that changed since the last look: a day
+        without any GPS opens with this filter on, and reading its 726 files on the
+        GUI thread froze the Editor for 8-15 s as it opened (GH, 2026-12-29)."""
         if not self.fpr or self._reading_day:
             return
         if not self.no_gps_only:
             return
         if not self.isVisible():
             return
-        visible_keys = list(self._order)
-        if not visible_keys:
+        if self._no_gps_busy:
+            self._no_gps_again = True        # look once more when this one is done
             return
+        wanted = {key: [frow.get("WindowsFileName", "") for _f, frow in self._files_of(key)]
+                  for key in self._order}
+        if not wanted:
+            return
+        self._no_gps_busy, self._no_gps_again = True, False
+        seen = dict(self._no_gps_seen)
 
-        # Per visible picture, probe every on-disk file plus its xmp sibling.
-        probes_by_key = {}
-        all_probes = []
-        for key in visible_keys:
-            probes = []
-            for _fname, frow in self._files_of(key):
-                p = Path(frow.get("WindowsFileName", ""))
-                if p.exists():
-                    probes.append(p)
-                for xmp in (p.with_suffix(".xmp"), p.with_suffix(".XMP")):
-                    if xmp.exists():
-                        probes.append(xmp)
-                        break
-            probes_by_key[key] = probes
-            all_probes.extend(probes)
-        if not all_probes:
-            return
+        def work():
+            try:
+                found = _read_gps(wanted, seen)
+            except Exception as e:
+                logger.warning(f"No-GPS refresh: could not read the GPS: {e}")
+                found = None
+            try:
+                self._no_gps_read.emit(found)
+            except RuntimeError:
+                pass                         # the window is gone
+        threading.Thread(target=work, name="NoGpsRefresh", daemon=True).start()
 
-        try:
-            # Argfile, not the command line: all_probes is every picture in the day
-            # that still has no GPS, which on a freshly read day is all of them —
-            # far past Windows' ~32 KB limit (see run_exiftool_files, and the
-            # WinError 206 that killed the sibling refresh in preview_provider).
-            from engine.exif_writer import run_exiftool_files
-            result = run_exiftool_files(
-                ["-G", "-json", "-q",
-                 "-Composite:GPSPosition",
-                 "-EXIF:GPSLatitude", "-EXIF:GPSLongitude",
-                 "-XMP:GPSLatitude", "-XMP:GPSLongitude"],
-                [str(p) for p in all_probes], timeout=30)
-        except Exception as e:
-            logger.warning(f"No-GPS refresh: exiftool call failed: {e}")
-            return
-        if not result.stdout:
-            logger.warning(
-                f"No-GPS refresh: exiftool returned no stdout "
-                f"(rc={result.returncode}, stderr={result.stderr.strip()!r}).")
-            return
-        try:
-            entries = json.loads(result.stdout)
-        except ValueError as e:
-            logger.warning(f"No-GPS refresh: failed to parse exiftool JSON: {e}")
-            return
+    def _on_no_gps_read(self, found):
+        """The helper thread's answer: (files per picture, GPS per file, what was read)."""
+        self._no_gps_busy = False
+        if found is None or not self.fpr or self._reading_day or not self.isVisible():
+            return                           # nothing noted: the next look reads them again
+        probes_by_key, gps_by_source, read = found
+        self._no_gps_seen.update(read)
+        if gps_by_source:
+            self._apply_no_gps_read(probes_by_key, gps_by_source)
+        if self._no_gps_again:
+            self._refresh_no_gps_from_disk()
 
-        gps_by_source = {}
-        for entry in entries:
-            src = entry.get("SourceFile", "")
-            gps_pos = entry.get("Composite:GPSPosition", "")
-            gps_lat = entry.get("EXIF:GPSLatitude", "") or entry.get("XMP:GPSLatitude", "")
-            if gps_pos or gps_lat:
-                gps_by_source[src] = (gps_pos, gps_lat)
-
+    def _apply_no_gps_read(self, probes_by_key, gps_by_source):
         updated_keys = set()
         updated_upns = set()
         for key, probes in probes_by_key.items():
