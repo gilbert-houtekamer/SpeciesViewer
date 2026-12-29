@@ -96,6 +96,20 @@ def missing_own_modules(pyz_toc: Path) -> list[str]:
     return sorted(want - have)
 
 
+def heic_reader_problem(internal: Path) -> str:
+    """Can Windows load the HEIC library from the build itself? "" when it can.
+    Up to 0.6.4b5 it could not (a DLL it needs was left out), while everything
+    worked from source, so no HEIC opened in any release and nobody noticed."""
+    libs = list(internal.glob("libheif*.dll"))
+    if not libs or not list(internal.glob("_pi_heif*.pyd")):
+        return "the HEIC library is not in the build"
+    # In a process of its own, looking only in the build's folder and Windows'.
+    code = "import ctypes, sys; ctypes.WinDLL(sys.argv[1], winmode=0x1100)"
+    r = subprocess.run([sys.executable, "-I", "-c", code, str(libs[0].resolve())],
+                       capture_output=True, text=True)
+    return "" if r.returncode == 0 else r.stderr.strip().splitlines()[-1]
+
+
 def finish_mac(dist: Path, work: Path, manual_name: str, t0: float,
                internal: bool = False) -> int:
     """macOS: the same build rules checked inside SpeciesViewer.app, then one
@@ -109,9 +123,9 @@ def finish_mac(dist: Path, work: Path, manual_name: str, t0: float,
         print(f"FAILED: {app} was not made")
         return 1
     x265 = [p.name for p in app.rglob("*x265*")] + [
-        p.name for p in app.rglob("*pillow_heif*")]
+        p.name for p in app.rglob("*pi*_heif*")]
     if x265 and not internal:
-        print(f"FAILED: libx265 / pillow-heif found in the build: {x265[:5]}. On a "
+        print(f"FAILED: libx265 / a HEIC library found in the build: {x265[:5]}. On a "
               f"Mac macOS reads HEIC; --internal builds one with them for own testing.")
         return 1
     if not any(app.rglob(f"manual/{manual_name}")):
@@ -155,7 +169,7 @@ def finish_mac(dist: Path, work: Path, manual_name: str, t0: float,
           f"Read me first.txt beside the app, "
           f"no exiftool (installed separately on a Mac) - {time.time() - t0:.0f} s")
     if internal:
-        print("  INTERNAL build: contains pillow-heif with libx265 (GPLv2) - not to hand out")
+        print("  INTERNAL build: contains the HEIC library - for own testing")
     return 0
 
 
@@ -186,8 +200,8 @@ def main() -> int:
         return 1
     manual.build(manual.MANUAL_DIR, manual.DEFAULT_OUT)
     print(f"Manual built: {manual.DEFAULT_OUT}")
-    import svr_quickstart_build as quickstart       # Help ▸ Quick Start
-    print(f"Quick Start built: {quickstart.build()}")
+    import svr_md_preview as md_preview             # Help ▸ Getting Started
+    print(f"Getting Started built: {md_preview.build_getstarted()}")
 
     dist, work = BUILD / "pyinstaller-dist", BUILD / "pyinstaller-work"
     rc = subprocess.call([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
@@ -206,6 +220,12 @@ def main() -> int:
         return 1
     if not (folder / "_internal" / "manual" / manual.DEFAULT_OUT.name).is_file():
         print("FAILED: the reference manual is missing from the build")
+        return 1
+    if windows and (problem := heic_reader_problem(folder / "_internal")):
+        print(f"FAILED: HEIC pictures would not open in this build: {problem}")
+        return 1
+    if not (folder / "_internal" / "manual" / "getstarted" / "get-started.html").is_file():
+        print("FAILED: the Getting Started guide is missing from the build")
         return 1
     # Build rule 3: every module of our own packages is in the build — some are
     # only imported by name at run time, and one missing (gui.master_move_undo,

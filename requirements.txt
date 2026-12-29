@@ -4,9 +4,12 @@
 pyexiftool
 # Pillow: imported at module scope (engine/websupport.py, engine/statslib.py,
 # widgets/trip_widgets.py) and used to normalise cached previews. It was only ever
-# present as a transitive dependency of pillow-heif — declare what we actually use.
+# present as a transitive dependency of the HEIC reader — declare what we actually use.
 Pillow
-pillow-heif
+# HEIC reading. pi-heif is pillow-heif WITHOUT the encoder, by the same author. Not
+# pillow-heif: its libheif cannot load without libx265, which the release leaves out,
+# so no Windows release up to 0.6.4b5 could open a HEIC (found 2026-12-29).
+pi-heif>=1.4.0
 # rawpy (libraw, LGPL-2.1/CDDL-1.0) — full-resolution RAW decode for the 100% view.
 # Keep the packaged build one-FOLDER so raw_r.dll stays a replaceable file — see NOTICE.md.
 # >=0.28.0 (LibRaw 0.22.2), measured 2026-12-19; new cameras need a newer LibRaw (Appendix B).

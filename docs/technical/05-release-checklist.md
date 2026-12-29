@@ -27,7 +27,7 @@ camera.
 |---|---|---|
 | **rawpy** (LibRaw) | The RAW tab's decode on Windows and Linux (on a Mac, Apple decodes) | `pip index versions rawpy`; release notes on [libraw.org](https://www.libraw.org/news) |
 | **ExifTool** | Dates, sidecars, the camera's embedded JPEG, every tag we read | the version in `tools/exiftool_pin.json` against [exiftool.org](https://exiftool.org/history.html) |
-| **pillow-heif** | HEIC/HEIF on Windows and Linux | `pip index versions pillow-heif` |
+| **pi-heif** | HEIC/HEIF on Windows and Linux. Never `pillow-heif`: it needs an encoder we may not ship | `pip index versions pi-heif` |
 
 If one is newer:
 
@@ -87,7 +87,7 @@ file" and never shows their names.
 - **Sample pictures:** `SpeciesViewer-sample-pictures.zip`, unchanged unless the
   samples changed.
 - **Test the ZIP itself** on a machine where it was not built: unpack, start,
-  read a folder of pictures, open the Editor and the RAW tab.
+  read a folder of pictures, open the Editor and the RAW tab, and open a HEIC picture.
 
 ## 5. Tag and publish
 

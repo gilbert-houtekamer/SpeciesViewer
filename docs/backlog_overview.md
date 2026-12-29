@@ -70,7 +70,7 @@ to understand than it needs to be.
   the program that made the site. It is the one page kept as a full copy per language
   (`HTMLtemplates/intro-nl.html`, `intro-en.html`), so a new text also means new copies for other languages. **M**
 - **DONE 19 Dec: Release checklist** — technical manual chapter 5 (`docs/technical/05-release-checklist.md`).
-  Before every test version or release: check rawpy (LibRaw), ExifTool and pillow-heif for camera
+  Before every test version or release: check rawpy (LibRaw), ExifTool and pi-heif for camera
   support, rerun the camera checklist (Appendix B), then tests, notes, builds, publish. Known gaps
   today: Nikon High Efficiency NEF and the Sony A7 V do not decode on Windows (the RAW tab shows the
   camera's JPEG instead); rawpy 0.28 did not help.

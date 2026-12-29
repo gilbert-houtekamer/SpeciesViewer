@@ -28,7 +28,7 @@ Versions as of August 2026.
 | PyQt6-Qt6 | 6.11.1 | LGPL-3.0 | the Qt libraries themselves |
 | PyQt6-sip | 13.11.1 | BSD-2-Clause | PyQt's binding layer |
 | Pillow | 12.2.0 | MIT-CMU | image loading, thumbnails, cached previews |
-| pillow-heif | 1.3.0 | BSD-3-Clause | reading HEIC/HEIF pictures |
+| pi-heif | 1.4.0 | BSD-3-Clause | reading HEIC/HEIF pictures |
 | rawpy | 0.27.0 | MIT (wraps LibRaw, see below) | full-resolution RAW decode |
 | numpy | 2.4.6 | BSD-3-Clause | pixel arrays behind the RAW decode |
 | opencv-python | 4.13.0.92 | Apache-2.0 | image scaling and sharpening |
@@ -56,16 +56,16 @@ The downloadable program includes these libraries.
 |---|---|---|---|
 | Qt 6 | LGPL-3.0 | PyQt6-Qt6 | a separate, replaceable file |
 | LibRaw (`raw_r.dll`) | LGPL-2.1 **or** CDDL-1.0 | rawpy | a separate, replaceable file |
-| libheif | LGPL-3.0 | pillow-heif | HEIF container handling |
-| libde265 | LGPL-3.0 | pillow-heif | HEVC decoder, for reading HEIC pictures |
+| libheif | LGPL-3.0 | pi-heif | HEIF container handling |
+| libde265 | LGPL-3.0 | pi-heif | HEVC decoder, for reading HEIC pictures |
 | FFmpeg | LGPL-2.1 | opencv-python | video codecs |
 | DirectML (`DirectML.dll`) | Microsoft DirectML redistributable licence | onnxruntime-directml | the graphics card for the AI models, Windows only |
 
 The program is delivered as a folder, not as a single file, so each of these libraries is a
 separate file that anybody can replace with their own build, as their LGPL licences provide.
 
-SpeciesViewer reads HEIC pictures but never writes them. The HEVC *encoder* that comes with
-pillow-heif (`libx265`, GPL-2.0) is therefore not included.
+SpeciesViewer reads HEIC pictures but never writes them. It therefore uses pi-heif, the edition of
+pillow-heif without the HEVC *encoder* (`libx265`, GPL-2.0).
 
 ---
 

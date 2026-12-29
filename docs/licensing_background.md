@@ -43,7 +43,7 @@ Direct runtime dependencies, with the version this list was verified against
 | PyQt6-Qt6 | 6.11.1 | LGPL-3.0 | the Qt libraries themselves |
 | PyQt6-sip | 13.11.1 | BSD-2-Clause | PyQt's binding layer |
 | Pillow | 12.2.0 | MIT-CMU | image loading, thumbnails, cached previews |
-| pillow-heif | 1.3.0 | BSD-3-Clause (wheel: see below) | reading HEIC/HEIF pictures |
+| pi-heif | 1.4.0 | BSD-3-Clause | reading HEIC/HEIF pictures |
 | rawpy | 0.27.0 | MIT (wraps LibRaw: see below) | full-resolution RAW decode |
 | numpy | 2.4.6 | BSD-3-Clause | pixel arrays behind the RAW decode |
 | opencv-python | 4.13.0.92 | Apache-2.0 | image scaling and sharpening |
@@ -77,9 +77,8 @@ A packaged build embeds these; a source checkout relies on whatever the wheels i
 |---|---|---|---|
 | Qt 6 | LGPL-3.0 | PyQt6-Qt6 | dynamically linked; compatible with GPL-3.0 |
 | LibRaw (`raw_r.dll`) | LGPL-2.1 **or** CDDL-1.0 | rawpy | see the note below |
-| libheif | LGPL-3.0 | pillow-heif | HEIF container handling |
-| libde265 | LGPL-3.0 | pillow-heif | HEVC **decoder** — this is what SpeciesViewer uses |
-| x265 | **GPL-2.0** | pillow-heif | HEVC **encoder** — see the note below |
+| libheif | LGPL-3.0 | pi-heif | HEIF container handling |
+| libde265 | LGPL-3.0 | pi-heif | HEVC **decoder** — this is what SpeciesViewer uses |
 | FFmpeg | LGPL-2.1 | opencv-python | video codecs; not used by SpeciesViewer |
 
 ### The two build rules — settled, applied in `tools/SpeciesViewer.spec`
@@ -98,6 +97,12 @@ The clean resolution is therefore to **exclude `libx265` from the packaged build
 to reason about whether x265's GPL-2.0 grant carries an "or later" clause. That removes the
 question instead of answering it, and costs nothing, since the excluded library is one
 SpeciesViewer has no code path to reach.
+
+*Corrected 29 December 2026.* Leaving out that one file did cost something: pillow-heif's
+`libheif` is linked to it and does not load without it, so no Windows release from 0.5.0 to
+0.6.4b5 could open a HEIC picture. SpeciesViewer now uses **pi-heif**, the same author's edition
+without the encoder (BSD-3-Clause, no x265 in the wheel), and `svr_build_zip.py` checks that the
+library loads from the build itself.
 
 **2. LibRaw is LGPL-2.1 / CDDL-1.0.** Neither is a comfortable fit with GPL-3.0 if the library
 were *statically* bound into the executable. It is not: rawpy ships `raw_r.dll` as a separate

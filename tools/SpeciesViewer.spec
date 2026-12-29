@@ -6,9 +6,10 @@
 # The two licence build rules (reasoning in docs/licensing_background.md):
 #   1. one FOLDER, never one file — Qt6, LibRaw (raw_r.dll), libheif stay
 #      replaceable files, which is what their LGPL licences ask for;
-#   2. no libx265 — pillow-heif's HEIC *encoder* is GPLv2; SpeciesViewer only
-#      decodes HEIC, so the encoder is left out instead of argued about. On a
-#      Mac pillow-heif is left out WHOLE (its libheif is linked to libx265);
+#   2. no libx265 — that HEIC *encoder* is GPLv2; SpeciesViewer only decodes
+#      HEIC, so it uses pi-heif, which has no encoder (since 2026-12-29:
+#      pillow-heif's libheif does not load without libx265, so leaving only that
+#      file out broke HEIC on Windows). On a Mac the library is left out WHOLE;
 #      macOS reads HEIC itself (utils/heic_read.py).
 from pathlib import Path
 
@@ -55,19 +56,18 @@ datas = [
 MANUAL = ROOT / "docs" / "manual" / "SpeciesViewer_Manual.html"
 if MANUAL.is_file():
     datas.append((str(MANUAL), "manual"))
-# Help ▸ Quick Start: its page and pictures (utils/manual_path.py looks in
-# _internal/manual/quickstart/).
-QUICKSTART = ROOT / "docs" / "manual" / "quickstart"
-if (QUICKSTART / "QuickStart.html").is_file():
-    datas.append((str(QUICKSTART / "QuickStart.html"), "manual/quickstart"))
-    datas.append((str(QUICKSTART / "images"), "manual/quickstart/images"))
+# Help ▸ Getting Started: its page and pictures (utils/manual_path.py looks in
+# _internal/manual/getstarted/).
+GETSTARTED = ROOT / "docs" / "manual" / "getstarted"
+if (GETSTARTED / "get-started.html").is_file():
+    datas.append((str(GETSTARTED / "get-started.html"), "manual/getstarted"))
+    datas.append((str(GETSTARTED / "images"), "manual/getstarted/images"))
 
-# On macOS pillow-heif's libheif is LINKED to libx265, so a release leaves the
-# whole of pillow-heif out (macOS reads HEIC itself, 26 of 26 test files the
+# On macOS a release leaves the HEIC library out (macOS reads HEIC itself, 26 of 26 test files the
 # same, 2026-12-04). tools/svr_build_zip.py --internal (SV_KEEP_X265=1) keeps
 # it, for a build that is not handed out.
 import os
-_MAC_HEIF_OUT = (["pillow_heif"] if sys.platform == "darwin"
+_MAC_HEIF_OUT = (["pi_heif"] if sys.platform == "darwin"
                  and os.environ.get("SV_KEEP_X265") != "1" else [])
 
 a = Analysis(
@@ -75,12 +75,12 @@ a = Analysis(
     pathex=[str(SV), str(ROOT)],
     datas=datas,
     hiddenimports=hidden,
-    # Development-only packages that are installed in the venv; on a Mac
-    # also pillow-heif (rule 2: its libheif is linked to libx265).
-    excludes=["pytest", "black", "ruff", "bm3d", "PyInstaller"] + _MAC_HEIF_OUT,
+    # Development-only packages that may be installed in the venv, and
+    # pillow-heif, which pi-heif replaced (rule 2); on a Mac also pi-heif.
+    excludes=["pillow_heif", "pytest", "black", "ruff", "bm3d", "PyInstaller"] + _MAC_HEIF_OUT,
 )
 if os.environ.get("SV_KEEP_X265") != "1":
-    _out = ("libx265",) + (("pillow_heif", "libheif", "libde265") if _MAC_HEIF_OUT else ())
+    _out = ("libx265",) + (("pi_heif", "libheif", "libde265") if _MAC_HEIF_OUT else ())
     a.binaries = [b for b in a.binaries if not any(o in b[0].lower() for o in _out)]
     a.datas = [d for d in a.datas if not any(o in d[0].lower() for o in _out)]
 
