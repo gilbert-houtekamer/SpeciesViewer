@@ -289,16 +289,17 @@ class Blog:
         # 1. get the file from disk first
         if filename == "":
             filename = self.getBlogAdminFile()
+        from utils.atomic_replace import read_text_with_retry
         try:
-            with io.open(filename, mode="r", newline="", encoding='utf-8') as csvfile:
-                reader = csv.DictReader(csvfile, delimiter=';')
-                #fieldnames=self.new_blog_row.keys(), 
-                for row in reader:
-                    if row['blog'] != "":
-                        row['BestJPGs'] = parseListFromCSV(row['BestJPGs'])
-                        self.addBlog(row)
-        except:
-            pass    # no blogs yet, that's fine
+            text = read_text_with_retry(filename)
+        except FileNotFoundError:
+            return    # no blogs yet, that's fine
+        # Any other failure must stop here. It used to count as "no blogs yet", and
+        # the write that follows would then have dropped every other day's blog.
+        for row in csv.DictReader(io.StringIO(text, newline=""), delimiter=';'):
+            if row['blog'] != "":
+                row['BestJPGs'] = parseListFromCSV(row.get('BestJPGs') or "")
+                self.addBlog(row)
    
         return
 
@@ -306,7 +307,12 @@ class Blog:
     def write_BlogAdmin(self):
         # Write Picture CSV file
         logger.debug(f'Write all blog data in CSV file "{self.getBlogAdminFile()}".')
-        with open(self.getBlogAdminFile(), "w", newline="", encoding='utf-8') as csvfile:
+        # Beside it first, then swapped in: this file is written twice within a
+        # second, and Dropbox reading the first version made the second write fail
+        # with "[Errno 22] Invalid argument" (2026-12-29).
+        from utils.atomic_replace import replace_with_retry
+        tmp = self.getBlogAdminFile() + ".tmp"
+        with open(tmp, "w", newline="", encoding='utf-8') as csvfile:
             # needed to get column in order          
             writer = csv.DictWriter(csvfile, fieldnames=BLOG_CSV_FIELDS, delimiter=';')
             writer.writeheader()
@@ -337,6 +343,7 @@ class Blog:
                 row['BestJPGs'] = blog_object['BestJPGs']
                 row['MaxPerSpecies'] = blog_object.get('MaxPerSpecies') or 1
                 writer.writerow(row)  
+        replace_with_retry(tmp, self.getBlogAdminFile())
         return
 
     def getDateFromPictures(self, fromrecord):

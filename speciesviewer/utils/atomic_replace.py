@@ -13,19 +13,38 @@ private retry for the same reason; this is the shared one.
 """
 from __future__ import annotations
 
+import errno
 import os
 import time
 
 
 def replace_with_retry(tmp, dest, attempts: int = 12, delay: float = 0.25) -> None:
-    """os.replace(tmp, dest), retried on PermissionError for about three seconds
-    (12 × 0.25 s) before giving up with the original error."""
+    """os.replace(tmp, dest), retried for about three seconds (12 × 0.25 s) while
+    another program holds dest (PermissionError, or EINVAL when it has the file
+    mapped), before giving up with the original error."""
     for attempt in range(attempts):
         try:
             os.replace(tmp, dest)
             return
-        except PermissionError:
-            if attempt == attempts - 1:
+        except OSError as e:
+            if not _held(e) or attempt == attempts - 1:
+                raise
+            time.sleep(delay)
+
+
+def _held(e: OSError) -> bool:
+    return isinstance(e, PermissionError) or e.errno == errno.EINVAL
+
+
+def read_text_with_retry(path, attempts: int = 12, delay: float = 0.25) -> str:
+    """The UTF-8 text of path, line ends as they are, retried for about three
+    seconds while another program holds it."""
+    for attempt in range(attempts):
+        try:
+            with open(path, encoding="utf-8", newline="") as f:
+                return f.read()
+        except OSError as e:
+            if not _held(e) or attempt == attempts - 1:
                 raise
             time.sleep(delay)
 
