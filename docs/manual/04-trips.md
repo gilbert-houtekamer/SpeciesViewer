@@ -312,7 +312,7 @@ hands a day to PhotoLab, and **Geotag from tracklog…** fills missing GPS.
 
 In the **Choose before copying** box, tick **Keep a preview of each picture,
 copy nothing yet** to choose your pictures first and copy only the keepers later — with the
-card out, on the road, without filling the laptop. The tick is remembered. It is
+card out, on the road, without filling the laptop. The tick is off each time the window opens. It is
 offered in *Trips ▸ Read Card or Folder* only (not in Days, Unfiled or Import
 Trip).
 

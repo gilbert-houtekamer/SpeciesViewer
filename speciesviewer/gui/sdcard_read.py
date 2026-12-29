@@ -683,8 +683,9 @@ class ReadSDCardDialog(QDialog):
             "in the trip, and keeps a preview of each on this computer. "
             "No RAW is copied and nothing is written to the card.\n"
             "The previews stay until you release them in Settings ▸ Cards.")
-        self.catalogue_checkbox.setChecked(
-            get_cache_gui_section("sdcard_ingest", "choose_first") == "1")
+        # Off each time the window opens, never remembered (his decision, Mac
+        # test of beta 6): a remembered tick read a card and copied nothing.
+        self.catalogue_checkbox.setChecked(False)
         choose_l.addWidget(self.catalogue_checkbox)
         keep_row = QHBoxLayout()
         self.keepers_btn = QPushButton("Copy the keepers…")
@@ -2523,9 +2524,6 @@ class ReadSDCardDialog(QDialog):
         if (self._catalogue_ok and not self.catalogue_checkbox.isChecked()
                 and self._chosen_days_in(source, include_dates)):
             return
-        if self._catalogue_ok:
-            update_cache_gui_section("sdcard_ingest", "choose_first",
-                                     "1" if self.catalogue_checkbox.isChecked() else "0")
         if self._catalogue_ok and self.catalogue_checkbox.isChecked():
             self._start_catalogue(source, include_dates)
             return
