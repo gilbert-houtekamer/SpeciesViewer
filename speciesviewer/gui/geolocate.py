@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 
 from utils import site_config
 import subprocess
@@ -84,6 +85,23 @@ def gps_decimal(path):
 _LOCATION_READ_CACHE: dict = {}
 
 
+_PLACE_WORD = re.compile(rb"\b(location|city|municipality|state|country|countrycode)\b", re.I)
+
+
+def _xmp_without_place(path) -> bool:
+    """True only when `path` is an .xmp in which no place field occurs, so ExifTool
+    has nothing to find there. Starting it costs a quarter of a second, which was
+    felt at every step in the Editor (2026-12-29). Any doubt → False."""
+    if not str(path).lower().endswith(".xmp"):
+        return False
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError:
+        return False
+    return bool(data) and b"\0" not in data and not _PLACE_WORD.search(data)
+
+
 def read_location_fields(path):
     """Read the location text already in a file's XMP (the same tags we write),
     so the viewer can show it without the CSV. Empty strings when absent.
@@ -98,6 +116,9 @@ def read_location_fields(path):
         hit = _LOCATION_READ_CACHE.get(key)
         if hit is not None and hit[0] == mtime:
             return dict(hit[1])     # copy — callers must not mutate the cached dict
+    if _xmp_without_place(path):
+        return dict.fromkeys(("Location", "City", "Municipality", "State", "Country",
+                              "CountryCode"), "")
     out = no_window.run(
         [exiftool_exe(), "-config", _exiftool_config(), "-charset", "utf8", "-j",
          "-location", "-city", "-state", "-country", "-countrycode",
