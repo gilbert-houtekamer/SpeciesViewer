@@ -51,6 +51,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import svr_demo_extract as big  # noqa: E402  (same weeks, blogs and copy rules)
+import svr_demo_jpg_crops as jpg_crops  # noqa: E402
 
 MASTER_PICTURES = big.MASTER_FILES.with_name("data_pictures.csv")
 
@@ -222,6 +223,18 @@ def fill_jpgs(target: Path, weeks: dict, only_trip: str | None, dry: bool) -> No
     report(target, only_trip)
 
 
+def drop_raw_crops(target: Path, dry: bool) -> None:
+    """A JPG-only picture's .xmp holds the crop of a RAW that is not here: take it
+    out of the COPY, or an older SpeciesViewer crops the JPG a second time."""
+    if dry:
+        return
+    lone = jpg_crops.find(target)
+    with tempfile.TemporaryDirectory() as tmp:
+        bad = jpg_crops.strip(lone, target, Path(tmp))
+    print(f"RAW's crop taken out of {len(lone) - len(bad)} .xmp file(s) of JPG-only pictures"
+          + (f"; NOT out of {len(bad)}: {bad}" if bad else ""))
+
+
 def report(target: Path, only_trip: str | None) -> None:
     """Per trip: JPGs, with a name, with GPS (counted only with its hemisphere) —
     read back from the files themselves."""
@@ -281,6 +294,7 @@ def main():
         big.BLOGS[trip] = lambda day, root=pictures_root: root / day / "blog.ini"
     if a.fill_only:
         fill_jpgs(a.target, weeks, a.trip, a.dry_run)
+        drop_raw_crops(a.target, a.dry_run)
         print(f"({time.time() - t0:.0f} s)")
         return
     total = 0
@@ -338,6 +352,7 @@ def main():
         big.copy_blogs(a.target, trip, set(days), a.dry_run)
     if not a.no_fill:
         fill_jpgs(a.target, weeks, a.trip, a.dry_run)
+        drop_raw_crops(a.target, a.dry_run)
     print(("DRY RUN — nothing copied" if a.dry_run else f"{total / 1e6:.0f} MB copied")
           + f"  ({time.time() - t0:.0f} s)")
 

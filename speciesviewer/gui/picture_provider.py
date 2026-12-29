@@ -113,6 +113,18 @@ def _sidecar_edit(raw_path, xmp_path, field):
                 except Exception:
                     value = None
         return value
+    if raw_path and Path(str(raw_path)).suffix.lower() in (".jpg", ".jpeg"):
+        # A JPG has its edits in its own <jpg>.dop, the only place we write them
+        # (sidecarlib.suggest_crop). A <stem>.xmp beside it is the RAW's, also when
+        # that RAW is gone: its crop is of the RAW's frame, and the JPG was made with
+        # it. Reading it here cropped the demo set's JPGs twice (GH, 2026-12-29).
+        from engine.sidecarlib import read_dop_overrides
+        dop = Path(str(raw_path) + ".dop")
+        try:
+            return read_dop_overrides(str(dop)).get(field) if dop.exists() else None
+        except Exception as e:
+            logger.debug(f"Cannot read {dop.name}: {e}")
+            return None
     from engine.sidecarlib import current_edits
     return current_edits(raw_path, xmp_path)[field]
 
