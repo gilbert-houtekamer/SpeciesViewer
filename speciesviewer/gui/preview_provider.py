@@ -937,13 +937,11 @@ class PreviewCollection(PictureCollection):
         return fallback
 
     def jpg_path(self, upn_key: str) -> Path | None:
-        for fname in self._files(upn_key):
-            frow = self.fpr.fi.files_dict.get(fname)
-            if frow and frow.get("WindowsExtension", "").lower() in ("jpg", "jpeg"):
-                p = Path(frow.get("WindowsFileName", ""))
-                if p.exists():
-                    return p
-        return None
+        from engine.picture_files import best_jpg
+        there = [p for p in (Path((self.fpr.fi.files_dict.get(f) or {}).get("WindowsFileName") or "")
+                             for f in self._files(upn_key)) if p.suffix.lower() in JPEG and p.exists()]
+        best = best_jpg(there)            # the one the website shows, not the first listed
+        return Path(best) if best else None
 
     def photolab_path(self, upn_key: str) -> Path | None:
         return self.raw_path(upn_key) or self._heic_path(upn_key)
@@ -956,6 +954,23 @@ class PreviewCollection(PictureCollection):
                 if p.exists():
                     return p
         return None
+
+    def jpg_delete_block(self, key: str) -> str:
+        return "This day is frozen: Reset the trip to change it." if self.read_only else ""
+
+    def forget_jpg(self, key: str, names, best) -> None:
+        row = self.fpr.upn.UniquePictureName_dict.get(key)
+        if row is None:
+            return
+        from engine.picture_files import drop_jpgs
+        drop_jpgs(row, self.fpr.fi.files_dict, names, best)
+        self._extra_jpgs.pop(key, None)
+        self._scan_extra_jpgs()
+        self._jpg_stale.pop(key, None)
+        self._img_sigs[key] = self._img_sig(key)
+        self._drop_thumb_caches(key)
+        self._csv_dirty_summary = self._csv_dirty_files = True
+        self.flush_csv()
 
     def jpg_names(self, upn_key: str) -> set:
         """Basenames of every JPG/JPEG this UPN carries (a _DxO.jpg render, a camera
@@ -1511,7 +1526,8 @@ class PreviewCollection(PictureCollection):
     def _display_source(self, upn_key: str) -> Path | None:
         """Best display source. A render found on disk (DxO _DxO.jpg — already
         cropped + processed) wins, so the viewer matches what PhotoLab shows;
-        else the tracked JPG > RAW > HEIC.
+        else the tracked JPG > RAW > HEIC. With both a found and a tracked JPG,
+        better_jpg chooses.
 
         Except a HEIC/PNG that records a crop: it is shown WITH that crop, even
         when an older <stem>.jpg sits beside it — what you see is the active crop,
@@ -1520,10 +1536,14 @@ class PreviewCollection(PictureCollection):
             own = self._self_describing_source(upn_key)
             if own is not None and crop_for(own) is not None:
                 return own
+        src = self._source_file(upn_key)
         extra = self._extra_jpgs.get(upn_key)
         if extra and extra.exists():
-            return extra
-        return self._source_file(upn_key)
+            # Next to a JPG that was already read, the website's rule decides: the
+            # card must not show another JPG than the website will.
+            tracked = src if src is not None and src.suffix.lower() in JPEG else None
+            return better_jpg(tracked, extra)
+        return src
 
     def display_path(self, upn_key: str) -> Path | None:
         """Synchronous loadable path (JPG direct, or a cached preview for

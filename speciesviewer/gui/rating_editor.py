@@ -4679,7 +4679,8 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         if not self._view_read_only and not self._album_mode:
             menu.addSeparator()
             act_addfiles = menu.addAction(f"Add new files (scan folder)…  ({lbl})")
-        master_block("add", "pin", "delete_jpg")
+        master_block("add", "pin")
+        act_files = menu.addAction("Files of this picture…\tJ")
 
         # Build a selection of separate pictures without holding a key — the
         # culling grid's entry; the manual promised it here too (1.19).
@@ -4718,6 +4719,8 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
                 self._suggest_override(keys_for_action,
                                        KEEP if chosen == act_ai_keep else PURPLE)
             return set()
+        if chosen == act_files:
+            return {upn_key} if self.open_picture_files(upn_key) else set()
         if chosen == act_select:
             if in_sel:
                 self._selected_keys.discard(upn_key)
@@ -4772,6 +4775,24 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         elif chosen == act_addfiles:
             self._do_trip_add(keys_for_action)
         return acted
+
+    # ── Files of this picture ────────────────────────────────────────────────
+    def picture_files_trash(self, jpg):
+        from engine.trip_trash import day_trash_dir
+        return day_trash_dir(Path(jpg).parent)
+
+    def picture_files_blog(self):
+        from engine.picture_files import blog_jpgs
+        return blog_jpgs(self._trip_root)
+
+    def open_picture_files(self, key, parent=None) -> bool:
+        """'j' / right-click ▸ Files of this picture…; True when a JPG was deleted.
+        Twin of image_viewer.py's."""
+        from gui.picture_files_dialog import show_picture_files
+        if not show_picture_files(self, key, parent):
+            return False
+        self._reload_card_image(key)
+        return True
 
     def _remove_gps(self, keys):
         """Context-menu "Remove GPS + place…": say exactly what goes, then clear
@@ -5668,6 +5689,12 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
             return
         if event.key() == Qt.Key.Key_L and not text_input_focused():
             self._cull_geolocate()
+            event.accept()
+            return
+        if (event.key() == Qt.Key.Key_J and not event.modifiers()
+                and not text_input_focused()):
+            if self._collection is not None and self._last_clicked_key in self._order:
+                self.open_picture_files(self._last_clicked_key)
             event.accept()
             return
         if event.key() == Qt.Key.Key_Z and not text_input_focused():

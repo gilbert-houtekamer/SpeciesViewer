@@ -2975,6 +2975,7 @@ class LargeImageView(QDialog):
                 except Exception:
                     pass
         act_edit = menu.addAction("Edit location…  (type a place name)")
+        act_files = menu.addAction("Files of this picture…\tJ")
         # Headline / Description — the same shared editor as the top-bar button.
         act_hd = None
         if item is not None and (getattr(item, "can_edit_headline", False)
@@ -2999,6 +3000,8 @@ class LargeImageView(QDialog):
             self._geolocate_current()
         elif chosen == act_edit:
             self._edit_location_current()
+        elif chosen == act_files:
+            self._open_picture_files()
         elif act_qual is not None and chosen == act_qual:
             self._edit_master_qualifiers(key)
         elif act_gps_from is not None and chosen == act_gps_from:
@@ -3008,6 +3011,17 @@ class LargeImageView(QDialog):
             self._edit_headline_description_current()
         elif act_add is not None and chosen == act_add:
             self._add_files_current()
+
+    def _open_picture_files(self):
+        """'j': the grid's window (it knows the trip); without a grid, view only."""
+        if self._item is None:
+            return
+        fn = getattr(self.parent(), "open_picture_files", None)
+        if callable(fn):
+            fn(self._item.key, parent=self)     # the grid refreshes this window too
+            return
+        from gui.picture_files_dialog import show_picture_files
+        show_picture_files(self, self._item.key)
 
     def _add_files_current(self):
         """Scan the current picture's folder for files that belong to its UPN but
@@ -3107,6 +3121,10 @@ class LargeImageView(QDialog):
             self._view_tabs.setCurrentIndex(
                 self._TAB_FIT if self._view_tabs.currentIndex() == self._TAB_EMBED
                 else self._TAB_EMBED)
+            event.accept()
+            return
+        if k == Qt.Key.Key_J and not event.modifiers() and not text_input_focused():
+            self._open_picture_files()
             event.accept()
             return
         if k == Qt.Key.Key_L and not desc_focused:

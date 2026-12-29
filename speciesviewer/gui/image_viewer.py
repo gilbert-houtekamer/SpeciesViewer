@@ -2273,6 +2273,9 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         # the selection. [ ] marks only one range; a pick of 3 out of 100 is not
         # a range. The selected pictures then go to the actions above together.
         in_sel = key in self._selected_keys
+        act_files = menu.addAction("Files of this picture…\tJ")
+        act_files.setToolTip("Every JPG of this picture beside its RAW, and which one "
+                             "the website uses.")
         act_select = menu.addAction("Remove from selection" if in_sel
                                     else "Add to selection")
         act_delete = None
@@ -2289,10 +2292,12 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             # Qualifiers are offered up top (in the "Set species" slot), so the master
             # section here carries only the inventory ops.
             master_handlers = self._build_master_menu(
-                menu, key, ops={"add", "pin", "delete_jpg", "move", "delete", "delete_file"})
+                menu, key, ops={"add", "pin", "move", "delete", "delete_file"})
         chosen = menu.exec(QCursor.pos())
         if chosen is None:
             return set()
+        if chosen == act_files:
+            return {key} if self.open_picture_files(key) else set()
         if chosen == act_select:
             if in_sel:
                 self._selected_keys.discard(key)
@@ -3739,6 +3744,12 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             self._cull_geolocate()
             event.accept()
             return
+        if (event.key() == Qt.Key.Key_J and not event.modifiers()
+                and not text_input_focused()):
+            if self._last_clicked_key in self._order:
+                self.open_picture_files(self._last_clicked_key)
+            event.accept()
+            return
         if event.key() == Qt.Key.Key_Z and not text_input_focused():
             self._open_quick_view()
             event.accept()
@@ -3984,6 +3995,26 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         if folder:
             self._scan_pending_renders({folder})
 
+    # ── Files of this picture ────────────────────────────────────────────────
+    def picture_files_trash(self, _jpg):
+        return self._color_delete_trash_root()
+
+    def picture_files_blog(self):
+        return self._blog_protected_jpgs()
+
+    def open_picture_files(self, key, parent=None) -> bool:
+        """'j' / right-click ▸ Files of this picture…; True when a JPG was deleted."""
+        from gui.day_freeze import day_is_frozen
+        from gui.picture_files_dialog import show_picture_files
+        frozen = self._day_frozen or day_is_frozen(
+            self.trip_root_dir, self._collection.file_directory(key))[0]
+        if not show_picture_files(self, key, parent, frozen=frozen):
+            return False
+        self._on_large_view_image_changed(key)      # re-decode; offers the re-read on close
+        self._cull_refresh_key(key)
+        self._notify_large_view(key, reload_image=True)
+        return True
+
     # ── Batch delete by colour ───────────────────────────────────────────────
     def _color_delete_trash_root(self):
         """Where blue/purple deletes are trashed. Culling mode: beside the source
@@ -4043,29 +4074,8 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         Returns an empty set when the trip simply has no blogs yet (delete freely),
         but None when the file exists and could NOT be parsed — the caller then
         keeps the strict never-trash-a-JPG rule rather than guess it is safe."""
-        import csv
-        import ast
-        if not self.trip_root_dir:
-            return set()
-        path = Path(self.trip_root_dir) / "admin" / "blog_admin.csv"
-        if not path.exists():
-            return set()               # blogged nothing yet → nothing to protect
-        out = set()
-        try:
-            with open(path, newline="", encoding="utf-8") as f:
-                for row in csv.DictReader(f, delimiter=";"):
-                    raw = (row.get("BestJPGs", "") or "").strip()
-                    if not raw:
-                        continue
-                    names = ast.literal_eval(raw)
-                    for name in (names if isinstance(names, (list, tuple)) else []):
-                        if isinstance(name, str) and name.strip():
-                            out.add(name.strip())
-        except Exception as e:
-            logger.warning(f"Could not read {path.name} ({e}); keeping all JPGs "
-                           f"protected from delete.")
-            return None                # unknown → be safe, protect every JPG
-        return out
+        from engine.picture_files import blog_jpgs
+        return blog_jpgs(self.trip_root_dir)
 
     def _jpg_protection_plan(self, keys):
         """Split `keys` by JPG-delete policy → (allow_jpg_keys, blogged, strict).

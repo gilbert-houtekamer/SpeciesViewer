@@ -253,6 +253,8 @@ Re-publishing overwrites the remote site in place; it is not torn down first.
 | Freeze, copy gate | `batch/sv6Freeze.py` |
 | Commit | `batch/sv7WriteCommit.py` |
 | Culling trash | `engine/trip_trash.py` |
+| Files of one picture: which JPG a trip uses, which may go | `engine/picture_files.py`, `gui/picture_files_dialog.py` |
+| Move one file, or nothing (locked files) | `utils/safe_move.py` |
 | Ground-truth delete (walks disk, size-matches master) | `engine/trip_delete_scan.py` |
 | Free-space check before bulk copies | `utils/disk_space.py` |
 | Master SQLite read cache | `db/master_db.py` |

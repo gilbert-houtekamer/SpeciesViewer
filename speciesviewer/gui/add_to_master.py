@@ -41,6 +41,7 @@ class MicroTripReviewDialog(ImagePreviewDialog):
     # The trip_root here is a throwaway scratch with no blogs — never relax the
     # never-trash-a-JPG rule from this window.
     _allow_trip_jpg_delete = False
+    picture_files_trash = None        # Files of this picture: view only here
 
     def __init__(self, parent, micro_trip, report):
         self._micro_trip = micro_trip

@@ -438,6 +438,13 @@ PhotoLab also enlarges. If SpeciesViewer already set the size, switch
 resizing off. For a website, 2000 pixels is plenty; for a small bird it is
 often hard enough to get even that from the crop.
 
+Now the picture has two JPGs: one from Make JPG and one from PhotoLab. Right-click
+it and choose **Files of this picture…**, or press **J**, to see them with the RAW.
+The window says which JPG the website uses. **Compare two JPGs** shows them side by
+side, and **Delete this JPG…** moves the one you do not need to the trash.
+
+![Files of this picture: the JPG from Make JPG, the one from PhotoLab, and the RAW with a coloured box for each crop.](<images/gs-07b-files-of-this-picture.png>)
+
 ## How the AI works
 
 The AI does two things: it finds the animal in the picture, and it suggests

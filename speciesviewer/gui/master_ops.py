@@ -36,7 +36,7 @@ from utils.languages import typed_names
 logger = logging.getLogger("speciesviewer")
 
 # The full set of master card operations, in menu order.
-ALL_OPS = ("move", "qualifiers", "add", "pin", "delete_jpg", "delete", "delete_file")
+ALL_OPS = ("move", "qualifiers", "add", "pin", "delete", "delete_file")
 
 
 class MasterCardOpsMixin:
@@ -89,12 +89,6 @@ class MasterCardOpsMixin:
     def delete_master_file(self, key: str, fname: str) -> dict:
         from db.master_mutate import delete_file
         return delete_file(self._master_db, self._master_root, key, fname)
-
-    def delete_master_jpg(self, key: str, fname: str) -> dict:
-        """Trash ONE JPG (the never-trash-a-JPG carve-out); the picture survives on its
-        RAW or its other renders."""
-        from db.master_mutate import delete_jpg
-        return delete_jpg(self._master_db, self._master_root, key, fname)
 
     def add_master_files(self, key: str) -> dict:
         """Ingest any untracked files of this UPN sitting in its species folder (e.g. a
@@ -303,12 +297,6 @@ class MasterCardMenuMixin:
                     sub.addSeparator()
                     a = sub.addAction("Let the code choose (biggest wins)")
                     handlers[a] = lambda: self._do_pin_jpg(upn_key, "")
-                if "delete_jpg" in want:
-                    dsub = menu.addMenu("Delete a JPG (move to trash)")
-                    for j in jpgs:
-                        a = dsub.addAction(f"{j['fname']}   ({j['size']})")
-                        handlers[a] = (lambda fn=j["fname"]:
-                                       self._do_master_delete_jpg(upn_key, fn))
 
         if "delete" in want and col.master_upn_deletable(upn_key):
             menu.addSeparator()
@@ -328,6 +316,11 @@ class MasterCardMenuMixin:
             info.setEnabled(False)
         return handlers
 
+    def open_picture_files(self, key, parent=None) -> bool:
+        """Files of this picture…, view only. The trip viewers have their own."""
+        from gui.picture_files_dialog import show_picture_files
+        return show_picture_files(self, key, parent)
+
     def _master_context_menu(self, upn_key: str, *, ops=None) -> bool:
         """Show the master card menu; True when an action was chosen."""
         from PyQt6.QtWidgets import QMenu
@@ -336,13 +329,17 @@ class MasterCardMenuMixin:
         if col is None:
             return False
         menu = QMenu(self)
+        act_files = menu.addAction("Files of this picture…")
         if col.master_read_only:
             info = menu.addAction("Master is read-only — enable in Repository Settings")
             info.setEnabled(False)
-            menu.exec(QCursor.pos())
-            return False
-        handlers = self._build_master_menu(menu, upn_key, ops=ops)
+            handlers = {}
+        else:
+            handlers = self._build_master_menu(menu, upn_key, ops=ops)
         chosen = menu.exec(QCursor.pos())
+        if chosen is not None and chosen == act_files:
+            self.open_picture_files(upn_key)
+            return False
         if chosen is not None and chosen in handlers:
             handlers[chosen]()
             return True
@@ -375,29 +372,6 @@ class MasterCardMenuMixin:
             self._master_status(
                 "Back to the code's choice (biggest JPG wins). "
                 "Regenerate the page to publish it.")
-        self._after_master_change()
-
-    def _do_master_delete_jpg(self, upn_key: str, fname: str):
-        from PyQt6.QtWidgets import QMessageBox
-        from db.master_mutate import MasterMutateError
-        jpgs = self._collection.master_jpgs(upn_key)
-        last = len([j for j in jpgs if j["fname"] != fname]) == 0
-        extra = ("\n\nThis is the picture's LAST JPG — it will have no website "
-                 "picture until you render a new one." if last else "")
-        if QMessageBox.question(
-                self, "Delete JPG",
-                f"Move {fname} to the master trash?\n\nThe picture keeps its RAW and "
-                f"its other renders. Restorable from .trash until purged.{extra}"
-                ) != QMessageBox.StandardButton.Yes:
-            return
-        try:
-            res = self._collection.delete_master_jpg(upn_key, fname)
-        except MasterMutateError as e:
-            QMessageBox.warning(self, "Delete blocked", str(e))
-            return
-        self._master_status(
-            f"Deleted {fname} — {len(res['trashed'])} file(s) moved to .trash. "
-            f"Regenerate the page to publish the change.")
         self._after_master_change()
 
     def _do_master_delete(self, upn_key: str):

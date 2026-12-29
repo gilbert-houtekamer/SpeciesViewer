@@ -24,7 +24,8 @@ from pathlib import Path
 
 
 from gui.picture_provider import (
-    PictureItem, PictureCollection, ExifSummary, PixmapCallback, exif_from_rows, sweep_dop)
+    PictureItem, PictureCollection, ExifSummary, PixmapCallback, exif_from_rows, sweep_dop,
+    VIEW_ONLY)
 from gui.image_loader import AsyncImageLoader
 from gui.load_image import load_upright
 from gui.preview_provider import preview_cache_dir_for, cached_jpg_for
@@ -34,7 +35,7 @@ from engine.sidecarlib import push_metadata_to_dop
 from utils.sidecar_policy import (
     color_rating_to_xmp_enabled, color_rating_to_dop_enabled,
 )
-from utils.raw_extensions import RAW, DXO_RAW, bare, is_video, SELF_DESCRIBING, HEIC
+from utils.raw_extensions import RAW, DXO_RAW, JPEG, bare, is_video, SELF_DESCRIBING, HEIC
 from utils.exiftool_path import exe as exiftool_exe
 
 _DXO_RAW_EXTS = bare(DXO_RAW)  # canonical table — see utils/raw_extensions.py
@@ -796,12 +797,6 @@ class RatingEditorCollection(PictureCollection):
                 row["BestJPGPinned"] = fresh.get("BestJPGPinned", "")
         return ok
 
-    def delete_master_jpg(self, key: str, fname: str) -> dict:
-        """Trash ONE JPG (the never-trash-a-JPG carve-out); the picture survives on
-        its RAW or its other renders."""
-        from db.master_mutate import delete_jpg
-        return delete_jpg(self._master_db, self._master_root, key, fname)
-
     def keys_by_upn(self) -> dict[str, str]:
         """{lower-case UniquePictureName: grid key} for every master picture of the
         species in view — also the ones a view filter (JPG only, colour, camera)
@@ -1407,13 +1402,34 @@ class RatingEditorCollection(PictureCollection):
         files = row.get("Files", [])
         if not isinstance(files, list):
             return None
-        for fname in files:
-            frow = self.fpr.fi.files_dict.get(fname)
-            if frow and frow.get("WindowsExtension", "").lower() in ("jpg", "jpeg"):
-                p = Path(frow.get("WindowsFileName", ""))
-                if p.exists():
-                    return p
-        return None
+        from engine.picture_files import best_jpg
+        there = [p for p in (Path((self.fpr.fi.files_dict.get(f) or {}).get("WindowsFileName") or "")
+                             for f in files) if p.suffix.lower() in JPEG and p.exists()]
+        best = best_jpg(there)            # the one the website shows, not the first listed
+        return Path(best) if best else None
+
+    def jpg_delete_block(self, key: str) -> str:
+        if key in self._master_keys:
+            return VIEW_ONLY
+        if self.view_read_only or self.is_frozen_day(key):
+            return "This day is frozen: Reset the trip to change it."
+        return ""
+
+    def forget_jpg(self, key: str, names, best) -> None:
+        row = self.fpr.upn.UniquePictureName_dict.get(key)
+        if row is None:
+            return
+        from engine.picture_files import drop_jpgs
+        drop_jpgs(row, self.fpr.fi.files_dict, names, best)
+        day = (self._day_objects or {}).get(self._upn_day_map.get(key))
+        if day:                    # trip scope: each day's own file list too
+            drop_jpgs({}, day[0].files_dict, names, best)
+        baked = self._blog_jpgs.get(key)
+        if baked is not None and Path(baked).name.lower() in {n.lower() for n in names}:
+            self._blog_jpgs.pop(key)
+        self._crop_flag_cache.pop(key, None)
+        self._jpg_stale_cache.pop(key, None)
+        self._persist_upn(key, True)
 
     def rep_full_path(self, upn_key: str) -> Path | None:
         """Representative RAW (else first non-XMP, else XMP) file Path for a TRIP

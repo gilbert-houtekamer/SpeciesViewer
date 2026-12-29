@@ -372,6 +372,39 @@ where it is. A published day refuses, in both directions. Afterwards this day
 re-reads when you close the viewer, and the other day's **Read & Summarize**
 shows as needed in the trip overview.
 
+### The files of one picture
+
+A picture is one card, also when it has several JPGs: an export from PhotoLab,
+one from Make JPG, the camera's own. Right-click ▸ **Files of this picture…**
+(key **j**) shows them all, in every viewer and in the Editor:
+
+- each **JPG**, with its size, date and who made it, and which one is **used for
+  the website**;
+- the **RAW**, the whole frame, with a yellow box that shows the crop. When
+  the JPGs have different crops, each crop has its own colour, and the JPG has a
+  frame in the same colour. A JPG whose place in the RAW is not found has no frame;
+- the names of the edit files (`.xmp`, `.dop`).
+
+**Compare two JPGs** shows two side by side. A small JPG is not enlarged, so you
+see how sharp it really is. With more than two, tick the two you
+want first. In a trip you can delete one of them there too.
+
+**In a trip** each extra JPG has **Delete this JPG…**. It says which files go, and
+which JPG the website uses from then on. The JPG goes to the trash, and
+**Trips ▸ Trash (deleted pictures)…** can put it back. Four things stay:
+
+- the RAW and the edit files;
+- the **last JPG** of a picture;
+- without a RAW: the camera's own JPG, and the JPG in use, because your stars and
+  colour may be inside it;
+- everything in a **frozen** day.
+
+If the JPG is in a blog of the trip, the question says so: write that blog again
+afterwards.
+
+**In the master and in an album** the window shows the files; you cannot delete
+them there.
+
 ### In what order?
 
 Any order. Some do one thorough pass at home; others pick the five best of the

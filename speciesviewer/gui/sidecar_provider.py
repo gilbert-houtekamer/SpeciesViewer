@@ -27,7 +27,8 @@ from pathlib import Path
 from gui.picture_provider import (PictureItem, PictureCollection, ExifSummary,
                                   PixmapCallback, sweep_dop, apply_crop, crop_for,
                                   exposure_for, jpg_is_crop_by_size,
-                                  verify_crop_written, jpg_ignores_crop, better_jpg)
+                                  verify_crop_written, jpg_ignores_crop, better_jpg,
+                                  VIEW_ONLY)
 from gui.image_loader import AsyncImageLoader
 from gui.load_image import load_upright
 from gui.master_ops import MasterCardOpsMixin
@@ -1935,6 +1936,24 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         g = self._groups.get(key, {})
         jpg = g.get("jpg")
         return Path(jpg) if jpg and Path(jpg).exists() else None
+
+    def jpg_delete_block(self, key: str) -> str:
+        if key in self._master_keys:
+            return VIEW_ONLY
+        if self.read_only:
+            return VIEW_ONLY
+        if key in self._waiting:
+            return "This picture is still on its card."
+        return ""
+
+    def forget_jpg(self, key: str, names, best) -> None:
+        g = self._groups.get(key)
+        if g is None:
+            return
+        g["jpg"] = Path(best)
+        self._jpg_stale.pop(key, None)
+        self._image_sigs[key] = self._image_sig(key)
+        self._drop_thumb_caches(key)
 
     def rep_full_path(self, key: str) -> Path:
         """Full on-disk path of a representative file for this stem — mirrors

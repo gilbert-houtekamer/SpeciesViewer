@@ -64,6 +64,7 @@ species…" for bulk edits over a multi-selection.
 | `Space` | Move to the next picture (no change) |
 | `←` / `→` | Previous / next picture (Editor) |
 | Mouse wheel | Over the image in the Editor: up → next, down → previous |
+| `j` | **Files of this picture**: all its JPGs beside the RAW |
 | `f` | Editor: toggle **Fit ⇄ Camera JPEG** (the quick zoom double-click uses). The **RAW 100%** tab is a third tab, reached by clicking it |
 | Double-click image | Editor: open the RAW 100% tab centred on the clicked spot |
 | `v` | **Play the movie** — in the grids and the Editor alike. On a movie, clicking the picture plays it too |

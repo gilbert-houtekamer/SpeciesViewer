@@ -129,19 +129,20 @@ def crop_for(raw_path, xmp_path=None):
     return _sidecar_edit(raw_path, xmp_path, "crop")
 
 
+# jpg_delete_block's answer where JPGs are for looking only (the master, an
+# album). Not shown: the window simply has no delete buttons there.
+VIEW_ONLY = "view only"
+
+
 def better_jpg(a, b):
-    """Which of two JPGs of ONE picture stands for it: the longer name, as the website
-    chooses (projectlib.upnBestJPG) — N123_DxO.jpg over N123.jpg — but never a -small
-    web copy. Either may be None. The day Editor took the first in the folder, so it
-    showed our older Make JPG beside PhotoLab's newer export (2026-12-17)."""
-    from pathlib import Path
+    """Which of two JPGs of ONE picture stands for it, as the website chooses
+    (engine.picture_files.best_jpg). Either may be None. The day Editor took the
+    first in the folder, so it showed our older Make JPG beside PhotoLab's newer
+    export (2026-12-17)."""
+    from engine.picture_files import best_jpg
     if a is None or b is None:
         return a if b is None else b
-
-    def rank(p):
-        stem = Path(p).stem
-        return not stem.lower().endswith("-small"), len(stem)
-    return b if rank(b) > rank(a) else a
+    return a if best_jpg([a, b]) in ("", str(a)) else b
 
 
 # Our own Make JPG is cut from the very preview it is compared with, so with the
@@ -669,6 +670,17 @@ class PictureCollection(ABC):
         """The on-disk Path of the picture's JPG, or None when it has none.
         A default here, so a collection that never had one cannot break the
         Editor (Paul, 0.6.3: every tab stayed empty on an AttributeError)."""
+        return None
+
+    def jpg_delete_block(self, key: str) -> str:
+        """Why no JPG of this picture may be deleted in Files of this picture, ""
+        when it may. Looking only is the default: a collection must say yes."""
+        return VIEW_ONLY
+
+    def forget_jpg(self, key: str, names, best) -> None:
+        """These JPG files of `key` went to the trash; `best` (a Path) stands for
+        the picture now. Bring the lists in step. Only called after
+        jpg_delete_block said ""."""
         return None
 
     def photolab_path(self, key: str):

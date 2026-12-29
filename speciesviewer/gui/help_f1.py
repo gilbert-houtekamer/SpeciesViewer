@@ -131,6 +131,8 @@ SECTIONS = {
     "PartNamesDialog": "10-viewers--ai-name-a-part",
     "SpeciesInfoDialog": "10-viewers--naming-a-picture",
     "ImagePreviewDialog": "10-viewers--the-culling-grid",
+    "PictureFilesDialog": "10-viewers--the-files-of-one-picture",
+    "_Compare": "10-viewers--the-files-of-one-picture",
     "DayAiDialog": "10-viewers--the-rest-of-the-bar",
     "DayCountryDialog": "10-viewers--the-rest-of-the-bar",
     "QuickViewer": "10-viewers--the-rest-of-the-bar",

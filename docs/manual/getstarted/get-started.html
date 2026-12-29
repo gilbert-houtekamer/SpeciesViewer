@@ -159,6 +159,8 @@ a { color: var(--accent); }
 <p>For the best JPG, press the <strong>PL</strong> button: it opens the picture in DxO PhotoLab, with your crop already in place.</p>
 <figure class="pic"><img src="images/gs-07-photolab-export.jpg" alt="PhotoLab opens with the crop made in SpeciesViewer."></figure>
 <p>When you export from PhotoLab, watch the resize setting in <em>Export to Disk</em>: PhotoLab also enlarges. If SpeciesViewer already set the size, switch resizing off. For a website, 2000 pixels is plenty; for a small bird it is often hard enough to get even that from the crop.</p>
+<p>Now the picture has two JPGs: one from Make JPG and one from PhotoLab. Right-click it and choose <strong>Files of this picture…</strong>, or press <strong>J</strong>, to see them with the RAW. The window says which JPG the website uses. <strong>Compare two JPGs</strong> shows them side by side, and <strong>Delete this JPG…</strong> moves the one you do not need to the trash.</p>
+<figure class="pic"><img src="images/gs-07b-files-of-this-picture.png" alt="Files of this picture: the JPG from Make JPG, the one from PhotoLab, and the RAW with a coloured box for each crop."></figure>
 <h2 id="how-the-ai-works">How the AI works</h2>
 <p>The AI does two things: it finds the animal in the picture, and it suggests the species. An ordinary image filter (OpenCV's Laplacian) measures where the picture is sharp.</p>
 <p>The animal is found by <a href="https://microsoft.github.io/MegaDetector/">MegaDetector</a>, from the Microsoft AI for Good Lab: an open model made to find animals (and people and vehicles) in camera-trap pictures. SpeciesViewer uses only the animals.</p>
