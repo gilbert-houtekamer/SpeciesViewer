@@ -1,7 +1,7 @@
 {
   "_why": "The exiftool shipped in the SpeciesViewer download. The official Windows 64-bit package from exiftool.org; tools/svr_build_zip.py refuses any file whose SHA-256 differs. To upgrade: download the new package, test it, update all three fields.",
-  "version": "13.59",
-  "zip": "exiftool-13.59_64.zip",
-  "sha256": "44b512b25af500724ba579d0a53c8fc5851628b692dd5e5d94ae4a15c2cba9ec",
-  "tested": "2026-10-11, read / write (persistent and one-off) / preview extraction on OM-1 Mark II ORF"
+  "version": "13.68",
+  "zip": "exiftool-13.68_64.zip",
+  "sha256": "5a8826d52ecbf52147ad97326b00b35e00168b83fa068931f11be3984295b7bf",
+  "tested": "2026-12-29, against 13.59 on copies of 153 files (79 RAWs of all makes, JPGs, HEIC, PhotoLab sidecars): every tag we read, the embedded previews and all our sidecar writes the same; only Canon's exposure compensation is now right (+1/3, was +1). Before 13.68: 13.59"
 }
