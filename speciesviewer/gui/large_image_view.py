@@ -940,6 +940,10 @@ class _FullResView(QScrollArea):
     def set_message(self, text):
         self._pixmap = QPixmap()
         self._label.setPixmap(QPixmap())
+        # Folded within the view: a long message ran off its right edge (Mac
+        # test of beta 6). Margin and wrap only while a message shows.
+        self._label.setWordWrap(True)
+        self._label.setMargin(24)
         self._label.setText(text)
         self._label.resize(self.viewport().size())
         if self._overlay is not None:
@@ -950,6 +954,8 @@ class _FullResView(QScrollArea):
     def set_image(self, pixmap, point, *, overlay: str = ""):
         self._pixmap = pixmap
         self._label.setText("")
+        self._label.setWordWrap(False)
+        self._label.setMargin(0)
         if self._zoomable:
             fit = self._fit_scale()
             if self._zoom_locked and self._scale > fit + 1e-4:
@@ -1086,6 +1092,8 @@ class _FullResView(QScrollArea):
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
+        if self._pixmap.isNull() and self._label.text():
+            self._label.resize(self.viewport().size())      # a message keeps folding
         if self._zoomable and self._fit and not self._pixmap.isNull():
             self._scale = self._fit_scale()
             self._render_scaled()
