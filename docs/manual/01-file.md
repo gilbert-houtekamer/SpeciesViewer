@@ -130,8 +130,9 @@ this section: [Where your settings and data are kept](#where-your-settings-and-d
 - **Enable debug functionality** — reveals *File ▸ Developer Tools*. The menu is
   built at start-up, so **this takes effect after a restart**.
 - **Species names and text translation**
-  - *Shown under each picture* — which of Dutch, English and scientific names
-    labels a picture, tried in order. "English / Scientific" never shows Dutch.
+  - *Shown under each picture* — which of your own language, English and the
+    scientific name labels a picture, tried in order. "English / Scientific" never
+    shows your own language.
   - *Google Translate key* — optional. With a key, species names and blog texts
     are translated by Google's paid service. Without one, SpeciesViewer uses
     Google's free translation page, and MyMemory when that one refuses. Every

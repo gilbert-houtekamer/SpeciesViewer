@@ -94,15 +94,11 @@ can be set up: trips, albums and a website, each only if you want it.
   translations from Google Translate. Without internet, SpeciesViewer keeps working with what
   it already knows.
 
-## What is planned
+## Languages
 
-- **Species order.** Today families and orders are sorted by a number in their name
-  ("040 passeriformes"), from a species list of some fifteen years ago; newer orders
-  have no number, so a few appear twice. They will be sorted by a current taxonomic sequence
-  instead, and your collection needs to be converted along with it.
-- **A second language other than Dutch.** Species names, blogs and the website now come in
-  English and Dutch; French, German or another language in place of Dutch is planned.
-- **macOS.** SpeciesViewer is written to run there; the port itself is still to be done.
+The program itself is in English. Species names, blogs and the website come in English plus one
+language of your choice: Dutch, German, French, Spanish, Italian or Portuguese (Brazil), or in
+English only. You choose it when you create a master.
 
 ## Questions, ideas and contributions
 

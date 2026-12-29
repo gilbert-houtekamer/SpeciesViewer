@@ -123,8 +123,8 @@ This is where identifications actually get corrected.
 |---|---|
 | **Scope: Day / Trip / Trip+Master** | Which pictures of this species to show |
 | **Day picker** | Which day — visible only in Day scope |
-| **Species** | Which species: **type any part** of a Dutch, English or scientific name (3 letters or more) — in the Trip, Album and Master viewer alike. |
-| **Names** | The name-language profile — which of NL / EN / Scientific reads out under each picture, as a fallback chain |
+| **Species** | Which species: **type any part** of a name in your own language, in English or the scientific name (3 letters or more) — in the Trip, Album and Master viewer alike. |
+| **Names** | The name-language profile — which of your own language, English and the scientific name reads out under each picture, as a fallback chain |
 
 The third scope button changes meaning with the viewer:
 
@@ -240,7 +240,7 @@ pose. What happens:
 The species dialog opens from a card's species badge, from **Set species…** in
 the right-click menu, and from the Editor. It is the same everywhere.
 
-**Type any name.** Dutch, English, scientific, or a local name you taught it —
+**Type any name.** Your own language, English, scientific, or a local name you taught it —
 the suggestions match anywhere in the name. **look in trip names** narrows the
 suggestions to species already on this trip (off by default; remembered). The
 recently used species sit as buttons above, for one-click naming.
@@ -709,7 +709,7 @@ Two guards you will meet:
 Both the Biota Browser and the Species Viewers have a **Names** selector. It sets
 which name reads out under each picture, as a **fallback chain** rather than a
 single choice — so a profile like *EN/Sci* shows the English name where there is
-one and the scientific name otherwise, and never falls back to Dutch.
+one and the scientific name otherwise, and never falls back to your own language.
 
 The selector is a **per-session override**. The lasting default is in
 *File ▸ Settings ▸ Global*, under *Species names and text translation*.

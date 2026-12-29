@@ -10,7 +10,7 @@ computer, or on a web server for everyone.
 
 It works for birds, but just as well for plants, fungi, insects, dragonflies and
 mammals: every picture is tied to a species name, following the scientific
-classification, in English, Dutch or the scientific name.
+classification, in English, your own language or the scientific name.
 
 ### Where it fits next to your other programs
 

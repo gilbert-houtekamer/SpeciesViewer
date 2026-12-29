@@ -27,6 +27,57 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
    `%LOCALAPPDATA%\SpeciesViewer\logs\speciesviewer.log`
    (on a Mac: `~/Library/Application Support/SpeciesViewer/logs/speciesviewer.log`).
 
+## 0.6.4 — test version, beta 6 (December 2026)
+
+**Your own language**
+
+- A new master can be in **German, French, Spanish, Italian, Portuguese
+  (Brazil) or Dutch** beside English, or in **English only**. Species names and
+  the website's own words follow that language. You choose it once, in
+  **Master ▸ Masters ▸ New Master…**; your present master stays as it is.
+
+**Getting Started**
+
+- **Help ▸ Getting Started** replaces the Quick Start. It explains why
+  SpeciesViewer works the way it does, then walks you through the demo, from a
+  memory card to the master.
+
+**The AI helps score your pictures**
+
+- When the AI has measured a picture, its score also counts how large the
+  animal is and how sharp it is. This is worth less than one star, so your own stars and
+  colours stay more important. Among pictures you rated the same, another one
+  can now come first or be shown on the website.
+
+**Files of this picture**
+
+- Press `J`, or right-click ▸ **Files of this picture…**, to see all JPGs made
+  from one RAW, with each crop drawn on the RAW, and compare two of them side by
+  side. In a trip you can delete a JPG you no longer need; it goes to the trash,
+  and the last JPG always stays. In the master and in albums the window is for
+  looking.
+
+**Also new**
+
+- **Read Card or Folder** has its options together in four boxes, and can read
+  only today, or a range of days, in one go.
+- **Days without a blog title of your own** are named after **Write Blog** and
+  marked orange in the trip, before the blog goes along to an album.
+
+**Fixed**
+
+- **HEIC pictures (iPhone) open on Windows.** They did not in any earlier
+  Windows download.
+- **A colour or stars on a RAW without an `.xmp` file** were lost at the next
+  Read & Summarize. This happened to RAWs copied by hand, not to those read with
+  Read SD Card. SpeciesViewer now makes the `.xmp`. Colours lost earlier do not
+  come back by themselves.
+- **Write Blog** could stop with *Invalid argument* while Dropbox was busy with
+  the trip.
+- A JPG whose RAW is not there was shown cropped twice.
+- The Editor opens quickly again on a day without GPS.
+- Canon's exposure compensation shows in thirds: +1/3 was shown as +1.
+
 ## 0.6.4 — test version, beta 5 (December 2026)
 
 Beta 5 is about **the Mac, and moving between a Mac and Windows**, and it comes

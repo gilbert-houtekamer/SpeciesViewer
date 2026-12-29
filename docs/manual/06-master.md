@@ -76,8 +76,8 @@ at the right tab.
 
 *Needs: a master.*
 
-The species name list: scientific name, English name, Dutch name. You can edit
-the English and Dutch names. The same one list as
+The species name list: scientific name, English name, and the name in your
+master's own language. You can edit the last two. The same one list as
 [Trips ▸ Edit Species List](04-trips.md) — see there for why there is only one,
 and what happens to the active trip's copy when you save.
 
@@ -88,21 +88,21 @@ know the name — choose **Local name…** and pick the species it means. From t
 on that name finds the species everywhere.
 
 Each master has its own list. A new master starts with SpeciesViewer's starter
-list (birds and mammals in the order of the world lists, with their Dutch and
-English names), and learns every new species you name from then on.
+list (birds and mammals in the order of the world lists, with their names in
+English and the master's own language), and learns every new species you name from then on.
 
 ## Other Species Names…
 
 *Needs: a master.*
 
 Every other name that leads to a species, one row per name: the name, its
-language, the species it means with that species' English and Dutch name, what
+language, the species it means with that species' names, what
 kind of name it is, and where it came from. Two kinds live here:
 
 - **Your local names** — added with *Local name…* while naming a picture, or
   with **Add a name…** in this window.
-- **Names the taxonomy update left behind** — old scientific names, older Dutch
-  names, subspecies that became a species. Untick *Only names you added* to
+- **Names the taxonomy update left behind** — old scientific names, older
+  common names, subspecies that became a species. Untick *Only names you added* to
   see them.
 
 These names only help you **find** a species when you type one; they never

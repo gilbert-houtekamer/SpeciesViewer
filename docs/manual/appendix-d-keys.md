@@ -148,7 +148,7 @@ data-integrity bug wearing a convenience's clothes.
 
 What travels is the **stored subject**, not the displayed name: `greater ani,
 male`, so the sex/age/plumage qualifier goes with it, exactly as it does for
-`a`. Pasting the resolved Dutch display name would write a different string
+`a`. Pasting the displayed name would write a different string
 than the source picture carries.
 
 `Ctrl+C` with several pictures selected copies the species they **agree** on. If
@@ -291,8 +291,8 @@ handler. Two things follow from that:
   deliberately unlike `x` and the digit keys, which are write-and-advance keys
   and always act on just the current picture.
 
-The Quick view's title carries **every name the picture has** — Dutch, English
-and scientific, ordered by your Preferred-names profile, with the sex/age
+The Quick view's title carries **every name the picture has** — your own
+language, English and scientific, ordered by your Preferred-names profile, with the sex/age
 suffix — so an `a` or `s` there is visible without a panel, and the name can be
 checked against a field guide in either language.
 

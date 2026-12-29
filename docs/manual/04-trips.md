@@ -593,11 +593,12 @@ filters and bulk actions are documented in
 
 *Needs: an active trip.*
 
-Opens the master's **species list** — scientific name with its English and
-Dutch name. Use it mostly to fill in an English or Dutch name that GBIF does
-not have; Wikipedia in that language is a good source. **Lookup NBA** fills in
-missing English and Dutch names for the rows shown, from the Netherlands
-Biodiversity API, which sometimes knows more names than GBIF.
+Opens the master's **species list** — scientific name with its English name
+and its name in your master's own language. Use it mostly to fill in a name that
+GBIF does not have; Wikipedia in that language is a good source. **Lookup NBA**
+(only in a master with Dutch) fills in missing English and Dutch names for the
+rows shown, from the Netherlands Biodiversity API, which sometimes knows more
+names than GBIF.
 
 > **There is one list per master.** This entry and [Master ▸ Edit Species
 > List](06-master.md) open the same file: the master's
