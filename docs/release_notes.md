@@ -74,6 +74,9 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
   come back by themselves.
 - **Write Blog** could stop with *Invalid argument* while Dropbox was busy with
   the trip.
+- **A new blog linked to species pages that were not there yet**: those links gave
+  *File not found*. A blog written before beta 6 keeps them until its day is published
+  or you press **Write All Blogs** once more.
 - A JPG whose RAW is not there was shown cropped twice.
 - The Editor opens quickly again on a day without GPS.
 - Canon's exposure compensation shows in thirds: +1/3 was shown as +1.
