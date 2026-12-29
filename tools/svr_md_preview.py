@@ -274,6 +274,15 @@ def build(md_path: Path, notes: bool = True, cover: str | None = None) -> Path:
     return out
 
 
+GETSTARTED = Path(__file__).resolve().parent.parent / "docs/manual/getstarted/get-started.md"
+
+
+def build_getstarted(md_path: Path = GETSTARTED) -> Path:
+    """The page behind Help ▸ Getting Started, as users get it: with its cover,
+    without the author's notes."""
+    return build(md_path, notes=False, cover="images/gs-cover-pygmy-goose.jpg")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("markdown", type=Path)

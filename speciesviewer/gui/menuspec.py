@@ -968,14 +968,14 @@ def build_menu_spec(main_window):
         from gui.help_f1 import open_help_here
         open_help_here(main_window)     # the window you are in: its part
 
-    def _open_quick_start():
-        from utils.manual_path import quickstart_html
+    def _open_getting_started():
+        from utils.manual_path import getstarted_html
         from utils.open_path import open_in_browser
-        page = quickstart_html()
+        page = getstarted_html()
         if page is None:
             QMessageBox.information(
-                main_window, "Quick Start",
-                "The Quick Start is not included in this copy of SpeciesViewer.")
+                main_window, "Getting Started",
+                "The Getting Started guide is not included in this copy of SpeciesViewer.")
             return
         open_in_browser(page)
 
@@ -2289,9 +2289,9 @@ def build_menu_spec(main_window):
                 shortcut="F1",
                 tooltip="The SpeciesViewer manual, in your web browser — works offline",
             ),
-            "Quick Start": MenuSpec(
-                callback=lambda *_: _open_quick_start(),
-                tooltip="A short tour with your own pictures, in your web browser — works offline",
+            "Getting Started": MenuSpec(
+                callback=lambda *_: _open_getting_started(),
+                tooltip="Why SpeciesViewer works the way it does, and a walk through the demo set, in your web browser — works offline",
             ),
             # The website's front page — the local server or the real site,
             # whichever this master publishes to.

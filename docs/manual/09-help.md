@@ -1,6 +1,7 @@
 # 9. Help
 
-Four items: the **Reference Manual** (this manual), the **Setup Checklist**
+The main items: the **Reference Manual** (this manual), **Getting Started** (a guided
+walk with the demo set), the **Setup Checklist**
 (what SpeciesViewer needs, and why a menu is grey), **Connection Status** (what
 works offline and what does not), and **About**. None of them needs anything to
 be set up first.
@@ -20,6 +21,13 @@ the manual does not describe yet opens it at the start.
 On a Mac, a manual already open in Safari or Chrome is used again and brought
 to the front, instead of a new tab each time; the first time, macOS asks
 whether SpeciesViewer may control the browser.
+
+## Getting Started
+
+Opens the Getting Started guide in your web browser. It explains why
+SpeciesViewer works the way it does, and then walks through the demo set with
+you, from a memory card to the master and an album. It comes with the program,
+so it works without internet. New to SpeciesViewer? Start there.
 
 ## Setup Checklist…
 

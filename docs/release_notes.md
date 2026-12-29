@@ -16,8 +16,8 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
    one master and albums, and that differs from Lightroom or a camera maker's
    program. Spend five minutes on **Where your pictures live** in the Concepts
    chapter of the manual (**Help ▸ Reference Manual**, or `F1`).
-3. **Follow the Quick Start** (**Help ▸ Quick Start**). It goes from a card or
-   a folder you already have to a trip with species names. **Help ▸ Setup
+3. **Follow Getting Started** (**Help ▸ Getting Started**). It walks through the
+   demo with you, from a memory card to a finished trip in the master. **Help ▸ Setup
    Checklist…** shows what is still to set up.
 4. **Tell us what you expected and what happened**, with a screenshot. Where
    you got stuck is the most useful thing you can report. For a hang or an
