@@ -3019,6 +3019,17 @@ class ReadSDCardDialog(QDialog):
             self.logger.info("Card read: opening AI… on the pictures.")
             grid._on_ai()
 
+    def _reads_into_trip(self, dest) -> bool:
+        """The card lands in the open trip's picture folder (not in Days or a
+        scratch folder)."""
+        if not (self.trip_picture_root and dest):
+            return False
+        try:
+            return (os.path.normcase(os.path.normpath(str(dest)))
+                    == os.path.normcase(os.path.normpath(str(self.trip_picture_root))))
+        except (OSError, ValueError):
+            return False
+
     def _remember_trip_read_settings(self, prefix, tz_offset, dest):
         """Record the filename prefix AND the timezone offset in the open trip's
         trip.ini — the two settings that decide what a picture is called and
@@ -3034,13 +3045,7 @@ class ReadSDCardDialog(QDialog):
         here, and failing to record it must never stop a card read.
         """
         prefix = (prefix or "").strip()
-        if not self.trip_picture_root:
-            return
-        try:
-            same = os.path.normcase(os.path.normpath(str(dest))) ==                    os.path.normcase(os.path.normpath(str(self.trip_picture_root)))
-        except (OSError, ValueError):
-            return
-        if not same:
+        if not self._reads_into_trip(dest):
             return
         trip_root = _config.get("trip", "tripbiotadatabase", fallback="").strip()
         if not trip_root:
@@ -3439,6 +3444,10 @@ class ReadSDCardDialog(QDialog):
         # stays non-modal too and behaves like any other SV window.
         if self.windowModality() != Qt.WindowModality.NonModal:
             dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
+        if self._reads_into_trip(self._last_dest):
+            # A JPG deleted here goes to the trip's trash, where its Trash window
+            # restores from (picture_files_trash). Days keep their own trash.
+            dlg.trip_pictures_root = Path(self._last_dest)
         dlg.finished.connect(lambda *_: setattr(self, "_preview_dlg", None))
         self._preview_dlg = dlg
         dlg.show()

@@ -18,7 +18,7 @@ from gui.master_ops import MasterCardMenuMixin
 from gui.rating_editor import PictureCard
 from utils.raw_extensions import RAW_OR_HEIC, VIDEO
 from utils.keynames import key_text
-from utils.day_folders import day_folder, day_of, day_or_name
+from utils.day_folders import day_folder, day_of, day_or_name, is_day
 from utils.config import get_setting, set_setting, get_int_setting
 
 logger = logging.getLogger("speciesviewer")
@@ -4035,7 +4035,16 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             self._scan_pending_renders({folder})
 
     # ── Files of this picture ────────────────────────────────────────────────
-    def picture_files_trash(self, _jpg):
+    def picture_files_trash(self, jpg):
+        """Where Files of this picture puts a JPG. Opened by a card read into a
+        trip (trip_pictures_root): the trip's trash of the JPG's day, where the
+        trip's Trash window restores from — a one-day read gave <day>/.trash,
+        which no trash window showed (Mac test of beta 6)."""
+        root = getattr(self, "trip_pictures_root", None)
+        day = Path(jpg).parent
+        if root is not None and day.parent == Path(root) and is_day(day.name):
+            from engine.trip_trash import day_trash_dir
+            return day_trash_dir(day)
         return self._color_delete_trash_root()
 
     def picture_files_blog(self):

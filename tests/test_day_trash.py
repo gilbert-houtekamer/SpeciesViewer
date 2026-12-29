@@ -49,3 +49,29 @@ def test_window_in_one_day_mode(tmp_path):
     dlg._loader.cancel_all()
     dlg.close()
     app.processEvents()
+
+
+def test_trash_list_leaves_out_the_macs_shadow_files(tmp_path):
+    """On the T7 a Mac writes '._X.jpg' beside each file; it sorted first and
+    the trash window showed no image (Mac test of beta 6)."""
+    from engine.trip_trash import trash_pictures
+    pic = tmp_path / ".trash" / "2026-12-05" / "2026 december - nc053692"
+    pic.mkdir(parents=True)
+    (pic / "._2026 december - NC053692.jpg").write_bytes(b"\0" * 4096)
+    (pic / "2026 december - NC053692.jpg").write_bytes(b"jpg")
+    [(folder, files)] = trash_pictures(tmp_path, "2026-12-05")
+    assert [f.name for f in files] == ["2026 december - NC053692.jpg"]
+
+
+def test_files_of_this_picture_after_a_card_read_into_a_trip(tmp_path):
+    """The Editor opened by a card read: a JPG deleted on a trip day goes to the
+    trip's trash; without the trip (a Day) the viewer's own trash, as before."""
+    from types import SimpleNamespace
+    from gui.image_viewer import ImagePreviewDialog
+    trip = tmp_path / "2026 test2"
+    jpg = trip / "2026-12-05" / "2026 december - NC053692.jpg"
+    own = tmp_path / "own"
+    host = SimpleNamespace(trip_pictures_root=trip, _color_delete_trash_root=lambda: own)
+    assert ImagePreviewDialog.picture_files_trash(host, jpg) == trip / ".trash" / "2026-12-05"
+    day = SimpleNamespace(_color_delete_trash_root=lambda: own)
+    assert ImagePreviewDialog.picture_files_trash(day, jpg) == own

@@ -37,7 +37,7 @@ def legacy_day_trash_dir(trip_root, day_name: str) -> Path:
 # folder; it NEVER overwrites a file already there. Discarding deletes for good.
 
 from utils.day_folders import day_or_name, is_day   # the trash is ours: always YYYY-MM-DD
-from utils.mac_files import rmtree as mac_rmtree  # tolerates the Mac's ._ files
+from utils.mac_files import is_mac_shadow, rmtree as mac_rmtree  # tolerates the Mac's ._ files
 
 
 def trash_root(pictures_root) -> Path:
@@ -65,7 +65,10 @@ def trash_pictures(pictures_root, day: str) -> list:
     out = []
     for p in sorted(day_dir.iterdir(), key=lambda x: x.name.casefold()):
         if p.is_dir():
-            files = sorted(f for f in p.iterdir() if f.is_file())
+            # The Mac's '._' files are no pictures: one sorted first and the
+            # trash window showed no image (T7, Mac test of beta 6).
+            files = sorted(f for f in p.iterdir()
+                           if f.is_file() and not is_mac_shadow(f.name))
             if files:
                 out.append((p, files))
     return out
