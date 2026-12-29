@@ -1908,6 +1908,9 @@ class CreateBlogDialog(QDialog):
         create_btn.clicked.connect(self.on_create_blog)
         close_btn.clicked.connect(self._save_and_close)
         self._saved = self._values()       # what blog.ini holds now
+        # For the question before writing: one language changed, the other not.
+        self._texts_at_start = self._texts()
+        self._translated_from = ""
 
     def get_blog_url(self):
         from utils import site_config
@@ -1958,6 +1961,7 @@ class CreateBlogDialog(QDialog):
             self.message_en.setPlainText(translated_message)
 
             self._report_translation(tr, f"{second_name()} to English")
+            self._after_translate("nl", tr)
         except Exception as e:
             self.logger.error(f"❌ Translation failed: {e}")
 
@@ -1977,6 +1981,7 @@ class CreateBlogDialog(QDialog):
             self.message_nl.setPlainText(translated_message)
 
             self._report_translation(tr, f"English to {second_name()}")
+            self._after_translate("en", tr)
         except Exception as e:
             self.logger.error(f"❌ Translation failed: {e}")
 
@@ -1990,6 +1995,44 @@ class CreateBlogDialog(QDialog):
         else:
             self.logger.info(f"✅ Translated {direction}.")
 
+
+    def _after_translate(self, source: str, tr):
+        """Both languages now say the same: changes count from here."""
+        if not tr.last_error:
+            self._texts_at_start = self._texts()
+            self._translated_from = source
+
+    def _texts(self) -> dict:
+        return {"titel_nl": self.title_nl.text(), "message_nl": self.message_nl.toPlainText(),
+                "titel_en": self.title_en.text(), "message_en": self.message_en.toPlainText()}
+
+    def _languages_agree(self) -> bool:
+        """Before writing: when one language was written or changed and the
+        other was not, ask. True = write the blog. The run over all days does
+        not ask; it names days without a title in the log."""
+        from utils.trip_config import blog_language_behind
+        if not has_second():
+            return True
+        behind = blog_language_behind(self._texts_at_start, self._texts(),
+                                      self._translated_from)
+        if not behind:
+            return True
+        late = "English" if behind == "en" else second_name()
+        ahead = second_name() if behind == "en" else "English"
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle("Configure Blog Post")
+        box.setText(f"The {ahead} text was written or changed, the {late} text was not.")
+        box.setInformativeText(f"The {late} blog page would show the old text, or none. "
+                               f"You can translate it or type it yourself.")
+        edit = box.addButton(f"Edit the {late} Text", QMessageBox.ButtonRole.RejectRole)
+        box.addButton("Write the Blog as It Is", QMessageBox.ButtonRole.AcceptRole)
+        box.setDefaultButton(edit)
+        box.exec()
+        if box.clickedButton() is edit:
+            self.tabs.setCurrentIndex(1 if behind == "en" else 0)
+            return False
+        return True
 
     def _create_dutch_tab(self):
         tab = QWidget()
@@ -2137,6 +2180,8 @@ class CreateBlogDialog(QDialog):
         self.passed_parent.status_bar.showMessage("Blog text saved.")
 
     def on_create_blog(self):
+        if not self._languages_agree():
+            return
         try:
             self.save_ini()  # Ensure latest edits are saved
 
@@ -2144,6 +2189,8 @@ class CreateBlogDialog(QDialog):
                 # The build may have chosen other pictures: show those.
                 self.cover_picker.reload()
                 self._saved = self._values()
+                self._texts_at_start = self._texts()    # written: both agree now
+                self._translated_from = ""
                 if self.open_after_checkbox.isChecked():
                     webbrowser.open(self.get_blog_url())
 

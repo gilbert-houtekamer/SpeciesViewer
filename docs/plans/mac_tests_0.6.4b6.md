@@ -46,3 +46,20 @@ Add the results below, one line per number, and commit fixes one subject at a ti
 
 ## Results
 
+Tested by Gilbert on the Mac (M5), 29 December 2026, from source at `1cd10ad`, in the T7 demo
+`demo-beta6/SpeciesViewer Demo v2`. Before the tests: pytest found two failures on the Mac,
+fixed in 37a25d9 (two master changes in one millisecond shared an undo id) and dd7f1da (a test
+too strict about timers); a trial Mac build from 0.6.4.dev passed its HEIC check (159 MB).
+
+1. OK: no crash after closing ten times.
+3. OK.
+6. No error; but the warning "has no blog title of your own yet" only comes when BOTH titles
+   are still the placeholder. Type a Dutch title, forget Translate, and the missing English
+   title is not noticed (day table, trip board and Write Blog all use the same check).
+   His decision: ask in the Write Blog window, before the blog is written, when one language
+   was written or changed and the other was not (Edit the … Text / Write the Blog as It Is).
+   The warning of the run over all days stays as it is. Built on the Mac, awaiting his test:
+   `utils/trip_config.blog_language_behind`, `gui/trip_process.CreateBlogDialog`,
+   `tests/test_blog_language_behind.py`.
+8. OK, 24 s (Windows: 36 s).
+10. OK, very fast.

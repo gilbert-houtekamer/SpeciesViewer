@@ -158,6 +158,47 @@ def trip_blog_review_state(ini_path) -> bool:
     return titel_nl in _TRIP_DEFAULT_TITLES_NL and titel_en in _TRIP_DEFAULT_TITLES_EN
 
 
+_TRIP_DEFAULT_MESSAGES = ("Nederlandse omschrijving van de post",
+                          "English description for the post")
+
+
+def _blog_text_own(title: str, message: str, default_titles) -> bool:
+    """A language's blog text is the user's own: a title that is not empty or
+    an example, or a description that is not empty or an example."""
+    title, message = title.strip(), message.strip()
+    return ((bool(title) and title not in default_titles)
+            or (bool(message) and message not in _TRIP_DEFAULT_MESSAGES))
+
+
+def blog_language_behind(at_start: dict, now: dict, translated_from: str = "") -> str:
+    """Which language of a two-language day blog is behind the other, just
+    before the blog is written: 'nl' (the second-language slot), 'en' or ''.
+
+    `at_start` and `now` hold titel_nl/message_nl/titel_en/message_en: when the
+    window opened (or the last Translate) and now. `translated_from` is the
+    side the last Translate in this window started from ('' for none).
+
+    Behind is: still empty or the example while the other has text of its own;
+    or not changed while the other was. After a Translate, editing the
+    translation is checking it: only a later change on the source side counts."""
+    nl_own = _blog_text_own(now["titel_nl"], now["message_nl"], _TRIP_DEFAULT_TITLES_NL)
+    en_own = _blog_text_own(now["titel_en"], now["message_en"], _TRIP_DEFAULT_TITLES_EN)
+    if nl_own != en_own:
+        return "en" if nl_own else "nl"
+
+    def changed(lang):
+        return any(now[f"{k}_{lang}"] != at_start[f"{k}_{lang}"] for k in ("titel", "message"))
+
+    nl_changed, en_changed = changed("nl"), changed("en")
+    if translated_from == "nl":
+        return "en" if nl_changed else ""
+    if translated_from == "en":
+        return "nl" if en_changed else ""
+    if nl_changed != en_changed:
+        return "en" if nl_changed else "nl"
+    return ""
+
+
 def set_trip_flag(trip_root: str, key: str, value: str,
                   ini_name: str = "trip.ini") -> bool:
     """Set a single ``key = value`` in the [trip_config] section of
