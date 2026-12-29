@@ -123,6 +123,7 @@ def read_trip_ini(trip_root: str):
 # ._create_default_ini (trip_process.py, the dialog's first open for a day)
 # seeds real EN placeholder text. Either can be sitting on disk untouched.
 _TRIP_DEFAULT_TITLES_NL = ("Standaard titel", "Dag 2: Nederlandse Titel")
+_TRIP_DEFAULT_TITLES_EN = ("", "Day 2: English title")
 
 
 def trip_blog_review_state(ini_path) -> bool:
@@ -133,8 +134,9 @@ def trip_blog_review_state(ini_path) -> bool:
 
     `[blog_config] reviewed` is authoritative when present (this editor writes
     it going forward, exactly like Album's). Otherwise, fall back to comparing
-    titel_nl against Trip's known placeholder strings — see
-    _TRIP_DEFAULT_TITLES_NL above."""
+    the titles against Trip's known placeholder strings — see
+    _TRIP_DEFAULT_TITLES_NL above. Both must be untouched: in an English-only
+    master the first one is never shown, so it keeps its placeholder."""
     path = Path(ini_path)
     if not path.is_file():
         return True
@@ -152,7 +154,8 @@ def trip_blog_review_state(ini_path) -> bool:
             pass
 
     titel_nl = cfg.get("blog_text", "titel_nl", fallback="").strip()
-    return titel_nl in _TRIP_DEFAULT_TITLES_NL
+    titel_en = cfg.get("blog_text", "titel_en", fallback="").strip()
+    return titel_nl in _TRIP_DEFAULT_TITLES_NL and titel_en in _TRIP_DEFAULT_TITLES_EN
 
 
 def set_trip_flag(trip_root: str, key: str, value: str,

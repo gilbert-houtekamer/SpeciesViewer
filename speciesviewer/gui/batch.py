@@ -244,6 +244,15 @@ class BatchModuleRunner:
             logger.removeHandler(progress_handler)
             spinner.close()
 
+            if statusname == "WriteBlog" and not errorstring and not is_nothing_to_do(result_msg):
+                # One day on its own says it too, not only the run over all days.
+                from utils.trip_config import trip_blog_review_state
+                if trip_blog_review_state(Path(module_config.get(
+                        "project", "PictureDirectory")) / "blog.ini"):
+                    self.logger.warning(
+                        f"{directory_name} has no blog title of your own yet. "
+                        f"Type one and write the blog again.")
+
             after = logger.warning_counter.count
             new_warnings = after - before
 
@@ -455,6 +464,7 @@ class ColumnBatchRunner:
         self._before_count = self._logger.warning_counter.count
         self._errors = 0
         self._successes = 0
+        self._no_blog_text = []      # days whose blog went out without the user's text
 
         total = len(day_steps)
         self._spinner = QDialog(parent)
@@ -563,6 +573,10 @@ class ColumnBatchRunner:
                 # Only the primary step can report "nothing to do"; the extras
                 # (ReadDirExif alongside WritePictures) always ran normally.
                 state_msg, symbol, cell_msg = _completion(result_msg)
+                if sname == "WriteBlog" and symbol == "✅":
+                    from utils.trip_config import trip_blog_review_state
+                    if trip_blog_review_state(new_dir / "blog.ini"):
+                        self._no_blog_text.append(d_str)
                 for key in (extras + [sname]):
                     post = _csv_fingerprint(sm_ref.Directory, key)
                     sm_ref.updateState(key, True,
@@ -584,6 +598,13 @@ class ColumnBatchRunner:
 
     def _all_done(self):
         self._spinner.close()
+        if self._no_blog_text:
+            # Said here, not when the trip moves to an album and there turns out
+            # to be no text to take along (backlog 8.1, 19 Dec 2026).
+            n = len(self._no_blog_text)
+            self._logger.warning(
+                f"{n} day{'s have' if n > 1 else ' has'} no blog text of your own yet: "
+                f"{', '.join(self._no_blog_text)}. Double-click '2 Write Blog' of a day to write it.")
         after_count = self._logger.warning_counter.count
         new_warnings = after_count - self._before_count
         summary = f"'{self._action_label}' complete: {self._successes} succeeded, {self._errors} failed."

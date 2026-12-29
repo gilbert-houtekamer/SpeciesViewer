@@ -58,9 +58,11 @@ def trip_day_progress():
     Mirrors the proven day walk in menuspec._scan_trip_publish (reads the TRIP
     repo's per-day statemachine), extended to also count Read & Summarize and
     Write Blog. Returns {"read":(n,tot), "blog":(n,tot), "publish":(n,tot_jpg)}
-    or None when there is no trip / no days."""
+    or None when there is no trip / no days. "blog_no_text" counts the days whose
+    blog was written without any text of the user's own."""
     try:
-        from engine.statemachine import StateMachine
+        from engine.statemachine import StateMachine, is_nothing_to_do
+        from utils.trip_config import trip_blog_review_state
         from utils.trip_identity import resolve_trip_picture_root
         trip_db = _config.get("trip", "tripbiotadatabase", fallback="").replace('"', "").replace("'", "").strip()
         if not trip_db:
@@ -69,7 +71,7 @@ def trip_day_progress():
         if not image_root or not os.path.isdir(image_root):
             return None
         review_root = os.path.join(trip_db, "metadata", "review")
-        total = total_jpg = rs = blog = pub = pub_jpg = 0
+        total = total_jpg = rs = blog = pub = pub_jpg = no_text = 0
         from utils.day_folders import day_folders, day_of
         for day_path in day_folders(image_root):
             day_dir, day = str(day_path), day_of(day_path)
@@ -88,6 +90,9 @@ def trip_day_progress():
                 rs += 1
             if ts.get("WriteBlog", [False])[0]:
                 blog += 1
+                if (not is_nothing_to_do(ts["WriteBlog"][1])
+                        and trip_blog_review_state(day_path / "blog.ini")):
+                    no_text += 1
             if ts.get("WriteCommit", [False])[0]:
                 pub += 1
                 if has_jpg:
@@ -97,7 +102,8 @@ def trip_day_progress():
         # Publish counts only the days that have something to publish (JPGs) —
         # the same rule Merge uses; counting every published day showed "7 / 5".
         publish = (pub_jpg, total_jpg) if total_jpg else (pub, total)
-        return {"read": (rs, total), "blog": (blog, total), "publish": publish}
+        return {"read": (rs, total), "blog": (blog, total), "publish": publish,
+                "blog_no_text": no_text}
     except Exception as e:
         logger.info(f"lifecycle board: day progress skipped: {e}")
         return None
@@ -161,7 +167,11 @@ class BlockCard(QFrame):
                 f"QProgressBar::chunk {{ background:{fill}; border-radius:3px; }}")
             lay.addSpacing(4)
             lay.addWidget(bar)
-            cap = QLabel(f"{n} / {tot} days")
+            text = f"{n} / {tot} days"
+            if pkey == "blog" and prog.get("blog_no_text"):
+                text += f" · {prog['blog_no_text']} without text of your own"
+            cap = QLabel(text)
+            cap.setWordWrap(True)
             cap.setStyleSheet(f"color:{_INK_SOFT}; font-family:Consolas,Menlo,monospace; font-size:10px; border:none;")
             lay.addWidget(cap)
 

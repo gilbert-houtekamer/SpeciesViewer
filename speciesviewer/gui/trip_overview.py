@@ -158,13 +158,16 @@ def _tint_write_blog_cell(item, tooltip, day_path):
     text is still an untouched default and green once it's been reviewed or
     edited — the same distinction Edit Blogs' tab dots already show (🟠/🟢),
     now visible at a glance in the main grid without opening the editor.
-    No-op (default text colour/icon) when there's no blog.ini yet to judge."""
+    A day without any blog text yet is orange too: its blog shows a stand-in text.
+    No-op when the day folder itself is not there (deleted, or its drive is unplugged)."""
     from utils.trip_config import trip_blog_review_state
     from PyQt6.QtGui import QColor
     ini_path = day_path / "blog.ini"
-    if not ini_path.is_file():
+    if not day_path.is_dir():
         return
-    if trip_blog_review_state(ini_path):
+    if not ini_path.is_file():
+        color, tip = _DRAFT_TINT, "\nNo blog text of your own yet. Double-click to write it."
+    elif trip_blog_review_state(ini_path):
         color, tip = _DRAFT_TINT, "\nStill an auto-written draft — open Edit Blogs to review it."
     else:
         color, tip = _REVIEWED_TINT, "\nBlog text reviewed."
