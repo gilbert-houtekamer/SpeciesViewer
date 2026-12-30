@@ -221,6 +221,7 @@ def build_base_qss() -> str:
         }}
         QPushButton:default {{
             border: 1.5px solid {ACCENT};
+            padding: 5px 13px;       /* the border counts as 2px: same width as before */
         }}
         QPushButton:default:hover {{
             background-color: {ACCENT_SOFT};
@@ -235,6 +236,13 @@ def build_base_qss() -> str:
            (found 2026-10-14). Padding grows with the text instead. */
         QMessageBox QPushButton, QDialogButtonBox QPushButton {{
             padding: 6px 26px;
+        }}
+        /* A question box measures its buttons BEFORE it makes one the default. The
+           thicker border then took its 2px from the text: "Yes" and "Write" lost
+           the left edge of the Y and the W (30 Dec 2026). A little more goes off
+           the padding, because an underlined Y is drawn wider than Qt measures. */
+        QMessageBox QPushButton:default, QDialogButtonBox QPushButton:default {{
+            padding: 5px 23px;
         }}
 
         QCheckBox::indicator {{
