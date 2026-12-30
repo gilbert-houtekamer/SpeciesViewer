@@ -508,7 +508,14 @@ pictures' sidecar files, and each is careful not to overwrite the other's work.
 
 **Open in PhotoLab** is the small **PL** icon in the Editor's FILE section. As
 long as a running PhotoLab does not have a crop or exposure of yours, that section
-says so: *PhotoLab does not have the new crop yet: click PL above.*
+says so: *Click PL above: PhotoLab does not have the new crop yet.*
+
+**On a Mac one more step is needed.** PhotoLab there does not notice the change in a
+folder it already shows, also when it loads sidecars automatically. After **PL**, choose
+**File ▸ Sidecars ▸ Import** in PhotoLab, before you edit the picture there. If the
+picture has no `.dop` yet, save the sidecars in PhotoLab first; the line in the Editor
+says which it is. Do this often? Give it a key of its own in System Settings ▸ Keyboard ▸
+Keyboard Shortcuts ▸ App Shortcuts, with the menu title `File->Sidecars->Import`.
 
 **Open in PhotoLab** first brings PhotoLab to the folder, so it reads your
 colours and ratings, and a few seconds later hands over the crops and exposure.

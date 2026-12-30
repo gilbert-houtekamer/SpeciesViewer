@@ -160,6 +160,24 @@ def handover_around_launch(raw, name_for=None, on_done=None) -> None:
     QTimer.singleShot(int(delay * 1000), _later)
 
 
+def waiting_text(fields, has_recipe=True, mac=None) -> str:
+    """The Editor's orange line for a crop / exposure PhotoLab does not have yet:
+    what to do comes first. On a Mac the PL button alone is not enough: PhotoLab
+    there does not notice a changed sidecar in the folder it shows (PhotoLab 9 and
+    10; docs/plans/mac_port.md item 12)."""
+    if not fields:
+        return ""
+    what = " and ".join(fields)
+    if mac is None:
+        mac = sys.platform == "darwin"
+    if not mac:
+        return f"Click PL above: PhotoLab does not have the new {what} yet."
+    then = f"in PhotoLab File ▸ Sidecars ▸ Import, to read the new {what}."
+    if has_recipe:
+        return f"Click PL above, then {then}"
+    return f"First save the sidecars in PhotoLab. Then click PL above, and {then}"
+
+
 def _pic_label(raw, name_for) -> str:
     name = ""
     if name_for:
@@ -1543,9 +1561,10 @@ class LargeImageView(QDialog):
             sec_file.add_widget(w)
         # A crop or exposure a running PhotoLab does not have yet: nothing showed
         # it, and one looked for it in PhotoLab in vain (PhotoLab 10 test, 30 Dec).
-        self._waiting_lbl = _small_lbl()
-        self._waiting_lbl.setStyleSheet(self._waiting_lbl.styleSheet()
-                                        + f" color:{theme.WARN};")
+        # A sentence, not data: the normal narrower letter, not the mono one.
+        self._waiting_lbl = QLabel()
+        self._waiting_lbl.setWordWrap(True)
+        self._waiting_lbl.setStyleSheet(f"font-size:11px; color:{theme.WARN};")
         self._waiting_lbl.hide()
         sec_file.add_widget(self._waiting_lbl)
         pl.addWidget(sec_file)
@@ -3543,8 +3562,7 @@ class LargeImageView(QDialog):
             from engine.sidecarlib import waiting_for_photolab
             fields = waiting_for_photolab(raw)
         self._waiting_lbl.setText(
-            f"PhotoLab does not have the new {' and '.join(fields)} yet: "
-            f"click PL above." if fields else "")
+            waiting_text(fields, bool(fields) and os.path.exists(str(raw) + ".dop")))
         self._waiting_lbl.setVisible(bool(fields))
 
     def _after_handover(self):

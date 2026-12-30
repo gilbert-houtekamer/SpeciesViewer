@@ -211,6 +211,17 @@ def test_the_editor_can_tell_what_photolab_does_not_have_yet(raw, photolab):
     assert s.waiting_for_photolab(raw) == []
 
 
+def test_the_orange_line_says_what_to_do_first():
+    from gui.large_image_view import waiting_text
+    assert waiting_text([], mac=True) == ""
+    assert waiting_text(["crop"], mac=False).startswith("Click PL above")
+    assert "Import" not in waiting_text(["crop"], mac=False)
+    mac = waiting_text(["crop", "exposure"], mac=True)
+    assert mac.startswith("Click PL above") and "Sidecars ▸ Import" in mac
+    assert "crop and exposure" in mac
+    assert waiting_text(["crop"], has_recipe=False, mac=True).startswith("First save")
+
+
 @pytest.mark.parametrize("how", ["sync", "read"])
 def test_a_crop_removed_in_photolab_does_not_come_back_in_a_copy(raw, photolab, tmp_path, how):
     s.suggest_crop(str(raw), B)
