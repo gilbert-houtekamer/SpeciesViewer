@@ -333,7 +333,7 @@ class SetupChecklistDialog(QDialog):
             ("DxO PhotoLab", "editing (optional)", photolab_state,
              [("Locate…", lambda: self._open(lambda: PhotoLabLocationDialog(mw)))]),
             ("AI models", "culling advice (optional)", ai_models_state,
-             [("Download…", lambda: self._open(lambda: AiModelsDialog(mw)))]),
+             [("Download…", lambda: self._open(lambda: AiModelsDialog(mw, picture=True)))]),
         ]
         for col, head in enumerate(("", "Setting", "", "Needed for", "")):
             if head:

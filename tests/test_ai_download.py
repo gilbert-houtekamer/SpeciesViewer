@@ -111,6 +111,13 @@ def test_not_enough_disk_space_is_said_before_anything_is_written(tmp_path, monk
     assert not list(tmp_path.iterdir())
 
 
+@pytest.fixture(scope="module", autouse=True)
+def app():
+    """Kept for the whole file: a window without it ends Python on the spot."""
+    from PyQt6.QtWidgets import QApplication
+    yield QApplication.instance() or QApplication([])
+
+
 def test_dialog_and_checklist_row_without_models(tmp_path, monkeypatch):
     from engine import ai_models
     from gui import ai_models_dialog, setup_checklist

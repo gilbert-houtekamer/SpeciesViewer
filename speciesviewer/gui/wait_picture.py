@@ -59,6 +59,7 @@ def picture_column(dialog, picture: str, side: int = 220):
     file the column is simply the whole dialog."""
     from PyQt6.QtWidgets import QHBoxLayout
     pic = picture_label(picture, side, dialog.devicePixelRatioF())
+    dialog.side_picture = pic            # for change_picture()
     if pic is None:
         return QVBoxLayout(dialog)
     row = QHBoxLayout(dialog)
@@ -74,6 +75,32 @@ def picture_column(dialog, picture: str, side: int = 220):
     from PyQt6.QtCore import QTimer
     QTimer.singleShot(0, lambda: _drop_picture_if_too_wide(dialog, pic))
     return column
+
+
+def change_picture(dialog, picture: str) -> None:
+    """Another drawing in the place of the one picture_column() put there
+    (Settings: each tab may have its own)."""
+    shown = getattr(dialog, "side_picture", None)
+    if shown is None:
+        return
+    new = picture_label(picture, shown.width(), dialog.devicePixelRatioF())
+    if new is not None:
+        shown.setPixmap(new.pixmap())
+        new.deleteLater()
+
+
+def picture_heading(picture: str, text: QLabel, side: int = 120):
+    """A row for the top of a wide window with a table: the drawing beside the
+    explaining `text`, so the table keeps the full width. Just the text when the
+    file is missing."""
+    row = QHBoxLayout()
+    row.setSpacing(16)
+    pic = picture_label(picture, side, _screen_dpr())
+    if pic is not None:
+        row.addWidget(pic, alignment=Qt.AlignmentFlag.AlignTop)
+    text.setAlignment(Qt.AlignmentFlag.AlignVCenter)      # inside its full width
+    row.addWidget(text, 1)
+    return row
 
 
 def _drop_picture_if_too_wide(dialog, pic) -> None:

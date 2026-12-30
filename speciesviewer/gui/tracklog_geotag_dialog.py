@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
     QAbstractItemView, QDialog, QFileDialog, QHBoxLayout, QHeaderView, QLabel,
     QLineEdit, QMessageBox, QPushButton, QTableWidget,
     QTableWidgetItem, QVBoxLayout)
+from gui.wait_picture import picture_heading
 from gui.widgets import BusyBar, wrapped
 
 logger = logging.getLogger("speciesviewer")
@@ -115,7 +116,7 @@ class TracklogGeotagDialog(QDialog):
             "Choose an OM-1 tracking-app log (.log) and/or a phone app's GPX "
             "export (.gpx) covering the same day(s).")
         self._head.setWordWrap(True)
-        lay.addWidget(self._head)
+        lay.addLayout(picture_heading("frigatebird", self._head))   # knows where it flew
 
         browse_row = QHBoxLayout()
         self._file_label = QLabel("No tracklog file chosen.")

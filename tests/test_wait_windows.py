@@ -18,10 +18,11 @@ def app():
 def test_every_named_drawing_exists():
     named = set()
     for _p, text in CODE:
-        named |= set(re.findall(r'(?:picture_column|picture_label|picture_text)\(\s*(?:\w+,\s*)?"(\w+)"', text))
+        named |= set(re.findall(r'(?:picture_column|picture_label|picture_text|picture_heading)\(\s*(?:\w+,\s*)?"(\w+)"', text))
         named |= set(re.findall(r'''wait_picture['"]?\s*[:=]\s*"(\w+)"''', text))
-        named |= set(re.findall(r'picture="(\w+)"', text))
-    assert {"quail", "orchid", "hummingbird", "martial_eagle", "golden_macaws"} <= named
+        named |= set(re.findall(r'(?:picture=|PICTURE = )"(\w+)"', text))
+    assert {"quail", "orchid", "hummingbird", "martial_eagle", "golden_macaws",
+            "oxpeckers", "frigatebird", "tree_frog"} <= named
     missing = [n for n in named if not (ROOT / "assets" / f"wait_{n}.jpg").is_file()]
     assert missing == []
 
@@ -81,3 +82,15 @@ def test_each_drawing_shows_itself(app):
         label.resize(300, 140)
         seen.append(label.grab().toImage().pixelColor(40, 30).name())
     assert len(set(seen)) == 3
+
+
+def test_the_ai_models_tab_of_settings_has_its_own_drawing(app):
+    from PyQt6.QtWidgets import QDialog
+    from gui.wait_picture import change_picture, picture_column
+    d = QDialog()
+    picture_column(d, "albatross")
+    before = d.side_picture.pixmap().toImage()
+    change_picture(d, "tree_frog")
+    assert d.side_picture.pixmap().toImage() != before
+    change_picture(d, "albatross")
+    assert d.side_picture.pixmap().toImage() == before

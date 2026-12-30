@@ -13,7 +13,7 @@ a page that reads a lot (Database) only does so when asked.
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QDialog, QTabWidget, QVBoxLayout, QWidget
 
-from gui.wait_picture import picture_column
+from gui.wait_picture import change_picture, picture_column
 
 
 def _pages():
@@ -99,6 +99,10 @@ class SettingsWindow(QDialog):
         if isinstance(w, QTabWidget):
             w = w.currentWidget()
         self._build(w)
+
+        from gui.ai_models_dialog import PICTURE, AiModelsDialog
+        change_picture(self, PICTURE if getattr(w, "_page_class", None) is AiModelsDialog
+                       else "albatross")
 
     def _build(self, holder):
         """Make the page inside `holder` the first time it is shown."""

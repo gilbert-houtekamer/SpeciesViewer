@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
 )
 
 from gui import theme as _th
+from gui.wait_picture import picture_heading
 from gui.widgets import wrapped
 
 logger = logging.getLogger("speciesviewer")
@@ -185,10 +186,11 @@ class CheckMasterWindow(QDialog):
         self._queue: list[str] = []
 
         lay = QVBoxLayout(self)
-        lay.addWidget(wrapped(
+        # oxpeckers go over the whole animal and pick off what does not belong
+        lay.addLayout(picture_heading("oxpeckers", wrapped(
             "<b>Check the Master</b><br>These are repairs: you only need one when "
             "something drifted. Every check below is a report — nothing is changed "
-            "until you open a fix, which shows what it would do and asks first."))
+            "until you open a fix, which shows what it would do and asks first.")))
 
         grid = QGridLayout()
         grid.setColumnStretch(0, 3)

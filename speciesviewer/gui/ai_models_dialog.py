@@ -17,8 +17,10 @@ from PyQt6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QProgressB
                              QPushButton, QSpinBox, QVBoxLayout)
 
 from gui import theme
+from gui.wait_picture import picture_column
 from gui.widgets import fit_height, wrapped
 
+PICTURE = "tree_frog"       # large eyes: it looks at every picture
 INTRO = (
     "With the AI models SpeciesViewer can suggest which pictures of a day could go "
     "and name the species in them (the AI… button in culling, and the Sharpness tab "
@@ -105,10 +107,12 @@ class _Fetch(QThread):
 
 
 class AiModelsDialog(QDialog):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, picture=False):
+        """`picture`: as a window of its own; in Settings that window shows it."""
         super().__init__(parent)
         self.setWindowTitle("AI Models")
-        lay = QVBoxLayout(self)
+        self._width = 820 if picture else 560
+        lay = picture_column(self, PICTURE) if picture else QVBoxLayout(self)
         lay.addWidget(wrapped(INTRO, self))
         self._state = wrapped("", self)
         self._state.setStyleSheet("font-weight: bold;")
@@ -175,14 +179,14 @@ class AiModelsDialog(QDialog):
         lay.addLayout(row)
         self._job = None
         self._t0 = 0.0
-        self.resize(560, 0)
+        self.resize(self._width, 0)
         self._show_state()              # fills the bold line, then sizes the window
 
     def _fit(self):
         # Only as a window of its own (Setup checklist): inside the Settings window
         # this page is a tab, and that window has its own size.
         if self.isWindow():
-            fit_height(self, 560)
+            fit_height(self, self._width)
 
     def _show_state(self):
         from engine import ai_models
