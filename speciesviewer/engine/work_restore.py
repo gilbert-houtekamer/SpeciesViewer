@@ -328,10 +328,11 @@ def _trashed_pictures(day_dir) -> set:
 
     Not a picture that still has a picture file in the day folder: then only one
     of its JPGs was deleted (Files of this picture), and the picture was kept."""
-    from engine.trip_trash import day_trash_dir
+    from engine.trip_trash import day_trash_dirs
     from utils.raw_extensions import is_picture, is_video
     try:
-        trashed = {p.name.lower() for p in day_trash_dir(day_dir).iterdir() if p.is_dir()}
+        trashed = {p.name.lower() for d in day_trash_dirs(day_dir) if d.is_dir()
+                   for p in d.iterdir() if p.is_dir()}
     except OSError:
         return set()
     if not trashed:

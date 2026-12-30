@@ -3445,8 +3445,8 @@ class ReadSDCardDialog(QDialog):
         if self.windowModality() != Qt.WindowModality.NonModal:
             dlg.setWindowModality(Qt.WindowModality.ApplicationModal)
         if self._reads_into_trip(self._last_dest):
-            # A JPG deleted here goes to the trip's trash, where its Trash window
-            # restores from (picture_files_trash). Days keep their own trash.
+            # What is deleted here goes to the trip's trash of its own day, where
+            # its Trash window restores from (_trip_day_trash). Days keep their own.
             dlg.trip_pictures_root = Path(self._last_dest)
         dlg.finished.connect(lambda *_: setattr(self, "_preview_dlg", None))
         self._preview_dlg = dlg

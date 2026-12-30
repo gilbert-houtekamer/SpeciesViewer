@@ -15,15 +15,30 @@ import os
 import shutil
 from pathlib import Path
 
+from utils.day_folders import (    # the trash is ours: always YYYY-MM-DD
+    day_or_name, format_for, is_day, parse_day)
+from utils.mac_files import is_mac_shadow, rmtree as mac_rmtree  # tolerates the Mac's ._ files
+
 logger = logging.getLogger("speciesviewer")
 
 TRASH_DIRNAME = ".trash"
 
 
 def day_trash_dir(day_folder) -> Path:
-    """The trash for one day folder: its sibling `.trash/<day name>`."""
+    """The trash for one day folder: `.trash/<YYYY-MM-DD>` beside it, also when
+    the trip names its day folders another way (2016_03_17)."""
     day = Path(day_folder)
-    return day.parent / TRASH_DIRNAME / day.name
+    return day.parent / TRASH_DIRNAME / day_or_name(day)
+
+
+def day_trash_dirs(day_folder) -> list:
+    """Every folder in the trip's trash that may hold this day's pictures: until
+    30 Dec 2026 it carried the day folder's own name (2016_03_17)."""
+    day = Path(day_folder)
+    dirs = [day_trash_dir(day)]
+    if day.name != dirs[0].name:
+        dirs.append(day.parent / TRASH_DIRNAME / day.name)
+    return dirs
 
 
 def legacy_day_trash_dir(trip_root, day_name: str) -> Path:
@@ -36,8 +51,6 @@ def legacy_day_trash_dir(trip_root, day_name: str) -> Path:
 # files (RAW, .xmp, .dop, ...). Restoring moves those files back into the day
 # folder; it NEVER overwrites a file already there. Discarding deletes for good.
 
-from utils.day_folders import day_or_name, is_day   # the trash is ours: always YYYY-MM-DD
-from utils.mac_files import is_mac_shadow, rmtree as mac_rmtree  # tolerates the Mac's ._ files
 
 
 def trash_root(pictures_root) -> Path:
@@ -45,25 +58,33 @@ def trash_root(pictures_root) -> Path:
     return Path(pictures_root) / TRASH_DIRNAME
 
 
-def trash_days(pictures_root) -> list:
-    """The day folders in the trash that hold at least one picture, oldest first."""
+def _dirs_by_day(pictures_root) -> dict:
+    """{day: [its folders in the trash]}: named by the day or, from before 30 Dec
+    2026, by the trip's own day-folder name (see day_trash_dirs)."""
     root = trash_root(pictures_root)
     if not root.is_dir():
-        return []
-    days = []
+        return {}
+    fmt = format_for(pictures_root)
+    out = {}
     for d in sorted(root.iterdir()):
-        if d.is_dir() and is_day(d.name) and any(p.is_dir() for p in d.iterdir()):
-            days.append(d.name)
-    return days
+        if d.is_dir():
+            day = d.name if is_day(d.name) else (parse_day(d.name, fmt) if fmt else "")
+            if day:
+                out.setdefault(day, []).append(d)
+    return out
+
+
+def trash_days(pictures_root) -> list:
+    """The days in the trash that hold at least one picture, oldest first."""
+    return sorted(day for day, dirs in _dirs_by_day(pictures_root).items()
+                  if any(p.is_dir() for d in dirs for p in d.iterdir()))
 
 
 def trash_pictures(pictures_root, day: str) -> list:
     """[(picture folder, [its files])] for one trashed day, by folder name."""
-    day_dir = trash_root(pictures_root) / day
-    if not day_dir.is_dir():
-        return []
+    dirs = _dirs_by_day(pictures_root).get(day, [])
     out = []
-    for p in sorted(day_dir.iterdir(), key=lambda x: x.name.casefold()):
+    for p in sorted((p for d in dirs for p in d.iterdir()), key=lambda x: x.name.casefold()):
         if p.is_dir():
             # The Mac's '._' files are no pictures: one sorted first and the
             # trash window showed no image (T7, Mac test of beta 6).
@@ -126,14 +147,9 @@ def restore_picture(picture_dir, day_folder) -> tuple:
 def trash_size(pictures_root) -> tuple:
     """(pictures, bytes) in the whole trip trash. Walks every file, so on a big
     trash run it off the GUI thread."""
-    root = trash_root(pictures_root)
     pictures = total = 0
-    if not root.is_dir():
-        return 0, 0
-    for day in os.scandir(root):
-        if not (day.is_dir() and is_day(day.name)):
-            continue
-        for pic in os.scandir(day.path):
+    for day_dir in (d for dirs in _dirs_by_day(pictures_root).values() for d in dirs):
+        for pic in os.scandir(day_dir):
             if not pic.is_dir():
                 continue
             pictures += 1
@@ -145,17 +161,14 @@ def trash_size(pictures_root) -> tuple:
 
 def trash_day_count(pictures_root, day: str) -> int:
     """How many pictures one trashed day holds — folders only, no file listing."""
-    day_dir = trash_root(pictures_root) / day
-    if not day_dir.is_dir():
-        return 0
-    return sum(1 for p in os.scandir(day_dir) if p.is_dir())
+    return sum(1 for d in _dirs_by_day(pictures_root).get(day, [])
+               for p in os.scandir(d) if p.is_dir())
 
 
 def trash_day_size(pictures_root, day: str) -> int:
     """Bytes in one trashed day."""
-    day_dir = trash_root(pictures_root) / day
     total = 0
-    if day_dir.is_dir():
+    for day_dir in _dirs_by_day(pictures_root).get(day, []):
         for pic in os.scandir(day_dir):
             if pic.is_dir():
                 total += sum(f.stat().st_size for f in os.scandir(pic.path) if f.is_file())
@@ -167,19 +180,19 @@ def discard_day(pictures_root, day: str, progress_cb=None) -> int:
     of picture folders removed. `progress_cb(done, total)` may return False to
     stop; what is already deleted stays deleted. The day folder goes when it
     ends up empty."""
-    day_dir = trash_root(pictures_root) / day
-    if not day_dir.is_dir():
-        return 0
-    folders = [Path(p.path) for p in os.scandir(day_dir) if p.is_dir()]
+    dirs = _dirs_by_day(pictures_root).get(day, [])
+    folders = [Path(p.path) for d in dirs for p in os.scandir(d) if p.is_dir()]
     done = 0
     for i, pic in enumerate(folders):
         mac_rmtree(pic)
         done += 1
         if progress_cb and progress_cb(i + 1, len(folders)) is False:
             break
-    if not any(os.scandir(day_dir)):
-        os.rmdir(day_dir)
-    logger.info(f"Trip trash: {done} picture(s) of {day} permanently deleted from {day_dir}.")
+    for d in dirs:
+        if not any(os.scandir(d)):
+            os.rmdir(d)
+    logger.info(f"Trip trash: {done} picture(s) of {day} permanently deleted from "
+                f"{trash_root(pictures_root)}.")
     return done
 
 

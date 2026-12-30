@@ -2005,12 +2005,14 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         return moved
 
     def delete_by_color(self, color: str, trash_root: Path,
-                        progress_cb=None) -> tuple[int, int, int]:
+                        progress_cb=None, trash_for=None) -> tuple[int, int, int]:
         """Move all stems with the given color label to trash.
 
         Returns (total_matching, protected_count, deleted_count).
         Stems that have a JPG are skipped (HARD INVARIANT).
-        Files go to trash_root/<stem>/<filename>.
+        Files go to trash_root/<stem>/<filename>. `trash_for(file)`, if given,
+        names another trash root for a picture, or None for trash_root: a card
+        read of several trip days, each with its own trash.
 
         `progress_cb(done, total)`, if given, is called after every stem — see
         PreviewCollection.delete_keys for the same contract. Returning False
@@ -2032,7 +2034,8 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
                 if progress_cb and progress_cb(i + 1, total) is False:
                     break
                 continue
-            upn_dir = trash_root / stem
+            own = trash_for(grp.get("raw") or grp.get("xmp")) if trash_for else None
+            upn_dir = Path(own or trash_root) / stem
             upn_dir.mkdir(parents=True, exist_ok=True)
             for kind in ("raw", "xmp"):
                 src = grp.get(kind)

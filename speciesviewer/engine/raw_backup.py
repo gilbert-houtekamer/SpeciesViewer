@@ -123,8 +123,8 @@ def scan_day_for_raw_backup(day_dir, *, include_trash: bool = False,
 
     out: list[tuple[Path, Path]] = [(p, Path(p.name)) for p in main_entries]
     if include_trash:
-        from engine.trip_trash import day_trash_dir, legacy_day_trash_dir
-        trash_dirs = [day_dir / TRASH_DIRNAME, day_trash_dir(day_dir)]
+        from engine.trip_trash import day_trash_dirs, legacy_day_trash_dir
+        trash_dirs = [day_dir / TRASH_DIRNAME, *day_trash_dirs(day_dir)]
         if trip_root:
             trash_dirs.append(legacy_day_trash_dir(trip_root, day_dir.name))
         seen_upns: set[str] = set()

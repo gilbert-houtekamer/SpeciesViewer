@@ -18,7 +18,7 @@ from gui.master_ops import MasterCardMenuMixin
 from gui.rating_editor import PictureCard
 from utils.raw_extensions import RAW_OR_HEIC, VIDEO
 from utils.keynames import key_text
-from utils.day_folders import day_folder, day_of, day_or_name, is_day
+from utils.day_folders import day_folder, day_of, day_or_name
 from utils.config import get_setting, set_setting, get_int_setting
 
 logger = logging.getLogger("speciesviewer")
@@ -4036,16 +4036,21 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
 
     # ── Files of this picture ────────────────────────────────────────────────
     def picture_files_trash(self, jpg):
-        """Where Files of this picture puts a JPG. Opened by a card read into a
-        trip (trip_pictures_root): the trip's trash of the JPG's day, where the
-        trip's Trash window restores from — a one-day read gave <day>/.trash,
-        which no trash window showed (Mac test of beta 6)."""
+        """Where Files of this picture puts a JPG."""
+        return self._trip_day_trash(jpg) or self._color_delete_trash_root()
+
+    def _trip_day_trash(self, file):
+        """In a viewer opened by a card read into a trip (trip_pictures_root): the
+        trip's trash of this file's day, where the trip's Trash window restores
+        from. None in any other viewer, and for a file outside the trip's days.
+        Before, a one-day read used <day>/.trash and a longer one the trip's
+        .trash without a day; no trash window shows either (Mac test, beta 6)."""
         root = getattr(self, "trip_pictures_root", None)
-        day = Path(jpg).parent
-        if root is not None and day.parent == Path(root) and is_day(day.name):
+        day = Path(file).parent
+        if root is not None and day.parent == Path(root) and day_of(day):
             from engine.trip_trash import day_trash_dir
             return day_trash_dir(day)
-        return self._color_delete_trash_root()
+        return None
 
     def picture_files_blog(self):
         return self._blog_protected_jpgs()
@@ -4213,6 +4218,9 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         if allow_jpg_keys:
             _total, _prot, deleted = self._collection.delete_by_color(
                 color, trash_root, allow_jpg_keys=frozenset(allow_jpg_keys), progress_cb=_tick)
+        elif getattr(self, "trip_pictures_root", None) is not None:
+            _total, _prot, deleted = self._collection.delete_by_color(
+                color, trash_root, progress_cb=_tick, trash_for=self._trip_day_trash)
         else:
             _total, _prot, deleted = self._collection.delete_by_color(
                 color, trash_root, progress_cb=_tick)
