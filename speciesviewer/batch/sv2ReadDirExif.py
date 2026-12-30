@@ -19,7 +19,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 import exiftool
 import logging
-from utils.raw_extensions import (RAW, JPEG, CAMERA_PHOTO, PICTURE,
+from utils.raw_extensions import (is_raw, RAW, JPEG, CAMERA_PHOTO, PICTURE,
                                   SIDECAR, VIDEO, bare)
 
 # add directory to python path (only when run as executable)
@@ -149,6 +149,22 @@ def _report_unverified_translations(MyProject, all_rows):
             snippet = t if len(t) <= 80 else t[:77] + "..."
             logger.info(f"   not validated: {snippet}")
 
+def _drop_crops_removed_in_photolab(root, recurse):
+    """Before the day is read, and long before it is copied to the master: only this
+    computer knows that a crop was taken out in PhotoLab (sidecarlib.drop_taken_out)."""
+    from engine.sidecarlib import drop_taken_out
+    for folder, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]      # not the .trash
+        for f in files:
+            if is_raw(f):
+                gone = drop_taken_out(os.path.join(folder, f))
+                if gone:
+                    logger.info(f"{f}: {' and '.join(gone)} removed in PhotoLab; "
+                                f"now also gone from its .xmp.")
+        if not recurse:
+            break
+
+
 def main(args, config):
     starttime = time.time()
     MyProject = engine.projectlib.Project(config.get("repository","BiotaDatabase"), 
@@ -208,6 +224,7 @@ def main(args, config):
         # unaffected). The Add-to-Master micro-trip sets [project] Recurse=0 to
         # read just the chosen folder's own pictures.
         recurse = config.getboolean("project", "Recurse", fallback=True)
+        _drop_crops_removed_in_photolab(root, recurse)
         hits, misses, stats = exifcache.partition(root, cache, fingerprint, recurse)
         # Split the uncached files across N parallel exiftool workers. N scales
         # per-machine (physical-core count, capped) and down for small folders —

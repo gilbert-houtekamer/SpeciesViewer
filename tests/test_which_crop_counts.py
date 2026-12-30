@@ -209,3 +209,39 @@ def test_the_editor_can_tell_what_photolab_does_not_have_yet(raw, photolab):
     s.suggest_crop(str(raw), A)
     _crop_in_photolab(raw, C)                  # PhotoLab's own later crop counts
     assert s.waiting_for_photolab(raw) == []
+
+
+@pytest.mark.parametrize("how", ["sync", "read"])
+def test_a_crop_removed_in_photolab_does_not_come_back_in_a_copy(raw, photolab, tmp_path, how):
+    s.suggest_crop(str(raw), B)
+    s.suggest_exposure(str(raw), 1.0)
+    _crop_removed_in_photolab(raw)
+    if how == "sync":
+        assert "crop removed" in s.sync_sidecars(str(raw))
+        assert s.sync_sidecars(str(raw)) is None
+    else:
+        from batch.sv2ReadDirExif import _drop_crops_removed_in_photolab
+        _drop_crops_removed_in_photolab(str(raw.parent), True)
+    assert _xmp(raw)["crop"] is None and _xmp(raw)["exposure"] == 1.0
+    master = tmp_path / "master"
+    master.mkdir()
+    for f in raw.parent.iterdir():
+        (master / f.name).write_bytes(f.read_bytes())
+    assert crop_for(master / raw.name) is None
+    assert s.handover_to_photolab([master / raw.name])["done"] == []
+    photolab["on"] = True                      # the very same crop, made here again
+    s.suggest_crop(str(raw), B)
+    assert same(crop_for(raw), B) and s.waiting_for_photolab(raw) == ["crop"]
+
+
+def test_reading_leaves_a_crop_photolab_never_had(raw, photolab):
+    s.write_xmp_edits(str(raw.with_suffix(".xmp")), crop=C)   # e.g. Lightroom
+    assert s.drop_taken_out(str(raw)) == []
+    assert same(_xmp(raw)["crop"], C)
+
+
+def test_sync_keeps_the_name_of_the_xmp(raw, photolab):
+    s.suggest_crop(str(raw), A)
+    _crop_in_photolab(raw, C)
+    assert s.sync_sidecars(str(raw)).startswith("DOP->XMP")
+    assert [f.name for f in raw.parent.iterdir() if f.suffix.lower() == ".xmp"] == ["a.xmp"]

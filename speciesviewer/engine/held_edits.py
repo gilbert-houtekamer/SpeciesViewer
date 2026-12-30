@@ -143,6 +143,26 @@ def in_dop(raw_path, field: str, value) -> None:
         _save()
 
 
+def was_in_dop(raw_path, field: str) -> bool:
+    """We once gave this very .dop a value. Reads no picture files."""
+    with _lock:
+        e = _load().get(_dop_key(raw_path, field))
+        return e is not None and _folder(raw_path) in e["folders"]
+
+
+def forget_in_dop(raw_path, field: str) -> None:
+    """The .xmp no longer has it either: nothing left to remember for this folder."""
+    with _lock:
+        entries, k = _load(), _dop_key(raw_path, field)
+        e = entries.get(k)
+        if e is None or _folder(raw_path) not in e["folders"]:
+            return
+        e["folders"].remove(_folder(raw_path))
+        if not e["folders"]:
+            del entries[k]
+        _save()
+
+
 def taken_out(raw_path, field: str, xmp_value) -> bool:
     """The .dop has no `field` now, and `xmp_value` was in that same .dop: it was
     taken out in PhotoLab, not unknown to it."""

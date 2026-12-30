@@ -317,7 +317,7 @@ def _adobe_crop(path, crop):
     return to_adobe(crop, *frame) if frame else None
 
 
-def write_xmp_edits(xmp_path, exposure=None, crop=None):
+def write_xmp_edits(xmp_path, exposure=None, crop=None, remove_crop=False):
     """Surgically update exposure and/or crop (with its angle) in an XMP sidecar, THROUGH
     exiftool.
 
@@ -355,6 +355,11 @@ def write_xmp_edits(xmp_path, exposure=None, crop=None):
             "-XMP-crs:CropConstrainToUnitSquare=1",
             "-XMP-crs:HasCrop=True",
         ]
+
+    elif remove_crop:
+        args += [f"-XMP-crs:{t}=" for t in ("CropTop", "CropLeft", "CropBottom",
+                                            "CropRight", "CropAngle")]
+        args.append("-XMP-crs:HasCrop=False")
 
     if not args:
         return False
@@ -909,6 +914,35 @@ def _edits_differ(a, b, tol=1e-4):
     return abs(float(a) - float(b)) > tol
 
 
+def drop_taken_out(raw_path) -> list:
+    """Take a crop / exposure of ours out of the .xmp when it was taken out in
+    PhotoLab. Returns the fields dropped.
+
+    Only this computer knows it was taken out, and only for this folder
+    (held_edits.taken_out); in the master, or on another computer, the .xmp brought
+    the old crop back, also into the .dop (PhotoLab 10 test, 30 Dec 2026). Run before
+    pictures go anywhere: Read & Summarize and Sync Sidecars. Reads no file for a
+    picture we never gave PhotoLab an edit for."""
+    from engine.held_edits import forget_in_dop, taken_out, was_in_dop
+    fields = [f for f in FIELDS if was_in_dop(raw_path, f)]
+    xmp_path = existing_xmp(raw_path) if fields else None
+    if not xmp_path or not os.path.exists(str(raw_path) + ".dop"):
+        return []
+    try:
+        x, d = read_xmp_edits(xmp_path), read_dop_overrides(str(raw_path) + ".dop")
+    except Exception as e:
+        logger.warning(f"Could not compare the sidecars of "
+                       f"{os.path.basename(str(raw_path))}: {e}")
+        return []
+    gone = [f for f in fields if d[f] is None and x[f] and taken_out(raw_path, f, x[f])]
+    if not gone or not write_xmp_edits(xmp_path, remove_crop="crop" in gone,
+                                       exposure=0.0 if "exposure" in gone else None):
+        return []
+    for f in gone:
+        forget_in_dop(raw_path, f)
+    return gone
+
+
 def waiting_for_photolab(raw_path) -> list:
     """["crop", "exposure"]: what was changed here and a running PhotoLab does not
     have yet. Cheap for a picture with nothing held: no file is read."""
@@ -1123,7 +1157,8 @@ def sync_sidecars(raw_path):
 
     Logic (crop and exposure only — keywords/GPS are handled by DxO):
       - Only one has it     -> copied to the other, except a crop / exposure of
-                               ours taken out of the .dop in PhotoLab (_xmp_counts)
+                               ours taken out of the .dop in PhotoLab: that
+                               goes from the .xmp too (drop_taken_out)
       - Both, and different -> the one that counts (_xmp_counts) to the other
       - The same, or none   -> nothing to do
 
@@ -1132,9 +1167,9 @@ def sync_sidecars(raw_path):
     """
     dop_path = raw_path + ".dop"
     base = os.path.splitext(raw_path)[0]
-    xmp_path = base + ".XMP"
-    if not os.path.exists(xmp_path):
-        xmp_path = base + ".xmp"
+    # .xmp first: Windows finds "a.xmp" under the name "a.XMP" as well, and writing
+    # it under that name renamed the file.
+    xmp_path = existing_xmp(raw_path) or base + ".xmp"
 
     has_dop = os.path.exists(dop_path)
     has_xmp = os.path.exists(xmp_path)
@@ -1148,6 +1183,7 @@ def sync_sidecars(raw_path):
             return "NO_DOP"
         return None
 
+    gone = drop_taken_out(raw_path)
     d = read_dop_overrides(dop_path)
     x = read_xmp_edits(xmp_path)
     to_xmp, to_dop = {}, {}
@@ -1159,7 +1195,7 @@ def sync_sidecars(raw_path):
             to_dop[f] = x[f]
         else:
             to_xmp[f] = d[f]
-    said = []
+    said = [f"DOP->XMP: {' and '.join(gone)} removed"] if gone else []
     for direction, path, write, edits in (
             ("DOP->XMP", xmp_path, write_xmp_edits, to_xmp),
             ("XMP->DOP", dop_path, write_dop_edits, to_dop)):
