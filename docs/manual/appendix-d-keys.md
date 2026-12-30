@@ -261,7 +261,7 @@ are yours already. Nothing is written: your choices last while the dialog is ope
 | `a` | **Quick species** — copy the species the selection already agrees on, no dialog (falls back to `s`) |
 | `Ctrl+C` / `Ctrl+V` | **Copy / paste a species name** between pictures — and between days |
 | `Ctrl+Shift+C` / `Ctrl+Shift+V` | **Copy / paste GPS + place** likewise |
-| `c` | Open the **rating / colour** dialog |
+| `c` | Open the **rating / colour** dialog. It shows the stars and the colour the pictures share; what you do not touch stays as it is. *No stars* and *No color* clear |
 | `f` | **Preload RAW 80%** — decode the RAWs now, so the Editor's RAW tab opens at once (the percentage is the one in Settings ▸ Decode quality) |
 | `l` | **Get location** — reverse-geocode GPS → write `Location/City/State/Country` to the XMP |
 | `z` | **Quick view** — the camera JPEG only, zoomable; `←`/`→` step, `Esc` closes |

@@ -4574,44 +4574,12 @@ class LargeImageView(QDialog):
         can_color = getattr(rep, "can_edit_color", False)
         if not (can_rate or can_color):
             return
-        from PyQt6.QtWidgets import QDialogButtonBox
-        n = len(keys)
-        dlg = QDialog(self)
-        dlg.setWindowTitle(
-            f"Set rating / color — {n} picture{'s' if n != 1 else ''}")
-        layout = QVBoxLayout(dlg)
-        layout.addWidget(QLabel(
-            f"Apply to {n} picture{'s' if n != 1 else ''}:"))
-        star_row = QHBoxLayout()
-        star_row.addWidget(QLabel("Rating:"))
-        star_w = StarWidget(0)
-        star_row.addWidget(star_w)
-        star_row.addStretch()
-        layout.addLayout(star_row)
-        color_row = QHBoxLayout()
-        color_row.addWidget(QLabel("Color:"))
-        color_w = ColorSelector("")
-        color_row.addWidget(color_w)
-        color_row.addStretch()
-        layout.addLayout(color_row)
-        btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok |
-                                QDialogButtonBox.StandardButton.Cancel)
-        btns.accepted.connect(dlg.accept)
-        btns.rejected.connect(dlg.reject)
-        layout.addWidget(btns)
-
-        # Track interaction so stars=0 or color="" can mean "clear", not "no change".
-        _star_touched = [False]
-        _color_touched = [False]
-        star_w.rating_changed.connect(lambda _: _star_touched.__setitem__(0, True))
-        color_w.color_changed.connect(lambda _: _color_touched.__setitem__(0, True))
-
-        if dlg.exec() != QDialog.DialogCode.Accepted:
+        from gui.rating_dialog import ask_rating_color
+        chosen = ask_rating_color(self, self._collection, keys,
+                                  can_rate=can_rate, can_color=can_color)
+        if chosen is None:
             return
-        stars = star_w.rating
-        color = color_w.color
-        if not _star_touched[0] and not _color_touched[0]:
-            return  # user didn't interact with anything
+        stars, color = chosen               # None: leave as it is
         key_list = list(keys)
         total = len(key_list)
 
@@ -4643,9 +4611,9 @@ class LargeImageView(QDialog):
             QApplication.processEvents()
             try:
                 item = self._collection.item_for_key(k)
-                if _star_touched[0] and can_rate:
+                if stars is not None and can_rate:
                     item.set_rating(stars)   # stars=0 clears rating
-                if _color_touched[0] and can_color:
+                if color is not None and can_color:
                     item.set_color(color)    # color="" clears colour
                 changed.append(k)
             except (ValueError, KeyError):

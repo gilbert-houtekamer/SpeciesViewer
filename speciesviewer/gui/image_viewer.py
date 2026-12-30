@@ -2186,13 +2186,21 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             except RuntimeError:
                 pass   # large view was closed/destroyed
 
+    _asking = None          # the Editor, while its right-click menu runs here
+
     def editor_context_menu(self, key: str) -> set:
         """The Editor's right-click, when it was opened from this grid: this
         grid's own card menu, so the Editor offers exactly what the grid does
         (docs/plans/edit_window_parity.md, D5). Returns the keys an action was
         chosen for (empty when the menu was dismissed) so the Editor can
         repaint them."""
-        return self._on_card_context_menu(key)
+        # A window an action opens belongs to the Editor then, not to this grid
+        # behind it: closing it must not bring the grid forward.
+        self._asking = QApplication.activeWindow()
+        try:
+            return self._on_card_context_menu(key)
+        finally:
+            self._asking = None
 
     def _on_card_context_menu(self, key: str) -> set:
         from PyQt6.QtWidgets import QMenu
@@ -2709,42 +2717,17 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         if getattr(self._collection, "read_only", False):
             from gui.day_freeze import FROZEN_BANNER
             QMessageBox.information(
-                parent or self, "Set rating / color",
+                parent or self._asking or self, "Set rating / color",
                 FROZEN_BANNER if getattr(self, "_day_frozen", False) else
                 "These pictures can only be looked at here, not changed.")
             return
-        from PyQt6.QtWidgets import QDialog, QVBoxLayout, QDialogButtonBox
-        from gui.rating_editor import StarWidget, ColorSelector
-        n = len(keys)
-        dlg = QDialog(parent or self)
-        dlg.setWindowTitle(f"Set rating / color — {n} picture{'s' if n != 1 else ''}")
-        layout = QVBoxLayout(dlg)
-        layout.addWidget(QLabel(f"Apply to {n} picture{'s' if n != 1 else ''}:"))
-
-        star_row = QHBoxLayout()
-        star_row.addWidget(QLabel("Rating:"))
-        star_w = StarWidget(0)
-        star_row.addWidget(star_w)
-        star_row.addStretch()
-        layout.addLayout(star_row)
-
-        color_row = QHBoxLayout()
-        color_row.addWidget(QLabel("Color:"))
-        color_w = ColorSelector("")
-        color_row.addWidget(color_w)
-        color_row.addStretch()
-        layout.addLayout(color_row)
-
-        btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok |
-                                QDialogButtonBox.StandardButton.Cancel)
-        btns.accepted.connect(dlg.accept)
-        btns.rejected.connect(dlg.reject)
-        layout.addWidget(btns)
-        if dlg.exec() == QDialog.DialogCode.Accepted:
-            stars = star_w.rating
-            color = color_w.color
+        from gui.rating_dialog import ask_rating_color
+        chosen = ask_rating_color(parent or self._asking or self, self._collection, keys)
+        if chosen is not None:
+            stars, color = chosen               # None: leave as it is
             key_list = list(keys)
-            progress = QProgressDialog("Writing your stars and colours…", None, 0, len(key_list) + 1, self)
+            progress = QProgressDialog("Writing your stars and colours…", None, 0, len(key_list) + 1,
+                                       parent or self._asking or self)
             progress.setWindowTitle("Updating pictures")
             progress.setMinimumDuration(0)
             progress.show()
@@ -2763,14 +2746,15 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             batched = getattr(self._collection, "apply_many", None)
             if batched is not None:
                 batched(key_list, new_stars=stars,
-                        new_color=(color or None), progress=_tick)
+                        new_color=color, progress=_tick)
             else:
                 for i, k in enumerate(key_list):
                     _tick(i, len(key_list))
                     try:
                         item = self._collection.item(self._collection.index_of(k))
-                        item.set_rating(stars)
-                        if color:
+                        if stars is not None:
+                            item.set_rating(stars)
+                        if color is not None:
                             item.set_color(color)
                     except (ValueError, IndexError):
                         pass
@@ -2795,7 +2779,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             return
         from gui.exposure_batch import open_batch_exposure_dialog
         open_batch_exposure_dialog(
-            self, self._collection, keys,
+            self._asking or self, self._collection, keys,
             # reload_image=True: an open Editor must re-render (and re-sync
             # its exposure slider) with the new value, not just refresh metadata
             # widgets — the image itself changed.

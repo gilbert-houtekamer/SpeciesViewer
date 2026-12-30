@@ -4529,11 +4529,17 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
                           reverse=(mode == "time_desc"))
         return keys
 
+    _asking = None          # the Editor, while its right-click menu runs here
+
     def editor_context_menu(self, upn_key: str) -> set:
         """The Editor's right-click, when it was opened from this grid: this
         grid's own card menu (docs/plans/edit_window_parity.md, D5). Twin of
         image_viewer.py's — returns the keys an action was chosen for."""
-        return self._on_card_context_menu(upn_key)
+        self._asking = QApplication.activeWindow()     # see image_viewer.py
+        try:
+            return self._on_card_context_menu(upn_key)
+        finally:
+            self._asking = None
 
     def _editable_keys(self, keys) -> set:
         """Drop keys that can't be edited here: committed-day trip keys (frozen —
@@ -5128,37 +5134,13 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
     def _open_batch_rate_dialog(self, keys: set, parent=None):
         if not keys or self._collection is None:
             return
-        from PyQt6.QtWidgets import QDialog, QVBoxLayout, QDialogButtonBox
-        n = len(keys)
-        dlg = QDialog(parent or self)
-        dlg.setWindowTitle(f"Set rating / color — {n} picture{'s' if n != 1 else ''}")
-        layout = QVBoxLayout(dlg)
-        layout.addWidget(QLabel(f"Apply to {n} picture{'s' if n != 1 else ''}:"))
-
-        star_row = QHBoxLayout()
-        star_row.addWidget(QLabel("Rating:"))
-        star_w = StarWidget(0)
-        star_row.addWidget(star_w)
-        star_row.addStretch()
-        layout.addLayout(star_row)
-
-        color_row = QHBoxLayout()
-        color_row.addWidget(QLabel("Color:"))
-        color_w = ColorSelector("")
-        color_row.addWidget(color_w)
-        color_row.addStretch()
-        layout.addLayout(color_row)
-
-        btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok |
-                                QDialogButtonBox.StandardButton.Cancel)
-        btns.accepted.connect(dlg.accept)
-        btns.rejected.connect(dlg.reject)
-        layout.addWidget(btns)
-        if dlg.exec() == QDialog.DialogCode.Accepted:
-            stars = star_w.rating
-            color = color_w.color
+        from gui.rating_dialog import ask_rating_color
+        chosen = ask_rating_color(parent or self._asking or self, self._collection, keys)
+        if chosen is not None:
+            stars, color = chosen               # None: leave as it is
             key_list = list(keys)
-            progress = QProgressDialog("Writing your stars and colours…", None, 0, len(key_list), self)
+            progress = QProgressDialog("Writing your stars and colours…", None, 0, len(key_list),
+                                       parent or self._asking or self)
             progress.setWindowTitle("Updating pictures")
             progress.setMinimumDuration(0)
             progress.show()
@@ -5175,11 +5157,12 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
                     # apply() has always taken both values in one write.
                     apply = getattr(self._collection, "apply", None)
                     if apply is not None:
-                        apply(key, new_stars=stars, new_color=(color or None))
+                        apply(key, new_stars=stars, new_color=color)
                     else:
                         item = self._collection.item(self._collection.index_of(key))
-                        item.set_rating(stars)
-                        if color:
+                        if stars is not None:
+                            item.set_rating(stars)
+                        if color is not None:
                             item.set_color(color)
                     card = self._bound.get(key)
                     if card:
