@@ -14,6 +14,7 @@ it keeps SV usable on a machine without PhotoLab or without tasklist/pgrep.
 import logging
 import subprocess
 import sys
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +38,19 @@ def photolab_running() -> bool:
     except Exception as e:
         logger.warning(f"photolab_running: could not check ({e}); assuming not running")
     return False
+
+
+_lately = (float("-inf"), False)      # (when asked, the answer)
+
+
+def photolab_running_lately(seconds: float = 5.0) -> bool:
+    """photolab_running(), asked at most once per `seconds`: the question takes about
+    0.3 s on Windows, too long for every step through the pictures. For what is SHOWN
+    only; before a write, ask photolab_running() itself."""
+    global _lately
+    if time.monotonic() - _lately[0] > seconds:
+        _lately = (time.monotonic(), photolab_running())
+    return _lately[1]
 
 
 def photolab_command(exe, picture) -> list[str]:

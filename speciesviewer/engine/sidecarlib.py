@@ -944,21 +944,36 @@ def drop_taken_out(raw_path) -> list:
 
 
 def waiting_for_photolab(raw_path) -> list:
-    """["crop", "exposure"]: what was changed here and a running PhotoLab does not
-    have yet. Cheap for a picture with nothing held: no file is read."""
-    from engine.held_edits import FIELD_NAMES, is_held, maybe_held
-    fields = [f for f in FIELD_NAMES if maybe_held(raw_path, f)]
-    if not fields:
+    """["crop", "exposure"]: what was changed here and PhotoLab does not have yet.
+
+    Either held back because PhotoLab was running, or in the .xmp while the .dop does
+    not have it: no .dop yet, or one PhotoLab made without knowing ours (30 Dec: a
+    picture without a .dop said nothing). The second kind is said only while PhotoLab
+    runs; without PhotoLab it would stand at every crop. Reads the two small files."""
+    from engine.held_edits import is_held
+    raw, dop = str(raw_path), str(raw_path) + ".dop"
+    xmp = existing_xmp(raw)
+    if not xmp:
         return []
-    base = os.path.splitext(str(raw_path))[0]
     try:
-        x = read_xmp_edits(next(p for p in (base + ".xmp", base + ".XMP")
-                                if os.path.exists(p)))
-        d = read_dop_overrides(str(raw_path) + ".dop")
-    except (StopIteration, OSError, ValueError):
+        x = read_xmp_edits(str(xmp))
+        d = (read_dop_overrides(dop) if os.path.exists(dop)
+             else {"crop": None, "exposure": None, "mtime": 0})
+    except (OSError, ValueError):
         return []
-    return [f for f in fields if is_held(raw_path, f, x[f], d[f])
-            and _edits_differ(x[f] or None, d[f] or None)]
+    held, unknown = [], []
+    for f in FIELDS:
+        if not _edits_differ(x[f] or None, d[f] or None):
+            continue
+        if is_held(raw, f, x[f], d[f]):
+            held.append(f)
+        elif x[f] and d[f] is None and _xmp_counts(f, raw, xmp, x, d):
+            unknown.append(f)
+    if unknown:
+        from utils.photolab_process import photolab_running_lately
+        if not photolab_running_lately():
+            unknown = []
+    return [f for f in FIELDS if f in held or f in unknown]
 
 
 def saved_where(res) -> str:

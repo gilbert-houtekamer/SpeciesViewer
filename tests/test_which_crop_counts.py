@@ -24,6 +24,8 @@ def _close_exiftool():
 @pytest.fixture
 def photolab(monkeypatch):
     state = {"on": False}
+    monkeypatch.setattr("utils.photolab_process.photolab_running_lately",
+                        lambda: state["on"])
     monkeypatch.setattr("utils.photolab_process.photolab_running", lambda: state["on"])
     return state
 
@@ -209,6 +211,26 @@ def test_the_editor_can_tell_what_photolab_does_not_have_yet(raw, photolab):
     s.suggest_crop(str(raw), A)
     _crop_in_photolab(raw, C)                  # PhotoLab's own later crop counts
     assert s.waiting_for_photolab(raw) == []
+
+
+def test_a_crop_without_a_dop_waits_until_it_is_handed_over(raw, photolab):
+    dop = raw.with_name(raw.name + ".dop")
+    recipe = dop.read_text(encoding="utf-8")
+    dop.unlink()
+    photolab["on"] = True
+    assert s.waiting_for_photolab(raw) == []   # nothing changed here
+    s.suggest_crop(str(raw), B)
+    s.suggest_exposure(str(raw), 1.0)
+    assert s.waiting_for_photolab(raw) == ["crop", "exposure"]
+    photolab["on"] = False                     # no PhotoLab: no line at every crop
+    assert s.waiting_for_photolab(raw) == []
+    photolab["on"] = True
+    dop.write_text(recipe, encoding="utf-8")   # saved in PhotoLab, without our crop
+    assert s.waiting_for_photolab(raw) == ["crop", "exposure"]
+    s.handover_to_photolab([raw])
+    assert s.waiting_for_photolab(raw) == []
+    _crop_removed_in_photolab(raw)             # taken out there: nothing waits
+    assert "crop" not in s.waiting_for_photolab(raw)
 
 
 def test_the_orange_line_says_what_to_do_first():

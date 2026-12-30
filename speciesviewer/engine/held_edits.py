@@ -100,14 +100,6 @@ def is_held(raw_path, field: str, xmp_value, dop_value) -> bool:
                 and equal(e["dop"], dop_value) and _folder(raw_path) not in e["given"])
 
 
-def maybe_held(raw_path, field: str) -> bool:
-    """Something of ours was held back and not handed over; is_held() then tells,
-    with the values in the files, whether it still counts. Reads no picture files."""
-    with _lock:
-        e = _load().get(_key(raw_path, field))
-        return e is not None and _folder(raw_path) not in e["given"]
-
-
 def given(raw_path, field: str) -> None:
     """The .dop has it now. Should PhotoLab go back to the old value, that is a
     choice made there, not a crop of ours still waiting."""

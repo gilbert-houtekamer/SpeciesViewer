@@ -32,7 +32,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtGui import (
     QMovie, QPixmap, QImage, QGuiApplication, QShortcut, QKeySequence, QPainter, QColor,
     QIcon, QFont)
-from PyQt6.QtCore import Qt, QTimer, QSize, pyqtSignal, QObject
+from PyQt6.QtCore import QEvent, Qt, QTimer, QSize, pyqtSignal, QObject
 from PyQt6 import sip
 
 from gui.rating_editor import (StarWidget, ColorSelector, COLOR_HEX, _FramedPhoto,
@@ -130,7 +130,7 @@ def handover_around_launch(raw, name_for=None, on_done=None) -> None:
         res = handover_to_photolab(raws)
         _log_handover_summary(folder.name, res, name_for, note)
         if res["waiting"]:
-            _follow_waiting(res["waiting"], name_for, clicked)
+            _follow_waiting(res["waiting"], name_for, clicked, on_done)
         if on_done is not None:
             on_done()
         return res
@@ -207,7 +207,7 @@ def _log_handover_summary(folder_name, res, name_for, note):
                     f"day — then every picture has its recipe and nothing has to wait.")
 
 
-def _follow_waiting(waiting, name_for, clicked):
+def _follow_waiting(waiting, name_for, clicked, on_done=None):
     """Poll the waiting pictures for their .dop; hand each over when it appears."""
     from engine.sidecarlib import handover_to_photolab
     left = {r: f for r, f in waiting}
@@ -223,6 +223,8 @@ def _follow_waiting(waiting, name_for, clicked):
                             f"(PhotoLab made its recipe after {time.time() - clicked:.0f} s)")
             for r in ready:
                 left.pop(r, None)
+            if on_done is not None:
+                on_done()
         if not left or time.time() - clicked > _WAIT_MAX_S:
             timer.stop()
             if timer in _followers:
@@ -3564,6 +3566,13 @@ class LargeImageView(QDialog):
         self._waiting_lbl.setText(
             waiting_text(fields, bool(fields) and os.path.exists(str(raw) + ".dop")))
         self._waiting_lbl.setVisible(bool(fields))
+
+    def changeEvent(self, event):
+        """Back from PhotoLab: it may have saved its sidecars meanwhile."""
+        super().changeEvent(event)
+        if (event.type() == QEvent.Type.ActivationChange and self.isActiveWindow()
+                and getattr(self, "_item", None) is not None):
+            self._refresh_waiting()
 
     def _after_handover(self):
         try:
