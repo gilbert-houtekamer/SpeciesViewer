@@ -493,7 +493,15 @@ Their rows are still in the master's list, so straight after the move it opens
 **Lists vs. Files on Disk — Apply**, which shows what it would remove and asks
 first. After any fix, Check the Master checks every line again.
 
-### Lists vs. Read-Copy — Details…
+### Lists vs. Read-Copy — Repair…, Details…
+
+**Repair…** is for pictures whose JPG is gone from the master, for example because it
+was moved out of its folder. It shows which pictures, and the JPG each one gets
+instead: the best it still has. Without another JPG the picture shows from its RAW.
+Only the lists change; no picture is deleted. A JPG that turns out to be still in the
+master's folders is left alone and named. *Lists vs. Files on Disk ▸ Apply…* now does
+this by itself for the rows it removes.
+
 
 SpeciesViewer keeps a fast read-copy of the master's lists on this computer. This
 check compares the two — row counts, pictures naming a JPG that has no file row,

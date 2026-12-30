@@ -125,6 +125,67 @@ def _csv_rows(path: Path) -> int:
         return sum(1 for _ in r)
 
 
+def lost_jpgs(db, master_root) -> list[dict]:
+    """The pictures whose chosen JPG has no file row: [{"upn", "species", "jpg",
+    "instead", "on_disk"}]. `instead`: the JPG it falls back to, "" for none (the
+    picture then shows from its RAW). `on_disk`: the file is there after all, only
+    its row is missing — not one to let go of. Changes nothing."""
+    out = []
+    for r in db._connect().execute(
+            'SELECT p."UniquePictureName" u, p."BestJPG" j, p."WetSoortNaam" s,'
+            '       p."TargetPath" t FROM pictures p'
+            ' WHERE p."BestJPG" != "" AND TRIM(p."WetSoortNaam") != "" AND NOT EXISTS ('
+            '  SELECT 1 FROM files f WHERE f."File:FileName" = p."BestJPG"'
+            '    AND f."UniquePictureName" = p."UniquePictureName")').fetchall():
+        left = db.jpgs_for_upn(r["u"])
+        out.append({"upn": r["u"], "species": r["s"], "jpg": r["j"],
+                    "instead": left[0]["fname"] if left else "",
+                    "on_disk": (Path(master_root) / (r["t"] or "") / r["j"]).is_file()})
+    return out
+
+
+def _species_with_lost_jpgs(db) -> list[str]:
+    con = db._connect()
+    names = {r[0] for r in con.execute('SELECT "File:FileName" FROM files')}
+    out = []
+    for sci, raw in con.execute('SELECT "ScientificName","JPGmap" FROM species'):
+        try:
+            if any(x and x not in names for x in json.loads(raw or "[]")):
+                out.append(sci)
+        except (ValueError, TypeError):
+            continue
+    return out
+
+
+def repair_lost_jpgs(master_root) -> dict:
+    """Let go of every chosen JPG that is gone: the picture gets the best JPG it still
+    has, and the species page follows. Touches the lists only, never a picture file.
+    For a worker thread: opens and closes its own connection.
+    Returns {"pictures": [...as lost_jpgs], "pages": n, "kept": [on disk after all]}."""
+    from db.master_db import MasterDB, MasterCheckpointWorker
+    from utils.drives import missing_drive
+    drive = missing_drive(master_root)
+    if drive:
+        raise RuntimeError(f"The master is on the drive {drive}, which is not attached. "
+                           "Nothing is lost.")
+    db = MasterDB(master_root)
+    try:
+        db.ensure_fresh()
+        found = lost_jpgs(db, master_root)
+        gone = [x for x in found if not x["on_disk"]]
+        kept = [x for x in found if x["on_disk"]]
+        for x in gone:
+            db.apply_delete_jpg(x["upn"], [x["jpg"]])
+        waiting = {x["species"].strip().lower() for x in kept}
+        pages = [s for s in _species_with_lost_jpgs(db) if s.strip().lower() not in waiting]
+        for sci in pages:
+            db.rebuild_species_jpgmap(sci)
+        MasterCheckpointWorker.get(master_root).flush()
+    finally:
+        db.close()
+    return {"pictures": gone, "pages": len(pages), "kept": kept}
+
+
 def check(db, master_root) -> Report:
     """Compare the mirror with its source, and the master with itself.
 
@@ -237,8 +298,8 @@ def _check_locked(db, con, act, rep: "Report", t0: float) -> "Report":
         real = dangling - speciesless
         if real:
             rep.findings.append(Finding(
-                "warn", f"{real} picture(s) name a BestJPG with no file row",
-                "use Refresh on the species — it re-scans the folder and heals this"))
+                "warn", f"{real} picture(s) still name a JPG that is no longer in the master",
+                "Repair… lets each one use the best JPG it still has"))
         if speciesless:
             rep.findings.append(Finding(
                 "warn", f"{speciesless} picture(s) have NO species and a missing BestJPG",
@@ -265,8 +326,8 @@ def _check_locked(db, con, act, rep: "Report", t0: float) -> "Report":
         bad_map += sum(1 for x in jm if x and x not in names)
     if bad_map:
         rep.findings.append(Finding(
-            "warn", f"{bad_map} JPGmap entr(ies) point at a file that is not tracked",
-            "these would publish as broken images"))
+            "warn", f"{bad_map} JPG(s) on the species pages are no longer in the master",
+            "they would be published as broken images; Repair… takes them off"))
 
     # 5. The counting rule (engine/species_count.py): a species row counts exactly
     #    when it has a certain picture. Anything else is a bug signal, healed by

@@ -2588,6 +2588,9 @@ class MasterDB:
                 con, sci, exclude_files=gone,
                 pin_override={upn: pinned}).items():   # the pin may have been released
             spec_updates.setdefault(s, {}).update(fields)
+        if not rows:                 # its JPG rows were gone already, and so counted
+            for fields in spec_updates.values():
+                fields.pop("iPicturesWithJPGsCollection", None)
 
         entry = {"op": "delete_jpg", "ts": time.time(), "upn": upn,
                  "files_delete": list(fnames),

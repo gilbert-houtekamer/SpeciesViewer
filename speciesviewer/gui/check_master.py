@@ -121,6 +121,8 @@ def check_read_copy(master):
              + (f" — {f.detail}" if f.detail else "") for f in findings]
     check_read_copy.details = "\n".join(lines) or "No problems found."
     SAMPLES["readcopy"] = lines[:_N_SAMPLES]
+    # Repair… only where it can do something: other findings have no fix here.
+    check_read_copy.can_repair = any("Repair…" in (f.detail or "") for f in findings)
     return len(findings), f"The master is {rep.summary()}"
 
 
@@ -152,7 +154,8 @@ CHECKS = [
      check_orphan_sidecars, [("Move to trash…", "orphans")]),
     ("readcopy", "Lists vs. Read-Copy",
      "The master's lists against SpeciesViewer's fast read-copy of them, and the "
-     "lists against themselves.", check_read_copy, [("Details…", "_details")]),
+     "lists against themselves.", check_read_copy,
+     [("Repair…", "lost_jpgs"), ("Details…", "_details")]),
 ]
 
 
@@ -277,6 +280,8 @@ class CheckMasterWindow(QDialog):
             # when there is something to fix.
             b.setEnabled(bool(n) or b.text() in ("Details…", "Full report…",
                                                  "Check now"))
+            if key == "readcopy" and b.text() == "Repair…":
+                b.setEnabled(bool(n) and getattr(check_read_copy, "can_repair", True))
 
     def _on_failed(self, key, err):
         self._status[key].setText(f"❌ could not check: {err}")

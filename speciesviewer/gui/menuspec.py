@@ -1604,6 +1604,20 @@ def build_menu_spec(main_window):
             f"{r['removed_files']} stale entries, fixed {r['repointed']} moved pictures, "
             f"and tidied {r['pictures_dropped']} empty ones.")
         recount = _recount_after_apply(master, r)
+        if r["removed_files"]:
+            # A row that went may have been a picture's chosen JPG: without this the
+            # next check warned about what Apply itself had left (2026-12-30).
+            from db.master_health import repair_lost_jpgs
+            try:
+                fixed = run_waiting(main_window, "Choosing another JPG where one is gone…",
+                                    lambda: repair_lost_jpgs(master), "dwarf_mongoose")
+                if fixed["pictures"]:
+                    recount += (f"\n\n{len(fixed['pictures'])} picture(s) had lost the JPG "
+                                "they showed and now use the best one they still have.")
+            except Exception as e:
+                logger.warning(f"Choosing another JPG after Apply failed: {e}", exc_info=True)
+                recount += ("\n\n⚠ Some pictures may still name a JPG that is gone: use "
+                            "Repair… in Check the Master.")
         QMessageBox.information(
             main_window, "Refresh Master Database — Apply — done",
             f"Removed {r['removed_files']} dead file rows.\n"
@@ -1616,12 +1630,62 @@ def build_menu_spec(main_window):
             f"(cleaned {r['files_cleaned']} Files lists).\n\n"
             f"Backups in: {r['backup_dir']}\n\n" + recount)
 
+    def _repair_lost_jpgs(master):
+        """Check the Master ▸ Lists vs. Read-Copy ▸ Repair…: show which pictures lost
+        the JPG they used and what they get instead, ask, then do it."""
+        from PyQt6.QtWidgets import QMessageBox
+        from db import master_health
+        from db.master_db import MasterDB
+        from gui.wait_picture import run_waiting
+        title = "Repair lost JPGs"
+
+        def look():
+            db = MasterDB(master)
+            try:
+                db.ensure_fresh()
+                return master_health.lost_jpgs(db, master)
+            finally:
+                db.close()
+        try:
+            found = run_waiting(main_window, "Looking for JPGs that are gone…", look,
+                                "dwarf_mongoose")
+            gone = [x for x in found if not x["on_disk"]]
+            lines = [f"• {x['jpg']} ({x['species']})\n   → "
+                     + (x["instead"] or "no other JPG: the picture shows from its RAW")
+                     for x in gone[:12]]
+            if len(gone) > 12:
+                lines.append(f"… and {len(gone) - 12} more")
+            text = (("These JPGs are no longer in the master, but a picture still uses "
+                     "them. Each picture gets the best JPG it still has:\n\n"
+                     + "\n".join(lines)) if gone else
+                    "Species pages that still show a JPG that is gone are made up again.")
+            text += "\n\nOnly the master's lists change. No picture is deleted."
+            if QMessageBox.question(main_window, title, text + "\n\nRepair now?") \
+                    != QMessageBox.StandardButton.Yes:
+                return
+            r = run_waiting(main_window, "Choosing another JPG where one is gone…",
+                            lambda: master_health.repair_lost_jpgs(master), "dwarf_mongoose")
+        except Exception as e:
+            logger.warning(f"Repair lost JPGs failed: {e}", exc_info=True)
+            QMessageBox.warning(main_window, title, str(e))
+            return
+        logger.info(f"Repaired {len(r['pictures'])} picture(s) whose JPG was gone, and "
+                    f"{r['pages']} species page(s).")
+        if r["kept"]:
+            QMessageBox.information(
+                main_window, title,
+                "These JPGs are still in the master's folders, only missing from its "
+                "lists, so nothing was changed for them. Right-click the picture in the "
+                "master's Species Viewer and add its new files:\n\n"
+                + "\n".join(x["jpg"] for x in r["kept"][:12]))
+
     def _recount_after_apply(master, r) -> str:
         """Dropping or re-filing pictures changes the species counts, so the recount
         follows in the same go instead of showing up as the next warning in Check the
         Master. It only recomputes counters from the pictures (species.csv backed up
         first); returns one sentence for the done message."""
-        if not (r.get("pictures_dropped") or r.get("species_changed")):
+        if not (r.get("pictures_dropped") or r.get("species_changed")
+                or r.get("files_cleaned")):
             return "The species counts did not need a change."
         import engine.master_recount as mr
         try:
@@ -1913,6 +1977,7 @@ def build_menu_spec(main_window):
             "audit": audit_species_item.callback,
             "fill_gps": consolidate_gps_item.callback,
             "orphans": clean_orphans_item.callback,
+            "lost_jpgs": lambda: _repair_lost_jpgs(master),
             "placed_gps": lambda: __import__(
                 "gui.place_sync", fromlist=["open_place_sync"]).open_place_sync(main_window),
         }).exec()
