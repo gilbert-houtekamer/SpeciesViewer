@@ -8,7 +8,7 @@ Two things it does NOT have, both on purpose:
   * no active-day pointer. The inbox has no "active" item — the Days lane needs
     one because its menu acts on it, this one's actions all live on the table
     row you double-click. Clicking here only selects.
-  * no remove. Nothing in the Unfiled lane deletes pictures; a day leaves by
+  * no remove. Nothing in the Unfiled lane deletes a day; a day leaves by
     being filed under a trip, tracked as a Day, or moved elsewhere.
 """
 import os
@@ -105,7 +105,12 @@ class UnfiledPanel(QWidget):
         if not folder:
             return
         menu = QMenu()
+        trash_action = menu.addAction("Trash (deleted pictures)…")
         open_action = menu.addAction("Open Folder")
         action = menu.exec(QCursor.pos())
+        if action is not None and action == trash_action:
+            from gui.unfiled_overview import show_day_trash
+            show_day_trash(self.main_window, folder)
+            return
         if action == open_action and os.path.isdir(folder):
             open_path(folder)

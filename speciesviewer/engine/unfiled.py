@@ -111,6 +111,32 @@ def count_pictures(folder) -> int:
         return 0
 
 
+def inbox_folders(base: str = "") -> dict:
+    """{year: its "<year> unfiled" folder}, for each year that has one."""
+    base = base or currentpictures_root()
+    out: dict = {}
+    if not base or not os.path.isdir(base):
+        return out
+    try:
+        year_dirs = [e for e in os.scandir(base) if e.is_dir() and YEAR_RE.match(e.name)]
+    except OSError:
+        return out
+    for ydir in year_dirs:
+        # Matched case-INSENSITIVELY: "2026 Unfiled" and "2026 unfiled" are the
+        # same folder to a person, and to Windows. Comparing the literal name
+        # would work here and then quietly find nothing on the Mac, where the
+        # filesystem answers honestly. Find it by name, do not assume it.
+        want = unfiled_dir_name(ydir.name).lower()
+        try:
+            for sub in os.scandir(ydir.path):
+                if sub.is_dir() and sub.name.lower() == want:
+                    out[int(ydir.name)] = sub.path
+                    break
+        except OSError:
+            continue
+    return dict(sorted(out.items()))
+
+
 def scan_unfiled(base: str = "") -> list[dict]:
     """Every UNCLAIMED day currently on disk, newest first.
 
@@ -122,10 +148,7 @@ def scan_unfiled(base: str = "") -> list[dict]:
     Day does not move it, so without this the same folder would be listed by two
     panels at once and the inbox would stop meaning "unclaimed". See the module
     docstring — this reads that registry, it never writes it."""
-    base = base or currentpictures_root()
     out: list[dict] = []
-    if not base or not os.path.isdir(base):
-        return out
     try:
         from utils.days_registry import registered_folders
         claimed = registered_folders()
@@ -133,26 +156,7 @@ def scan_unfiled(base: str = "") -> list[dict]:
         # A missing or unreadable Days registry must not empty the inbox: showing
         # a day twice is a blemish, hiding pictures is a bug.
         claimed = set()
-    try:
-        year_dirs = [e for e in os.scandir(base) if e.is_dir() and YEAR_RE.match(e.name)]
-    except OSError:
-        return out
-    for ydir in year_dirs:
-        # Matched case-INSENSITIVELY: "2026 Unfiled" and "2026 unfiled" are the
-        # same folder to a person, and to Windows. Comparing the literal name
-        # would work here and then quietly find nothing on the Mac, where the
-        # filesystem answers honestly. Find it by name, do not assume it.
-        inbox = ""
-        want = unfiled_dir_name(ydir.name).lower()
-        try:
-            for sub in os.scandir(ydir.path):
-                if sub.is_dir() and sub.name.lower() == want:
-                    inbox = sub.path
-                    break
-        except OSError:
-            continue
-        if not inbox:
-            continue
+    for year, inbox in inbox_folders(base).items():
         try:
             days = [e for e in os.scandir(inbox) if e.is_dir() and day_of(e.path)]
         except OSError:
@@ -160,7 +164,7 @@ def scan_unfiled(base: str = "") -> list[dict]:
         for d in days:
             if os.path.normcase(os.path.normpath(d.path)) in claimed:
                 continue
-            out.append({"folder": d.path, "day": d.name, "year": int(ydir.name),
+            out.append({"folder": d.path, "day": d.name, "year": year,
                         "pictures": count_pictures(d.path)})
     out.sort(key=lambda r: r["day"], reverse=True)
     return out

@@ -13,13 +13,18 @@ time, and offer exactly two actions:
 
 Selecting: left click as usual (Ctrl/Shift extend); RIGHT click adds a picture to
 the selection or takes it out — no key to hold, and any number of separate
-pictures. Thumbnails are read only for the cards on screen, as you scroll, and a
-restore takes its cards off the grid without reloading anything.
+pictures. A coloured frame is the picture's own colour label, from its sidecar; a
+thick white (dark theme) or black border is the selection. Thumbnails are read only
+for the cards on screen, as you scroll, and a restore takes its cards off the grid
+without reloading anything.
 
 ONE DAY mode (day_folder=…, Days ▸ Trash): a day outside a trip keeps its
 deletes inside itself, <day>/.trash/<picture>/ (engine.trip_trash.own_trash_*).
 Same grid and the same two actions; no published-day lock and no Read & Summarize
 to reset — a Day is read from its folder each time it is opened.
+
+UNFILED mode (unfiled=True, pictures_root = a "<year> unfiled" folder): the days
+as in a trip, but never published and with nothing to re-run after a restore.
 
 Deliberately not the Image Viewer: that grid's colour bar, delete buttons and
 species keys mean nothing for a deleted picture. Double-click (or z) opens Quick
@@ -31,10 +36,12 @@ picture needs nothing from its sidecar — only an image.
 """
 import logging
 import sys
+from functools import cached_property
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, QSize, QThread, QObject, QTimer, pyqtSignal
-from PyQt6.QtGui import QIcon, QKeySequence, QShortcut
+from PyQt6.QtCore import Qt, QRectF, QSize, QThread, QObject, QTimer, pyqtSignal
+from PyQt6.QtGui import (QColor, QIcon, QKeySequence, QPainter, QPen, QPixmap,
+                         QShortcut)
 from PyQt6.QtWidgets import (QApplication, QComboBox, QDialog, QHBoxLayout,
                              QLabel, QListWidget, QListWidgetItem, QMessageBox,
                              QProgressDialog, QPushButton, QVBoxLayout,
@@ -51,16 +58,22 @@ _THUMB_W = 220
 
 class _TrashItem:
     """One trashed picture, as much of a picture item as the grid and Quick View
-    ask for: an image. Everything else reads as empty (Quick View uses getattr
-    defaults, and is opened read-only)."""
-    color = ""
+    ask for: an image and its colour. Everything else reads as empty (Quick View
+    uses getattr defaults, and is opened read-only)."""
     exposure = 0.0
     species = ""
 
-    def __init__(self, key, source, loader):
+    def __init__(self, key, source, loader, xmp=None):
         self.key = key
         self._source = source
         self._loader = loader
+        self._xmp = xmp
+
+    @cached_property
+    def color(self) -> str:
+        """The colour label, read from the sidecar when the card is first shown."""
+        from gui.preview_provider import _label_on_disk
+        return ((_label_on_disk(self._xmp) or "") if self._xmp else "").capitalize()
 
     def _produce(self):
         from PyQt6.QtGui import QImage
@@ -92,19 +105,19 @@ class _TrashItem:
 
 
 class _TrashCollection:
-    """The pictures of one trashed day, keyed by their folder name."""
+    """The pictures of one trashed day: [(key, [its files])]."""
 
     def __init__(self, pictures, loader):
         from utils.raw_extensions import RAW, SELF_DESCRIBING
         self._items, self._raw = {}, {}
-        for folder, files in pictures:
+        for key, files in pictures:
             by_kind = ([f for f in files if f.suffix.lower() in RAW]
                        or [f for f in files if f.suffix.lower() in SELF_DESCRIBING]
                        or [f for f in files if f.suffix.lower() in (".jpg", ".jpeg", ".png")])
             if not by_kind:
                 continue                      # sidecars only: nothing to show
-            key = folder.name
-            self._items[key] = _TrashItem(key, by_kind[0], loader)
+            xmp = next((f for f in files if f.suffix.lower() == ".xmp"), None)
+            self._items[key] = _TrashItem(key, by_kind[0], loader, xmp)
             if by_kind[0].suffix.lower() in RAW:
                 self._raw[key] = by_kind[0]
 
@@ -117,6 +130,42 @@ class _TrashCollection:
     def raw_path(self, key):
         # None for a HEIC/JPG: Quick View then shows the item's own image.
         return self._raw.get(key)
+
+
+def _own_keys(pictures) -> dict:
+    """{key: (folder, files)}: the folder's name, made unique when an older
+    version left a second folder of that name elsewhere."""
+    out = {}
+    for folder, files in pictures:
+        key, n = folder.name, 1
+        while key in out:
+            n += 1
+            key = f"{folder.name} ({n})"
+        out[key] = (folder, files)
+    return out
+
+
+def _framed(px: QPixmap, color: str) -> QPixmap:
+    """The thumbnail with its colour label as a frame, as in the other grids."""
+    from gui.label_colors import COLOR_HEX
+    hexc = COLOR_HEX.get(color)
+    if not hexc:
+        return px
+    out = QPixmap(px)
+    w = max(4, round(out.width() * 0.03))
+    p = QPainter(out)
+    p.setPen(QPen(QColor(hexc), w, join=Qt.PenJoinStyle.MiterJoin))
+    p.drawRect(QRectF(w / 2, w / 2, out.width() - w, out.height() - w))
+    p.end()
+    return out
+
+
+def _icon(px: QPixmap) -> QIcon:
+    """The same picture when selected: Qt tints it with the selection colour
+    otherwise, and blue read as the colour label."""
+    icon = QIcon(px)
+    icon.addPixmap(px, QIcon.Mode.Selected)
+    return icon
 
 
 # Size counts still running. A QThread destroyed mid-run takes the app down, and
@@ -148,7 +197,10 @@ class _SizeWorker(QObject):
         except OSError as e:
             logger.warning(f"Trash: could not measure: {e}")
             n, size = -1, 0
-        self.done.emit(n, size)
+        try:
+            self.done.emit(n, size)
+        except RuntimeError:                 # the program was closed meanwhile: an
+            pass                             # error here would abort it as a crash
 
 
 class _ToggleGrid(QListWidget):
@@ -169,10 +221,11 @@ class _ToggleGrid(QListWidget):
 
 class TripTrashDialog(QDialog):
     def __init__(self, parent, trip_root, pictures_root, trip_name: str = "",
-                 day_folder=None):
+                 day_folder=None, unfiled: bool = False):
         super().__init__(parent)
         self._main_window = parent
         self._day_folder = Path(day_folder) if day_folder else None   # ONE DAY mode
+        self._unfiled = unfiled
         self._trip_root = Path(trip_root) if trip_root else None
         self._pictures_root = Path(pictures_root) if pictures_root else None
         self._coll = None
@@ -201,6 +254,10 @@ class TripTrashDialog(QDialog):
             "selection (right-click again to take it out), then Restore puts them "
             "back in the day folder. Double-click a picture for a big look."
             if self._day_folder else
+            "Pictures deleted in the unfiled days. Right-click a picture to add it "
+            "to the selection (right-click again to take it out), then Restore puts "
+            "them back in their day. Double-click a picture for a big look."
+            if self._unfiled else
             "Pictures deleted on this trip's days. Right-click a picture to add it "
             "to the selection (right-click again to take it out), then Restore puts "
             "them back in their day; that day then needs Read & Summarize again. "
@@ -228,9 +285,13 @@ class TripTrashDialog(QDialog):
         self._grid.setWordWrap(True)
         self._grid.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self._grid.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
-        # A selected picture must be unmistakable on a big screen.
+        # A selected picture must be unmistakable on a big screen, and not look
+        # like a colour label: white or black, whichever the theme's opposite is.
+        from gui import theme
+        edge = "#FFFFFF" if theme.is_dark() else "#000000"
         self._grid.setStyleSheet(
-            "QListWidget::item:selected { border: 5px solid #2f7de1; }")
+            f"QListWidget::item:selected {{ border: 6px solid {edge};"
+            f" background: transparent; color: {edge}; }}")
         self._grid.itemSelectionChanged.connect(self._update_buttons)
         self._grid.itemDoubleClicked.connect(lambda it: self._quick_view(it))
         # Thumbnails are read only for what is on screen (and one screen ahead),
@@ -267,16 +328,12 @@ class TripTrashDialog(QDialog):
         self._measure()
 
     # ── where the trash is: a trip's days, or one Day's own ──────────────────
-    def _trash_days(self) -> list:
+    def _day_counts(self) -> dict:
+        """{day: pictures in its trash}, asked for once: it looks in every place."""
         if self._day_folder:
-            return [self._day_folder.name] if trip_trash.own_trash_pictures(
-                self._day_folder) else []
-        return trip_trash.trash_days(self._pictures_root)
-
-    def _day_count(self, day: str) -> int:
-        if self._day_folder:
-            return len(trip_trash.own_trash_pictures(self._day_folder))
-        return trip_trash.trash_day_count(self._pictures_root, day)
+            n = len(trip_trash.own_trash_pictures(self._day_folder))
+            return {self._day_folder.name: n} if n else {}
+        return trip_trash.trash_counts(self._pictures_root)
 
     def _pictures(self, day: str) -> list:
         if self._day_folder:
@@ -299,8 +356,10 @@ class TripTrashDialog(QDialog):
 
     # ── days ─────────────────────────────────────────────────────────────────
     def _day_locked(self, day: str) -> bool:
-        if self._day_folder:
-            return False                     # a Day is never published
+        if self._day_folder or self._unfiled:
+            return False                     # never published
+        if day == trip_trash.UNKNOWN_DAY:
+            return False
         from gui.day_freeze import day_is_frozen
         return day_is_frozen(self._trip_root, day)[0]
 
@@ -311,8 +370,12 @@ class TripTrashDialog(QDialog):
     def _fill_days(self, keep: str = ""):
         self._day_combo.blockSignals(True)
         self._day_combo.clear()
-        for day in self._trash_days():
-            n = self._day_count(day)
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            counts = self._day_counts()
+        finally:
+            QApplication.restoreOverrideCursor()
+        for day, n in counts.items():
             self._day_combo.addItem(self._day_label(day, n), day)
         self._day_combo.blockSignals(False)
         idx = self._day_combo.findData(keep) if keep else -1
@@ -329,6 +392,7 @@ class TripTrashDialog(QDialog):
         self._generation += 1
         self._loader.cancel_all()
         self._grid.clear()
+        self._thumbs = {}                    # keyed by name: another day may reuse one
         self._keys, self._folder_of, self._items, self._coll = [], {}, {}, None
         self._requested = set()
         self._leftovers = 0
@@ -337,8 +401,9 @@ class TripTrashDialog(QDialog):
             self._update_buttons()
             return
         pictures = self._pictures(day)
-        self._coll = _TrashCollection(pictures, self._loader)
-        files_of = {p.name: (p, fs) for p, fs in pictures}
+        files_of = _own_keys(pictures)
+        self._coll = _TrashCollection([(k, fs) for k, (_p, fs) in files_of.items()],
+                                      self._loader)
         for key in self._coll.all_keys():
             folder, files = files_of[key]
             self._keys.append(key)
@@ -348,7 +413,7 @@ class TripTrashDialog(QDialog):
             it.setData(Qt.ItemDataRole.UserRole, key)
             it.setSizeHint(QSize(_THUMB_W + 16, _THUMB_W * 3 // 4 + 52))
             if key in self._thumbs:
-                it.setIcon(QIcon(self._thumbs[key]))
+                it.setIcon(_icon(self._thumbs[key]))
             self._items[key] = it
             self._grid.addItem(it)
         # Folders holding only a sidecar (.xmp) have no picture to show or
@@ -366,7 +431,9 @@ class TripTrashDialog(QDialog):
         locked = self._day_locked(day)
         left = self._leftovers
         self._status.setText(
-            f"{len(self._keys)} picture(s) deleted on {day}."
+            (f"{len(self._keys)} deleted picture(s) without a date."
+             if day == trip_trash.UNKNOWN_DAY else
+             f"{len(self._keys)} picture(s) deleted on {day}.")
             + (f" Also {left} leftover sidecar(s) (.xmp) whose picture is gone — "
                f"nothing to restore." if left else "")
             + (" This day is published: restore is locked until Reset Trip." if locked else ""))
@@ -398,12 +465,13 @@ class TripTrashDialog(QDialog):
     def _on_thumb(self, key, gen, px):
         if px is None or px.isNull():
             return
-        self._thumbs[key] = px
-        if gen != self._generation:
+        if gen != self._generation or self._coll is None:
             return                       # a later day load superseded this request
+        px = _framed(px, self._coll.item_for_key(key).color)
+        self._thumbs[key] = px
         it = self._items.get(key)
         if it is not None:
-            it.setIcon(QIcon(px))
+            it.setIcon(_icon(px))
 
     # ── actions ──────────────────────────────────────────────────────────────
     def _selected_keys(self) -> list:
@@ -414,8 +482,10 @@ class TripTrashDialog(QDialog):
         day = self._current_day()
         locked = bool(day) and self._day_locked(day)
         self._restore_btn.setText(f"Restore selected ({n})" if n else "Restore selected")
-        self._restore_btn.setEnabled(n > 0 and not locked)
+        dayless = day == trip_trash.UNKNOWN_DAY
+        self._restore_btn.setEnabled(n > 0 and not locked and not dayless)
         self._restore_btn.setToolTip(
+            "These pictures carry no date, so their day folder is not known." if dayless else
             "This day is published: Reset Trip to unlock it." if locked else
             "Move the selected pictures back into their day folder.")
         self._discard_btn.setEnabled(bool(day))
@@ -450,9 +520,10 @@ class TripTrashDialog(QDialog):
     def _restore_selected(self):
         day = self._current_day()
         keys = self._selected_keys()
-        if not keys or not day or self._day_locked(day):
+        if not keys or not day or day == trip_trash.UNKNOWN_DAY or self._day_locked(day):
             return
         day_folder = self._target(day)
+        gone = not day_folder.is_dir()       # filed under a trip since, or moved
         done, clashes = [], []
         for key in keys:
             folder = self._folder_of.get(key)
@@ -471,7 +542,10 @@ class TripTrashDialog(QDialog):
             self._mark_day_for_reread(day)
         logger.info(f"Trash: restored {len(done)} picture(s) to {day_folder}.")
         msg = f"{len(done)} picture(s) restored to {day}."
-        if done and not self._day_folder:
+        if done and self._unfiled and gone:
+            msg += (f"\n\nThe day {day} was no longer among the unfiled days. It is "
+                    f"there again, with only what you restored.")
+        elif done and not self._day_folder and not self._unfiled:
             msg += "\n\nRun Read & Summarize for this day to bring them back into the trip."
         if clashes:
             msg += ("\n\nNot restored (a file with the same name is already in the day "
@@ -485,13 +559,14 @@ class TripTrashDialog(QDialog):
     def _mark_day_for_reread(self, day: str):
         """The restored files are on disk but not in the day's data yet: reset
         Read & Summarize (and everything after it) so the overview says so.
-        A Day has no such state: refresh the Days panel instead."""
-        if self._day_folder:
+        A Day or an unfiled day has no such state: refresh their panels instead."""
+        if self._day_folder or self._unfiled:
             try:
-                from gui.days_process import _refresh_panel
-                _refresh_panel(self._main_window)
+                from gui import days_process, unfiled_overview
+                days_process._refresh_panel(self._main_window)
+                unfiled_overview.refresh(self._main_window)
             except Exception as e:
-                logger.debug(f"Day trash: could not refresh the Days panel: {e}")
+                logger.warning(f"Trash: could not refresh the list of days: {e}")
             return
         from engine.statemachine import StateMachine
         sm = StateMachine(str(self._trip_root), day, readState=True)

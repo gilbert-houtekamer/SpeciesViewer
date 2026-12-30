@@ -646,12 +646,20 @@ verdict true, because the master is still pre-trip at that moment.
 *Needs: an active trip.*
 
 Pictures you delete while culling are not gone: they are moved to a `.trash`
-folder beside the day folders. This window shows them, one day at a time.
+folder beside the day folders. This window shows them, one day at a time, also
+the pictures that earlier versions put in a `.trash` folder inside the day.
+
+A coloured frame is the colour label the picture had. The pictures you select
+get a thick white border (black in the light theme).
 
 - **Restore selected** — puts the pictures back in their day folder. Only for a
   day that is not published. Right-click a picture to add it to the selection.
 - **Discard this day** — deletes that day's trashed pictures for good, after a
   confirmation that names how many and how big.
+
+**Day unknown** in the list of days holds older deletes whose date cannot be
+read. You can look at them and discard them, but not restore them: the program
+does not know which day folder they came from.
 
 Double-click a picture (or press `z`) for a big look.
 

@@ -55,7 +55,16 @@ Trips whose date range covers the day are listed first and preselected — a
 suggestion, not a decision. Overlapping ranges are normal (an album over the same
 dates, say), so the whole list stays reachable.
 
-> **SpeciesViewer never deletes an unfiled day.**
+**Trash…**, above the list, shows the pictures you deleted while reviewing the
+unfiled days, one day at a time. Right-click a day and choose *Trash (deleted
+pictures)…* to see only that day. It is the same window as a trip's
+[Trash](04-trips.md#trash-deleted-pictures): **Restore selected** puts pictures
+back in their day, **Discard this day…** deletes them for good after a
+confirmation. When a day has been filed under a trip since, restoring makes that
+day again among the unfiled days.
+
+> **SpeciesViewer never deletes an unfiled day.** Only pictures you deleted
+> yourself can go, and only when you discard them in the Trash window.
 
 ---
 

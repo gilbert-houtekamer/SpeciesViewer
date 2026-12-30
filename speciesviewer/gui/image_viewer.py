@@ -4040,16 +4040,17 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         return self._trip_day_trash(jpg) or self._color_delete_trash_root()
 
     def _trip_day_trash(self, file):
-        """In a viewer opened by a card read into a trip (trip_pictures_root): the
-        trip's trash of this file's day, where the trip's Trash window restores
-        from. None in any other viewer, and for a file outside the trip's days.
-        Before, a one-day read used <day>/.trash and a longer one the trip's
-        .trash without a day; no trash window shows either (Mac test, beta 6)."""
-        root = getattr(self, "trip_pictures_root", None)
+        """In a viewer opened by a card read: the trash of this file's own day,
+        where a Trash window restores from. Read into a trip (trip_pictures_root):
+        the trip's trash; into Days or Unfiled (days_root): the day's own. None in
+        any other viewer, and for a file outside those days. Before, a longer read
+        used one .trash without a day; no window shows that (Mac test, beta 6)."""
+        from engine.trip_trash import day_trash_dir, own_trash_dir
         day = Path(file).parent
-        if root is not None and day.parent == Path(root) and day_of(day):
-            from engine.trip_trash import day_trash_dir
-            return day_trash_dir(day)
+        for root, trash in ((getattr(self, "trip_pictures_root", None), day_trash_dir),
+                            (getattr(self, "days_root", None), own_trash_dir)):
+            if root is not None and day.parent == Path(root) and day_of(day):
+                return trash(day)
         return None
 
     def picture_files_blog(self):
@@ -4218,7 +4219,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         if allow_jpg_keys:
             _total, _prot, deleted = self._collection.delete_by_color(
                 color, trash_root, allow_jpg_keys=frozenset(allow_jpg_keys), progress_cb=_tick)
-        elif getattr(self, "trip_pictures_root", None) is not None:
+        elif (getattr(self, "trip_pictures_root", None) or getattr(self, "days_root", None)):
             _total, _prot, deleted = self._collection.delete_by_color(
                 color, trash_root, progress_cb=_tick, trash_for=self._trip_day_trash)
         else:

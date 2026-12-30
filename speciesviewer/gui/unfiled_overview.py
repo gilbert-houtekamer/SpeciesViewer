@@ -17,9 +17,10 @@ Column contract (double-click a cell = do that thing to that row):
     5 Move     →      move to a folder you pick, out of SV's world
     6 About this day  free text, the ONLY editable cell in the panel
 
-THE RULE: nothing here deletes pictures. There is no Discard, no .trash, no
-remove-from-list — the inbox holds the only copy of pictures that are in no trip,
-no Day and not in the master. A day disappears because the user moved or deleted
+THE RULE: nothing here deletes a day. There is no remove-from-list — the inbox
+holds the only copy of pictures that are in no trip, no Day and not in the
+master. The one thing that can go for good is what you deleted yourself while
+culling: Trash… shows it, to restore or (after a confirmation) discard. A day disappears because the user moved or deleted
 the directory themselves, and then it is simply not in the next scan.
 """
 
@@ -130,6 +131,13 @@ def populate_unfiled_overview(self):
     open_btn.clicked.connect(lambda: open_path(base))
     header_row.addWidget(open_btn)
 
+    trash_btn = QPushButton("Trash…")
+    trash_btn.setToolTip("Pictures you deleted in the unfiled days: restore some, "
+                         "or empty the trash")
+    trash_btn.setEnabled(bool(base))
+    trash_btn.clicked.connect(lambda: show_trash(self))
+    header_row.addWidget(trash_btn)
+
     refresh_btn = QPushButton("Refresh")
     refresh_btn.setToolTip("Re-read the inbox from disk.")
     refresh_btn.clicked.connect(lambda: populate_unfiled_overview(self))
@@ -172,6 +180,67 @@ def _refresh_panel(self):
     panel = getattr(self, "unfiled_panel", None)
     if panel is not None:
         panel.rebuild()
+
+
+def refresh(self):
+    """Repaint the unfiled days, left and right, after a change on disk."""
+    if getattr(self, "unfiled_table", None) is not None:
+        _repopulate_later(self)
+    _refresh_panel(self)
+
+
+def _open_trash(self, dlg):
+    self._unfiled_trash_dialog = dlg         # keep a ref (PyQt GC)
+    dlg.show()
+    dlg.raise_()
+    dlg.activateWindow()
+
+
+def show_day_trash(self, folder):
+    """What was deleted in one unfiled day."""
+    from gui.trip_trash_dialog import TripTrashDialog
+    _open_trash(self, TripTrashDialog(self, None, None, os.path.basename(folder),
+                                      day_folder=folder))
+
+
+def show_trash(self):
+    """What was deleted in the unfiled days, all days of a year in one window.
+    With deletes in several years, a small menu asks which year."""
+    from engine import trip_trash
+    from gui.trip_trash_dialog import TripTrashDialog
+    from gui.unfiled_view import _active_picture_dir
+    from utils.drives import missing_drive
+    base = unfiled.currentpictures_root(_active_picture_dir())
+    drive = missing_drive(base)
+    if drive:
+        QMessageBox.information(
+            self, "Trash", f"Your pictures folder is on the drive {drive}, which is "
+                           f"not attached. Nothing is lost.")
+        return
+    from PyQt6.QtWidgets import QApplication
+    QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+    try:
+        found = []
+        for year, inbox in unfiled.inbox_folders(base).items():
+            n = sum(trip_trash.trash_counts(inbox).values())
+            if n:
+                found.append((year, inbox, n))
+    finally:
+        QApplication.restoreOverrideCursor()
+    if not found:
+        QMessageBox.information(self, "Trash",
+                                "The unfiled days have no deleted pictures.")
+        return
+    year, inbox, _n = found[-1]
+    if len(found) > 1:
+        menu = QMenu(self)
+        for y, folder, n in reversed(found):
+            menu.addAction(f"{y}  ({n:,} pictures)").setData((y, folder))
+        chosen = menu.exec(QCursor.pos())
+        if chosen is None:
+            return
+        year, inbox = chosen.data()
+    _open_trash(self, TripTrashDialog(self, None, inbox, f"{year} unfiled", unfiled=True))
 
 
 def _on_selection_changed(self):
@@ -338,6 +407,7 @@ def _on_context_menu(self, pos):
     move_action = menu.addAction("Move elsewhere…")
     menu.addSeparator()
     describe_action = menu.addAction("Describe this day…")
+    trash_action = menu.addAction("Trash (deleted pictures)…")
     open_action = menu.addAction("Open folder")
 
     chosen = menu.exec(QCursor.pos())
@@ -355,6 +425,8 @@ def _on_context_menu(self, pos):
         _move_elsewhere(self, row, folder)
     elif chosen == describe_action:
         table.editItem(table.item(row, NOTE_COL))
+    elif chosen == trash_action:
+        show_day_trash(self, folder)
     elif chosen == open_action:
         if os.path.isdir(folder):
             open_path(folder)
