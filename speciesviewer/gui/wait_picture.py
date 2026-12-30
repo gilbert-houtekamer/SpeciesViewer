@@ -117,6 +117,14 @@ def _drop_picture_if_too_wide(dialog, pic) -> None:
         pass
 
 
+def on_top(parent):
+    """The window a new one must belong to: the one that is waiting for an answer
+    now, else `parent`. A wait box of the main window, shown over Check the Master,
+    closed onto a main window that was locked — Windows then brought the next PROGRAM
+    forward and SpeciesViewer seemed to minimise (2026-12-30)."""
+    return QApplication.activeModalWidget() or parent
+
+
 def run_waiting(parent, message: str, work, picture: str | None = "macaws"):
     """Run work() OFF the GUI thread while a small wait box (picture + message)
     stays on screen and responsive; return work()'s result, or re-raise its error.
@@ -127,7 +135,7 @@ def run_waiting(parent, message: str, work, picture: str | None = "macaws"):
     it and any GUI follow-up after it returns."""
     import threading
     from PyQt6.QtCore import QEventLoop, QTimer
-    box = QDialog(parent)
+    box = QDialog(on_top(parent))
     box.setWindowTitle("Please wait…")
     box.setModal(True)
     box.setWindowFlag(Qt.WindowType.WindowCloseButtonHint, False)
@@ -270,7 +278,7 @@ def waiting_box(parent, message: str, picture: str | None):
     threads. Drawn before the job starts, closed when it ends; it does not
     repaint in between, so keep it for waits of a few seconds (Add new files)."""
     from PyQt6.QtWidgets import QApplication
-    box = QDialog(parent)
+    box = QDialog(on_top(parent))
     box.setWindowTitle("Please wait…")
     box.setWindowFlag(Qt.WindowType.WindowCloseButtonHint, False)
     column = wait_layout(box, picture, 300, 110)

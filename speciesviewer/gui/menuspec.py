@@ -61,6 +61,7 @@ import batch.svv4BuildWebsite
 import batch.svv7ExportVirtualTrip
 from utils.ini_io import read_ini
 from gui.master_switch import masters_menu
+from gui.wait_picture import on_top
 from gui.theme import mono_font as _mono_font
 
 
@@ -1508,7 +1509,7 @@ def build_menu_spec(main_window):
         import engine.master_recount as mr
         master = _config.get("master", "masterbiotadatabase", fallback="").replace('"', "").replace("'", "")
         if not master:
-            QMessageBox.warning(main_window, "Recount Species Counters", "No master is configured.")
+            QMessageBox.warning(on_top(main_window), "Recount Species Counters", "No master is configured.")
             return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
@@ -1516,7 +1517,7 @@ def build_menu_spec(main_window):
         finally:
             QApplication.restoreOverrideCursor()
         if not p["changes"]:
-            QMessageBox.information(main_window, "Recount Species Counters",
+            QMessageBox.information(on_top(main_window), "Recount Species Counters",
                                     "The species counters already match the pictures.")
             return
         worst = sorted((c for c in p["changes"] if c[0] == "Level.SPECIES"
@@ -1524,7 +1525,7 @@ def build_menu_spec(main_window):
                        key=lambda c: -abs(int(c[3] or 0) - int(c[4] or 0)))[:5]
         examples = "\n".join(f"   {n}: {o} → {v}" for _l, n, _c, o, v in worst)
         if QMessageBox.question(
-                main_window, "Recount Species Counters",
+                on_top(main_window), "Recount Species Counters",
                 f"{p['species']} species have counters that do not match their pictures "
                 f"({len(p['changes'])} values; {p['picks']} best pictures that no longer exist).\n\n"
                 f"Pictures, for example:\n{examples}\n\n"
@@ -1534,7 +1535,7 @@ def build_menu_spec(main_window):
                 QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
         r = mr.apply(master)
-        QMessageBox.information(main_window, "Recount Species Counters — done",
+        QMessageBox.information(on_top(main_window), "Recount Species Counters — done",
                                 f"Recounted {r['species']} species.\nBackup: {r['backup']}")
 
     recount_species_item = MenuSpec(
@@ -1564,7 +1565,7 @@ def build_menu_spec(main_window):
         import engine.admin_rebuild as admin_rebuild
         master = _config.get("master", "masterbiotadatabase", fallback="").replace('"', "").replace("'", "")
         if not master:
-            QMessageBox.warning(main_window, "Refresh Master Database — Apply","No master is configured.")
+            QMessageBox.warning(on_top(main_window), "Refresh Master Database — Apply","No master is configured.")
             return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
@@ -1572,10 +1573,10 @@ def build_menu_spec(main_window):
         finally:
             QApplication.restoreOverrideCursor()
         if not plan.get("ok"):
-            QMessageBox.warning(main_window, "Refresh Master Database — Apply",plan.get("error", "Failed."))
+            QMessageBox.warning(on_top(main_window), "Refresh Master Database — Apply",plan.get("error", "Failed."))
             return
         if plan["remove"] == 0 and plan["repoint"] == 0 and plan["species_change"] == 0:
-            QMessageBox.information(main_window, "Refresh Master Database — Apply", "Nothing to refresh.")
+            QMessageBox.information(on_top(main_window), "Refresh Master Database — Apply", "Nothing to refresh.")
             return
         msg = (f"Apply to the master admin (data_files.csv / data_pictures.csv)?\n\n"
                f"  • REMOVE {plan['remove']} dead file rows\n"
@@ -1585,7 +1586,7 @@ def build_menu_spec(main_window):
                f"(The {plan['add']} adds are NOT applied — mostly DxO renders + junk.)\n\n"
                f"Both CSVs are backed up first to admin/status/backup/.\n"
                f"This rewrites the master admin. Continue?")
-        if QMessageBox.question(main_window, "Refresh Master Database — Apply (destructive)", msg,
+        if QMessageBox.question(on_top(main_window), "Refresh Master Database — Apply (destructive)", msg,
                                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                                 QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
@@ -1597,7 +1598,7 @@ def build_menu_spec(main_window):
         except Exception as e:
             r = {"ok": False, "error": f"{type(e).__name__}: {e} (CSV open in Excel / Dropbox lock?)"}
         if not r.get("ok"):
-            QMessageBox.warning(main_window, "Refresh Master Database — Apply",r.get("error", "Failed."))
+            QMessageBox.warning(on_top(main_window), "Refresh Master Database — Apply",r.get("error", "Failed."))
             return
         logger.info(
             f"Master database refreshed and safely backed up. Cleared "
@@ -1619,7 +1620,7 @@ def build_menu_spec(main_window):
                 recount += ("\n\n⚠ Some pictures may still name a JPG that is gone: use "
                             "Repair… in Check the Master.")
         QMessageBox.information(
-            main_window, "Refresh Master Database — Apply — done",
+            on_top(main_window), "Refresh Master Database — Apply — done",
             f"Removed {r['removed_files']} dead file rows.\n"
             f"Repointed {r['repointed']} paths.\n"
             f"Reclassified {r.get('species_changed', 0)} pictures to their folder species.\n"
@@ -1660,20 +1661,20 @@ def build_menu_spec(main_window):
                      + "\n".join(lines)) if gone else
                     "Species pages that still show a JPG that is gone are made up again.")
             text += "\n\nOnly the master's lists change. No picture is deleted."
-            if QMessageBox.question(main_window, title, text + "\n\nRepair now?") \
+            if QMessageBox.question(on_top(main_window), title, text + "\n\nRepair now?") \
                     != QMessageBox.StandardButton.Yes:
                 return
             r = run_waiting(main_window, "Choosing another JPG where one is gone…",
                             lambda: master_health.repair_lost_jpgs(master), "dwarf_mongoose")
         except Exception as e:
             logger.warning(f"Repair lost JPGs failed: {e}", exc_info=True)
-            QMessageBox.warning(main_window, title, str(e))
+            QMessageBox.warning(on_top(main_window), title, str(e))
             return
         logger.info(f"Repaired {len(r['pictures'])} picture(s) whose JPG was gone, and "
                     f"{r['pages']} species page(s).")
         if r["kept"]:
             QMessageBox.information(
-                main_window, title,
+                on_top(main_window), title,
                 "These JPGs are still in the master's folders, only missing from its "
                 "lists, so nothing was changed for them. Right-click the picture in the "
                 "master's Species Viewer and add its new files:\n\n"
@@ -1728,7 +1729,7 @@ def build_menu_spec(main_window):
         import engine.admin_rebuild as admin_rebuild
         master = _config.get("master", "masterbiotadatabase", fallback="").replace('"', "").replace("'", "")
         if not master:
-            QMessageBox.warning(main_window, "Refresh Master Database — Review", "No master is configured.")
+            QMessageBox.warning(on_top(main_window), "Refresh Master Database — Review", "No master is configured.")
             return
         out = os.path.join(master, "admin", "status",
                            "review_" + datetime.now().strftime("%Y%m%d-%H%M%S"))
@@ -1742,7 +1743,7 @@ def build_menu_spec(main_window):
         finally:
             QApplication.restoreOverrideCursor()
         if not plan.get("ok"):
-            QMessageBox.warning(main_window, "Refresh Master Database — Review", plan.get("error", "Failed."))
+            QMessageBox.warning(on_top(main_window), "Refresh Master Database — Review", plan.get("error", "Failed."))
             return
         logger.info(
             f"Review done — nothing has been changed. A refresh would clear "
@@ -1758,7 +1759,7 @@ def build_menu_spec(main_window):
                    f"Nothing has changed. Diff reports written to:\n{os.path.join(out, 'rebuild_*.csv')}\n\n"
                    f"Also write the full SUGGESTED data_files.csv / data_pictures.csv for an\n"
                    f"Excel comparison, plus the black-image scan? (slower, a few minutes)")
-        if QMessageBox.question(main_window, "Refresh Master Database — Review", summary,
+        if QMessageBox.question(on_top(main_window), "Refresh Master Database — Review", summary,
                                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                                 QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
@@ -1779,7 +1780,7 @@ def build_menu_spec(main_window):
             heal = {"ok": False, "error": f"{type(e).__name__}: {e} (CSV open in Excel / Dropbox lock?)"}
             disp = {}
         if not heal.get("ok"):
-            QMessageBox.warning(main_window, "Refresh Master Database — Review", heal.get("error", "Failed."))
+            QMessageBox.warning(on_top(main_window), "Refresh Master Database — Review", heal.get("error", "Failed."))
             return
         bs = disp.get("by_status", {}) if disp.get("ok") else {}
         logger.info(f"Saved a suggested copy you can open in Excel to compare: {out}")
@@ -1796,7 +1797,7 @@ def build_menu_spec(main_window):
                f"has-JPG {bs.get('jpg_ok', 0)}\n\n"
                f"Compare in Excel against the live CSVs in:\n{active}\n\n"
                f"Open the folder now?")
-        if QMessageBox.question(main_window, "Refresh Master Database — Review", msg,
+        if QMessageBox.question(on_top(main_window), "Refresh Master Database — Review", msg,
                                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                                 QMessageBox.StandardButton.Yes) == QMessageBox.StandardButton.Yes:
             QDesktopServices.openUrl(QUrl.fromLocalFile(out))
@@ -1816,7 +1817,7 @@ def build_menu_spec(main_window):
         import engine.admin_rebuild as admin_rebuild
         master = _config.get("master", "masterbiotadatabase", fallback="").replace('"', "").replace("'", "")
         if not master:
-            QMessageBox.warning(main_window, "Clean Orphan Sidecars", "No master is configured.")
+            QMessageBox.warning(on_top(main_window), "Clean Orphan Sidecars", "No master is configured.")
             return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
@@ -1825,12 +1826,12 @@ def build_menu_spec(main_window):
             QApplication.restoreOverrideCursor()
         n = info.get("orphan_files", 0)
         if n == 0:
-            QMessageBox.information(main_window, "Clean Orphan Sidecars", "No orphan sidecars found.")
+            QMessageBox.information(on_top(main_window), "Clean Orphan Sidecars", "No orphan sidecars found.")
             return
         by = info.get("by_ext", {})
         detail = ", ".join(f"{v} .{k}" for k, v in sorted(by.items()))
         if QMessageBox.question(
-                main_window, "Clean Orphan Sidecars",
+                on_top(main_window), "Clean Orphan Sidecars",
                 f"Move {n} orphan sidecar(s) ({detail}) to a recoverable trash "
                 f"folder?\n\nThese have no image left in their picture group.\n"
                 f"Run Refresh Master Database — Apply afterward to clear their admin rows.",
@@ -1845,10 +1846,10 @@ def build_menu_spec(main_window):
         finally:
             QApplication.restoreOverrideCursor()
         if not r.get("ok"):
-            QMessageBox.warning(main_window, "Clean Orphan Sidecars", r.get("error", "Failed."))
+            QMessageBox.warning(on_top(main_window), "Clean Orphan Sidecars", r.get("error", "Failed."))
             return
         QMessageBox.information(
-            main_window, "Clean Orphan Sidecars — done",
+            on_top(main_window), "Clean Orphan Sidecars — done",
             f"Moved {r['moved']} orphan sidecar(s) to:\n{r['trash']}\n\n"
             f"Their rows are still in the master's list. The next window clears "
             f"them — it shows what it would remove and asks first.")
@@ -1892,7 +1893,7 @@ def build_menu_spec(main_window):
         from db.master_db import MasterDB
         master = _config.get("master", "masterbiotadatabase", fallback="").replace('"', "").replace("'", "")
         if not master:
-            QMessageBox.warning(main_window, "Fill Picture GPS from Files", "No master is configured.")
+            QMessageBox.warning(on_top(main_window), "Fill Picture GPS from Files", "No master is configured.")
             return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
@@ -1903,7 +1904,7 @@ def build_menu_spec(main_window):
             QApplication.restoreOverrideCursor()
         n = report["candidates"]
         if n == 0:
-            QMessageBox.information(main_window, "Fill Picture GPS from Files",
+            QMessageBox.information(on_top(main_window), "Fill Picture GPS from Files",
                 "Every picture already carries its own coordinate — nothing to fill.")
             return
         msg = (f"{n} master picture(s) have a camera coordinate in their files but an "
@@ -1913,7 +1914,7 @@ def build_menu_spec(main_window):
                f"this is filled.\n\n"
                f"Copy the camera coordinate up into the picture rows now?\n"
                f"(Additive only — it never changes or removes an existing coordinate.)")
-        if QMessageBox.question(main_window, "Fill Picture GPS from Files", msg,
+        if QMessageBox.question(on_top(main_window), "Fill Picture GPS from Files", msg,
                                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                                 QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
@@ -1923,12 +1924,12 @@ def build_menu_spec(main_window):
         try:
             r = db.consolidate_picture_gps(apply=True)
         except Exception as e:
-            QMessageBox.warning(main_window, "Fill Picture GPS from Files", f"{type(e).__name__}: {e}")
+            QMessageBox.warning(on_top(main_window), "Fill Picture GPS from Files", f"{type(e).__name__}: {e}")
         finally:
             QApplication.restoreOverrideCursor()
         if r:
             logger.info(f"Filled {r['applied']} picture coordinate(s) from the camera files.")
-            QMessageBox.information(main_window, "Fill Picture GPS from Files",
+            QMessageBox.information(on_top(main_window), "Fill Picture GPS from Files",
                 f"Filled {r['applied']} picture coordinate(s). They now appear on the "
                 f"species distribution map and count as having GPS.")
 
@@ -1979,7 +1980,7 @@ def build_menu_spec(main_window):
             "orphans": clean_orphans_item.callback,
             "lost_jpgs": lambda: _repair_lost_jpgs(master),
             "placed_gps": lambda: __import__(
-                "gui.place_sync", fromlist=["open_place_sync"]).open_place_sync(main_window),
+                "gui.place_sync", fromlist=["open_place_sync"]).open_place_sync(on_top(main_window)),
         }).exec()
 
     check_master_item = MenuSpec(
