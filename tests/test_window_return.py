@@ -133,3 +133,22 @@ def test_installed_at_start_up():
     from pathlib import Path
     src = (Path(window_return.__file__).parent.parent / "SpeciesViewer.py").read_text(encoding="utf-8")
     assert "window_return.install(app)" in src
+
+
+@pytest.mark.parametrize("system, back", [("win32", True), ("darwin", False)])
+def test_another_program_came_up_when_a_window_closed(desk, monkeypatch, system, back):
+    monkeypatch.setattr(window_return.sys, "platform", system)
+    monkeypatch.setattr(window_return, "_SETTLE_MS", 0)
+    grid = desk.window(desk.main); desk.up(grid)
+    grid.close(); desk.up(None)
+    QApplication.processEvents(); QApplication.processEvents()
+    assert desk.asked == ([desk.main] if back else [])
+
+
+def test_going_to_another_program_yourself_is_left_alone(desk, monkeypatch):
+    monkeypatch.setattr(window_return.sys, "platform", "win32")
+    monkeypatch.setattr(window_return, "_SETTLE_MS", 0)
+    grid = desk.window(desk.main); desk.up(grid)
+    desk.up(None); grid.close(); desk.up(None)
+    QApplication.processEvents(); QApplication.processEvents()
+    assert desk.asked == []

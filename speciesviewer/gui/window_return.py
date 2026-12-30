@@ -9,13 +9,14 @@ the main window came up and the grid was behind it. Nothing told the system whic
 window should follow, so the system chose.
 
 INVARIANT: it only acts right after a window closed, and only when the MAIN
-window came up. A window you click, a window just opened, a message that waits
+window came up — or, on Windows, no window of ours at all. A window you click, a window just opened, a message that waits
 for an answer, and coming back from another program are left alone. It listens to
 Qt's "the active window changed" and nothing else: no event filter.
 """
 from __future__ import annotations
 
 import logging
+import sys
 
 from PyQt6 import sip
 from PyQt6.QtCore import QObject, Qt, QTimer
@@ -24,6 +25,7 @@ from PyQt6.QtWidgets import QApplication, QMainWindow
 logger = logging.getLogger("speciesviewer")
 
 _PASSING = (Qt.WindowType.Popup, Qt.WindowType.ToolTip, Qt.WindowType.SplashScreen)
+_SETTLE_MS = 150
 _KEEP = 20                      # windows remembered; more are never open
 
 
@@ -71,6 +73,10 @@ class _WindowReturn(QObject):
             # Another program is in front, unless a window is just closing.
             if _open(self._current):
                 self._current = self._opener = None
+            elif self._current is not None and sys.platform == "win32":
+                # Closed, and nothing of ours came up: Windows may hand the screen to
+                # the next program in line. Ask again when the change has settled.
+                QTimer.singleShot(_SETTLE_MS, self._look_after_close)
             return
         if now is self._current or now.windowType() in _PASSING:
             return
@@ -86,6 +92,22 @@ class _WindowReturn(QObject):
                 back.activateWindow()
                 return
         self._note(now)
+
+    def _look_after_close(self):
+        """Our window closed and another PROGRAM came up in its place (GH, 30 Dec
+        2026, Windows): bring back the window you came from."""
+        if QApplication.activeWindow() is not None or self._current is None \
+                or _open(self._current):
+            return
+        back = where_to(self._current, self._opener, self._used)
+        if back is None:
+            self._current = self._opener = None
+            return
+        logger.debug(f"A window closed and another program came up: back to "
+                     f"{back.windowTitle()!r}")
+        self._note(back)
+        back.raise_()
+        back.activateWindow()
 
     def _note(self, w):
         self._current = w

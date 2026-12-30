@@ -9,6 +9,8 @@ from PyQt6.QtWidgets import (
     QLabel, QMessageBox, QHBoxLayout, QProgressDialog, QStyle, QLineEdit)
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from engine.filepicture import FilePicture
+from gui.fullres import PRELOAD_TIP, raw_label
+from gui.wait_picture import run_menu
 from gui.window_title import window_title
 from gui.species_editor import SpeciesInfoDialog
 from gui.window_state import restore_window, save_window
@@ -2225,7 +2227,8 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         act_exposure = None
         if getattr(item, "can_set_exposure", False):
             act_exposure = menu.addAction(f"Set exposure…  ({lbl})")
-        act_fullres = menu.addAction(f"Full resolution  ({lbl})")
+        act_fullres = menu.addAction(f"Preload {raw_label()}  ({lbl})")
+        act_fullres.setToolTip(PRELOAD_TIP)
         # Bake a website-ready JPG beside the RAW from the camera's embedded
         # preview + the crop — a quick blog picture without the full DxO render.
         act_create_jpg = None
@@ -2349,7 +2352,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             # section here carries only the inventory ops.
             master_handlers = self._build_master_menu(
                 menu, key, ops={"add", "pin", "move", "delete", "delete_file"})
-        chosen = menu.exec(QCursor.pos())
+        chosen = run_menu(menu, QCursor.pos())
         if chosen is None:
             return set()
         if chosen == act_files:
@@ -3355,7 +3358,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             if r:
                 raws.append(r)
         if not raws:
-            logger.info("Full resolution: nothing to decode (no RAWs / all Blue or Purple).")
+            logger.info("Preload RAW: nothing to do (no RAWs, or all blue or purple).")
             return
         from gui.fullres import run_fullres_batch
         run_fullres_batch(self, raws)
@@ -4338,6 +4341,9 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         for btn in self.findChildren(QPushButton):
             btn.setAutoDefault(False)
             btn.setDefault(False)
+        # The keys are for the pictures. Left to Qt, a Mac puts the cursor in the
+        # first text box (buttons take no focus there), and ⌘A selected its text.
+        self.setFocus()
         from gui.window_state import give_independent_taskbar_entry
         QTimer.singleShot(0, lambda: give_independent_taskbar_entry(self))
 

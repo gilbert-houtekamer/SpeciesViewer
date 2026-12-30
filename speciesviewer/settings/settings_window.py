@@ -101,8 +101,9 @@ class SettingsWindow(QDialog):
         self._build(w)
 
         from gui.ai_models_dialog import PICTURE, AiModelsDialog
-        change_picture(self, PICTURE if getattr(w, "_page_class", None) is AiModelsDialog
-                       else "albatross")
+        from gui.ai_countries_dialog import AiCountriesDialog
+        ai = getattr(w, "_page_class", None) in (AiModelsDialog, AiCountriesDialog)
+        change_picture(self, PICTURE if ai else "albatross")
 
     def _build(self, holder):
         """Make the page inside `holder` the first time it is shown."""

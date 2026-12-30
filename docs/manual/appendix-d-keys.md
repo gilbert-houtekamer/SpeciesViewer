@@ -262,7 +262,7 @@ are yours already. Nothing is written: your choices last while the dialog is ope
 | `Ctrl+C` / `Ctrl+V` | **Copy / paste a species name** between pictures — and between days |
 | `Ctrl+Shift+C` / `Ctrl+Shift+V` | **Copy / paste GPS + place** likewise |
 | `c` | Open the **rating / colour** dialog |
-| `f` | **Full resolution** — pre-decode to the 1:1 cache |
+| `f` | **Preload RAW 80%** — decode the RAWs now, so the Editor's RAW tab opens at once (the percentage is the one in Settings ▸ Decode quality) |
 | `l` | **Get location** — reverse-geocode GPS → write `Location/City/State/Country` to the XMP |
 | `z` | **Quick view** — the camera JPEG only, zoomable; `←`/`→` step, `Esc` closes |
 | `v` | **Play the movie** under the cursor, in the Quick view (with sound; `Space` pauses). Does nothing on a still |

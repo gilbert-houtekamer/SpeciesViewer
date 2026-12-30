@@ -94,3 +94,47 @@ def test_the_ai_models_tab_of_settings_has_its_own_drawing(app):
     assert d.side_picture.pixmap().toImage() != before
     change_picture(d, "albatross")
     assert d.side_picture.pixmap().toImage() == before
+
+
+def test_stop_reaches_a_worker_that_is_busy(app, monkeypatch, tmp_path):
+    """Cancel waited behind all 360 decodes, and the window came back each time."""
+    import time
+    from PyQt6.QtCore import QTimer
+    from PyQt6.QtWidgets import QPushButton
+    from gui import fullres
+    done, seen = [], []
+
+    def slow(raw, _cache, **_k):
+        time.sleep(0.05)
+        done.append(raw)
+        return raw
+    monkeypatch.setattr(fullres, "ensure_fullres_jpeg", slow)
+    parent = QWidget()
+
+    def press():
+        dlg = parent.findChild(QProgressDialog)
+        button = dlg.findChild(QPushButton)
+        assert button.text() == "Stop"
+        button.click()
+        seen.append((dlg.isVisible(), button.text(), button.isEnabled()))
+    QTimer.singleShot(250, press)
+    fullres.run_fullres_batch(parent, [f"{i}.orf" for i in range(100)], tmp_path)
+    assert 0 < len(done) < 40
+    assert seen == [(True, "Stopping…", False)]
+    assert not parent.findChild(QProgressDialog).isVisible()
+
+
+def test_no_cancel_goes_straight_to_a_worker_on_another_thread():
+    bad = [p.name for p, t in CODE if re.search(r"canceled\.connect\((worker|thread)\.", t)]
+    assert bad == []
+
+
+def test_both_ai_tabs_of_settings_show_the_frog(app, monkeypatch):
+    from settings import settings_window as sw
+    shown = []
+    monkeypatch.setattr(sw, "change_picture", lambda _d, name: shown.append(name))
+    monkeypatch.setattr(sw.SettingsWindow, "_build", lambda self, holder: None)
+    w = sw.SettingsWindow(None, tab="AI species lists")
+    assert shown[-1] == "tree_frog"
+    w.tabs.setCurrentIndex(0)
+    assert shown[-1] == "albatross"

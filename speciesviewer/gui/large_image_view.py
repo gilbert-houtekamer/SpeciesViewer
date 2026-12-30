@@ -38,6 +38,7 @@ from PyQt6 import sip
 from gui.rating_editor import (StarWidget, ColorSelector, COLOR_HEX, _FramedPhoto,
                                _corner_badge, stamp_play_marker)
 from gui import theme
+from gui.wait_picture import run_menu
 from gui.image_loader import AsyncImageLoader
 from gui.window_state import restore_window, save_window, clamp_to_visible_screen
 from gui.window_title import window_title
@@ -2139,11 +2140,8 @@ class LargeImageView(QDialog):
     def _fullres_scale_label(self):
         """Label for the full-res tab: "RAW" and the configured Render scale (% of
         sensor) — beside "Camera JPEG …", say which picture it decodes."""
-        try:
-            from utils.config import _config
-            return f"RAW {_config.getint('fullres', 'scale', fallback=80)}%"
-        except Exception:
-            return "RAW 100%"
+        from gui.fullres import raw_label
+        return raw_label()
 
     def _load_fullres(self):
         if getattr(self, "_view_tabs", None) is None \
@@ -3033,7 +3031,7 @@ class LargeImageView(QDialog):
                     act_add = menu.addAction("Add new files (scan folder)…")
             except Exception:
                 act_add = None
-        chosen = menu.exec(event.globalPos())
+        chosen = run_menu(menu, event.globalPos())
         if chosen is None:
             return
         if chosen == act_geo:
@@ -4072,7 +4070,7 @@ class LargeImageView(QDialog):
             act_del = menu.addAction(f"🗑 Delete  ({n} picture{'s' if n != 1 else ''})")
         if not menu.actions():
             return
-        chosen = menu.exec(QCursor.pos())
+        chosen = run_menu(menu, QCursor.pos())
         if chosen is None:
             return
         if chosen is act_del:

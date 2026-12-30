@@ -220,9 +220,23 @@ def purge_small_previews() -> int:
     return removed
 
 
+def raw_label() -> str:
+    """"RAW 80%": the decoded RAW at the configured size — the Editor's tab, and the
+    grids' "Preload RAW 80%" that prepares it."""
+    try:
+        from utils.config import _config
+        return f"RAW {_config.getint('fullres', 'scale', fallback=80)}%"
+    except Exception:
+        return "RAW 100%"
+
+
+PRELOAD_TIP = ("Decode these RAWs now, so that the Editor's RAW tab opens at once "
+               "for each of them. Blue and purple pictures are skipped.")
+
+
 def run_fullres_batch(parent, raw_paths, cache_root=None):
     """Decode a list of RAWs into the full-res cache on a worker thread, behind a
-    modal progress dialog with Cancel. Already-cached files are quick no-ops, so
+    modal progress dialog with Stop. Already-cached files are quick no-ops, so
     re-running is cheap. (Select a few hundred, start it, go for coffee.)"""
     from PyQt6.QtCore import Qt, QThread, QObject, pyqtSignal
     from PyQt6.QtWidgets import QProgressDialog
@@ -253,14 +267,16 @@ def run_fullres_batch(parent, raw_paths, cache_root=None):
                     done += 1
             self.finished.emit(done)
 
-    from gui.wait_picture import picture_text
+    from gui.wait_picture import picture_text, stop_with
 
     def words(i, name):
         return picture_text("orchid", "Bringing out the finest detail of your pictures…",
                             below=f"{i} of {len(raws)}: {name}" if name else "")
     dlg = QProgressDialog(words(0, ""),
-                          "Cancel", 0, len(raws), parent)
-    dlg.setWindowTitle("Full resolution")
+                          "Stop", 0, len(raws), parent)
+    dlg.setWindowTitle(f"Preload {raw_label()}")
+    dlg.setAutoClose(False)        # the last one is still being decoded at 360 of 360
+    dlg.setAutoReset(False)
     dlg.setMinimumDuration(0)
     dlg.setWindowModality(Qt.WindowModality.WindowModal)
     thread = QThread(parent)
@@ -269,13 +285,14 @@ def run_fullres_batch(parent, raw_paths, cache_root=None):
     thread.started.connect(worker.run)
     worker.progress.connect(lambda i, name: (dlg.setValue(i),
                                              dlg.setLabelText(words(i, name))))
-    dlg.canceled.connect(worker.cancel)
+    stop_with(dlg, worker.cancel)
 
     def on_finished(done):
         thread.quit()
         thread.wait()
         dlg.close()
-        logger.info(f"Full resolution: {done} of {len(raws)} ready in cache.")
+        logger.info(f"Preload {raw_label()}: {done} of {len(raws)} pictures ready"
+                    + (", stopped." if worker._cancel and done < len(raws) else "."))
 
     worker.finished.connect(on_finished)
     dlg._thread, dlg._worker = thread, worker  # keep alive until done

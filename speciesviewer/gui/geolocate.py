@@ -1058,7 +1058,7 @@ def run_geolocate_batch(parent, targets, *, lang=None, zoom=None, min_move_m=100
             csv_path = _write_compare_csv(compare_rows) if (dry_run and compare_rows) else ""
             self.finished.emit(queried, written, len(targets), csv_path, network_down)
 
-    from gui.wait_picture import picture_text
+    from gui.wait_picture import picture_text, stop_with
 
     def words(done, step):          # a table: a line break in it needs its own row
         return picture_text("quail", "Looking up the names of the places where you took "
@@ -1083,7 +1083,7 @@ def run_geolocate_batch(parent, targets, *, lang=None, zoom=None, min_move_m=100
     thread.started.connect(worker.run)
     worker.progress.connect(lambda i, name: (dlg.setValue(i),
                                              dlg.setLabelText(words(i, name))))
-    dlg.canceled.connect(worker.cancel)
+    stop_with(dlg, worker.cancel)
 
     def on_finished(queried, written, total, csv_path, network_down):
         thread.quit()

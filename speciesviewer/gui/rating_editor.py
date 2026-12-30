@@ -29,6 +29,8 @@ from engine.speciesclassification import SpeciesClassification
 from engine.filecsv import Files
 from engine.picturecsv import Pictures
 from engine.exif_writer import exiftool_write
+from gui.fullres import PRELOAD_TIP, raw_label
+from gui.wait_picture import run_menu
 from gui.window_title import window_title
 from gui.window_state import restore_window, save_window
 from gui import theme
@@ -2309,6 +2311,9 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         if getattr(self, "_taskbar_fix_scheduled", False):
             return
         self._taskbar_fix_scheduled = True
+        # The keys are for the pictures. Left to Qt, a Mac puts the cursor in the
+        # first text box (buttons take no focus there), and ⌘A selected its text.
+        self.setFocus()
         from gui.window_state import give_independent_taskbar_entry
         QTimer.singleShot(0, lambda: give_independent_taskbar_entry(self))
 
@@ -4147,7 +4152,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
             n = len(no_gps)
             place = menu.addAction(
                 f"Place the {n} picture{'s' if n != 1 else ''} without GPS…")
-            chosen = menu.exec(QCursor.pos())
+            chosen = run_menu(menu, QCursor.pos())
             if chosen is None:
                 return
             if chosen is place:
@@ -4624,7 +4629,8 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
             # could neither set it for one picture nor for a group. Same dialog,
             # from gui/exposure_batch — see docs/plans/edit_window_parity.md.
             act_exposure = menu.addAction(f"Set exposure…  ({lbl})")
-        act_fullres = menu.addAction(f"Full resolution  ({lbl})")
+        act_fullres = menu.addAction(f"Preload {raw_label()}  ({lbl})")
+        act_fullres.setToolTip(PRELOAD_TIP)
         if hasattr(self._collection, "create_blog_jpg") and not self._album_mode:
             act_create_jpg = menu.addAction(f"Create JPG (embedded + crop)  ({lbl})")
         act_geo = menu.addAction(f"Get location  ({lbl})")
@@ -4708,7 +4714,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
             info = menu.addAction(
                 "Master is read-only — enable in Repository Settings")
             info.setEnabled(False)
-        chosen = menu.exec(QCursor.pos())
+        chosen = run_menu(menu, QCursor.pos())
         if chosen is None:
             return set()
         if chosen is not None and chosen in (act_ai_keep, act_ai_bin, act_ai_back):
@@ -5444,7 +5450,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
             if r:
                 raws.append(r)
         if not raws:
-            logger.info("Full resolution: nothing to decode (no RAWs / all Blue or Purple).")
+            logger.info("Preload RAW: nothing to do (no RAWs, or all blue or purple).")
             return
         from gui.fullres import run_fullres_batch
         run_fullres_batch(self, raws)

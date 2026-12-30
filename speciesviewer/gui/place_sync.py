@@ -219,7 +219,8 @@ def open_place_sync(main_window):
     thread.progress.connect(on_progress)
     thread.done.connect(on_done)
     thread.failed.connect(on_failed)
-    dlg.canceled.connect(thread.stop)
+    from gui.wait_picture import stop_with
+    stop_with(dlg, thread.stop)
     # Strong ref so the thread/dialog aren't GC'd mid-run.
     main_window._place_sync_thread = thread
     main_window._place_sync_dlg = dlg

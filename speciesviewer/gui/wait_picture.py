@@ -225,6 +225,41 @@ def picture_text(picture: str, text: str, side: int = 120, below: str = "") -> s
             f'<td style="padding-left:12px; vertical-align:middle">{words}</td></tr></table>')
 
 
+def stop_with(dlg, stop) -> None:
+    """Make the button of a QProgressDialog stop a job on another thread.
+
+    `stop()` runs here and now, on the GUI thread. Connected straight to a method of
+    a worker living on that other thread it waited in line behind the very job it had
+    to stop, and Qt's own cancel hid the window, which the next step then opened
+    again (360 RAWs, no way to stop them; 2026-12-30). The window now stays, saying
+    it is stopping, until the job closes it."""
+    from PyQt6.QtWidgets import QPushButton
+    button = dlg.findChild(QPushButton)
+    button.setText("Stop")
+    dlg.canceled.disconnect()           # Qt's own: reset and hide
+
+    def stopping():
+        stop()
+        button.setEnabled(False)
+        button.setText("Stopping…")
+    dlg.canceled.connect(stopping)
+
+
+def run_menu(menu, pos):
+    """menu.exec(pos), and the menu is really off the screen when this returns.
+
+    On a Mac a closing menu fades out; a window that waits for an answer, opened in
+    that moment, froze it on the screen (Set rating…, 2026-12-30)."""
+    import sys
+    chosen = menu.exec(pos)
+    if chosen is not None and sys.platform == "darwin":
+        from PyQt6.QtCore import QEventLoop, QTimer
+        loop = QEventLoop()
+        QTimer.singleShot(200, loop.quit)
+        loop.exec(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
+    return chosen
+
+
 from contextlib import contextmanager
 
 
