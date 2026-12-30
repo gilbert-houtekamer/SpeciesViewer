@@ -399,6 +399,10 @@ class TripCreationDialog(QDialog):
         btn_layout.addWidget(create_button)
         btn_layout.addWidget(write_tripini_button)
         btn_layout.addWidget(select_button)
+        self.cancel_button = QPushButton("Cancel" if self.mode == "create" else "Close")
+        self.cancel_button.setAutoDefault(False)
+        self.cancel_button.clicked.connect(self.close)
+        btn_layout.addWidget(self.cancel_button)
         if self.mode == "create":
             write_tripini_button.setVisible(False)
             select_button.setVisible(False)
@@ -671,6 +675,8 @@ class TripCreationDialog(QDialog):
                 # Done: a second press would only say "already exists".
                 self.create_button.setEnabled(False)
                 self.create_button.setText("Created ✓")
+                self.cancel_button.setText("Close")
+                self.cancel_button.setFocus()
                 self.name_panel.setEnabled(False)
                 source = self.name_panel.copy_source()
                 if source is not None:
