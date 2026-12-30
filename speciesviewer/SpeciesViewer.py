@@ -299,6 +299,8 @@ def main():
     app.setWindowIcon(_app_icon())        # every window and dialog inherits it
     from gui import help_f1
     help_f1.install(app)                  # F1 in any window: its part of the manual
+    from gui import window_return
+    window_return.install(app)            # a closed window gives way to the one it came from
     QToolTip.setFont(QFont("SansSerif", 12))
     from gui import theme
     if theme.is_dark():
