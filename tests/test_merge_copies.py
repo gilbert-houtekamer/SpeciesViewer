@@ -125,7 +125,7 @@ def _merged(tmp_path, collection=b"Level;ScientificName\nLevel.SPECIES;anas crec
 def test_after_the_commit_the_copies_of_the_masters_lists_go(tmp_path):
     frozen, active = _merged(tmp_path)
     msg = merge_copies.clear_lists(frozen, active)
-    assert msg.startswith("Removed 4 copies") and "stay" not in msg
+    assert msg.startswith("Cleaned up 4 temporary copies") and "stay" not in msg
     assert sorted(p.name for p in frozen.iterdir()) == ["._species.csv", "species.csv"]
     assert len(list(active.iterdir())) == 3                      # the master is untouched
     assert merge_copies.clear_lists(frozen, active) == ""        # a second time: nothing

@@ -103,8 +103,8 @@ def clear(frozen_dir, master_root) -> str:
     """Plan + apply; one plain line for the step's log."""
     found = plan(frozen_dir, master_root)
     removed, size = apply(frozen_dir, found)
-    msg = (f"Removed {removed} working copies ({size / 1e6:.0f} MB) that are now "
-           f"in the master.")
+    msg = (f"Cleaned up {removed} temporary copies made for the merge "
+           f"({size / 1e6:.0f} MB). Your own pictures are untouched.")
     if found["kept"]:
         msg += (f" {found['kept']} stay: the master does not have the same file "
                 f"(e.g. {found['kept_examples'][0]}).")
@@ -161,7 +161,7 @@ def clear_lists(frozen_dir, active_dir) -> str:
         size += n
     if not removed and not kept:
         return ""
-    msg = f"Removed {removed} copies of the master's lists ({size / 1e6:.0f} MB)."
+    msg = f"Cleaned up {removed} temporary copies of the master's lists ({size / 1e6:.0f} MB)."
     if kept:
         msg += f" {len(kept)} stay: they differ from the master's own ({', '.join(kept)})."
     logger.info(f"Merge copies: {msg} [{frozen_dir}]")
