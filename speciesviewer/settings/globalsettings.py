@@ -185,14 +185,12 @@ class GlobalSettingsDialog(QDialog):
         local_web.ensure_started()            # switching to "this computer" shows it at once
         # A website that was just set up gets its starter pages now, not at the
         # first publish (Gilbert, 2026-10-12). A site that has them: nothing sent.
-        from PyQt6.QtCore import Qt
-        from PyQt6.QtWidgets import QApplication
         from engine.site_init import initialize_site
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            supplied = initialize_site(password=self.webpassword_field.text().strip())
-        finally:
-            QApplication.restoreOverrideCursor()
+        from gui.wait_picture import run_waiting
+        password = self.webpassword_field.text().strip()
+        supplied = site_config.publishing_set_up() and run_waiting(
+            self, "Checking that your website has its starting pages…",
+            lambda: initialize_site(password=password))
 
         QMessageBox.information(
             self, "Success", "✅ Global settings updated"

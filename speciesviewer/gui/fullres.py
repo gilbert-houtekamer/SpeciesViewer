@@ -253,7 +253,12 @@ def run_fullres_batch(parent, raw_paths, cache_root=None):
                     done += 1
             self.finished.emit(done)
 
-    dlg = QProgressDialog(f"Decoding {len(raws)} pictures at full resolution…",
+    from gui.wait_picture import picture_text
+
+    def words(i, name):
+        return picture_text("orchid", "Bringing out the finest detail of your pictures…",
+                            below=f"{i} of {len(raws)}: {name}" if name else "")
+    dlg = QProgressDialog(words(0, ""),
                           "Cancel", 0, len(raws), parent)
     dlg.setWindowTitle("Full resolution")
     dlg.setMinimumDuration(0)
@@ -263,7 +268,7 @@ def run_fullres_batch(parent, raw_paths, cache_root=None):
     worker.moveToThread(thread)
     thread.started.connect(worker.run)
     worker.progress.connect(lambda i, name: (dlg.setValue(i),
-                                             dlg.setLabelText(f"{i} / {len(raws)}\n{name}")))
+                                             dlg.setLabelText(words(i, name))))
     dlg.canceled.connect(worker.cancel)
 
     def on_finished(done):

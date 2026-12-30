@@ -46,8 +46,8 @@ def slow_note(what: str) -> str:
     graphics chip: 151 s for the species names in SpeciesViewer.app, with the
     bar standing still at 100 % — it looked hung (2026-12-04)."""
     if sys.platform == "darwin":
-        return (f"Getting {what} ready for this Mac's graphics chip — only the "
-                f"first time, this can take a few minutes")
+        return (f"Preparing {what} for this Mac's graphics chip, so the AI is quick "
+                f"from now on. Only this first time: it can take a few minutes")
     return f"Getting {what} ready"
 
 
@@ -107,13 +107,13 @@ def measure_day(pics: list[dict], region: str = "", master_root=None, *,
     cache = Cache()
     try:
         score_pictures(pics, cache, cancelled=stopped,
-                       progress=lambda i, k: progress("Measuring sharpness", i, k))
+                       progress=lambda i, k: progress("Checking how sharp each picture is", i, k))
     finally:
         cache.close()
     if stopped():
         return {}
     took("sharpness")
-    progress("Reading the cameras", 0, n)
+    progress("Reading where your camera focused", 0, n)
     af = af_point.read([p["src"] for p in pics])
     # A picture still on its card is measured on its cached preview, which has
     # no camera data: what the catalogue read from the RAW stands in (or, for
@@ -127,7 +127,7 @@ def measure_day(pics: list[dict], region: str = "", master_root=None, *,
         if p.get("af"):
             af[af_point._key(p["src"])] = p["af"]
     took("cameras")
-    progress("Getting the yardstick (your master pictures)", 0, n)
+    progress("Comparing with the sharpest pictures in your master", 0, n)
     yard = ai_yardstick.get(master_root)
     took("yardstick")
     aic = ai_measure.AiCache()

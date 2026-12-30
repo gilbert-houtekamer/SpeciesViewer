@@ -6,6 +6,7 @@ wait_<name>.jpg; a missing picture just means the plain window.
 """
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 
 from PyQt6.QtCore import Qt
@@ -161,16 +162,40 @@ def wait_layout(dialog: QDialog, picture: str | None,
     return column
 
 
-def picture_text(picture: str, text: str, side: int = 120) -> str:
+def _screen_dpr() -> float:
+    screen = QApplication.primaryScreen()
+    return screen.devicePixelRatio() if screen else 1.0
+
+
+@lru_cache(maxsize=32)
+def _small(path: str, side: int, dpr: float) -> str:
+    """The drawing at the size it is shown, as a data: address. Rich text scales
+    a picture roughly (jagged feathers); and given a bare 'D:/…' path Qt showed
+    the FIRST such picture for every later one (2026-12-30)."""
+    import base64
+    from PyQt6.QtCore import QBuffer
+    from PyQt6.QtGui import QImage
+    px = round(side * dpr)
+    image = QImage(path).scaled(px, px, Qt.AspectRatioMode.KeepAspectRatio,
+                                Qt.TransformationMode.SmoothTransformation)
+    buffer = QBuffer()
+    buffer.open(QBuffer.OpenModeFlag.WriteOnly)
+    image.save(buffer, "PNG")
+    return "data:image/png;base64," + base64.b64encode(bytes(buffer.data())).decode("ascii")
+
+
+def picture_text(picture: str, text: str, side: int = 120, below: str = "") -> str:
     """Rich text for a QProgressDialog label: the picture beside `text` (the
-    progress dialog has no picture slot of its own). Plain `text` when the
-    picture is missing."""
+    progress dialog has no picture slot of its own), with `below` — the count,
+    the file — on a line of its own under it. Plain text when the picture is
+    missing."""
     path = _ASSETS / f"wait_{picture}.jpg"
     if not path.is_file():
-        return text
+        return f"{text}\n{below}" if below else text
     import html
-    return (f'<table><tr><td><img src="{path.as_posix()}" width="{side}" height="{side}"></td>'
-            f'<td style="padding-left:12px; vertical-align:middle">{html.escape(text)}</td></tr></table>')
+    words = html.escape(text) + (f"<br><br>{html.escape(below)}" if below else "")
+    return (f'<table><tr><td><img src="{_small(str(path), side, _screen_dpr())}" width="{side}" height="{side}"></td>'
+            f'<td style="padding-left:12px; vertical-align:middle">{words}</td></tr></table>')
 
 
 from contextlib import contextmanager

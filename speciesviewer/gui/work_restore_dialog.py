@@ -21,7 +21,7 @@ from pathlib import Path
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
-    QAbstractItemView, QApplication, QDialog, QHBoxLayout, QHeaderView, QLabel,
+    QAbstractItemView, QDialog, QHBoxLayout, QHeaderView, QLabel,
     QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -404,8 +404,9 @@ class MetadataStep(QWidget):
             return
         tot = {"written": 0, "replaced": 0, "identical": 0, "kept": 0,
                "deleted_here": 0, "days": 0}
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
+        from gui.wait_picture import run_waiting
+
+        def work():
             for day in days:
                 res = wr.restore_day(_plan_zip(self._trip, day),
                                      day_folder(self._picture_root, day), take_newer=True)
@@ -416,13 +417,13 @@ class MetadataStep(QWidget):
             # vernacular name typed on the trip has no way back once lost.
             ident = wr.restore_trip_identity(self._trip["identity"], self._trip_root)
             tracks = wr.restore_tracklogs(self._trip["path"], _gpslogs_root())
+            return ident, tracks
+        try:
+            ident, tracks = run_waiting(self, "Reading your work from the card…", work)
         except Exception as e:
-            QApplication.restoreOverrideCursor()
             QMessageBox.warning(self, TITLE, f"Reading the card failed:\n{e}")
             self.reload()
             return
-        finally:
-            QApplication.restoreOverrideCursor()
 
         from datetime import datetime
         self._last_read = (f"{tot['days']} day(s) read "

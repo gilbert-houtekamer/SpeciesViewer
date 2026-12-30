@@ -20,7 +20,7 @@ import os
 from PyQt6.QtCore import Qt, QObject, QThread, pyqtSignal
 from PyQt6.QtGui import QFont, QMovie
 from PyQt6.QtWidgets import (
-    QAbstractItemView, QApplication, QDialog, QHBoxLayout, QLabel, QMessageBox,
+    QAbstractItemView, QDialog, QHBoxLayout, QLabel, QMessageBox,
     QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout,
 )
 
@@ -186,11 +186,9 @@ class SitePublicationDialog(QDialog):
             return [], f"could not read trip_admin.csv: {e}"
 
     def _load(self):
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            self.rows, source = self._read_rows()
-        finally:
-            QApplication.restoreOverrideCursor()
+        from gui.wait_picture import run_waiting
+        self.rows, source = run_waiting(
+            self, "Asking the website which trips it shows…", self._read_rows)
         for r in self.rows:
             fr, to = (r.get("fromdate") or "").strip(), (r.get("todate") or "").strip()
             r["_period"] = f"{fr} – {to}" if (fr or to) else ""
@@ -264,11 +262,11 @@ class SitePublicationDialog(QDialog):
         site — on a worker thread (SFTP is slow). Mirrors svr4UpdateTrips so the
         removal sticks the same way a publish does."""
         spinner = QDialog(self)
-        spinner.setWindowTitle("Updating published index...")
+        spinner.setWindowTitle("Please wait…")
         spinner.setModal(True)
         spinner.setFixedSize(440, 170)
         sl = QVBoxLayout(spinner)
-        msg = QLabel(f"Removing '{key}', rebuilding the index, uploading...")
+        msg = QLabel(f"Taking “{key}” off the website's trip list…")
         msg.setWordWrap(True)
         # full width, text aligned inside — with an addWidget alignment a
         # word-wrapped label kept its own narrow width (2026-10-18)

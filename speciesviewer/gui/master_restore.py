@@ -11,8 +11,7 @@ Lives in Master ▸ Check the Master… (backlog 1.9); it used to be a button in
 Settings ▸ Database.
 """
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QInputDialog, QMessageBox
+from PyQt6.QtWidgets import QInputDialog, QMessageBox
 
 from utils.disk_space import human_bytes
 
@@ -50,8 +49,9 @@ def restore_master_lists(parent, master_root) -> bool:
             QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
         return False
 
-    QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-    try:
+    from gui.wait_picture import run_waiting
+
+    def work():
         res = master_health.restore(master_root, day)
         from db.master_db import MasterDB
         db = MasterDB(master_root)
@@ -59,12 +59,13 @@ def restore_master_lists(parent, master_root) -> bool:
             db.rebuild()          # the read-copy is stale by construction after a restore
         finally:
             db.close()
+        return res
+    try:
+        res = run_waiting(parent, f"Putting back the master's lists of {day}…", work,
+                          "dwarf_mongoose")
     except Exception as e:
-        QApplication.restoreOverrideCursor()
         QMessageBox.warning(parent, TITLE, f"The restore failed:\n{e}")
         return False
-    finally:
-        QApplication.restoreOverrideCursor()
     QMessageBox.information(
         parent, TITLE,
         f"Restored {len(res['restored'])} list(s) from {day} and rebuilt the "

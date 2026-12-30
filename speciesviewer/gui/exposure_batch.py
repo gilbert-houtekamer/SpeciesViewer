@@ -62,7 +62,7 @@ def write_exposure(parent, collection, keys, value: float, *, on_written=None) -
     key_list = list(keys)
     if not key_list:
         return 0
-    progress = QProgressDialog("Updating…", None, 0, len(key_list) + 1, parent)
+    progress = QProgressDialog("Writing the exposure…", None, 0, len(key_list) + 1, parent)
     progress.setWindowTitle("Updating pictures")
     progress.setMinimumDuration(0)
     progress.show()

@@ -14,7 +14,6 @@ from pathlib import Path
 
 from PyQt6.QtCore import QTimer, Qt
 from PyQt6.QtWidgets import (
-    QApplication,
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, QLineEdit,
     QPushButton, QMessageBox, QFrame
 )
@@ -341,17 +340,21 @@ class DatabaseSettingsDialog(QDialog):
             return
         from db.master_db import MasterDB
         from db import master_health
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        db = MasterDB(self._master_root)
+        from gui.wait_picture import run_waiting
+
+        def work():
+            db = MasterDB(self._master_root)      # opened and closed on this thread
+            try:
+                db.ensure_fresh()
+                return master_health.make_backup(db, self._master_root)
+            finally:
+                db.close()
         try:
-            db.ensure_fresh()
-            res = master_health.make_backup(db, self._master_root)
+            res = run_waiting(self, "Checking the master's lists and putting a copy "
+                                    "away safely…", work, "dwarf_mongoose")
         except Exception as e:
             QMessageBox.warning(self, "Back up", f"The backup failed:\n{e}")
             return
-        finally:
-            db.close()
-            QApplication.restoreOverrideCursor()
 
         if not res.get("ok"):
             self._last_check = res.get("report")

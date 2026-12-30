@@ -240,8 +240,8 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         self.cache_dir.mkdir(parents=True, exist_ok=True)
 
         # Modal "preparing preview" spinner — closed once the first grid is built.
-        self.wait_dialog = QProgressDialog("Preparing preview...", None, 0, 0, self)
-        self.wait_dialog.setWindowTitle("Please Wait")
+        self.wait_dialog = QProgressDialog("Getting your pictures ready…", None, 0, 0, self)
+        self.wait_dialog.setWindowTitle("Please wait…")
         self.wait_dialog.setWindowModality(Qt.WindowModality.ApplicationModal)
         self.wait_dialog.setCancelButton(None)
         self.wait_dialog.setMinimumDuration(0)
@@ -2741,7 +2741,7 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
             stars = star_w.rating
             color = color_w.color
             key_list = list(keys)
-            progress = QProgressDialog("Updating…", None, 0, len(key_list) + 1, self)
+            progress = QProgressDialog("Writing your stars and colours…", None, 0, len(key_list) + 1, self)
             progress.setWindowTitle("Updating pictures")
             progress.setMinimumDuration(0)
             progress.show()
@@ -3369,26 +3369,9 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         keys = keys if keys else self._cull_keys_target()
         order = list(self._order)
         ordered = [k for k in order if k in keys] or list(keys)
-        created_paths, skipped, no_raw, failed, made = [], 0, 0, 0, []
-        already_jpg = 0
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            for k in ordered:
-                res = self._collection.create_blog_jpg(k)
-                st = res.get("status")
-                if st == "created":
-                    created_paths.append(res.get("jpg"))
-                    made.append(k)
-                elif st in ("skipped", "exists"):   # "exists": a HEIC's crop JPG,
-                    skipped += 1                      # never overwritten in bulk
-                elif st == "no_raw":
-                    no_raw += 1
-                elif st == "already_jpg":
-                    already_jpg += 1
-                else:
-                    failed += 1
-        finally:
-            QApplication.restoreOverrideCursor()
+        from gui.create_jpg_result import create_jpgs
+        created_paths, made, skipped, no_raw, failed, already_jpg = create_jpgs(
+            self, self._collection, ordered)
         # Repaint the cards that gained a JPG (the filename line + JPG tag follow).
         for k in made:
             card = self._bound.get(k)
@@ -4201,8 +4184,9 @@ class ImagePreviewDialog(MasterCardMenuMixin, QDialog):
         # value hits the max) through the CSV write-back and the grid rebuild
         # too: those run after the last file move and were finishing invisibly
         # before, which is why the dialog looked done well before the app was.
+        from gui.wait_picture import picture_text
         progress = QProgressDialog(
-            f"Moving {n} picture{'s' if n != 1 else ''} to .trash…",
+            picture_text("peccary", f"Moving {n:,} picture{'s' if n != 1 else ''} to the Trash…"),
             "Cancel", 0, n, self)
         progress.setWindowTitle(f"Delete {color}")
         progress.setWindowModality(Qt.WindowModality.WindowModal)

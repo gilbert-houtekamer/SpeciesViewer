@@ -1048,7 +1048,7 @@ def run_geolocate_batch(parent, targets, *, lang=None, zoom=None, min_move_m=100
                     place_files.setdefault(idx, []).extend(files)
             # Batched writes: one place at a time, each in (about) one exiftool call.
             if not dry_run and place_files:
-                self.progress.emit(len(targets), "Writing location names…")
+                self.progress.emit(len(targets), "writing the names with your pictures")
                 for idx, files in place_files.items():
                     written += write_location_batch(files, cache[idx][1], overwrite=overwrite)
             if no_gps:
@@ -1058,7 +1058,12 @@ def run_geolocate_batch(parent, targets, *, lang=None, zoom=None, min_move_m=100
             csv_path = _write_compare_csv(compare_rows) if (dry_run and compare_rows) else ""
             self.finished.emit(queried, written, len(targets), csv_path, network_down)
 
-    dlg = QProgressDialog(f"Looking up locations for {len(targets)} pictures…",
+    from gui.wait_picture import picture_text
+
+    def words(done, step):          # a table: a line break in it needs its own row
+        return picture_text("quail", "Looking up the names of the places where you took "
+                                     "your pictures…", below=f"{done} of {len(targets)}: {step}")
+    dlg = QProgressDialog(words(0, "starting"),
                           "Cancel", 0, len(targets), parent)
     dlg.setWindowTitle("Get location")
     dlg.setMinimumDuration(0)
@@ -1077,7 +1082,7 @@ def run_geolocate_batch(parent, targets, *, lang=None, zoom=None, min_move_m=100
     worker.moveToThread(thread)
     thread.started.connect(worker.run)
     worker.progress.connect(lambda i, name: (dlg.setValue(i),
-                                             dlg.setLabelText(f"{i} / {len(targets)}\n{name}")))
+                                             dlg.setLabelText(words(i, name))))
     dlg.canceled.connect(worker.cancel)
 
     def on_finished(queried, written, total, csv_path, network_down):

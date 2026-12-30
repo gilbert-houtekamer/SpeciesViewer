@@ -355,20 +355,20 @@ class ManageCachesDialog(QDialog):
                                 "No master is configured, or it cannot be reached.")
             return
         from db.master_db import MasterDB
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            db = MasterDB(root)
+        from gui.wait_picture import run_waiting
+
+        def work():
+            db = MasterDB(root)              # opened and closed on this thread
             try:
                 db.rebuild()
-                n = db.picture_count()
+                return db.picture_count()
             finally:
                 db.close()
+        try:
+            n = run_waiting(self, "Reading the master's lists again…", work)
         except Exception as e:
-            QApplication.restoreOverrideCursor()
             QMessageBox.warning(self, "Rebuild the read-copy", f"Rebuild failed:\n{e}")
             return
-        finally:
-            QApplication.restoreOverrideCursor()
         self._refresh_read_copy()
         QMessageBox.information(self, "Rebuild the read-copy",
                                 f"Rebuilt from the master's lists — {n:,} pictures.")

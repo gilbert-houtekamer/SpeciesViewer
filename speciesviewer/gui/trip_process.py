@@ -1055,9 +1055,9 @@ class ReadSummarizeDialog(QDialog):
 
         steps = [
             (batch.sv2ReadDirExif.main, "ReadDirExif",
-             "Reading picture directory...", "✅ Directory scan complete."),
+             "Reading the day's pictures and their species…", "✅ Pictures read."),
             (batch.sv3WritePictures.main, "WritePictures",
-             "Reading meta data for all pictures ...", "✅ Summary written."),
+             "Summing up the day: species, times and places…", "✅ Summary written."),
         ]
 
         def on_complete():

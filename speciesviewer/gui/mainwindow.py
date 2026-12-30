@@ -1656,9 +1656,9 @@ class MainWindow(QMainWindow):
         sm = StateMachine(str(trip_root), str(review_day), readState=True)
         steps = [
             (batch.sv2ReadDirExif.main, "ReadDirExif",
-             "Reading picture directory...", "✅ Directory scan complete."),
+             "Reading the day's pictures and their species…", "✅ Pictures read."),
             (batch.sv3WritePictures.main, "WritePictures",
-             "Reading meta data for all pictures ...", "✅ Summary written."),
+             "Summing up the day: species, times and places…", "✅ Summary written."),
         ]
 
         def on_complete():
@@ -1746,8 +1746,8 @@ class MainWindow(QMainWindow):
                 "trip_root":    trip_root,
                 "module_called": module_called,
                 "statusname":   "WritePictures",
-                "before_msg":   "Reading meta data for all pictures ...",
-                "after_msg":    "✅ Writing Summary data.",
+                "before_msg":   "Summing up the day: species, times and places…",
+                "after_msg":    "✅ Summary written.",
                 "needs_reset":  needs_reset,
             })
 

@@ -251,7 +251,7 @@ class _Measure(QThread):
             import engine.ai_saved as ai_saved
             ai_saved.save(self.pics)
             t0 = time.time()
-            self.progress.emit("Looking in your master", len(self.pics), len(self.pics))
+            self.progress.emit("Looking which species you have in your master", len(self.pics), len(self.pics))
             self.master_days = master_days(self.master_root, self.pics)
             self.timing.append(("your master", time.time() - t0))
             logger.info("Day AI timing: " + ", ".join(f"{s} {v:.1f} s" for s, v in self.timing))
@@ -1000,7 +1000,8 @@ class DayAiDialog(QDialog):
         names, purple, green, new, yellow = self._plan_with_new()
         dlg = _BusyDialog(self)
         dlg.setWindowTitle("Accept the AI's suggestion")
-        lay = QVBoxLayout(dlg)
+        from gui.wait_picture import picture_column
+        lay = picture_column(dlg, "martial_eagle")     # sharp eyes: it saw every picture
         only = self._shown_only()
         if only is not None:              # one species or group, as shown on the grid
             lay.addWidget(wrapped(
@@ -1069,8 +1070,8 @@ class DayAiDialog(QDialog):
         lay.addWidget(bb)
         bb.rejected.connect(dlg.reject)
         from PyQt6.QtWidgets import QLayout
-        lay.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)   # never smaller than its text
-        dlg.setMinimumWidth(dlg.fontMetrics().horizontalAdvance("M") * 42)
+        dlg.layout().setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)   # never smaller than its text
+        dlg.setMinimumWidth(dlg.fontMetrics().horizontalAdvance("M") * 42 + 264)   # + the picture
 
         def write():
             n_names = dict(names if cb_names.isChecked() else {})

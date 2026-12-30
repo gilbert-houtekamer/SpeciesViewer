@@ -2541,7 +2541,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         from gui.wait_picture import picture_text
         progress = QProgressDialog(
             picture_text("peccary",
-                         f"Moving {total_work} picture{'s' if total_work != 1 else ''} to .trash…"),
+                         f"Moving {total_work:,} picture{'s' if total_work != 1 else ''} to the Trash…"),
             "Cancel", 0, total_work, self)
         progress.setWindowTitle(f"Delete {color}")
         progress.setWindowModality(Qt.WindowModality.WindowModal)
@@ -3604,7 +3604,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
                 QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
 
-        prog = QProgressDialog("Regenerating…", None, 0, 0, self)
+        prog = QProgressDialog("Choosing the best pictures and making the page again…", None, 0, 0, self)
         prog.setWindowTitle("Regenerate species page")
         prog.setWindowModality(Qt.WindowModality.ApplicationModal)
         prog.setCancelButton(None)
@@ -5152,7 +5152,7 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
             stars = star_w.rating
             color = color_w.color
             key_list = list(keys)
-            progress = QProgressDialog("Updating…", None, 0, len(key_list), self)
+            progress = QProgressDialog("Writing your stars and colours…", None, 0, len(key_list), self)
             progress.setWindowTitle("Updating pictures")
             progress.setMinimumDuration(0)
             progress.show()
@@ -5458,26 +5458,9 @@ class RatingEditorDialog(MasterCardMenuMixin, QDialog):
         keys = keys if keys else self._cull_keys_target()
         order = list(self._order)
         ordered = [k for k in order if k in keys] or list(keys)
-        created_paths, skipped, no_raw, failed, made = [], 0, 0, 0, []
-        already_jpg = 0
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            for k in ordered:
-                res = self._collection.create_blog_jpg(k)
-                st = res.get("status")
-                if st == "created":
-                    created_paths.append(res.get("jpg"))
-                    made.append(k)
-                elif st in ("skipped", "exists"):   # "exists": a HEIC's crop JPG,
-                    skipped += 1                      # never overwritten in bulk
-                elif st == "no_raw":
-                    no_raw += 1
-                elif st == "already_jpg":
-                    already_jpg += 1
-                else:
-                    failed += 1
-        finally:
-            QApplication.restoreOverrideCursor()
+        from gui.create_jpg_result import create_jpgs
+        created_paths, made, skipped, no_raw, failed, already_jpg = create_jpgs(
+            self, self._collection, ordered)
         for k in made:
             self._notify_large_view({k}, reload_image=True)
             card = self._bound.get(k)

@@ -24,6 +24,47 @@ def _open_link(href: str) -> None:
         open_path(href)        # open the folder
 
 
+def create_jpgs(parent, collection, keys) -> tuple:
+    """Make the JPGs one by one behind a window with the count and Stop (a wait
+    cursor until 2026-12-30: fifty pictures looked like a hang). What was made
+    before Stop stays. → (paths, keys made, skipped, no_raw, failed, already_jpg)."""
+    from PyQt6.QtWidgets import QProgressDialog
+    from gui.wait_picture import picture_text
+    created, made = [], []
+    skipped = no_raw = failed = already_jpg = 0
+    n = len(keys)
+
+    def words(i):
+        return picture_text("hummingbird", "Making your JPGs…", below=f"{i} of {n}")
+    prog = QProgressDialog(words(1), "Stop", 0, n, parent)
+    prog.setWindowTitle("Create JPG")
+    prog.setWindowModality(Qt.WindowModality.ApplicationModal)
+    prog.setMinimumDuration(700)              # one or two pictures: no window
+    try:
+        for i, k in enumerate(keys):
+            prog.setLabelText(words(i + 1))
+            prog.setValue(i)                  # repaints, and takes the Stop click
+            if prog.wasCanceled():
+                break
+            res = collection.create_blog_jpg(k)
+            st = res.get("status")
+            if st == "created":
+                created.append(res.get("jpg"))
+                made.append(k)
+            elif st in ("skipped", "exists"):   # "exists": a HEIC's crop JPG,
+                skipped += 1                      # never overwritten in bulk
+            elif st == "no_raw":
+                no_raw += 1
+            elif st == "already_jpg":
+                already_jpg += 1
+            else:
+                failed += 1
+    finally:
+        prog.close()
+        prog.deleteLater()
+    return created, made, skipped, no_raw, failed, already_jpg
+
+
 def show_create_jpg_result(parent, created, skipped=0, no_raw=0, failed=0,
                            already_jpg=0) -> None:
     """Small modal summarising a Create-JPG run. `created` is the list of written

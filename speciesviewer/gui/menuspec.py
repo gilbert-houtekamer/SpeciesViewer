@@ -312,7 +312,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "MakeRepository",
             'module_called': batch.sv1MakeReposity.main,
-            'before_msg': "Creating trip data structures...",
+            'before_msg': "Setting up your new trip…",
             'after_msg': "✅ Trip creation complete. Please review the log messages."
         }
     )
@@ -339,7 +339,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "SyncSidecars",
             'module_called': batch.svu5SyncSidecars.main,
-            'before_msg': "Synchronizing DOP and XMP sidecars...",
+            'before_msg': "Comparing your ratings, colours and crops with PhotoLab's…",
             'after_msg': "✅ Sidecar sync complete.",
             'wait_picture': "mannikin"   # as its window
         }
@@ -354,8 +354,9 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "ReadDirExif",
             'module_called': batch.sv2ReadDirExif.main,
-            'before_msg': "Reading picture directory...",
-            'after_msg': "✅ Directory scan complete."
+            'wait_picture': "golden_macaws",  # the same chatting macaws as Publish Day
+            'before_msg': "Reading the day's pictures and their species…",
+            'after_msg': "✅ Pictures read."
         }
     )
     read_dir.callback = lambda: ReadDirDialog(main_window, read_dir).exec()
@@ -368,8 +369,9 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "WritePictures",
             'module_called': batch.sv3WritePictures.main,
-            'before_msg': "Reading meta data for all pictures ...",
-            'after_msg': "✅ Writing Summary data."
+            'wait_picture': "golden_macaws",  # the same chatting macaws as Publish Day
+            'before_msg': "Summing up the day: species, times and places…",
+            'after_msg': "✅ Summary written."
         }
     )
     write_summary.callback = lambda: WritePicturesDialog(main_window, write_summary).exec()
@@ -395,7 +397,8 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "WritePictures",
             'module_called': _read_summarize,
-            'before_msg': "Reading and summarizing picture directory...",
+            'wait_picture': "golden_macaws",  # the same chatting macaws as Publish Day
+            'before_msg': "Reading your pictures and summing up the day…",
             'after_msg': "✅ Read & Summarize complete.",
         }
     )
@@ -409,7 +412,8 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "WriteBlog",
             'module_called': batch.sv4WriteBlog.main,
-            'before_msg': "Create a blog entry ...",
+            'wait_picture': "golden_macaws",  # the same chatting macaws as Publish Day
+            'before_msg': "Preparing the day's blog…",
             'after_msg': "✅ Blog successfully created."
         }
     )
@@ -427,8 +431,8 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "Freeze",
             'module_called': batch.sv6Freeze.main,
-            'before_msg': "Freeze all collected data ...",
-            'after_msg': "✅ Data frozen.",
+            'before_msg': "Getting the day ready for the website…",
+            'after_msg': "✅ The day is ready for the website.",
             'wait_picture': "golden_macaws"   # as its window
         }
     )
@@ -442,7 +446,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "WriteCommit",
             'module_called': batch.sv7WriteCommit.main,
-            'before_msg': "Update the trip website ...",
+            'before_msg': "Putting the day on the website…",
             'after_msg': "✅ Please review updated Website.",
             'wait_picture': "golden_macaws"   # as its window
         }
@@ -473,7 +477,8 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "WriteCommit",
             'module_called': _publish_day,
-            'before_msg': "Publishing the day (freeze + website commit) ...",
+            'wait_picture': "golden_macaws",  # the same chatting macaws as Publish Day
+            'before_msg': "Publishing the day on your website…",
             'after_msg': "✅ Day published.",
         }
     )
@@ -579,7 +584,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "",
             'module_called': batch.svr2CountSpecies.main,
-            'before_msg': "Analyzing species information ...",
+            'before_msg': "Counting the species of each day…",
             'after_msg': "✅ Species report will be shown."
         }
     )
@@ -653,7 +658,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "",
             'module_called': batch.svr9RedoBlog.main,
-            'before_msg': "Adding species links & navigation to the blogs ...",
+            'before_msg': "Making the species names in your blogs clickable…",
             'after_msg': "✅ Blogs are now clickable (species links + navigation).",
             'wait_picture': "golden_macaws"   # as its window
         }
@@ -668,7 +673,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "",
             'module_called': batch.svu6EmptyTripData.main,
-            'before_msg': "Resetting trip ...",
+            'before_msg': "Resetting the trip…",
             'after_msg': "✅ Trip reset — ready to customize again."
         }
     )
@@ -685,7 +690,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "",
             'module_called': batch.svr5MergeSpeciesCollections.main,
-            'before_msg': "List and merge species lists from master and trip ...",
+            'before_msg': "Comparing the trip's species with the master's…",
             'after_msg': "✅ Review merge results, and decide to copy to master."
         }
     )
@@ -742,7 +747,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname':     "",
             'module_called':  _master_ingest,
-            'before_msg':     "Reading picture directory and writing summary into master...",
+            'before_msg':     "Reading the trip's pictures and their species…",
             'after_msg':      "✅ Step 2 of 4 done: pictures read and species identified.",
             'master_mode':    True,
             'wait_picture':   "chameleon",  # a long wait: something to look at
@@ -755,7 +760,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname':     "",
             'module_called':  _master_build,
-            'before_msg':     "Building master species pages and freezing...",
+            'before_msg':     "Building the species pages and copying your pictures into the master…",
             'after_msg':      "✅ Step 3 of 4 done: species pages built, pictures copied into the master.",
             'master_mode':    True,
             'wait_picture':   "chameleon",
@@ -768,7 +773,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname':     "",
             'module_called':  batch.sv7WriteCommit.main,
-            'before_msg':     "Committing frozen artifact to master active CSVs...",
+            'before_msg':     "Adding the pictures to the master's lists…",
             'after_msg':      "✅ Done: the trip's pictures are in the master.",
             'master_mode':    True,
             'wait_picture':   "chameleon",
@@ -790,7 +795,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname':     "",
             'module_called':  _count_and_archive,
-            'before_msg':     "Counting species and archiving the trip's verdict...",
+            'before_msg':     "Counting the trip's species…",
             'after_msg':      "✅ Step 1 of 4 done: the trip's species counted and stored in the master.",
         },
     )
@@ -988,7 +993,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "",
             'module_called': batch.svu2avibase.main,
-            'before_msg': "Reading a XLS CSV file read from a copy.",
+            'before_msg': "Making your Excel checklist…",
             'after_msg': "✅ XLSX checklist created.",
             # no wait_picture: the run is too quick to see one — the secretary
             # bird lives in ConvertAvibaseDialog itself (2026-10-20)
@@ -1003,7 +1008,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "",
             'module_called': batch.svu8PhotoMechanic.main,
-            'before_msg': "Generating PhotoMechanic keyword snap files...",
+            'before_msg': "Making the species keywords for Photo Mechanic…",
             'after_msg': "✅ PhotoMechanic snap files created."
         }
     )
@@ -1017,7 +1022,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "",
             'module_called': batch.svu9SmallMaster.main,
-            'before_msg': "Copying master biota files (JPG/XMP only)...",
+            'before_msg': "Making your SmallMaster: copying the JPGs and their data…",
             'after_msg': "✅ SmallMaster copy complete.",
             'wait_picture': "tody_flycatcher",   # as its window (2026-12-02)
         }
@@ -1033,7 +1038,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "",
             'module_called': batch.svu7Wikipedia.main,
-            'before_msg': "Looking up the species on Wikipedia...",
+            'before_msg': "Looking up your species on Wikipedia…",
             'after_msg': "✅ Wikipedia texts fetched.",
             'wait_picture': "galapagos_flycatcher"   # as its window,
         }
@@ -1057,7 +1062,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "",
             'module_called': batch.svr6ExportTrip.main,
-            'before_msg': "Zipping the trip's settings, species list and translations...",
+            'before_msg': "Packing the trip: its settings, species list and translations…",
             'after_msg': "✅ Trip export complete.",
         }
     )
@@ -1116,7 +1121,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "",
             'module_called': batch.svv7ExportVirtualTrip.main,
-            'before_msg': "Zipping album (recipe + blog drafts + day data)...",
+            'before_msg': "Packing the album: its settings, blog drafts and days…",
             'after_msg': "✅ Album export complete.",
             'virttrip_mode': True,
         }
@@ -1137,7 +1142,7 @@ def build_menu_spec(main_window):
         batch_parms={
             'statusname': "",
             'module_called': batch.svv1MakeVirtualRepository.main,
-            'before_msg': "Creating album directory structure...",
+            'before_msg': "Setting up your new album…",
             'after_msg': "✅ Album created. Fill in the album details and select a date range."
         }
     )
@@ -1422,11 +1427,10 @@ def build_menu_spec(main_window):
         web_root = _config.get("master", "masterbiotawebroot", fallback="/nature/")
         pwd = _config.get("websettings", "sftppwd", fallback="")
         console_dir = os.path.join(master, "admin", "status", "console")
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            merged, machines = tr.build_merged_console(master, web_root, pwd, console_dir)
-        finally:
-            QApplication.restoreOverrideCursor()
+        from gui.wait_picture import run_waiting
+        merged, machines = run_waiting(
+            main_window, "Fetching the trips of your other computers from the website…",
+            lambda: tr.build_merged_console(master, web_root, pwd, console_dir))
         if not merged:
             QMessageBox.warning(main_window, "Merged Status",
                                 "No shards found on the web (see log).")
@@ -1586,13 +1590,12 @@ def build_menu_spec(main_window):
                                 QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
         logger.info("Refreshing the master database — saving a safety backup first, then tidying up…")
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        from gui.wait_picture import run_waiting
         try:
-            r = admin_rebuild.execute_heal(master)
+            r = run_waiting(main_window, "Tidying the master's lists. A backup is made first…",
+                            lambda: admin_rebuild.execute_heal(master), "dwarf_mongoose")
         except Exception as e:
             r = {"ok": False, "error": f"{type(e).__name__}: {e} (CSV open in Excel / Dropbox lock?)"}
-        finally:
-            QApplication.restoreOverrideCursor()
         if not r.get("ok"):
             QMessageBox.warning(main_window, "Refresh Master Database — Apply",r.get("error", "Failed."))
             return
@@ -1696,17 +1699,21 @@ def build_menu_spec(main_window):
                                 QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
         # Heavy pass: suggested CSVs + display-status scan.
-        disp = {}
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
+        from gui.wait_picture import run_waiting
+
+        def _heavy():
             heal = admin_rebuild.execute_heal(master, out_dir=out, report_dir=out)
-            if heal.get("ok"):
-                disp = admin_rebuild.scan_display_status(
-                    master, out_csv=os.path.join(out, "display_status.csv"))
+            disp = (admin_rebuild.scan_display_status(
+                        master, out_csv=os.path.join(out, "display_status.csv"))
+                    if heal.get("ok") else {})
+            return heal, disp
+        try:
+            heal, disp = run_waiting(
+                main_window, "Writing the suggested lists and checking every picture. "
+                             "The master itself is not changed…", _heavy, "dwarf_mongoose")
         except Exception as e:
             heal = {"ok": False, "error": f"{type(e).__name__}: {e} (CSV open in Excel / Dropbox lock?)"}
-        finally:
-            QApplication.restoreOverrideCursor()
+            disp = {}
         if not heal.get("ok"):
             QMessageBox.warning(main_window, "Refresh Master Database — Review", heal.get("error", "Failed."))
             return

@@ -52,11 +52,11 @@ STATE_COL_START = 8
 STATE_COLUMNS = [
     {"label": "1 Read &\nSummarize", "menu": "Read & Summarize",
      "gate": "ReadDirExif", "run_keys": ["ReadDirExif", "WritePictures"],
-     "before": "Reading and summarizing picture directory...",
+     "before": "Reading your pictures and summing up the day…",
      "after": "✅ Read & Summarize complete."},
     {"label": "2 Write\nBlog", "menu": "Write Blog",
      "gate": "WriteBlog", "run_keys": ["WriteBlog"],
-     "before": "Create a blog entry ...",
+     "before": "Preparing the day's blog…",
      "after": "✅ Blog successfully created."},
     # Build Website (sv5) retired — Freeze already builds the site; Publish Day
     # (Freeze + Commit) covers it. Publish Day combines Freeze (sv6) + Write
@@ -64,7 +64,7 @@ STATE_COLUMNS = [
     # for eligibility). Mirrors the combined "Read & Summarize" column.
     {"label": "3 Publish\nDay", "menu": "Publish Day",
      "gate": "Freeze", "run_keys": ["Freeze", "WriteCommit"],
-     "before": "Publishing the day (freeze + website commit) ...",
+     "before": "Publishing the day on your website…",
      "after": "✅ Day published."},
 ]
 STATE_LABELS = [c["label"] for c in STATE_COLUMNS]

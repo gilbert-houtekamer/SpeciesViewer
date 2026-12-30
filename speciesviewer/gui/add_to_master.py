@@ -175,13 +175,14 @@ class MicroTripReviewDialog(ImagePreviewDialog):
         read_ini(cfg, tmp_cfg)
 
         steps = [
-            ("Reading & recognising species", sv2.main),
-            ("Summarising pictures", sv3.main),
-            ("Building master website", sv5.main),
-            ("Freezing", sv6.main),
-            ("Committing", sv7.main),
+            ("Reading the pictures and their species", sv2.main),
+            ("Summing up: species, times and places", sv3.main),
+            ("Building the species pages", sv5.main),
+            ("Copying the pictures into the master", sv6.main),
+            ("Adding them to the master's lists", sv7.main),
         ]
-        prog = QProgressDialog("Committing to master…", None, 0, len(steps), self)
+        from gui.wait_picture import picture_text
+        prog = QProgressDialog(picture_text("white_eye", "Adding to the master…"), None, 0, len(steps), self)
         prog.setWindowTitle("Add to Master")
         prog.setWindowModality(Qt.WindowModality.ApplicationModal)
         prog.setCancelButton(None)
@@ -190,7 +191,7 @@ class MicroTripReviewDialog(ImagePreviewDialog):
         self.commit_btn.setEnabled(False)
         try:
             for i, (label, fn) in enumerate(steps):
-                prog.setLabelText(f"{label}…")
+                prog.setLabelText(picture_text("white_eye", f"{label}…"))
                 prog.setValue(i)
                 QApplication.processEvents()
                 fn(None, cfg)

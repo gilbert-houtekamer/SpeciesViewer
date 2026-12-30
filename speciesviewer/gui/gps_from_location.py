@@ -186,11 +186,12 @@ def run_gps_from_location(parent, collection, keys, viewbox=None) -> list:
             "add it first with “Edit location…”.")
         return []
 
-    QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-    try:
-        resolved = resolve_places(list(groups), viewbox=viewbox)
-    finally:
-        QApplication.restoreOverrideCursor()
+    from gui.wait_picture import run_waiting
+    n = len(groups)
+    resolved = run_waiting(
+        parent, "Looking up where this place is…" if n == 1
+        else f"Looking up where these {n} places are…",
+        lambda: resolve_places(list(groups), viewbox=viewbox), "quail")
 
     dlg = GpsFromLocationDialog(parent, groups, resolved)
     if dlg.exec() != QDialog.DialogCode.Accepted:

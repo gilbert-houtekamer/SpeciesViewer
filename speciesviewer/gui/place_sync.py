@@ -196,7 +196,7 @@ def open_place_sync(main_window):
                                 "movable flag in the master's list. Nothing to copy.")
         return
 
-    dlg = QProgressDialog("Reading sidecars…", "Cancel", 0, len(candidates), main_window)
+    dlg = QProgressDialog("Reading the places from your pictures…", "Cancel", 0, len(candidates), main_window)
     dlg.setWindowTitle(title)
     dlg.setWindowModality(Qt.WindowModality.WindowModal)
     dlg.setMinimumDuration(0)
@@ -206,7 +206,7 @@ def open_place_sync(main_window):
     def on_progress(done, total):
         dlg.setMaximum(total)
         dlg.setValue(done)
-        dlg.setLabelText(f"Reading sidecars… {done} / {total}")
+        dlg.setLabelText(f"Reading the places from your pictures… {done:,} of {total:,}")
 
     def on_done(plan: dict):
         dlg.close()

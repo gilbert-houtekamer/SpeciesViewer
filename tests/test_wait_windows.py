@@ -1,0 +1,83 @@
+"""The wait windows: every drawing named in the code exists, their texts use
+plain words, and Create JPG shows its count and stops when asked."""
+import re
+from pathlib import Path
+
+import pytest
+from PyQt6.QtWidgets import QApplication, QProgressDialog, QWidget
+
+ROOT = Path(__file__).resolve().parent.parent / "speciesviewer"
+CODE = [(p, p.read_text(encoding="utf-8")) for p in ROOT.rglob("*.py")]
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+def test_every_named_drawing_exists():
+    named = set()
+    for _p, text in CODE:
+        named |= set(re.findall(r'(?:picture_column|picture_label|picture_text)\(\s*(?:\w+,\s*)?"(\w+)"', text))
+        named |= set(re.findall(r'''wait_picture['"]?\s*[:=]\s*"(\w+)"''', text))
+        named |= set(re.findall(r'picture="(\w+)"', text))
+    assert {"quail", "orchid", "hummingbird", "martial_eagle", "golden_macaws"} <= named
+    missing = [n for n in named if not (ROOT / "assets" / f"wait_{n}.jpg").is_file()]
+    assert missing == []
+
+
+def test_wait_texts_have_no_internal_words():
+    bad = re.compile(r"\b(DOP|XMP|metadata|meta data|directory|freez\w+|frozen|artifact|"
+                     r"CSVs?|commit\w*|synchroni\w+)\b", re.I)
+    found = []
+    for p, text in CODE:
+        for m in re.finditer(r"""['"]before(?:_msg)?['"]\s*:\s*f?"([^"]+)\"""", text):
+            if bad.search(m.group(1)):
+                found.append(f"{p.name}: {m.group(1)}")
+    assert found == []
+
+
+def test_text_below_the_words_with_and_without_a_drawing():
+    from gui.wait_picture import picture_text
+    assert "<br>" in picture_text("quail", "Looking", below="1 of 2: a&b")
+    assert "a&amp;b" in picture_text("quail", "Looking", below="1 of 2: a&b")
+    assert picture_text("no_such_drawing", "Looking", below="1 of 2") == "Looking\n1 of 2"
+
+
+class _Collection:
+    def __init__(self, answers):
+        self.answers, self.asked = answers, []
+
+    def create_blog_jpg(self, key):
+        self.asked.append(key)
+        st = self.answers[key]
+        return {"status": st, "jpg": f"{key}.jpg"}
+
+
+def test_create_jpgs_counts_each_kind(app):
+    from gui.create_jpg_result import create_jpgs
+    col = _Collection({"a": "created", "b": "exists", "c": "no_raw",
+                       "d": "already_jpg", "e": "error", "f": "skipped"})
+    parent = QWidget()
+    assert create_jpgs(parent, col, list("abcdef")) == (["a.jpg"], ["a"], 2, 1, 1, 1)
+
+
+def test_create_jpgs_stops(app, monkeypatch):
+    from gui.create_jpg_result import create_jpgs
+    col = _Collection({"a": "created", "b": "created"})
+    monkeypatch.setattr(QProgressDialog, "wasCanceled", lambda self: bool(col.asked))
+    parent = QWidget()
+    paths, made, *_ = create_jpgs(parent, col, ["a", "b"])
+    assert (paths, made, col.asked) == (["a.jpg"], ["a"], ["a"])
+
+
+def test_each_drawing_shows_itself(app):
+    """Given a bare Windows path Qt drew the first picture for all later ones."""
+    from PyQt6.QtWidgets import QLabel
+    from gui.wait_picture import picture_text
+    seen = []
+    for name in ("quail", "orchid", "peccary"):
+        label = QLabel(picture_text(name, "x"))
+        label.resize(300, 140)
+        seen.append(label.grab().toImage().pixelColor(40, 30).name())
+    assert len(set(seen)) == 3
