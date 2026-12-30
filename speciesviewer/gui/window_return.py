@@ -25,7 +25,8 @@ from PyQt6.QtWidgets import QApplication, QMainWindow
 logger = logging.getLogger("speciesviewer")
 
 _PASSING = (Qt.WindowType.Popup, Qt.WindowType.ToolTip, Qt.WindowType.SplashScreen)
-_SETTLE_MS = 150
+_SETTLE_MS = 20
+_ASK_AGAIN_MS = (60, 120)       # Windows does not always listen the first time
 _KEEP = 20                      # windows remembered; more are never open
 
 
@@ -106,8 +107,15 @@ class _WindowReturn(QObject):
         logger.debug(f"A window closed and another program came up: back to "
                      f"{back.windowTitle()!r}")
         self._note(back)
-        back.raise_()
-        back.activateWindow()
+        self._bring(back, _ASK_AGAIN_MS)
+
+    def _bring(self, w, again):
+        """Bring `w` forward, and ask again while no window of ours is active."""
+        w.raise_()
+        w.activateWindow()
+        if again:
+            QTimer.singleShot(again[0], lambda: self._bring(w, again[1:])
+                              if _open(w) and QApplication.activeWindow() is None else None)
 
     def _note(self, w):
         self._current = w

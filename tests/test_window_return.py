@@ -139,6 +139,7 @@ def test_installed_at_start_up():
 def test_another_program_came_up_when_a_window_closed(desk, monkeypatch, system, back):
     monkeypatch.setattr(window_return.sys, "platform", system)
     monkeypatch.setattr(window_return, "_SETTLE_MS", 0)
+    monkeypatch.setattr(window_return, "_ASK_AGAIN_MS", ())
     grid = desk.window(desk.main); desk.up(grid)
     grid.close(); desk.up(None)
     QApplication.processEvents(); QApplication.processEvents()
@@ -152,3 +153,21 @@ def test_going_to_another_program_yourself_is_left_alone(desk, monkeypatch):
     desk.up(None); grid.close(); desk.up(None)
     QApplication.processEvents(); QApplication.processEvents()
     assert desk.asked == []
+
+
+@pytest.mark.parametrize("listens_at, asked", [(1, 1), (2, 2), (99, 3)])
+def test_windows_is_asked_again_until_it_listens(desk, monkeypatch, listens_at, asked):
+    from PyQt6.QtTest import QTest
+    monkeypatch.setattr(window_return.sys, "platform", "win32")
+    monkeypatch.setattr(window_return, "_SETTLE_MS", 0)
+    monkeypatch.setattr(window_return, "_ASK_AGAIN_MS", (5, 5))
+    grid = desk.window(desk.main); desk.up(grid)
+
+    def activate():
+        desk.asked.append(desk.main)
+        if len(desk.asked) >= listens_at:
+            desk.state["active"] = desk.main
+    desk.main.activateWindow = activate
+    grid.close(); desk.up(None)
+    QTest.qWait(60)
+    assert len(desk.asked) == asked

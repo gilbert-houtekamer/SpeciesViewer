@@ -107,3 +107,12 @@ def test_a_wait_box_belongs_to_the_window_on_top(monkeypatch):
                         lambda box, *a: (seen.append(box.parentWidget()), real(box, *a))[1])
     assert wp.run_waiting(main, "One moment…", lambda: 7) == 7
     assert seen == [check]
+
+
+def test_a_row_that_differs_looks_grey_until_it_is_used():
+    d = _dlg((3, "Green"), (3, "Red"))
+    assert d.stars.graphicsEffect() is None and d.no_stars.graphicsEffect() is None
+    assert d.colors.graphicsEffect() and d.no_color.graphicsEffect()
+    assert d.colors.isEnabled() and d.no_color.isEnabled()
+    d.colors._on_click("Green")
+    assert d.colors.graphicsEffect() is None and d.no_color.graphicsEffect() is None

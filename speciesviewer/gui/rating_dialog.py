@@ -8,13 +8,13 @@ used to write the stars of an untouched row as well, so giving a selection a
 colour took all its stars away (2026-12-30).
 
 Stars and colour are looked at separately. What all pictures share is shown; what
-differs is left open, with a line saying so. "No stars" and "No color" clear,
+differs is left open and looks grey, with a line saying so. "No stars" and "No color" clear,
 also when the row is open and there is nothing to click off.
 """
 from __future__ import annotations
 
-from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QGridLayout, QLabel, QPushButton,
-                             QVBoxLayout)
+from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QGraphicsOpacityEffect,
+                             QGridLayout, QLabel, QPushButton, QVBoxLayout)
 
 from gui import theme
 
@@ -76,19 +76,32 @@ class RatingColorDialog(QDialog):
         grid.addWidget(QLabel(title), row, 0)
         grid.addWidget(widget, row, 1)
         grid.addWidget(clear, row, 2)
-        note = QLabel("They differ now, and stay as they are." if differs else "")
+        note = QLabel("They differ now, and stay as they are.\n"
+                      "Click to give them all the same." if differs else "")
         note.setStyleSheet(f"color: {theme.INK_FAINT};")
         note.setVisible(differs)
         grid.addWidget(note, row + 1, 1, 1, 2)
+        if differs:                 # looks grey: nothing will change; a click wakes it
+            for w in (widget, clear):
+                faint = QGraphicsOpacityEffect(w)
+                faint.setOpacity(0.4)
+                w.setGraphicsEffect(faint)
         return note
+
+    @staticmethod
+    def _wake(*widgets):
+        for w in widgets:
+            w.setGraphicsEffect(None)
 
     def _on_stars(self, n: int):
         self._stars = n
+        self._wake(self.stars, self.no_stars)
         self._stars_note.setText("All will have no stars." if n == 0 else
                                  f"All will have {n} star{'s' if n != 1 else ''}.")
 
     def _on_color(self, name: str):
         self._color = name
+        self._wake(self.colors, self.no_color)
         self._color_note.setText(f"All will be {name.lower()}." if name else
                                  "All will have no color.")
 
