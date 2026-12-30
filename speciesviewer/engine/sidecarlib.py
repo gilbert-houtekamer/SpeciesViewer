@@ -1201,11 +1201,13 @@ def sync_sidecars(raw_path):
             ("XMP->DOP", dop_path, write_dop_edits, to_dop)):
         if not edits or not write(path, **edits):
             continue
-        if write is write_dop_edits:
-            from engine.held_edits import given, in_dop
-            for f in edits:
+        from engine.held_edits import given, in_dop
+        for f in edits:
+            if write is write_dop_edits:
                 given(raw_path, f)
-                in_dop(raw_path, f, edits[f])
+            # Both files have it now, also when it was made in PhotoLab: taken out
+            # there later, it must not come back from the .xmp (N3020594, 30 Dec).
+            in_dop(raw_path, f, edits[f])
         parts = [f"exposure={edits['exposure']}"] if "exposure" in edits else []
         if "crop" in edits:
             parts.append("crop")

@@ -123,7 +123,8 @@ def _dop_key(raw_path, field: str) -> str:
 
 
 def in_dop(raw_path, field: str, value) -> None:
-    """We wrote `value` into this RAW's .dop (a crop or an exposure)."""
+    """This RAW's .dop has `value` (a crop or an exposure), and so does its .xmp:
+    we wrote it, or Sync took it over from PhotoLab."""
     with _lock:
         entries = _load()
         k, folder = _dop_key(raw_path, field), _folder(raw_path)

@@ -536,6 +536,10 @@ and *Write sidecars*, then press **Open in PhotoLab** again.
 > its recipe and no crop ever has to wait. SpeciesViewer cannot do this step: a
 > recipe must come from PhotoLab itself.
 
+**PhotoLab saves about once a minute.** What you change in PhotoLab 10 reaches its
+files, and so SpeciesViewer, only then. Wait a minute before *Refresh*, *Sync
+Sidecars* or *Read & Summarize*, or use *Write sidecars* in PhotoLab to save at once.
+
 **A crop you change in PhotoLab stays.** When you crop a picture again in PhotoLab,
 SpeciesViewer shows that crop and never puts its own older one back. Only a crop you
 made in SpeciesViewer while PhotoLab was running is handed over, and not when you

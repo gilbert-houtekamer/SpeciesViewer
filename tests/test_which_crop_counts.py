@@ -245,3 +245,14 @@ def test_sync_keeps_the_name_of_the_xmp(raw, photolab):
     _crop_in_photolab(raw, C)
     assert s.sync_sidecars(str(raw)).startswith("DOP->XMP")
     assert [f.name for f in raw.parent.iterdir() if f.suffix.lower() == ".xmp"] == ["a.xmp"]
+
+
+def test_photolabs_own_crop_taken_over_by_sync_and_then_removed(raw, photolab):
+    s.suggest_crop(str(raw), A)
+    _crop_in_photolab(raw, C)
+    s.sync_sidecars(str(raw))                  # the .xmp has PhotoLab's crop now
+    _crop_removed_in_photolab(raw)
+    assert crop_for(raw) is None
+    assert s.handover_to_photolab([raw])["done"] == []
+    assert s.drop_taken_out(str(raw)) == ["crop"]
+    assert _xmp(raw)["crop"] is None

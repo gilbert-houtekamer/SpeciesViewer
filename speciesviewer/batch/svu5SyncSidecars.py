@@ -86,6 +86,13 @@ def main(args, config):
         for filename in no_dop:
             logger.warning(f"    {filename}")
 
+    from utils.photolab_process import photolab_running
+    if photolab_running():
+        msg = ("PhotoLab is running, and it saves its changes only about once a minute. "
+               "Changed something there just now? Then run this again in a minute.")
+        logger.info(msg)
+        summary_lines.append(msg)
+
     return "\n".join(summary_lines)
 
 
