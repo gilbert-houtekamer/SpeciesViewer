@@ -30,6 +30,7 @@ from engine.crop_geometry import same
 
 logger = logging.getLogger("speciesviewer")
 
+FIELD_NAMES = ("crop", "exposure")
 _KEEP = 5000            # entries; the oldest go first
 _lock = threading.RLock()
 _entries = None         # {"<file name>|<field>": {"ours", "dop", "given": [folders]}}
@@ -97,6 +98,14 @@ def is_held(raw_path, field: str, xmp_value, dop_value) -> bool:
         e = _load().get(_key(raw_path, field))
         return (e is not None and equal(e["ours"], xmp_value)
                 and equal(e["dop"], dop_value) and _folder(raw_path) not in e["given"])
+
+
+def maybe_held(raw_path, field: str) -> bool:
+    """Something of ours was held back and not handed over; is_held() then tells,
+    with the values in the files, whether it still counts. Reads no picture files."""
+    with _lock:
+        e = _load().get(_key(raw_path, field))
+        return e is not None and _folder(raw_path) not in e["given"]
 
 
 def given(raw_path, field: str) -> None:

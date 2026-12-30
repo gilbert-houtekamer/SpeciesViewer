@@ -99,7 +99,7 @@ _WAIT_MAX_S = 90
 _followers = []          # keeps the running follow-up timers alive
 
 
-def handover_around_launch(raw, name_for=None) -> None:
+def handover_around_launch(raw, name_for=None, on_done=None) -> None:
     """Bring the folder's .dop files up to date with the crop/exposure edits SV
     held back while PhotoLab was running (sidecarlib.handover_to_photolab), timed
     so the .dop write cannot wipe a colour PhotoLab has not read yet (T6,
@@ -116,6 +116,7 @@ def handover_around_launch(raw, name_for=None) -> None:
 
     Everything is reported as ONE summary in the log, per picture and with its
     species name when `name_for(raw) -> str` is given.
+    `on_done()` is called when the waiting edits have been written.
     Scope: every RAW in the picture's folder that has an .xmp."""
     from engine.sidecarlib import handover_to_photolab
     from utils.photolab_process import photolab_running
@@ -130,6 +131,8 @@ def handover_around_launch(raw, name_for=None) -> None:
         _log_handover_summary(folder.name, res, name_for, note)
         if res["waiting"]:
             _follow_waiting(res["waiting"], name_for, clicked)
+        if on_done is not None:
+            on_done()
         return res
 
     if not photolab_running():
@@ -1527,7 +1530,7 @@ class LargeImageView(QDialog):
         self._dxo_btn.setIconSize(QSize(18, 18))
         self._dxo_btn.setAutoRaise(True)
         self._dxo_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._dxo_btn.setToolTip("Open the RAW file in the associated viewer")
+        self._dxo_btn.setToolTip("Open in PhotoLab")
         self._dxo_btn.clicked.connect(self._open_in_dxo)
         sec_file.add_trailing_widget(self._explorer_btn)
         sec_file.add_trailing_widget(self._dxo_btn)
@@ -1538,6 +1541,13 @@ class LargeImageView(QDialog):
         self._file_crop_lbl = _KVRow("crop")
         for w in (self._file_key_lbl, self._file_exts_lbl, self._file_crop_lbl):
             sec_file.add_widget(w)
+        # A crop or exposure a running PhotoLab does not have yet: nothing showed
+        # it, and one looked for it in PhotoLab in vain (PhotoLab 10 test, 30 Dec).
+        self._waiting_lbl = _small_lbl()
+        self._waiting_lbl.setStyleSheet(self._waiting_lbl.styleSheet()
+                                        + f" color:{theme.WARN};")
+        self._waiting_lbl.hide()
+        sec_file.add_widget(self._waiting_lbl)
         pl.addWidget(sec_file)
 
         # LOCATION section (right after FILE) — reverse-geocoded place + the GPS
@@ -2252,8 +2262,9 @@ class LargeImageView(QDialog):
         if res:
             created = [k.upper() for k in ("dop", "xmp") if res.get(f"{k}_created")]
             extra = f"  (created {', '.join(created)})" if created else ""
-            logger.info(f"Exposure suggestion ({ev:+.2f} EV) written to "
-                        f"PhotoLab + Lightroom sidecars.{extra}")
+            from engine.sidecarlib import saved_where
+            logger.info(f"Exposure ({ev:+.2f} EV) {saved_where(res)}.{extra}")
+        self._refresh_waiting()
 
     # ── Crop tool ─────────────────────────────────────────────────────────────
     def _update_crop_btn(self):
@@ -2627,8 +2638,8 @@ class LargeImageView(QDialog):
         elif res:
             created = [k.upper() for k in ("dop", "xmp") if res.get(f"{k}_created")]
             extra = f"  (created {', '.join(created)})" if created else ""
-            logger.info("Crop suggestion written to PhotoLab + Lightroom "
-                        f"sidecars.{extra}")
+            from engine.sidecarlib import saved_where
+            logger.info(f"Crop {saved_where(res)}.{extra}")
             if had_jpg and not self._offer_new_jpg(key):
                 self._tell_jpg_keeps_old_crop()
 
@@ -3392,7 +3403,8 @@ class LargeImageView(QDialog):
         self._dxo_btn.setToolTip(
             "No RAW or HEIC file for this picture" if pl_src is None else
             "Open the HEIC in DxO PhotoLab" if is_heic(pl_src) else
-            "Open the RAW file in the associated viewer")
+            "Open in PhotoLab. A running PhotoLab then also gets your new crops, "
+            "exposure, colours and stars of this day.")
         self._crop_btn.setEnabled(getattr(item, "can_set_crop", False))
         # A master picture only when the master is writable here (same rule as
         # its stars) — the button used to look ready and then do nothing.
@@ -3521,6 +3533,25 @@ class LargeImageView(QDialog):
             self._file_crop_lbl._v.setToolTip("")
         self._file_crop_lbl.setText(text)
         self._file_crop_lbl.setVisible(_crop)
+        self._refresh_waiting()
+
+    def _refresh_waiting(self):
+        """Say it when PhotoLab does not have this picture's crop or exposure yet."""
+        raw = self._collection.photolab_path(self._item.key) if self._item else None
+        fields = []
+        if raw:
+            from engine.sidecarlib import waiting_for_photolab
+            fields = waiting_for_photolab(raw)
+        self._waiting_lbl.setText(
+            f"PhotoLab does not have the new {' and '.join(fields)} yet: "
+            f"click PL above." if fields else "")
+        self._waiting_lbl.setVisible(bool(fields))
+
+    def _after_handover(self):
+        try:
+            self._refresh_waiting()
+        except RuntimeError:
+            pass                     # the Editor was closed meanwhile
 
     def _on_pixmap(self, token, pixmap):
         if token != self._load_token:
@@ -4860,7 +4891,8 @@ class LargeImageView(QDialog):
         # this folder for the JPG that comes back and offer to add it to the master.
         self.dxo_launched.emit(str(raw))
         # Hand over the crop/exposure edits held back while PhotoLab ran.
-        handover_around_launch(raw, name_for=self._species_for_raw)
+        handover_around_launch(raw, name_for=self._species_for_raw,
+                               on_done=self._after_handover)
         exe = dxo_executable()
         if not Path(exe).exists():
             QMessageBox.warning(

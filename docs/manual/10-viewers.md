@@ -506,6 +506,10 @@ pictures' sidecar files, and each is careful not to overwrite the other's work.
 | **Colour, rating** | The next time PhotoLab opens that folder: at startup, when you click the folder, or when you press **Open in PhotoLab**. |
 | **Crop, exposure** | When you press **Open in PhotoLab** in the Editor. If PhotoLab is closed, they go straight to its sidecar. |
 
+**Open in PhotoLab** is the small **PL** icon in the Editor's FILE section. As
+long as a running PhotoLab does not have a crop or exposure of yours, that section
+says so: *PhotoLab does not have the new crop yet: click PL above.*
+
 **Open in PhotoLab** first brings PhotoLab to the folder, so it reads your
 colours and ratings, and a few seconds later hands over the crops and exposure.
 You see SpeciesViewer refresh, and a moment later PhotoLab. The pause is

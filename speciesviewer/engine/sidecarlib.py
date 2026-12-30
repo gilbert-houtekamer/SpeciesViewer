@@ -909,6 +909,39 @@ def _edits_differ(a, b, tol=1e-4):
     return abs(float(a) - float(b)) > tol
 
 
+def waiting_for_photolab(raw_path) -> list:
+    """["crop", "exposure"]: what was changed here and a running PhotoLab does not
+    have yet. Cheap for a picture with nothing held: no file is read."""
+    from engine.held_edits import FIELD_NAMES, is_held, maybe_held
+    fields = [f for f in FIELD_NAMES if maybe_held(raw_path, f)]
+    if not fields:
+        return []
+    base = os.path.splitext(str(raw_path))[0]
+    try:
+        x = read_xmp_edits(next(p for p in (base + ".xmp", base + ".XMP")
+                                if os.path.exists(p)))
+        d = read_dop_overrides(str(raw_path) + ".dop")
+    except (StopIteration, OSError, ValueError):
+        return []
+    return [f for f in fields if is_held(raw_path, f, x[f], d[f])
+            and _edits_differ(x[f] or None, d[f] or None)]
+
+
+def saved_where(res) -> str:
+    """For the log: which program has the edit that suggest_crop/_exposure wrote."""
+    if res.get("dop_held"):
+        return ("saved. PhotoLab is running and does not have it yet: it gets it when "
+                "you press the PL button (Open in PhotoLab)")
+    if res.get("dop") and res.get("xmp"):
+        return "written for PhotoLab and Lightroom"
+    if res.get("dop"):
+        return "written for PhotoLab"
+    if res.get("xmp"):
+        return ("written for Lightroom; PhotoLab has no recipe for this picture yet, "
+                "or crops for PhotoLab are switched off in Settings")
+    return "could not be written"
+
+
 def handover_to_photolab(raw_paths):
     """Bring each RAW's .dop up to date with the crop / exposure in its
     .xmp — the edits held back while PhotoLab was running. One direction only,

@@ -194,3 +194,18 @@ def test_a_new_crop_after_a_removal_counts_again(raw, photolab):
     s.suggest_crop(str(raw), C)                # held: a new crop of ours
     assert same(crop_for(raw), C)
     assert s.handover_to_photolab([raw])["done"] == [(str(raw), ["crop"])]
+
+
+def test_the_editor_can_tell_what_photolab_does_not_have_yet(raw, photolab):
+    done = s.suggest_crop(str(raw), A)
+    assert s.waiting_for_photolab(raw) == [] and "PhotoLab and Lightroom" in s.saved_where(done)
+    photolab["on"] = True
+    held = s.suggest_crop(str(raw), B)
+    s.suggest_exposure(str(raw), 1.0)
+    assert s.waiting_for_photolab(raw) == ["crop", "exposure"]
+    assert "does not have it yet" in s.saved_where(held)
+    s.handover_to_photolab([raw])
+    assert s.waiting_for_photolab(raw) == []
+    s.suggest_crop(str(raw), A)
+    _crop_in_photolab(raw, C)                  # PhotoLab's own later crop counts
+    assert s.waiting_for_photolab(raw) == []
