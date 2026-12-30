@@ -53,6 +53,16 @@ Desktop: on many Macs those are kept in iCloud, and a master is too big for that
 The AI models are optional, as on Windows: *File ▸ Settings ▸ AI Models…*. On a Mac the AI
 runs on the Mac's own graphics.
 
+**With DxO PhotoLab: give *Import* a key (recommended).** PhotoLab on the Mac does not notice a
+crop or exposure made in SpeciesViewer while it shows that folder; *File ▸ Sidecars ▸ Import* in
+PhotoLab reads it. You will use it often, so give it a key, for example ⌘F:
+
+1. Open **System Settings ▸ Keyboard ▸ Keyboard Shortcuts… ▸ App Shortcuts** and click **+**.
+2. *Application*: your PhotoLab. *Menu title*: `File->Sidecars->Import`, exactly so. *Keyboard
+   shortcut*: press ⌘F. Click **Done**.
+
+The key belongs to that one version: set it again when you install a newer PhotoLab.
+
 To update, drag the new `SpeciesViewer.app` into Applications and choose *Replace*. To remove
 SpeciesViewer, move the app to the Trash; to remove your settings too, delete
 `~/Library/Application Support/SpeciesViewer`.

@@ -57,6 +57,21 @@ the top:
      each one needs when you get there.
 
 
+With DxO PhotoLab (recommended)
+-------------------------------
+PhotoLab on the Mac does not notice a crop or exposure made in
+SpeciesViewer while it shows that folder. File > Sidecars > Import in
+PhotoLab reads it. Give that a key, for example Command-F:
+
+  - Open System Settings > Keyboard > Keyboard Shortcuts > App Shortcuts
+    and click "+".
+  - Application: your PhotoLab. Menu title, exactly so:
+        File->Sidecars->Import
+    Keyboard shortcut: press Command-F. Click "Done".
+
+Set it again when you install a newer version of PhotoLab.
+
+
 Good to know
 ------------
 - Your settings are kept in ~/Library/Application Support/SpeciesViewer,
