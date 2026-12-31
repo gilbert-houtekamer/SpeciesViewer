@@ -289,3 +289,47 @@ def test_photolabs_own_crop_taken_over_by_sync_and_then_removed(raw, photolab):
     assert s.handover_to_photolab([raw])["done"] == []
     assert s.drop_taken_out(str(raw)) == ["crop"]
     assert _xmp(raw)["crop"] is None
+
+
+def _photolab_saves(raw, base="true"):
+    """PhotoLab saves the recipe itself: a switch that is the same in its Base is left
+    out of Overrides (PhotoLab 9.15 and 10.4 on the Mac)."""
+    dop = str(raw) + ".dop"
+    with open(dop, encoding="utf-8") as f:
+        text = f.read()
+    text = text.replace("CropActive = true,\n", "")
+    text = text.replace("CropActive = false", f"CropActive = {base}")
+    with open(dop, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def test_a_crop_photolab_saved_without_its_switch_is_still_a_crop(raw, photolab):
+    s.suggest_crop(str(raw), A)
+    _photolab_saves(raw)
+    assert same(_dop(raw)["crop"], A)
+    assert s.drop_taken_out(str(raw)) == []     # it was taken for removed in PhotoLab
+    assert same(_xmp(raw)["crop"], A)
+    assert same(crop_for(raw), A)
+
+
+def test_the_base_decides_only_when_overrides_does_not_say(raw, photolab):
+    s.suggest_crop(str(raw), A)
+    _photolab_saves(raw, base="false")
+    assert _dop(raw)["crop"] is None            # off in Base, not said in Overrides
+    dop = str(raw) + ".dop"
+    with open(dop, encoding="utf-8") as f:
+        text = f.read()
+    text = text.replace("CropActive = false", "CropActive = true")
+    with open(dop, "w", encoding="utf-8") as f:
+        f.write(text.replace("Overrides = {", "Overrides = {\nCropActive = false,"))
+    assert _dop(raw)["crop"] is None            # switched off in Overrides
+
+
+def test_a_crop_removed_in_photolab_stays_removed_with_crop_on_in_the_base(raw, photolab):
+    s.suggest_crop(str(raw), A)
+    dop = str(raw) + ".dop"
+    with open(dop, "w", encoding="utf-8") as f:     # no rectangle in Overrides any more
+        f.write(DOP.replace("CropActive = false", "CropActive = true"))
+    assert _dop(raw)["crop"] is None
+    assert s.drop_taken_out(str(raw)) == ["crop"]
+    assert _xmp(raw)["crop"] is None

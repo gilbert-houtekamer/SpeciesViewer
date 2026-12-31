@@ -61,9 +61,20 @@ def _touch_dop_stamps(text):
     return text
 
 
+def _dop_switch(key, block, rest) -> bool:
+    """Is `key` (CropActive, ...) on? PhotoLab writes into Overrides only what differs
+    from its Base, so a switch that is missing there has the Base's value. Read as
+    "off", a crop PhotoLab had saved itself counted as removed there, and went from
+    the .xmp too (PhotoLab 10, 30 Dec 2026)."""
+    m = (re.search(rf'\b{key}\s*=\s*(true|false)', block)
+         or re.search(rf'\b{key}\s*=\s*(true|false)', rest))
+    return bool(m) and m.group(1) == "true"
+
+
 def read_dop_overrides(dop_path):
     """Read crop and exposure from DOP Overrides section. A crop of a turned picture
-    carries its "angle" (engine.crop_geometry)."""
+    carries its "angle" (engine.crop_geometry). The values must stand in Overrides
+    itself; only their on/off switch may come from Base (_dop_switch)."""
     with open(dop_path, "r", encoding="utf-8") as f:
         text = f.read()
 
@@ -83,25 +94,23 @@ def read_dop_overrides(dop_path):
             brace_end = i
             break
     block = text[brace_start+1:brace_end]
+    rest = text[:start]                 # Base stands before Overrides
 
     # Exposure
     em = re.search(r'ExposureBias\s*=\s*(-?[\d.]+)', block)
-    ea = re.search(r'ExposureActive\s*=\s*(true|false)', block)
-    if em and ea and ea.group(1) == "true":
+    if em and _dop_switch("ExposureActive", block, rest):
         result["exposure"] = float(em.group(1))
 
     # Crop
-    ca = re.search(r'CropActive\s*=\s*(true|false)', block)
     cm = re.search(r'CropRect\s*=\s*\{\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)', block)
-    if ca and ca.group(1) == "true" and cm:
+    if cm and _dop_switch("CropActive", block, rest):
         left, top, width, height = [float(cm.group(i)) for i in range(1, 5)]
         result["crop"] = {"left": left, "top": top, "width": width, "height": height}
 
         # Horizon correction, clockwise positive: the rectangle lies on the turned
         # picture. Without a crop of its own (PhotoLab's automatic one) it is not read.
-        ha = re.search(r'KeystoningHorizonActive\s*=\s*(true|false)', block)
         hv = re.search(r'KeystoningHorizon\s*=\s*(-?[\d.]+)', block)
-        if ha and ha.group(1) == "true" and hv:
+        if hv and _dop_switch("KeystoningHorizonActive", block, rest):
             result["crop"] = with_angle(result["crop"], float(hv.group(1)))
 
     return result
