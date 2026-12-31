@@ -510,13 +510,19 @@ pictures' sidecar files, and each is careful not to overwrite the other's work.
 long as a running PhotoLab does not have a crop or exposure of yours, that section
 says so: *Click PL above: PhotoLab does not have the new crop yet.*
 
-**On a Mac one more step is needed when PhotoLab already shows that folder.** PhotoLab
-there does not notice the change by itself, also when it loads sidecars automatically.
-After **PL**, choose **File ▸ Sidecars ▸ Import** in PhotoLab, before you edit the picture
-there. When PhotoLab shows another folder, **PL** is enough. If the
-picture has no `.dop` yet, save the sidecars in PhotoLab first; the line in the Editor
-says which it is. Do this often? Give it a key of its own in System Settings ▸ Keyboard ▸
-Keyboard Shortcuts ▸ App Shortcuts, with the menu title `File->Sidecars->Import`.
+**On a Mac: PL, then ⌘F.** PhotoLab there does not notice a change by itself in a folder
+it already shows, also when it loads sidecars automatically. This always works:
+
+1. Crop in the Editor and click **PL**. PhotoLab comes to the front with your picture
+   selected.
+2. Does it still show the old crop? Press **⌘F** (*File ▸ Sidecars ▸ Import*), before you
+   edit the picture in PhotoLab.
+
+⌘F is not PhotoLab's own key; you give it once, in System Settings ▸ Keyboard ▸ Keyboard
+Shortcuts ▸ App Shortcuts, with the menu title `File->Sidecars->Import`. When PhotoLab
+comes from another folder it reads the crop at once, and step 2 is not needed. A picture
+without a `.dop` needs its sidecar saved in PhotoLab first (*File ▸ Sidecars ▸ Export*);
+the line in the Editor says so.
 
 On Windows, **Open in PhotoLab** first brings PhotoLab to the folder, so it reads your
 colours and ratings, and a few seconds later hands over the crops and exposure.
