@@ -107,8 +107,11 @@ def handover_around_launch(raw, name_for=None, on_done=None) -> None:
     docs/plans/photolab_sidecar_fight.md):
 
     * PhotoLab closed  -> write the .dop files now, BEFORE it starts.
-    * PhotoLab running -> the launch that follows points it at the folder, which
-      makes it re-read our .xmp files (T4); write the .dop files only after that.
+    * PhotoLab running, Windows -> the launch that follows points it at the folder,
+      which makes it re-read our .xmp files (T4); write the .dop files only after that.
+    * PhotoLab running, Mac -> write the .dop files now, BEFORE that launch. There it
+      reads them only on entering the folder; written after it, a crop arrived one
+      click late (31 Dec 2026, mac_port.md item 12).
 
     A picture PhotoLab has not processed yet has no .dop to write to — it makes
     one only when it reaches that thumbnail. Those are followed for _WAIT_MAX_S
@@ -139,6 +142,12 @@ def handover_around_launch(raw, name_for=None, on_done=None) -> None:
     if not photolab_running():
         _run("PhotoLab was closed")
         return
+    if sys.platform == "darwin":
+        if _run("written before PhotoLab opens the folder")["done"]:
+            # In the folder it already shows, PhotoLab notices nothing by itself.
+            logger.info("   If PhotoLab already showed this folder: File ▸ Sidecars ▸ "
+                        "Import there to see this.")
+        return
     delay = _handover_delay_s()
     before = _dop_mtimes(raws)
     logger.info(f"Open in PhotoLab: pointing it at {folder.name}; handing over "
@@ -150,13 +159,7 @@ def handover_around_launch(raw, name_for=None, on_done=None) -> None:
         note = (f"PhotoLab re-read {len(touched)} picture(s) in "
                 f"{max(touched) - clicked:.1f} s" if touched else
                 "PhotoLab re-read nothing new")
-        res = _run(note)
-        if res["done"] and sys.platform == "darwin":
-            # PhotoLab on the Mac reads a folder's .dop files only on entering
-            # the folder; the running one shows the crop after Sidecars ▸ Import
-            # (docs/plans/mac_port.md item 12).
-            logger.info("   In PhotoLab: File ▸ Sidecars ▸ Import to see this — "
-                        "PhotoLab on a Mac does not notice the change by itself.")
+        _run(note)
 
     QTimer.singleShot(int(delay * 1000), _later)
 

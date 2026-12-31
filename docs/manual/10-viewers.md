@@ -510,17 +510,19 @@ pictures' sidecar files, and each is careful not to overwrite the other's work.
 long as a running PhotoLab does not have a crop or exposure of yours, that section
 says so: *Click PL above: PhotoLab does not have the new crop yet.*
 
-**On a Mac one more step is needed.** PhotoLab there does not notice the change in a
-folder it already shows, also when it loads sidecars automatically. After **PL**, choose
-**File ▸ Sidecars ▸ Import** in PhotoLab, before you edit the picture there. If the
+**On a Mac one more step is needed when PhotoLab already shows that folder.** PhotoLab
+there does not notice the change by itself, also when it loads sidecars automatically.
+After **PL**, choose **File ▸ Sidecars ▸ Import** in PhotoLab, before you edit the picture
+there. When PhotoLab shows another folder, **PL** is enough. If the
 picture has no `.dop` yet, save the sidecars in PhotoLab first; the line in the Editor
 says which it is. Do this often? Give it a key of its own in System Settings ▸ Keyboard ▸
 Keyboard Shortcuts ▸ App Shortcuts, with the menu title `File->Sidecars->Import`.
 
-**Open in PhotoLab** first brings PhotoLab to the folder, so it reads your
+On Windows, **Open in PhotoLab** first brings PhotoLab to the folder, so it reads your
 colours and ratings, and a few seconds later hands over the crops and exposure.
 You see SpeciesViewer refresh, and a moment later PhotoLab. The pause is
-`[Global] photolab_handover_delay_s` (default 5 s).
+`[Global] photolab_handover_delay_s` (default 5 s). On a Mac there is no pause: the
+crops and exposure go first, because PhotoLab reads them when it enters the folder.
 
 PhotoLab makes a picture's recipe (its `.dop`) only when it processes that
 thumbnail, so on a freshly read day a cropped picture may have none yet. Such a
