@@ -91,3 +91,8 @@ docs/manual/_assets/
 # and Claude Code's per-user permissions.
 /data/
 .claude/settings.local.json
+
+# Signing the Mac app: certificate and private key never go into git
+*.p12
+*.cer
+*.certSigningRequest

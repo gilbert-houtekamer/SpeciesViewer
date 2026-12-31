@@ -82,7 +82,8 @@ file" and never shows their names.
 
 - **Windows:** `python tools/svr_build_zip.py` → `build/SpeciesViewer-<version>-windows.zip`.
   It contains the pinned ExifTool.
-- **Mac:** build on the Mac from the same tag → `SpeciesViewer-<version>-macos.zip`
+- **Mac:** build on the Mac from the same tag, with `python tools/svr_build_zip.py --sign`
+  (signed and checked by Apple; `docs/plans/mac_signing_plan.md`) → `SpeciesViewer-<version>-macos.zip`
   (no ExifTool inside: the read-me sends Mac users to its own installer).
 - **Sample pictures:** `SpeciesViewer-sample-pictures.zip`, unchanged unless the
   samples changed.

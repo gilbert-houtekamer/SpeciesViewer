@@ -7,6 +7,7 @@ version. Everything lands in build/ (git-ignored); the source tree is not
 touched.
 
     python tools/svr_build_zip.py [--exiftool-zip PATH]
+    python tools/svr_build_zip.py --sign      # Mac, to hand out: signed, checked by Apple
 
 exiftool: the official Windows 64-bit package from exiftool.org, pinned in
 tools/exiftool_pin.json (version + SHA-256). The download itself is not in git;
@@ -111,11 +112,13 @@ def heic_reader_problem(internal: Path) -> str:
 
 
 def finish_mac(dist: Path, work: Path, manual_name: str, t0: float,
-               internal: bool = False) -> int:
+               internal: bool = False, signed: bool = False) -> int:
     """macOS: the same build rules checked inside SpeciesViewer.app, then one
     ZIP made with ditto — it keeps the symbolic links inside Qt's frameworks,
     which a plain ZIP turns into copies (and a broken app). The bundle is not
-    changed after PyInstaller signed it (ad hoc): a change breaks the signature.
+    changed after PyInstaller signed it: a change breaks the signature. With
+    `signed` Apple checks the app first, and its approval is attached (that is
+    allowed) BEFORE the app goes into the ZIP (tools/svr_mac_sign.py).
     No exiftool inside: on a Mac it is installed with its own package
     (utils/exiftool_path.py also looks in /usr/local/bin and /opt/homebrew/bin)."""
     app = dist / "SpeciesViewer.app"
@@ -141,6 +144,14 @@ def finish_mac(dist: Path, work: Path, manual_name: str, t0: float,
     if check.returncode:
         print(f"FAILED: the app's signature does not verify: {check.stderr.strip()}")
         return 1
+    if signed:
+        import svr_mac_sign as mac_sign
+        try:
+            mac_sign.verify(app)
+            mac_sign.notarise(app, work)
+        except mac_sign.SignError as e:
+            print(f"FAILED: {e}\nNo ZIP was made.")
+            return 1
     # The ZIP holds one folder, as on Windows: the app with "Read me first.txt"
     # (ExifTool, the Mac's first-start block, first steps), LICENSE and NOTICE
     # beside it. The app is copied with ditto, which keeps its links and its
@@ -170,6 +181,8 @@ def finish_mac(dist: Path, work: Path, manual_name: str, t0: float,
           f"no exiftool (installed separately on a Mac) - {time.time() - t0:.0f} s")
     if internal:
         print("  INTERNAL build: contains the HEIC library - for own testing")
+    if not signed:
+        print("  NOT SIGNED: other Macs refuse it at the first start - for own testing")
     return 0
 
 
@@ -179,8 +192,23 @@ def main() -> int:
     ap.add_argument("--internal", action="store_true",
                     help="macOS: a build for own testing, not to hand out — keeps "
                          "libx265, which the Mac's HEIC reader is linked to")
+    ap.add_argument("--sign", action="store_true",
+                    help="macOS: sign the app and have Apple check it, for a ZIP to "
+                         "hand out (docs/plans/mac_signing_plan.md)")
     args = ap.parse_args()
     import os
+    sys.path.insert(0, str(ROOT / "tools"))
+    os.environ.pop("SV_SIGN_IDENTITY", None)
+    if args.sign:                    # fail fast: before the long PyInstaller run
+        if sys.platform != "darwin" or args.internal:
+            print("FAILED: --sign is for a Mac build to hand out, not with --internal")
+            return 1
+        import svr_mac_sign as mac_sign
+        try:
+            os.environ["SV_SIGN_IDENTITY"] = mac_sign.check_ready()
+        except mac_sign.SignError as e:
+            print(f"FAILED: {e}")
+            return 1
     if args.internal:
         os.environ["SV_KEEP_X265"] = "1"
     t0 = time.time()
@@ -191,7 +219,6 @@ def main() -> int:
 
     # Help ▸ Reference Manual ships the one-page manual. It must work offline
     # (no CDN on a trip), so the diagrams' script has to be inlined.
-    sys.path.insert(0, str(ROOT / "tools"))
     import svr_manual_build as manual
     if not manual.MERMAID_LOCAL.is_file():
         print("FAILED: the manual's diagram script is not vendored, so Help > "
@@ -211,7 +238,8 @@ def main() -> int:
         print(f"PyInstaller failed ({rc})")
         return rc
     if sys.platform == "darwin":
-        return finish_mac(dist, work, manual.DEFAULT_OUT.name, t0, args.internal)
+        return finish_mac(dist, work, manual.DEFAULT_OUT.name, t0, args.internal,
+                          args.sign)
     folder = dist / "SpeciesViewer"
     # Build rule 2 (NOTICE.md): the GPLv2 HEIC encoder must not ship.
     x265 = [p.name for p in folder.rglob("*x265*")]

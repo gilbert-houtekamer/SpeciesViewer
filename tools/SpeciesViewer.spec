@@ -87,6 +87,10 @@ if os.environ.get("SV_KEEP_X265") != "1":
 pyz = PYZ(a.pure)
 MAC = sys.platform == "darwin"
 ICON = SV / "assets" / "icon" / ("speciesviewer.icns" if MAC else "speciesviewer.ico")
+# svr_build_zip.py --sign (Mac): the certificate to sign with, and the exceptions
+# the app needs under Apple's stricter runtime, which only a real signature
+# switches on. Without --sign: ad hoc, as before.
+SIGN = (os.environ.get("SV_SIGN_IDENTITY") or None) if MAC else None
 exe = EXE(
     pyz, a.scripts, [],
     exclude_binaries=True,
@@ -95,6 +99,8 @@ exe = EXE(
     # No console window for users. For a crash hunt, set True and rebuild:
     # the traceback then shows instead of vanishing.
     console=False,
+    codesign_identity=SIGN,
+    entitlements_file=str(ROOT / "tools" / "entitlements.plist") if SIGN else None,
 )
 coll = COLLECT(exe, a.binaries, a.datas, name="SpeciesViewer")
 
