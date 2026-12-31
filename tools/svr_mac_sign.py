@@ -15,12 +15,15 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 CERTIFICATE = "Developer ID Application"
 # The name under which the Apple ID and its app-specific password are kept in
 # this Mac's keychain: xcrun notarytool store-credentials speciesviewer
 PROFILE = "speciesviewer"
+WAIT_S = 12 * 3600          # then stop, with the command to go on later
+_POLL_S = 30
 
 
 class SignError(Exception):
@@ -80,34 +83,45 @@ def _json(r) -> dict:
     return d if isinstance(d, dict) else {}
 
 
-def notarise(app: Path, work: Path, run=_run) -> None:
+def wait_for_apple(number: str, run=_run, sleep=time.sleep, wait_s=WAIT_S) -> None:
+    """Until Apple approved submission `number`. No answer is not a refusal: while the
+    Mac's screen is locked the sign-in in the keychain cannot be read (31 Dec 2026: an
+    approved app was reported as refused), and the network can be away."""
+    key = ["--keychain-profile", PROFILE]
+    waited, told = 0, False
+    while True:
+        r = run(["xcrun", "notarytool", "info", number, *key, "--output-format", "json"])
+        status = _json(r).get("status")
+        if status == "Accepted":
+            return
+        if status and status != "In Progress":
+            log = run(["xcrun", "notarytool", "log", number, *key])
+            raise SignError(f"Apple did not approve the app ({status}). Apple's report:\n"
+                            f"{(log.stdout or log.stderr).strip()}")
+        if not status and not told:
+            told = True
+            print(f"No answer yet: is this Mac locked, or offline? Unlock it; this goes on "
+                  f"by itself.\n  ({_said(r)[:200]})", flush=True)
+        if waited >= wait_s:
+            raise SignError(f"no answer from Apple yet; it did not refuse the app. Do not build "
+                            f"again, go on later with:\n"
+                            f"  python tools/svr_build_zip.py --sign --sent {number}")
+        sleep(_POLL_S)
+        waited += _POLL_S
+
+
+def notarise(app: Path, work: Path, run=_run, sent: str | None = None,
+             sleep=time.sleep, wait_s=WAIT_S) -> None:
     """Send the app to Apple, wait for the answer, attach the approval to the app.
+    `sent`: the number of a submission made before, of this same app; not sent again.
+    Another app gets no approval that way: it goes by the app's own signature.
 
     The ZIP made here is only for sending. The one to hand out must be made
     afterwards: the approval is attached to the app itself."""
-    send = work / "to-apple.zip"
-    send.unlink(missing_ok=True)
-    r = run(["ditto", "-c", "-k", "--keepParent", str(app), str(send)])
-    if r.returncode:
-        raise SignError(f"ditto could not zip the app: {_said(r)}")
-    key = ["--keychain-profile", PROFILE]
-    as_json = ["--output-format", "json"]
-    print("Sending the app to Apple...", flush=True)
-    r = run(["xcrun", "notarytool", "submit", str(send), *key, *as_json])
-    number = _json(r).get("id")
-    if r.returncode or not number:
-        raise SignError(f"sending the app to Apple failed: {_said(r)}")
-    print(f"Apple is checking it, number {number}. Usually minutes, sometimes hours.\n"
-          f"  To look from another window: xcrun notarytool info {number} "
-          f"--keychain-profile {PROFILE}", flush=True)
-    run(["xcrun", "notarytool", "wait", number, *key])
-    r = run(["xcrun", "notarytool", "info", number, *key, *as_json])
-    status = _json(r).get("status") or f"no answer: {_said(r)}"
-    if status != "Accepted":
-        log = run(["xcrun", "notarytool", "log", number, *key])
-        raise SignError(f"Apple did not approve the app ({status}). Apple's report:\n"
-                        f"{(log.stdout or log.stderr).strip()}")
-    send.unlink(missing_ok=True)
+    if not sent:
+        sent = _send(app, work, run)
+    wait_for_apple(sent, run, sleep, wait_s)
+    (work / "to-apple.zip").unlink(missing_ok=True)
     for cmd, what in (
             (["xcrun", "stapler", "staple", str(app)], "attaching Apple's approval failed"),
             (["xcrun", "stapler", "validate", str(app)], "Apple's approval is not in the app"),
@@ -117,6 +131,25 @@ def notarise(app: Path, work: Path, run=_run) -> None:
         if r.returncode:
             raise SignError(f"{what}: {_said(r)}")
     print("Apple approved the app, and the approval is attached to it.", flush=True)
+
+
+def _send(app: Path, work: Path, run) -> str:
+    """Send the app to Apple; the number of the submission."""
+    send = work / "to-apple.zip"
+    send.unlink(missing_ok=True)
+    r = run(["ditto", "-c", "-k", "--keepParent", str(app), str(send)])
+    if r.returncode:
+        raise SignError(f"ditto could not zip the app: {_said(r)}")
+    print("Sending the app to Apple...", flush=True)
+    r = run(["xcrun", "notarytool", "submit", str(send),
+             "--keychain-profile", PROFILE, "--output-format", "json"])
+    number = _json(r).get("id")
+    if r.returncode or not number:
+        raise SignError(f"sending the app to Apple failed: {_said(r)}")
+    print(f"Apple is checking it, number {number}. Usually minutes, sometimes hours.\n"
+          f"  To look from another window: xcrun notarytool info {number} "
+          f"--keychain-profile {PROFILE}", flush=True)
+    return number
 
 
 def main() -> int:

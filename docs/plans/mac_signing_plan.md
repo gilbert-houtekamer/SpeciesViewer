@@ -1,7 +1,8 @@
 # Signing the Mac app, so it opens with a normal double-click
 
-*Plan, 30 Dec 2026. To be done before release 0.6.4. 31 Dec: Apple accepted the account;
-the build part is written, not yet tried on the Mac.*
+*Plan, 30 Dec 2026. To be done before release 0.6.4. 31 Dec: Apple accepted the account,
+and a trial build of 0.6.4.dev was signed and approved on the Mac, without remarks. Still to do:
+use that app (list below), and the real test with a browser download.*
 
 **What it gives the user.** Today the Mac refuses SpeciesViewer the first time, and again
 after each update: *System Settings ▸ Privacy & Security ▸ Open Anyway*, plus a password.
@@ -34,6 +35,13 @@ Certificate, passwords and team ID never go into git.
 
     python tools/svr_mac_sign.py            # is this Mac ready? Changes nothing
     python tools/svr_build_zip.py --sign    # signed, checked by Apple, then the ZIP
+
+    python tools/svr_build_zip.py --sign --sent NUMBER   # built and sent before: only finish it
+
+- **The first time, stay at the Mac.** It asks whether *codesign* may use the key: login password,
+  then *Always Allow*. Answer within a few minutes, or signing stops with "timestamps differ".
+- **Keep the Mac unlocked until Apple has answered.** While it is locked the kept sign-in cannot be
+  read; the script waits and goes on after unlocking. No answer is not a refusal.
 
 Without `--sign` the build is as before: for own testing, and it says so.
 

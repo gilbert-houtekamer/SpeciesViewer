@@ -75,12 +75,41 @@ def test_approved_app_gets_the_approval_attached(tmp_path):
     assert run.did("staple") and run.did("validate") and run.did("spctl")
 
 
-@pytest.mark.parametrize("status", ["Invalid", "Rejected", "In Progress", ""])
-def test_anything_but_accepted_stops_and_shows_the_report(tmp_path, status):
+@pytest.mark.parametrize("status", ["Invalid", "Rejected"])
+def test_a_refusal_stops_and_shows_the_report(tmp_path, status):
     run = _notary(status, log=(0, "libfoo.dylib is not signed"))
     with pytest.raises(sign.SignError, match="libfoo.dylib"):
         sign.notarise(tmp_path / "x.app", tmp_path, run)
     assert not run.did("staple")
+
+
+@pytest.mark.parametrize("answer", [(0, json.dumps({"status": "In Progress"})),
+                                    (69, "No Keychain password item found")])
+def test_no_answer_yet_is_waited_for_and_is_not_a_refusal(tmp_path, answer):
+    """31 Dec 2026: the screen was locked, and an approved app was called refused."""
+    run = _notary("Accepted")
+    good, slept = run.answers["info"], []
+
+    def sleep(_s):
+        slept.append(1)
+        if len(slept) == 2:
+            run.answers["info"] = good
+    run.answers["info"] = answer
+    sign.notarise(tmp_path / "x.app", tmp_path, run, sleep=sleep)
+    assert len(slept) == 2 and run.did("staple") and not run.did("log")
+
+
+def test_when_the_answer_stays_away_it_says_how_to_go_on(tmp_path):
+    run = _notary("In Progress")
+    with pytest.raises(sign.SignError, match="--sent nr-1"):
+        sign.notarise(tmp_path / "x.app", tmp_path, run, sleep=lambda s: None, wait_s=60)
+    assert not run.did("staple") and not run.did("log")
+
+
+def test_an_app_sent_before_is_not_sent_again(tmp_path):
+    run = _notary("Accepted")
+    sign.notarise(tmp_path / "x.app", tmp_path, run, sent="nr-9")
+    assert not run.did("submit") and run.did("nr-9") and run.did("staple")
 
 
 @pytest.mark.parametrize("step", ["ditto", "submit", "staple", "validate", "spctl"])

@@ -112,7 +112,8 @@ def heic_reader_problem(internal: Path) -> str:
 
 
 def finish_mac(dist: Path, work: Path, manual_name: str, t0: float,
-               internal: bool = False, signed: bool = False) -> int:
+               internal: bool = False, signed: bool = False,
+               sent: str | None = None) -> int:
     """macOS: the same build rules checked inside SpeciesViewer.app, then one
     ZIP made with ditto — it keeps the symbolic links inside Qt's frameworks,
     which a plain ZIP turns into copies (and a broken app). The bundle is not
@@ -148,7 +149,7 @@ def finish_mac(dist: Path, work: Path, manual_name: str, t0: float,
         import svr_mac_sign as mac_sign
         try:
             mac_sign.verify(app)
-            mac_sign.notarise(app, work)
+            mac_sign.notarise(app, work, sent=sent)
         except mac_sign.SignError as e:
             print(f"FAILED: {e}\nNo ZIP was made.")
             return 1
@@ -195,8 +196,14 @@ def main() -> int:
     ap.add_argument("--sign", action="store_true",
                     help="macOS: sign the app and have Apple check it, for a ZIP to "
                          "hand out (docs/plans/mac_signing_plan.md)")
+    ap.add_argument("--sent", metavar="NUMBER",
+                    help="with --sign: do not build; finish the app that was built and sent "
+                         "to Apple before, under this number")
     args = ap.parse_args()
     import os
+    if args.sent and not args.sign:
+        print("FAILED: --sent goes with --sign")
+        return 1
     sys.path.insert(0, str(ROOT / "tools"))
     os.environ.pop("SV_SIGN_IDENTITY", None)
     if args.sign:                    # fail fast: before the long PyInstaller run
@@ -209,6 +216,8 @@ def main() -> int:
         except mac_sign.SignError as e:
             print(f"FAILED: {e}")
             return 1
+        # Signing and Apple's check take a while; a Mac that sleeps does neither.
+        subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
     if args.internal:
         os.environ["SV_KEEP_X265"] = "1"
     t0 = time.time()
@@ -217,9 +226,13 @@ def main() -> int:
         exiftool_zip = find_exiftool_zip(args.exiftool_zip)
         check_exiftool_zip(exiftool_zip)
 
+    dist, work = BUILD / "pyinstaller-dist", BUILD / "pyinstaller-work"
     # Help ▸ Reference Manual ships the one-page manual. It must work offline
     # (no CDN on a trip), so the diagrams' script has to be inlined.
     import svr_manual_build as manual
+    if args.sent:
+        return finish_mac(dist, work, manual.DEFAULT_OUT.name, t0, signed=True,
+                          sent=args.sent)
     if not manual.MERMAID_LOCAL.is_file():
         print("FAILED: the manual's diagram script is not vendored, so Help > "
               "Reference Manual would need internet.\n"
@@ -230,7 +243,6 @@ def main() -> int:
     import svr_md_preview as md_preview             # Help ▸ Getting Started
     print(f"Getting Started built: {md_preview.build_getstarted()}")
 
-    dist, work = BUILD / "pyinstaller-dist", BUILD / "pyinstaller-work"
     rc = subprocess.call([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
                           "--distpath", str(dist), "--workpath", str(work),
                           str(ROOT / "tools" / "SpeciesViewer.spec")])
