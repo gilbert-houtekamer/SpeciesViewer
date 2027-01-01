@@ -1,9 +1,8 @@
 # What's new in SpeciesViewer
 
-## For testers: start here
+## New here? Start with this
 
-Thank you for trying a test version. A test version can still contain
-mistakes, so try it on **copies** of your pictures, never on the only copy.
+Try SpeciesViewer on **copies** of your pictures first, never on the only copy.
 
 1. **Open the demo, or start in a new, empty master.** The demo is a small
    ready-made collection: download it from the
@@ -26,6 +25,52 @@ mistakes, so try it on **copies** of your pictures, never on the only copy.
    again, and send
    `%LOCALAPPDATA%\SpeciesViewer\logs\speciesviewer.log`
    (on a Mac: `~/Library/Application Support/SpeciesViewer/logs/speciesviewer.log`).
+
+## 0.6.4 (January 2027)
+
+Everything from the six test versions below, and since beta 6:
+
+**PhotoLab**
+
+- Tested with **PhotoLab 10** on Windows and Mac.
+- The Editor says in an orange line when PhotoLab does not have your crop or
+  exposure yet, and what to do about it.
+- A crop you remove in PhotoLab is now removed in SpeciesViewer too, and a crop
+  that PhotoLab saved without its on/off line is still recognised.
+- **On a Mac**, SpeciesViewer hands over the crop before PhotoLab opens the
+  folder. When that folder was open already, press **PL**, then **⌘F** in
+  PhotoLab (see the installation page).
+
+**Trash**
+
+- Pictures you delete by colour after reading a card are in the trip's
+  **Trash**, so you can put them back. Older deletes show there as well, with a
+  frame in their colour, and the **Unfiled** panel has its own **Trash…**.
+
+**The AI**
+
+- The species you picked in **AI…** stays selected when you change a setting.
+- A species has one row, also when your pictures carry its scientific name, and
+  the label on a picture shows your own name for it.
+
+**Also new**
+
+- A wait window instead of an hourglass where a job can take long, with plain
+  words about what is being done.
+- **Set rating / color** shows what the pictures have now, and changes only what
+  you touch.
+- **Create Trip** has a **Cancel** button.
+- **Read Card or Folder** says it calmly when a day lies outside the trip's
+  dates: you can still read it.
+- The Mac version is signed and checked by Apple.
+
+**Fixed**
+
+- **Check the Master** can repair pictures whose JPG is gone, and **Apply**
+  finishes its whole job.
+- Closing a window brings back the one it was opened from, and SpeciesViewer no
+  longer drops behind other programs after a repair.
+- On a Mac, `⌘A` selects all pictures, **Stop** stops at once, and menus close.
 
 ## 0.6.4 — test version, beta 6 (December 2026)
 
