@@ -201,7 +201,7 @@ Windows computer, over an SSD or the network.
 
 ## The demo on the web
 
-See for yourself: **https://speciesviewer.com/demo/**
+See for yourself: **<https://speciesviewer.com/demo/>**
 
 <img src="images/gs-00-demo-languages.jpg" align="right" width="300"
      alt="The demo's front page: a trip to Kenya and an album of Extremadura, in seven languages.">
@@ -559,7 +559,7 @@ chooses from.
 
 Now let's read a memory card. I cannot read yours, so the demo comes with a
 very small one to download:
-https://github.com/gilbert-houtekamer/SpeciesViewer/releases/tag/demo-data-v2
+<https://github.com/gilbert-houtekamer/SpeciesViewer/releases/tag/demo-data-v2>
 
 Unpack it into a temporary folder.
 

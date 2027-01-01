@@ -92,6 +92,12 @@ def _src(path: str) -> str:
     return quote(path, safe="/:#?&=")
 
 
+def _link(url: str, text: str) -> str:
+    """A link. Another website opens in a new tab, so the reader keeps the guide."""
+    new = ' target="_blank" rel="noopener"' if url.startswith("http") else ""
+    return f'<a href="{url}"{new}>{text}</a>'
+
+
 def inline(text: str) -> str:
     codes: list[str] = []
 
@@ -111,9 +117,10 @@ def inline(text: str) -> str:
     text = html.escape(text, quote=False)
     text = re.sub(r"&lt;!--(.*?)--&gt;",
                   lambda m: f'<span class="note">{m.group(1).strip()}</span>', text)
-    text = re.sub(r"&lt;(https?://[^&\s]+)&gt;", r'<a href="\1">\1</a>', text)
+    text = re.sub(r"&lt;(https?://[^&\s]+)&gt;",
+                  lambda m: _link(m.group(1), m.group(1)), text)
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)",
-                  lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>', text)
+                  lambda m: _link(m.group(2), m.group(1)), text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<![\w*])\*([^*\n]+?)\*(?![\w*])", r"<em>\1</em>", text)
     text = re.sub(r"(?<!\w)_([^_\n]+?)_(?!\w)", r"<em>\1</em>", text)
