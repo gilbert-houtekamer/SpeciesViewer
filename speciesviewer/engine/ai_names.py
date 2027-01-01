@@ -116,6 +116,16 @@ def display(sci: str, common: str, master_root, profile: str | None = None,
     return {"name": name, "sci": sci_yours, "how": how}
 
 
+def shown_name(n: dict, master_root) -> str:
+    """The name to SHOW for an AI name. One you set keeps in "name" the word as
+    stored on the picture, for mammals often the scientific name (that is what
+    Accept writes); shown is your own name for it, like the AI's names."""
+    own = n.get("name") or n.get("sci") or ""
+    if not n.get("yours") or not n.get("sci"):
+        return own
+    return display(n["sci"], "", master_root)["name"] or own
+
+
 _by_word: dict[str, dict] = {}
 
 

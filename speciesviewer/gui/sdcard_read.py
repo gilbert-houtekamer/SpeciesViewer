@@ -333,9 +333,11 @@ class _DayBlock(QFrame):
 
 
 def _trip_span(start: str, end: str) -> str:
-    """'17 March 2016 – 30 March 2016' for two YYYY-MM-DD days."""
+    """'17 March 2016 – 30 March 2016' for two YYYY-MM-DD days; one day once."""
     from datetime import date
     a, b = date.fromisoformat(start), date.fromisoformat(end)
+    if a == b:
+        return f"{a.day} {a:%B %Y}"
     return f"{a.day} {a:%B %Y} – {b.day} {b:%B %Y}"
 
 
@@ -1902,8 +1904,9 @@ class ReadSDCardDialog(QDialog):
             return ""
         span = _trip_span(start, end)
         if len(outside) == rows:
-            return (f"⚠ None of these days lie within the trip's dates ({span}); "
-                    f"all are left ticked — check the dates of the trip.")
+            return (f"None of these days is within the trip's dates ({span}). You can "
+                    f"still read them. If the trip's dates are wrong, change them with "
+                    f"Trips ▸ Select or Update Trip….")
         for r, it in outside:
             it.setCheckState(Qt.CheckState.Unchecked)
             self.days_table.setRowHidden(r, True)

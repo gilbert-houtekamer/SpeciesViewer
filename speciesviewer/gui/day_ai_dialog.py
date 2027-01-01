@@ -697,6 +697,7 @@ class DayAiDialog(QDialog):
         self._label_groups()
         self._show_group()
         rows = list(st["species"].items())
+        self._row_sci = {n: (e["sci"] or "").lower() for n, e in rows}
         self._table.setSortingEnabled(False)
         self._table.setRowCount(len(rows))
         days = self._run.master_days
@@ -734,7 +735,21 @@ class DayAiDialog(QDialog):
             self._table.setCellWidget(r, self._COPY_COL, self._copy_button(sci))
             self._table.setCellWidget(r, self._NAME_COL, self._name_button(name, en))
         self._table.sortItems(*self._sort)
+        self._select_shown_row()
         self._show_on_grid()
+
+    def _select_shown_row(self) -> None:
+        """The species shown on the grid stays the selected row when the table
+        is filled again (a setting changed): else the grid shows one species and
+        nothing says which (2027-01-01)."""
+        self._table.clearSelection()
+        if not self._species_on:
+            return
+        for r in range(self._table.rowCount()):
+            it = self._table.item(r, 0)
+            if it is not None and f"sp:{it.data(Qt.ItemDataRole.UserRole)}" == self._species_on:
+                self._table.selectRow(r)
+                return
 
     _COLUMNS = ["English name", "{L2} name", "", "Poses", "Pictures", "Best",
                 "Days in master", "Kept", ""]
@@ -765,10 +780,14 @@ class DayAiDialog(QDialog):
         where no species is set: yours is never overwritten."""
         names, new, taken = {}, {}, 0
         keys = set(self._groups_keys.get(f"sp:{row_key}", []))
+        row_sci = getattr(self, "_row_sci", {}).get(row_key)
         can_name = self._grid.ai_can_write_species()
         for p in self._pics:
             k, n = p["key"], p.get("name")
-            if k not in keys or n is None or (n.get("name") or n.get("sci")) != row_key:
+            if k not in keys or n is None:
+                continue
+            if ((n.get("name") or n.get("sci")) != row_key
+                    and (not row_sci or (n.get("sci") or "").lower() != row_sci)):
                 continue
             if self._grid.ai_species_of(k):
                 taken += 1
@@ -860,6 +879,7 @@ class DayAiDialog(QDialog):
         self._table.sortItems(col, order)
 
     def _show_on_grid(self):
+        from engine import ai_names
         marks, names = {}, {}
         for p in self._pics:
             n = p.get("name")
@@ -874,8 +894,9 @@ class DayAiDialog(QDialog):
                                                  ("name", "sci", "how", "prob")}
                 # Your name, and what the AI said instead: "· yours" alone read
                 # as "your name was not recognised" (2026-12-20).
-                tag = (f"{n.get('name') or n.get('sci')} · AI: {said}" if said else
-                       f"{n.get('name') or n.get('sci')} {n['prob'] * 100:.0f}%")
+                shown = ai_names.shown_name(n, self._master_root)
+                tag = (f"{shown} · AI: {said}" if said else
+                       f"{shown} {n['prob'] * 100:.0f}%")
                 sure = True
             elif p.get("small_pose"):
                 tag, sure = "? too small", False
@@ -986,12 +1007,15 @@ class DayAiDialog(QDialog):
         return set.intersection(*sets) if sets else None
 
     def _shown_label(self) -> str:
+        from engine import ai_names
         parts = []
         if self._group_on:
             parts.append(self._GROUP_NAMES.get(self._group_on, self._group_on).lower())
         sp = getattr(self, "_species_on", None)
         if sp:
-            parts.append(sp[3:])
+            n = next((p["name"] for p in getattr(self, "_pics", []) if p.get("name") and
+                      (p["name"].get("name") or p["name"].get("sci")) == sp[3:]), None)
+            parts.append(ai_names.shown_name(n, self._master_root) if n else sp[3:])
         return " · ".join(parts)
 
     def _on_accept(self):

@@ -607,6 +607,7 @@ def summary(pics: list[dict], groups: list[list[dict]]) -> dict:
     """The day in numbers, and the species found: {name: {poses, pictures, best}}."""
     why = Counter(p["why"] for p in pics if p.get("verdict") == "purple")
     species: dict[str, dict] = {}
+    key_of: dict[str, str] = {}        # scientific name -> its row: one species, one row
     not_sure = no_animal = too_small = 0
     runs = []                          # a pose with two animals counts as two
     for g in groups:
@@ -627,7 +628,10 @@ def summary(pics: list[dict], groups: list[list[dict]]) -> dict:
                 not_sure += 1
             continue
         n = p0["name"]
-        key = n.get("name") or n.get("sci")
+        # Your picture can carry another word for it than the AI's ("tapirus
+        # terrestris", "lowland tapir"): still the same species (2027-01-01).
+        word = n.get("name") or n.get("sci")
+        key = key_of.setdefault((n.get("sci") or word).lower(), word)
         e = species.setdefault(key, {"sci": n.get("sci"), "how": n.get("how", ""),
                                      "poses": 0, "pictures": 0, "best": 0.0,
                                      "first": None, "keys": [], "kept": 0})
