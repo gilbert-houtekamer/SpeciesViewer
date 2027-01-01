@@ -24,7 +24,12 @@ def test_the_default_button_leaves_room_for_its_text(text):
         app.processEvents()
         assert button.isDefault()
         opt = QStyleOptionButton()
-        button.initStyleOption(opt)
+        # Filled in by hand: on a Mac PyQt refuses button.initStyleOption() for a
+        # button that Qt made itself.
+        opt.initFrom(button)
+        opt.text = button.text()
+        opt.features = (QStyleOptionButton.ButtonFeature.DefaultButton
+                        | QStyleOptionButton.ButtonFeature.AutoDefaultButton)
         room = button.style().subElementRect(
             QStyle.SubElement.SE_PushButtonContents, opt, button).width()
         need = button.fontMetrics().size(
