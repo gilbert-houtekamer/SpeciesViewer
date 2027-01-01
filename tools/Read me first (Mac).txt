@@ -26,20 +26,9 @@ folder.
 
 3. The first start
 ------------------
-Double-click SpeciesViewer in Applications. The first time, the Mac shows
-"SpeciesViewer" Not Opened: Apple could not verify it is free of malware.
-SpeciesViewer is free software from a single author and is not registered
-with Apple. Click "Done" (not "Move to Trash"), then:
-
-  - Open System Settings (the Apple menu, top left > System Settings).
-  - Click "Privacy & Security" in the list on the left.
-  - Scroll down to "Security". It says "SpeciesViewer" was blocked.
-    Click "Open Anyway".
-  - The Mac asks once more: click "Open Anyway" and give your Mac's
-    password.
-
-From then on SpeciesViewer starts with a normal double-click. You only do
-this once, and once again after each update.
+Double-click SpeciesViewer in Applications. The first time, the Mac says
+that it was downloaded from the internet and asks whether you want to
+open it: click "Open". SpeciesViewer is signed and checked by Apple.
 
 
 First steps

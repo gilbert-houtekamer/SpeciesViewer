@@ -7,10 +7,11 @@
 <p align="center"><em>Organize species. Explore collections. Bring biodiversity to life.</em></p>
 
 > [!NOTE]
-> **SpeciesViewer 0.6 is a beta.** It does real work every day for its author, and it is ready
-> for others to try. New in 0.6: an AI that culls and names — see
-> [What's new](docs/release_notes.md). Expect rough edges, and please tell us about them — feedback is what this
-> beta is for. See [Questions, ideas and contributions](#questions-ideas-and-contributions).
+> **SpeciesViewer is young.** It does real work every day for its author, and it is ready for
+> others to try, on copies of your pictures first. New in 0.6.4: an AI that helps to cull and
+> name, and a collection in your own language — see [What's new](docs/release_notes.md). Where you
+> get stuck is the most useful thing you can tell us:
+> [Questions, ideas and contributions](#questions-ideas-and-contributions).
 
 SpeciesViewer is a desktop program for nature photographers who think in **species**, not in
 folders. It takes you from a full memory card to a lasting collection: cull and identify your
@@ -77,9 +78,9 @@ The complete list, chapter by chapter, is in
 | | |
 |---|---|
 | **Windows 10 / 11** | [**Download the latest release**](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/latest) — a ZIP: unpack it anywhere and start `SpeciesViewer.exe`. ExifTool is included. See [Installing SpeciesViewer](docs/install.md). |
-| **Mac (Apple silicon)** | [**Download the latest release**](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/latest) — a ZIP with `SpeciesViewer.app`: drag it into Applications. Install ExifTool first, and allow the first start once in System Settings ▸ Privacy & Security — see [Installing SpeciesViewer](docs/install.md). |
+| **Mac (Apple silicon)** | [**Download the latest release**](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/latest) — a ZIP with `SpeciesViewer.app`: drag it into Applications. Install ExifTool first — see [Installing SpeciesViewer](docs/install.md). |
 | **Linux** | Written to run there too, but not yet tried — run it from source, see [Installing SpeciesViewer](docs/install.md). |
-| **Sample pictures** | One day in the Pantanal, Brazil — ten pictures with their species, colours and GPS — to try SpeciesViewer without your own collection. A second download on the [same release page](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/latest); the photographs are licensed CC BY-NC 4.0. |
+| **Demo collection** | A small ready-made collection with five trips, for Windows and Mac, to try SpeciesViewer without your own pictures. It is on the [Demo data](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/tag/demo-data-v2) page; [Getting Started](https://speciesviewer.com/getstarted/) walks through it. |
 
 On first start, SpeciesViewer offers to create your **master collection** — the folder where
 the best pictures of every species will live. **Help ▸ Setup Checklist** then shows what else

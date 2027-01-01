@@ -39,12 +39,13 @@ the download.
    [latest release](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/latest) and
    double-click it to unpack. Drag `SpeciesViewer.app` into your **Applications** folder; do not
    start it from Downloads.
-3. Double-click SpeciesViewer in Applications. The first time the Mac says *"SpeciesViewer" Not
-   Opened — Apple could not verify it is free of malware*: SpeciesViewer is free software from a
-   single author and is not registered with Apple. Click **Done** (not *Move to Trash*), open
-   **System Settings ▸ Privacy & Security**, scroll down to *Security* and click
-   **Open Anyway**; the Mac asks once more — **Open Anyway** and your Mac's password. After
-   that it starts with a normal double-click (once again after each update).
+3. Double-click SpeciesViewer in Applications. The first time, the Mac says it was downloaded from
+   the internet and asks whether you want to open it: click **Open**. SpeciesViewer is signed and
+   checked by Apple.
+
+   *Version 0.6.4 beta 6 and older are not signed.* The Mac then says *"SpeciesViewer" Not Opened*:
+   click **Done** (not *Move to Trash*), and choose **Open Anyway** in **System Settings ▸ Privacy
+   & Security**.
 
 Your settings go to `~/Library/Application Support/SpeciesViewer`, never inside the app. Make
 your master collection in your home folder or on an external drive, not in Documents or on the

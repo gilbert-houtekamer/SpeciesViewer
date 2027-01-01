@@ -271,10 +271,8 @@ Nothing is installed in the usual sense: the download is a zip file.
    comes with SpeciesViewer.)
 2. Download `SpeciesViewer-<version>-macos.zip`, double-click it, and drag
    `SpeciesViewer.app` into **Applications**.
-3. Double-click it. The first time the Mac says Apple could not verify it.
-   Click **Done** (not *Move to Trash*), open **System Settings ▸ Privacy &
-   Security**, scroll down and click **Open Anyway**, then once more
-   **Open Anyway** and your password. After that it starts normally.
+3. Double-click it. The first time, the Mac says it was downloaded from the
+   internet and asks whether you want to open it: click **Open**.
 
 On the first start SpeciesViewer opens the **Setup Checklist**. For the demo
 you don't need it yet: close it. It comes back from **Help ▸ Setup
