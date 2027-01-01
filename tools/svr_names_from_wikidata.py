@@ -7,10 +7,10 @@ Wikidata is CC0). Birds have their names from IOC (svr_names_from_ioc.py); this
 is for the rest, where many species simply have no Dutch name. A name that is
 there is never replaced: Wikidata is less authoritative than IOC.
 
-    python tools/svr_names_from_wikidata.py --master E:/Dropbox/naturedb --out D:/code/taxonomy_main
+    python tools/svr_names_from_wikidata.py --master E:/Dropbox/naturedb --out D:/claude/work/taxonomy_main
         dry run: writes <out>/wikidata_dutch_review.csv, changes nothing
     edit that file: set Action to "skip" for a wrong name, or correct the Dutch column
-    python tools/svr_names_from_wikidata.py --master E:/Dropbox/naturedb --out D:/code/taxonomy_main --apply
+    python tools/svr_names_from_wikidata.py --master E:/Dropbox/naturedb --out D:/claude/work/taxonomy_main --apply
         writes the rows with Action "fill" from the REVIEWED file (Dutch, and an
         English name where the list has none) into
         speciescollection.csv and species.csv (backups first). Close SpeciesViewer first.

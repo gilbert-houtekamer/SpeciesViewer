@@ -2,9 +2,9 @@
 #   python tools/svr_showcase.py bootstrap tools/showcase_example.toml
 # writes showcase_example.full.toml with every picture and every language;
 # fix that file by hand, then
-#   python tools/svr_showcase.py build tools/showcase_example.full.toml --work D:/sv-showcase
+#   python tools/svr_showcase.py build tools/showcase_example.full.toml --work D:/claude/work/sv-showcase
 # and look at it with
-#   python -m http.server 8800 -d D:/sv-showcase/sites   →  http://127.0.0.1:8800/
+#   python -m http.server 8800 -d D:/claude/work/sv-showcase/sites   →  http://127.0.0.1:8800/
 
 languages = ["en", "nl", "de", "fr", "es", "it", "pt"]   # "en" = an English-only master
 

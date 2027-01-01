@@ -43,7 +43,7 @@ TWO GUARDRAILS, BOTH LEARNED THE HARD WAY
 
 Usage:
     python tools/svr_crop_recover.py --limit 25            # first taste
-    python tools/svr_crop_recover.py --limit 500 --out D:/croprev
+    python tools/svr_crop_recover.py --limit 500 --out D:/claude/work/repairwork/croprev
 """
 from __future__ import annotations
 

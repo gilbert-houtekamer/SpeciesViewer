@@ -63,7 +63,7 @@ GBIF species match (cached, so a re-run costs nothing).
 ## First conversion test — Taxonomy master (TaxoGreece), 15 Oct
 
 `tools/svr_taxonomy_convert.py` (dry run by default, `--apply`, `--undo <log>`; refuses Dropbox and
-the main master). Tables built for this master in `D:/code/taxonomy_trial_greece`.
+the main master). Tables built for this master in `D:/claude/work/taxonomy_trial_greece`.
 Undo log: `C:\SpeciesViewer\Taxonomy\nature\admin\taxonomy_convert_20261015-214809.csv`.
 
 **What worked**
@@ -127,7 +127,7 @@ all four mammal moves (*Tapirus*, *Tragelaphus*, *Herpestes*, *Nesotragus*).
 
 `svr_taxonomy_build.py --mdd <MDD csv> --reference-check` builds a second list in which a GBIF genus
 move is followed only when AviList (birds) or MDD (mammals) uses the new name too. Side by side:
-`D:/code/taxonomy_trial` (GBIF) and `D:/code/taxonomy_trial_reference` (GBIF checked by AviList and
+`D:/claude/work/taxonomy_trial` (GBIF) and `D:/claude/work/taxonomy_trial_reference` (GBIF checked by AviList and
 MDD). They differ in 161 species, 8 pictured — the 6 birds and 2 mammals the rule keeps that the
 review had marked "follow".
 
@@ -148,7 +148,7 @@ GBIF stays for every other group. Today's names are matched to AviList without G
 an AviList subspecies (200, 24 pictured), the epithet within the family for review (42), no match
 (47, 4 pictured — answered). Matching order matters: an AviList subspecies within the same genus
 comes before the English name, and no rule takes a species another name already matches exactly.
-List: `D:/code/taxonomy_trial_reference/birds_vs_avilist.csv`.
+List: `D:/claude/work/taxonomy_trial_reference/birds_vs_avilist.csv`.
 
 **Subspecies** (the author, 16 Oct): pictures of a subspecies sit in the **same folder as the
 species** — no folder of their own — and a subspecies is kept apart only when it has a clear common
@@ -173,7 +173,7 @@ for a species of its own (the extinct aurochs) gets no alias.
 Result for the main master: 25,982 species (all of AviList and MDD), 0 checker failures.
 Birds: 9,229 same, 1,146 by English name, 16 by protonym, 19 subspecies by choice, 176 AviList
 subspecies folded, 42 + 43 for review (4 pictured). Mammals: all 106 resolved without GBIF.
-Side by side: `D:/code/taxonomy_trial` (GBIF), `…_reference` (GBIF checked by AviList/MDD),
+Side by side: `D:/claude/work/taxonomy_trial` (GBIF), `…_reference` (GBIF checked by AviList/MDD),
 `…_authority` (AviList/MDD) — each with its own review page.
 
 Still to do before the next conversion: the converter must put subspecies pictures in the folder of
@@ -230,7 +230,7 @@ days); until then such a trip can be viewed, not published.
 
 ## The main master is converted — 17 Oct 2026, 14:39
 
-Backup first (F:\Backup\naturedb, 13:35, after the heal, FAILED 0). Tables `D:/code/taxonomy_main`
+Backup first (F:\Backup\naturedb, 13:35, after the heal, FAILED 0). Tables `D:/claude/work/taxonomy_main`
 (birds AviList, mammals MDD, 0 checker failures). `svr_taxonomy_convert.py --main-master --apply`:
 **167,959 files moved in 5½ minutes**, 6,088 web pages to `E:\Dropbox\naturedb\.trash\taxonomy-20261017-143904`,
 2,109 empty folders removed, 189 new names. Undo log: `E:\Dropbox\naturedb\admin\taxonomy_convert_20261017-143904.csv`.

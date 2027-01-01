@@ -9,9 +9,9 @@ anything that looks like a crop shown first.
 INVARIANT: read-only on the test folder. The snapshot and the report are
 written NEXT TO the folder (never in it), so they do not show up as "new".
 
-    python tools/svr_raw_tool_probe.py before "D:/probe/canon"
+    python tools/svr_raw_tool_probe.py before "D:/claude/work/probe/canon"
     ... open the pictures in the program, crop one, save, close the program ...
-    python tools/svr_raw_tool_probe.py after "D:/probe/canon" --label "Canon DPP 4.21"
+    python tools/svr_raw_tool_probe.py after "D:/claude/work/probe/canon" --label "Canon DPP 4.21"
 
 Work on COPIES of RAWs, in a folder of their own. The report goes to
 <folder>.<label>.report.md; run "before" again to start a new round.

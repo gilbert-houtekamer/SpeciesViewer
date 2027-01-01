@@ -29,8 +29,8 @@ outside <target>; nothing is invented (no .dop, no .xmp that the master lacks; a
 gets the master's own .xmp of the picture, under its own name).
 A file already there with the same size is skipped, so a re-run carries on.
 
-    python tools/svr_demo_small.py --target D:/demo-small [--per-day 20] [--dry-run]
-    python tools/svr_demo_small.py --target D:/demo-v2 --per-day 15 \
+    python tools/svr_demo_small.py --target D:/claude/work/demo-small [--per-day 20] [--dry-run]
+    python tools/svr_demo_small.py --target D:/claude/work/demo-v2 --per-day 15 \
         --raws "Sri Lanka=5,Brazil=5" --dry-run
 
 --raws (demo v2, 22 Dec 2026): RAWs only for the trips named, and only that many

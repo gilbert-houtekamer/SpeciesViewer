@@ -18,18 +18,18 @@ Sources, in this order:
   next language asks GBIF nothing). Counted per separate source; where two
   or more GBIF sources disagree with Wikidata the row is marked "check".
 
-    python tools/svr_names_pack.py build --lang de --ioc "Multiling IOC 15.2.xlsx" --out D:/names
-        writes D:/names/names_de_review.csv (and keeps the Wikidata answers in
+    python tools/svr_names_pack.py build --lang de --ioc "Multiling IOC 15.2.xlsx" --out D:/claude/work/names
+        writes D:/claude/work/names/names_de_review.csv (and keeps the Wikidata answers in
         names_de_wikidata.json, so a second build asks Wikidata nothing).
         Changes nothing else.
     review that file: Action "fill" goes into the pack, "check" does not until
     you change it to "fill" (correct the Name column if needed), "skip" never.
-    python tools/svr_names_pack.py apply --lang de --review D:/names/names_de_review.csv
+    python tools/svr_names_pack.py apply --lang de --review D:/claude/work/names/names_de_review.csv
         writes the pack from the reviewed rows, and keeps the reviewed file as
         docs/names/de_review.csv: the justification of every name (see
         docs/names/README.md). Review again later: edit that copy, apply it.
 
-    python tools/svr_names_pack.py fill --master E:/naturedb --out D:/names [--apply]
+    python tools/svr_names_pack.py fill --master E:/naturedb --out D:/claude/work/names [--apply]
         an EXISTING master: its second-language names from the pack of its
         language (dry run, review, apply; backups first). A leftover Dutch
         starter name without a name in the pack is cleared. A replaced name stays

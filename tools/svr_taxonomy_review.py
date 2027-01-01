@@ -10,7 +10,7 @@ self-contained page that works offline.
   2. Today's order next to the new one: orders per class, families per order,
      pictured species per family.
 
-    python tools/svr_taxonomy_review.py --tables D:/code/taxonomy_trial \
+    python tools/svr_taxonomy_review.py --tables D:/claude/work/taxonomy_trial \
         --master E:/Dropbox/naturedb
 """
 import argparse

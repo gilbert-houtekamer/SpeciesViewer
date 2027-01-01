@@ -12,16 +12,16 @@ WHY IN PLACE, WITH THE SAME FILENAME (the user's call, and it is the right one):
     derive, no JPGmap surgery, no best-pick to re-distil. The only thing that goes
     stale is the recorded ImageSize, which we fix.
 
-NOTHING IS LOST: every original is copied to --backup first (default D:/croporig,
+NOTHING IS LOST: every original is copied to --backup first (default D:/claude/work/repairwork/croporig,
 mirroring the species folder structure), so any picture can be put back by copying
 it home. The RAW was never touched at all.
 
 INPUT / APPROVAL
-    D:/croprev500/crop_recovery.csv   the 864 proposals
-    D:/croprev500/*__proposed.jpg     the images themselves
-    D:/cropbad/                       the 53 the user REJECTED (exposure work needed)
+    D:/claude/work/repairwork/crop_recovery.csv   the 864 proposals
+    D:/claude/work/repairwork/croprev500/*__proposed.jpg     the images themselves
+    D:/claude/work/repairwork/cropbad/                       the 53 the user REJECTED (exposure work needed)
 
-    ** APPROVED = the 864 MINUS the 53 stems present in D:/cropbad. **
+    ** APPROVED = the 864 MINUS the 53 stems present in D:/claude/work/repairwork/cropbad. **
     The rejects were COPIED there as __compare.jpg; the proposals all still sit in
     the review directory, so "apply what is in the folder" would publish the rejects
     too. We assert the count is exactly 811.
@@ -45,9 +45,9 @@ from pathlib import Path
 
 from PIL import Image
 
-REVIEW = Path("D:/croprev500")
-REJECTS = Path("D:/cropbad")
-BACKUP = Path("D:/croporig")
+REVIEW = Path("D:/claude/work/repairwork/croprev500")
+REJECTS = Path("D:/claude/work/repairwork/cropbad")
+BACKUP = Path("D:/claude/work/repairwork/croporig")
 
 
 def load(review: Path, rejects: Path) -> tuple[list[dict], int]:

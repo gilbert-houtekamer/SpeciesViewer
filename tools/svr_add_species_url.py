@@ -34,7 +34,7 @@ from db.master_db import MasterDB           # noqa: E402
 from engine.weburl import species_page_url  # noqa: E402
 from utils.config import _config            # noqa: E402
 
-DEFAULT_CSV = Path("D:/cropbad/REJECTS_for_PhotoLab.csv")
+DEFAULT_CSV = Path("D:/claude/work/repairwork/REJECTS_for_PhotoLab.csv")
 URL_COL = "SpeciesURL"
 
 

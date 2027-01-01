@@ -11,7 +11,7 @@ called directly.
         languages), reads what the pictures already carry (date, GPS, species
         keyword, place) and writes showcase.full.toml: one entry per picture and
         every text in every language (machine-translated; fix by hand).
-    python tools/svr_showcase.py build showcase.full.toml --work D:/sv-showcase
+    python tools/svr_showcase.py build showcase.full.toml --work D:/claude/work/sv-showcase
         builds every language (or --language fr …): copies the pictures, writes
         the recipe's metadata into the COPIES, and runs the pipeline in a sealed
         child process per language. Result: <work>/sites/<code>/ — a local

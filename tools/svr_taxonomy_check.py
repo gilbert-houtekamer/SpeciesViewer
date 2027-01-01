@@ -7,7 +7,7 @@ offenders, writes check.md beside the tables, exits 1 when anything FAILs.
 FAIL = the tables are wrong and must not be used.
 WARN = allowed, but something to look at (a missing name, a tie in the order).
 
-    python tools/svr_taxonomy_check.py --tables D:/code/taxonomy_trial \
+    python tools/svr_taxonomy_check.py --tables D:/claude/work/taxonomy_trial \
         --master E:/Dropbox/naturedb
 """
 import argparse
