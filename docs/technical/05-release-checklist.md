@@ -85,6 +85,9 @@ file" and never shows their names.
 - **Mac:** build on the Mac from the same tag, with `python tools/svr_build_zip.py --sign`
   (signed and checked by Apple; `docs/plans/mac_signing_plan.md`) → `SpeciesViewer-<version>-macos.zip`
   (no ExifTool inside: the read-me sends Mac users to its own installer).
+  The lowest macOS is set in `tools/SpeciesViewer.spec` (`LSMinimumSystemVersion`) and named in the
+  installation texts. The libraries decide it (OpenCV needs 15.0, Qt 14.4, measured 2026-12-31):
+  check it again when one of them is upgraded.
 - **Sample pictures:** `SpeciesViewer-sample-pictures.zip`, unchanged unless the
   samples changed.
 - **Test the ZIP itself** on a machine where it was not built: unpack, start,

@@ -28,7 +28,7 @@ either folder.
 
 ## Mac — the download
 
-For a Mac with Apple silicon (M1 or later). The same steps are in `Read me first.txt` inside
+For a Mac with Apple silicon (M1 or later) and macOS 15 or later. The same steps are in `Read me first.txt` inside
 the download.
 
 1. **Install ExifTool first.** On the Mac it is not included. From

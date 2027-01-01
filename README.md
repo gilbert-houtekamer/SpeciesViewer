@@ -78,7 +78,7 @@ The complete list, chapter by chapter, is in
 | | |
 |---|---|
 | **Windows 10 / 11** | [**Download the latest release**](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/latest) — a ZIP: unpack it anywhere and start `SpeciesViewer.exe`. ExifTool is included. See [Installing SpeciesViewer](docs/install.md). |
-| **Mac (Apple silicon)** | [**Download the latest release**](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/latest) — a ZIP with `SpeciesViewer.app`: drag it into Applications. Install ExifTool first — see [Installing SpeciesViewer](docs/install.md). |
+| **Mac (Apple silicon, macOS 15 or later)** | [**Download the latest release**](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/latest) — a ZIP with `SpeciesViewer.app`: drag it into Applications. Install ExifTool first — see [Installing SpeciesViewer](docs/install.md). |
 | **Linux** | Written to run there too, but not yet tried — run it from source, see [Installing SpeciesViewer](docs/install.md). |
 | **Demo collection** | A small ready-made collection with five trips, for Windows and Mac, to try SpeciesViewer without your own pictures. It is on the [Demo data](https://github.com/gilbert-houtekamer/SpeciesViewer/releases/tag/demo-data-v2) page; [Getting Started](https://speciesviewer.com/getstarted/) walks through it. |
 

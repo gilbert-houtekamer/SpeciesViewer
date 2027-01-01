@@ -271,7 +271,7 @@ Nothing is installed in the usual sense: the download is a zip file.
    comes with SpeciesViewer.)
 2. Download `SpeciesViewer-<version>-macos.zip`, double-click it, and drag
    `SpeciesViewer.app` into **Applications**.
-3. Double-click it. The first time, the Mac says it was downloaded from the
+3. Double-click it (macOS 15 or later). The first time, the Mac says it was downloaded from the
    internet and asks whether you want to open it: click **Open**.
 
 On the first start SpeciesViewer opens the **Setup Checklist**. For the demo

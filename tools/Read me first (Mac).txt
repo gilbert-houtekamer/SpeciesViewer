@@ -3,7 +3,7 @@ SpeciesViewer for the Mac
 
 Organize species. Explore collections. Bring biodiversity to life.
 
-For a Mac with Apple silicon (M1 or later).
+For a Mac with Apple silicon (M1 or later) and macOS 15 or later.
 
 
 1. Install ExifTool first

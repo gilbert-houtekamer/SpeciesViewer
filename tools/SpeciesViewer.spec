@@ -119,7 +119,7 @@ if MAC:
             "CFBundleShortVersionString": __version__,
             "CFBundleVersion": __version__,
             "NSHighResolutionCapable": True,
-            "LSMinimumSystemVersion": "13.0",
+            "LSMinimumSystemVersion": "15.0",
             # F1 (gui/help_f1.py) moves the manual tab already open in Safari or
             # Chrome. Without this text macOS refuses without asking, and F1
             # falls back to a new tab each time. Shown in macOS's question.
