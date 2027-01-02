@@ -115,6 +115,11 @@ different write rules. It shows **one species at a time**, as cards sorted best
 first, and writes rating and colour changes straight to the XMP/JPG sidecars and
 the CSVs.
 
+> **A JPG without a RAW** keeps its name, colour, stars, text and place inside the
+> JPG, where PhotoLab and Lightroom look for them. Every viewer shows what is
+> there, and stores your changes in that JPG; the picture itself does not change.
+> A species name you set replaces the keywords that were in the JPG.
+
 This is where identifications actually get corrected.
 
 ### Choosing what you are looking at
@@ -736,9 +741,6 @@ one and the scientific name otherwise, and never falls back to your own language
 
 The selector is a **per-session override**. The lasting default is in
 *File ▸ Settings ▸ Global*, under *Species names and text translation*.
-
-> Known gap: the album preview still shows scientific names regardless of the
-> profile.
 
 ---
 
