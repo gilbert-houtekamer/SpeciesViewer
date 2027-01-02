@@ -76,6 +76,22 @@ def set_fill_on_card_read(on: bool) -> None:
     set_setting(SECTION, "fill_on_card_read", "yes" if on else "no")
 
 
+def name_on_website() -> str:
+    """The name for the "Photos © …" line at the foot of every web page; "" =
+    no line (the box is not ticked, or no author is filled in)."""
+    return defaults()["author"].strip() if line_on_website() else ""
+
+
+def line_on_website() -> bool:
+    from utils.config import get_setting
+    return (get_setting(SECTION, "on_website", fallback="no") or "").lower() == "yes"
+
+
+def set_line_on_website(on: bool) -> None:
+    from utils.config import set_setting
+    set_setting(SECTION, "on_website", "yes" if on else "no")
+
+
 # The usual copyright line; Settings offers it as the automatic choice.
 STANDARD_COPYRIGHT = "© {year} {author}"
 
@@ -153,6 +169,65 @@ def read(files) -> dict:
             if val and (not have or (have_cam and not cam)):
                 merged[key] = (val, cam)
     return merged
+
+
+# ── the website's small copies ───────────────────────────────────────────────
+
+_NS = {"rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+       "dc": "http://purl.org/dc/elements/1.1/",
+       "xmpRights": "http://ns.adobe.com/xap/1.0/rights/"}
+_ARTIST, _COPYRIGHT = 0x013B, 0x8298                     # EXIF, in the main image's block
+
+
+def carry_into_copy(image) -> dict:
+    """The save() arguments that give a small copy of `image` (an opened Pillow
+    JPG) the same author and rights. Only those: no place, date or camera — a
+    protected species' GPS must not travel along. {} when there are none."""
+    from xml.etree import ElementTree as ET
+    from xml.sax.saxutils import escape
+    out = {}
+    try:
+        from PIL import Image
+        old, new = image.getexif(), Image.Exif()
+        for tag in (_ARTIST, _COPYRIGHT):
+            value = old.get(tag)
+            if isinstance(value, str) and value.strip("\0 "):
+                # Pillow reads the bytes as latin-1 and would write "©" as "?".
+                new[tag] = value.encode("latin-1", "replace")
+        if len(new):
+            out["exif"] = new
+    except Exception as e:
+        logger.debug(f"Author/rights: EXIF not carried into the small copy: {e}")
+    try:
+        packet = image.info.get("xmp")
+        if packet:
+            if isinstance(packet, bytes):
+                packet = packet.strip(b"\0 \r\n\t")
+            root, body = ET.fromstring(packet), ""
+            for prefix, name, box in (("dc", "creator", "Seq"), ("dc", "rights", "Alt"),
+                                      ("xmpRights", "UsageTerms", "Alt")):
+                found = [(li.text or "").strip() for li in root.iterfind(
+                    f".//{prefix}:{name}/rdf:{box}/rdf:li", _NS)]
+                lang = ' xml:lang="x-default"' if box == "Alt" else ""
+                items = "".join(f"<rdf:li{lang}>{escape(t)}</rdf:li>"
+                                for t in (found[:1] if box == "Alt" else found) if t)
+                if items:
+                    body += f"<{prefix}:{name}><rdf:{box}>{items}</rdf:{box}></{prefix}:{name}>"
+            key = f"{{{_NS['xmpRights']}}}WebStatement"
+            url = next((d.get(key) for d in root.iterfind(".//rdf:Description", _NS) if d.get(key)),
+                       None) or root.findtext(".//xmpRights:WebStatement", "", _NS)
+            if url.strip():
+                body += f"<xmpRights:WebStatement>{escape(url.strip())}</xmpRights:WebStatement>"
+            if body:
+                spaces = " ".join(f'xmlns:{p}="{u}"' for p, u in _NS.items())
+                out["xmp"] = (
+                    '<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>'
+                    f'<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF {spaces}>'
+                    f'<rdf:Description rdf:about="">{body}</rdf:Description></rdf:RDF></x:xmpmeta>'
+                    '<?xpacket end="w"?>').encode("utf-8")
+    except Exception as e:
+        logger.debug(f"Author/rights: XMP not carried into the small copy: {e}")
+    return out
 
 
 # ── writing by hand (the editor) ─────────────────────────────────────────────

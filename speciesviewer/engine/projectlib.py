@@ -336,7 +336,21 @@ class Project:
             # English only: no language switch on the page (its NL button would
             # point at a page that is never made, and EN at the page itself).
             lines = [ln for ln in lines if not _LANGUAGE_BUTTON.search(ln)]
-        return lines
+        return self._with_rights_line(lines, "en" if template_file_name.endswith("-en.html") else "nl")
+    def _with_rights_line(self, lines, language):
+        """The page with "Photos © <name>" at its foot, when the user asked for
+        it (Settings ▸ Author & rights); else the lines as they are."""
+        from html import escape
+        from engine.picture_rights import name_on_website
+        name = name_on_website()
+        end = next((i for i, ln in enumerate(lines) if ln.strip() == "</body>"), None)
+        if not name or end is None:
+            return lines
+        # "%" escaped: the renderer reads %%12%% in a line as one of its gaps.
+        text = self.word("photos_by", language, name=escape(name).replace("%", "&#37;"))
+        return (lines[:end]
+                + [f'<p class="w3-center w3-small" style="padding:16px 0;margin:0">{text}</p>\n']
+                + lines[end:])
     # The master's languages (utils/languages.py). Asked of the PROJECT's master,
     # not the open one: Create Master builds the starter pages of a new master.
     def site_languages(self):

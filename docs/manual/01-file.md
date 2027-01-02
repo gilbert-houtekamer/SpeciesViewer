@@ -259,6 +259,12 @@ JPG, HEIC or PNG copied from the card (changing those would make the next read
 of the card copy them again). For those, and for older pictures, open
 the Editor's **AUTHOR & RIGHTS** section — see [The Editor](10-viewers.md#the-editor).
 
+**Show my name at the foot of every page** (off until you tick it) puts a small
+line such as *Photos © Jan Jansen* on your website, in the language of the page,
+with the **Author** you filled in. Pages that are already published get it when
+they are made again: [Master ▸ Rebuild Websites](06-master.md#rebuild-websites)
+for the master and the albums, *Publish Day* for a trip.
+
 ### Lightroom & PhotoLab
 
 How pictures are handed to DxO PhotoLab and Lightroom, and what those two write

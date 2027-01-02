@@ -523,7 +523,10 @@ def jpgResizeCopy(targetstr, horizontalsize = 600):
         except OSError:
             pass                                 # can't stat — fall through and rebuild
         # turned by its Orientation tag: the small copy does not carry that tag on
-        image = ImageOps.exif_transpose(Image.open(targetstr))
+        original = Image.open(targetstr)
+        from engine.picture_rights import carry_into_copy
+        rights = carry_into_copy(original)       # author and copyright, nothing else
+        image = ImageOps.exif_transpose(original)
         if image.size[0] > image.size[1]:
             resized_image = image.resize((600, 450))
         elif image.size[0] == image.size[1]:
@@ -533,7 +536,7 @@ def jpgResizeCopy(targetstr, horizontalsize = 600):
         # wpercent = (horizontalsize/float(image.size[0]))
         # hsize = int((float(image.size[1])*float(wpercent)))
         # resized_image = image.resize((horizontalsize, hsize))
-        resized_image.save(small)
+        resized_image.save(small, **rights)
     except Exception as e:
         logger.info(f"Resizing {targetstr} failed, error: {e}")
     return

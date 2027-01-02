@@ -1,8 +1,8 @@
 """Settings ▸ Author & rights — the defaults for a picture's author, copyright
 and licence.
 
-ONE JOB: edit the four defaults of engine.picture_rights and the one switch
-that puts them into new pictures when a card is read. Saved the moment a field
+ONE JOB: edit the four defaults of engine.picture_rights and its two switches:
+put them into new pictures when a card is read, show the author on the website. Saved the moment a field
 is left or the box is ticked, like the Cards page.
 
 INVARIANT: this page writes settings only — never a picture or a sidecar.
@@ -72,6 +72,19 @@ class AuthorRightsDialog(QDialog):
             "copied from the card. For those, and for older pictures, use “Fill "
             "empty from my defaults” in the Editor."))
         root.addWidget(auto)
+        web = QGroupBox("Your website")
+        wl = QVBoxLayout(web)
+        self.web_box = QCheckBox("Show my name at the foot of every page")
+        self.web_box.setChecked(pr.line_on_website())
+        self.web_box.toggled.connect(pr.set_line_on_website)
+        wl.addWidget(self.web_box)
+        wl.addWidget(wrapped(
+            "A small line such as “Photos © Jan Jansen”, with the author you filled "
+            "in above. Your pictures are yours without it; it tells visitors whom to "
+            "ask. Pages that are already published get it when they are made again: "
+            "Master ▸ Rebuild Websites for the master and the albums, Publish Day "
+            "for a trip."))
+        root.addWidget(web)
         root.addStretch(1)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
