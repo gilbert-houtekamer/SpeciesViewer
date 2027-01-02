@@ -2405,9 +2405,15 @@ class ReadSDCardDialog(QDialog):
         if expected <= 0:
             return ""
         if present >= expected:
-            return (f"\n✅ All {expected} picture(s) from this card for the chosen "
-                    f"days are here: each new copy checked, each one already here "
-                    f"identical to the card.")
+            # The whole card, or a part of it: only the first says the card is done.
+            whole = expected == summary.get("total")
+            rest = summary.get("deselected", 0)
+            return (f"\n✅ All {expected} picture(s) from this card"
+                    f"{'' if whole else ' for the chosen days'} are safely copied: "
+                    f"each new copy checked, each one already here the same picture "
+                    f"as on the card."
+                    + (f" {rest} picture(s) of other days on the card were not part "
+                       f"of this read." if rest else ""))
         return (f"\n⚠️ Only {present} of the {expected} picture(s) from this card for "
                 f"the chosen days are here — keep the card and read it again.")
 

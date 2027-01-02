@@ -23,6 +23,9 @@ def test_complete_sentence(tmp_path):
     from gui.sdcard_read import ReadSDCardDialog
     say = ReadSDCardDialog._complete_txt
     assert "All 3 picture(s)" in say({"expected": 3, "present": 3})
+    assert "from this card are safely copied" in say({"expected": 3, "present": 3, "total": 3})
+    part = say({"expected": 3, "present": 3, "total": 5, "deselected": 2})
+    assert "for the chosen days" in part and "2 picture(s) of other days" in part
     assert "Only 2 of the 3" in say({"expected": 3, "present": 2})
     assert say({"expected": 3, "present": 0, "error": "disk full"}) == ""
     assert say({}) == ""

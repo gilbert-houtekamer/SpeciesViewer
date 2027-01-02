@@ -300,8 +300,9 @@ What it tells you on the way:
   (Canon `.HIF`, Pentax `.PEF`, Samsung `.SRW`) are named as pictures, with the
   folder they are in, and with the advice not to format the card.
 - **Whether everything arrived.** The read ends with "✅ All N picture(s) from
-  this card for the chosen days are here", or "⚠️ Only n of N …" — then keep the
-  card and read it again.
+  this card are safely copied", or "⚠️ Only n of N …" — then keep the card and
+  read it again. When you read only some of the days, it says "for the chosen
+  days" and how many pictures of other days are still on the card.
 - **Not enough room.** Before copying anything it checks the free space on the
   destination; if it is short, nothing is copied.
 
