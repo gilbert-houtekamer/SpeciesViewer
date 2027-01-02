@@ -359,8 +359,9 @@ _FRONT_STYLE = """
 
 
 def _first_page(site: Path, folder: str, code: str) -> str:
-    """The trip's own intro page in this language, else its blog list."""
-    for rel in (f"{folder}/intro-{code}.html", f"{folder}/biotablog/blog index-{code}.html"):
+    """The trip's blog list in this language (it shows the trip at once), else
+    its intro page, which only explains how the site is organised."""
+    for rel in (f"{folder}/biotablog/blog index-{code}.html", f"{folder}/intro-{code}.html"):
         if (site / rel).is_file():
             return rel
     return ""
