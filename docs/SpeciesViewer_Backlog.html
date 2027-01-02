@@ -1238,7 +1238,12 @@ in one sweep.</p>
     not notice a changed <code>.dop</code> in the folder it already shows. The PL button could open a picture from
     another folder first and then yours: tested by hand, it works, but it is slow and ugly to watch. <em>PL, then
     &#8984;F</em> is reliable and in the manual. First wait for DxO&rsquo;s answer: if PhotoLab checked the sidecar
-    when a picture is opened, nothing would be needed here.</li>
+    when a picture is opened, nothing would be needed here.
+    <br><strong>Second route</strong> (2 Jan, not tried): let SpeciesViewer choose <em>File &#9656; Sidecars &#9656;
+    Import</em> in PhotoLab itself, through the Mac&rsquo;s accessibility control (System Events). The user must allow
+    this once in System Settings. To test: does Import act on the right picture, and how do we know PhotoLab is ready?
+    The idea comes from <a href="https://forum.dxo.com/t/photo-lab-editor-controller-app-windows/56958">Dan on the DxO forum</a>, who works PhotoLab&rsquo;s sliders on Windows
+    through UI Automation; his code is to come on GitHub.</li>
 </ul>
 
 <h2>11. Performance &amp; EXIFtool</h2>
