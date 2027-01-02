@@ -1,5 +1,5 @@
 ﻿Action;ScientificName;Level;Group;EnglishName;Name;Source;Note
-fill;ascomycota;phylum;;ascomycete fungi;ascomiceto;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;ascomycota;phylum;;ascomycete fungi;ascomicetos;hand;"group name set by hand 2027-01-02 (SVQ0058); was: ascomiceto"
 fill;chordata;phylum;;chordate;cordados;GBIF;"one GBIF source; pictured species: GBIF"
 fill;fungi;kingdom;;fungi;fungos;GBIF;"one GBIF source; pictured species: GBIF"
 fill;plantae;kingdom;;plants;plantas;Wikidata;"starts like the scientific name; pictured species"
@@ -221,7 +221,7 @@ fill;tyrannidae;family;aves;tyrant flycatchers;tiranídeos;GBIF;"one GBIF source
 fill;tytonidae;family;aves;barn owls;corujas-cardioides;GBIF;"one GBIF source; pictured species"
 check;urocynchramidae;family;aves;przevalski's finch;pintarroxos-de-peito-rosado;GBIF;one GBIF source
 check;zeledoniidae;family;aves;wrenthrush;pula-pulas-de-rabo-curto;GBIF;one GBIF source
-fill;bivalvia;class;bivalvia;bivalves;bivalve;Wikidata;"starts like the scientific name; pictured species"
+fill;bivalvia;class;bivalvia;bivalves;bivalves;hand;"group name set by hand 2027-01-02 (SVQ0058); was: bivalve"
 fill;cardiidae;family;bivalvia;cockles;bivalve;GBIF;"one GBIF source; pictured species"
 fill;mactridae;family;bivalvia;mactras;bivalve;GBIF;"one GBIF source; pictured species"
 fill;orthotrichaceae;family;bryopsida;bristle-moss family;orthotrichales;Wikidata;"starts like the scientific name; pictured species"
@@ -3065,7 +3065,7 @@ fill;emydidae;family;testudines;pond turtles;tigres-d'água e afins;GBIF;"one GB
 fill;testudinidae;family;testudines;tortoises;jabutis e tartarugas terrestres;GBIF;"one GBIF source; pictured species"
 fill;testudo hermanni;species;testudines;hermann's tortoise;tartaruga de hermann;GBIF;"one GBIF source; GBIF also: Tartaruga-de-Hermann, Tartaruga-do-mediterrâneo, Tartaruga-mediterrânea; pictured species"
 fill;trachemys scripta;species;testudines;pond slider;tartaruga-do-rio;GBIF;"one GBIF source; GBIF also: Tartaruga-da-Flórida; pictured species"
-fill;arthropoda;phylum;;arthropoda;artrópode;Wikidata;
+fill;arthropoda;phylum;;arthropoda;artrópodes;hand;"group name set by hand 2027-01-02 (SVQ0058); was: artrópode"
 fill;bryophyta;phylum;;bryophytes;musgos;Wikidata;
 fill;marchantiophyta;phylum;;liverwort;hepáticas;Wikidata;
 fill;mollusca;phylum;;molluscs;moluscos;Wikidata;
@@ -3073,7 +3073,7 @@ fill;trametes versicolor;species;agaricomycetes;turkeytail;cogumelo-cauda-de-per
 fill;amphibia;class;amphibia;amphibians;anfíbios;Wikidata;
 fill;bufo bufo;species;amphibia;common toad;sapo-comum;Wikidata;
 fill;hyla arborea;species;amphibia;common tree frog;rã-arborícola-europeia;Wikidata;
-fill;arachnida;class;arachnida;arachnids;aracnídeo;Wikidata;
+fill;arachnida;class;arachnida;arachnids;aracnídeos;hand;"group name set by hand 2027-01-02 (SVQ0058); was: aracnídeo"
 fill;araneae;order;arachnida;spiders;aranha;Wikidata;
 fill;theraphosidae;family;arachnida;tarantulas;terafosídeos;Wikidata;
 fill;abeillia abeillei;species;aves;emerald-chinned hummingbird;beija-flor-de-garganta-esmeralda;IOC 15.2;
@@ -4164,7 +4164,7 @@ fill;automolus paraensis;species;aves;para foliage-gleaner;barranqueiro-do-pará
 fill;automolus rufipileatus;species;aves;chestnut-crowned foliage-gleaner;barranqueiro-de-coroa-castanha;IOC 15.2;
 fill;automolus subulatus;species;aves;eastern woodhaunter;limpa-folha-riscado;IOC 15.2;
 fill;automolus virgatus;species;aves;western woodhaunter;barranqueiro-ocidental;IOC 15.2;
-fill;aves;class;aves;birds;ave;Wikidata;
+fill;aves;class;aves;birds;aves;hand;"group name set by hand 2027-01-02 (SVQ0058); was: ave"
 fill;aviceda cuculoides;species;aves;african cuckoo-hawk;gavião-cuco-africano;IOC 15.2;
 fill;aviceda jerdoni;species;aves;jerdon's baza;baza-pardo;IOC 15.2;
 fill;aviceda leuphotes;species;aves;black baza;baza-preto;IOC 15.2;
@@ -14187,7 +14187,7 @@ fill;zosterornis nigrorum;species;aves;negros striped babbler;zaragateiro-tracej
 fill;zosterornis striatus;species;aves;luzon striped babbler;zaragateiro-listrado-de-lução;IOC 15.2;
 fill;zosterornis whiteheadi;species;aves;chestnut-faced babbler;zaragateiro-corado-de-lução;IOC 15.2;
 fill;cerastoderma edule;species;bivalvia;common cockle;berbigão;Wikidata;
-fill;chilopoda;class;chilopoda;centipedes;quilópode;Wikidata;
+fill;chilopoda;class;chilopoda;centipedes;centopeias;hand;"group name set by hand 2027-01-02 (SVQ0058); was: quilópode"
 fill;alligator mississippiensis;species;crocodylia;american alligator;jacaré-americano;Wikidata;
 fill;alligatoridae;family;crocodylia;caimans;jacaré;Wikidata;
 fill;caiman yacare;species;crocodylia;yacare caiman;jacaré-do-pantanal;Wikidata;
@@ -14227,7 +14227,7 @@ fill;gomphus simillimus;species;insecta;;gonfos mediterrânico;GBIF (2x);
 fill;harmonia axyridis;species;insecta;harlequin ladybird;joaninha-asiática;Wikidata;
 fill;hemigomphus atratus;species;insecta;;austrogomphus atratus;Wikidata;
 fill;indolestes insularis;species;insecta;;austrolestes insularis;Wikidata;
-fill;insecta;class;insecta;insects;inseto;Wikidata;
+fill;insecta;class;insecta;insects;insetos;hand;"group name set by hand 2027-01-02 (SVQ0058); was: inseto"
 fill;libellula quadrimaculata;species;insecta;four-spotted skimmer;libélula de quatro pintas;GBIF (2x);
 fill;limenitis archippus;species;insecta;viceroy;borboleta vice-rei;Wikidata;
 fill;lopinga deidamia;species;insecta;;lasiommata deidamia;Wikidata;
@@ -14769,5 +14769,18 @@ fill;varanus exanthematicus;species;squamata;savannah monitor;linguana de mato;G
 fill;varanus niloticus;species;squamata;nile monitor;lagarto-do-nilo;Wikidata;
 fill;mauremys leprosa;species;testudines;spanish terrapin;cágado-mediterrânico;Wikidata;
 fill;stigmochelys pardalis;species;testudines;leopard tortoise;tartaruga-leopardo;Wikidata;
-fill;testudines;class;testudines;turtle;tartaruga;Wikidata;
+fill;testudines;class;testudines;turtle;tartarugas;hand;"group name set by hand 2027-01-02 (SVQ0058); was: tartaruga"
 fill;animalia;kingdom;;animals;animais;hand;"kingdom: no source had it; added by hand"
+fill;crocodylia;class;;crocodilians;crocodilianos;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;tracheophyta;phylum;;vascular plants;plantas vasculares;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;magnoliopsida;class;;dicotyledons;dicotiledôneas;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;liliopsida;class;;monocotyledons;monocotiledôneas;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;pinopsida;class;;conifers;coníferas;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;polypodiopsida;class;;ferns and horsetails;samambaias e cavalinhas;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;bryopsida;class;;true mosses;briópsidas;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;marchantiopsida;class;;thallose liverworts;hepáticas talosas;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;basidiomycota;phylum;;club fungi;basidiomicetos;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;agaricomycetes;class;;mushrooms and bracket fungi;cogumelos e orelhas-de-pau;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;tremellomycetes;class;;jelly fungi;fungos gelatinosos;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;lecanoromycetes;class;;common lichens;líquens;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;sordariomycetes;class;;pyrenomycetes;pirenomicetos;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"

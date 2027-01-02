@@ -18263,7 +18263,7 @@ fill;aspleniaceae;family;polypodiopsida;spleenwort family;Streifenfarngewächse;
 fill;dryopteridaceae;family;polypodiopsida;buckler-fern family;Wurmfarngewächse;Wikidata;
 fill;equisetum arvense;species;polypodiopsida;field horsetail;Acker-Schachtelhalm;Wikidata;
 fill;polypodiales;order;polypodiopsida;;Tüpfelfarnartige;Wikidata;
-fill;polypodiopsida;class;polypodiopsida;leptosporangiate ferns;Echte Farne;Wikidata;
+fill;polypodiopsida;class;polypodiopsida;leptosporangiate ferns;Farne und Schachtelhalme;hand;"group name set by hand 2027-01-02 (SVQ0058); was: Echte Farne"
 fill;xylaria polymorpha;species;sordariomycetes;dead man's fingers;Vielgestaltige Holzkeule;Wikidata;
 fill;xylariaceae;family;sordariomycetes;;Holzkeulenverwandte;Wikidata;
 fill;xylariales;order;sordariomycetes;;Holzkeulenartige;Wikidata;
@@ -18299,3 +18299,11 @@ fill;testudo hermanni;species;testudines;hermann's tortoise;Griechische Landschi
 fill;trachemys scripta;species;testudines;pond slider;Nordamerikanische Buchstaben-Schmuckschildkröte;Wikidata;
 fill;tremella mesenterica;species;tremellomycetes;yellow brain;Goldgelber Zitterling;Wikidata;
 fill;tremellales;order;tremellomycetes;jelly fungi;Zitterlingsartige;Wikidata;
+fill;crocodylia;class;;crocodilians;Krokodile;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;tracheophyta;phylum;;vascular plants;Gefäßpflanzen;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;bryopsida;class;;true mosses;Echte Laubmoose;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;marchantiopsida;class;;thallose liverworts;Thallose Lebermoose;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;agaricomycetes;class;;mushrooms and bracket fungi;Hutpilze und Porlinge;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;tremellomycetes;class;;jelly fungi;Gallertpilze;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;lecanoromycetes;class;;common lichens;Flechten;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;sordariomycetes;class;;pyrenomycetes;Kernpilze;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"

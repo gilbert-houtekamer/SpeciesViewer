@@ -2411,7 +2411,7 @@ fill;pelomedusidae;family;testudines;african mud terrapins;pelomedusa;GBIF;"star
 fill;stigmochelys pardalis;species;testudines;leopard tortoise;testuggine leopardo;GBIF;"one GBIF source; GBIF also: Testuggine leopardo centrafricana, Testuggine leopardo sudafricana; pictured species"
 fill;testudo hermanni;species;testudines;hermann's tortoise;testuggine di hermann;GBIF (3x);"starts like the scientific name; pictured species"
 fill;trachemys scripta;species;testudines;pond slider;testuggine palustre americana;GBIF;"one GBIF source; pictured species"
-fill;tremellomycetes;class;tremellomycetes;;tremellomycetidae;Wikidata;"starts like the scientific name; pictured species"
+fill;tremellomycetes;class;tremellomycetes;;funghi gelatinosi;hand;"group name set by hand 2027-01-02 (SVQ0058); was: tremellomycetidae; no everyday name in Wikipedia or Wikidata"
 fill;arthropoda;phylum;;arthropoda;artropodi;Wikidata;
 fill;plantae;kingdom;;plants;piante;Wikidata;
 fill;deconica montana;species;agaricomycetes;mountain moss deconica;psilocybe montana;Wikidata;
@@ -3417,7 +3417,7 @@ fill;automolus ochrolaemus;species;aves;ochre-throated foliage-gleaner;spigolafo
 fill;automolus paraensis;species;aves;para foliage-gleaner;spigolafoglie del parà;IOC 15.2;
 fill;automolus rufipileatus;species;aves;chestnut-crowned foliage-gleaner;spigolafoglie capocastano;IOC 15.2;
 fill;automolus subulatus;species;aves;eastern woodhaunter;boscarolo striato;IOC 15.2;
-fill;aves;class;aves;birds;uccello;Wikidata;
+fill;aves;class;aves;birds;uccelli;hand;"group name set by hand 2027-01-02 (SVQ0058); was: uccello"
 fill;aviceda cuculoides;species;aves;african cuckoo-hawk;baza africano;IOC 15.2;
 fill;aviceda jerdoni;species;aves;jerdon's baza;baza di jerdon;IOC 15.2;
 fill;aviceda leuphotes;species;aves;black baza;baza nero;IOC 15.2;
@@ -12567,7 +12567,7 @@ fill;gomphus pulchellus;species;insecta;western clubtail;gonfo d’oltralpe;GBIF
 fill;gomphus vulgatissimus;species;insecta;common clubtail;gonfo comune;GBIF (2x);
 fill;heliocypha bisignata;species;insecta;;rhinocypha bisignata;Wikidata;
 fill;indolestes insularis;species;insecta;;austrolestes insularis;Wikidata;
-fill;insecta;class;insecta;insects;insetto;Wikidata;
+fill;insecta;class;insecta;insects;insetti;hand;"group name set by hand 2027-01-02 (SVQ0058); was: insetto"
 fill;ischnura elegans;species;insecta;blue-tailed damselfly;codazzurra comune;GBIF (2x);
 fill;ischnura genei;species;insecta;;codazzurra insulare;GBIF (2x);
 fill;ischnura ordosi;species;insecta;;codazzurra comune;GBIF (2x);
@@ -12866,5 +12866,29 @@ fill;vespertilio murinus;species;mammalia;eurasian particolored bat;serotino bic
 fill;vulpes lagopus;species;mammalia;arctic fox;volpe artica;Wikidata;
 fill;ziphius cavirostris;species;mammalia;cuvier's beaked whale;zifio;GBIF (3x);
 fill;dryopteris filix-mas;species;polypodiopsida;male fern;felce maschio;GBIF (4x);
-fill;testudines;class;testudines;turtle;tartaruga;Wikidata;
+fill;testudines;class;testudines;turtle;tartarughe;hand;"group name set by hand 2027-01-02 (SVQ0058); was: tartaruga"
 fill;fungi;kingdom;;fungi;funghi;hand;"kingdom: no source had it; added by hand"
+fill;chordata;phylum;;chordates;cordati;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;squamata;class;;squamates;squamati;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;crocodylia;class;;crocodilians;coccodrilli;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;amphibia;class;;amphibians;anfibi;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;arachnida;class;;arachnids;aracnidi;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;chilopoda;class;;centipedes;centopiedi;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;malacostraca;class;;malacostracans;malacostraci;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;mollusca;phylum;;molluscs;molluschi;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;gastropoda;class;;snails;gasteropodi;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;bivalvia;class;;bivalves;bivalvi;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;tracheophyta;phylum;;vascular plants;piante vascolari;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;magnoliopsida;class;;dicotyledons;dicotiledoni;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;liliopsida;class;;monocotyledons;monocotiledoni;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;pinopsida;class;;conifers;conifere;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;polypodiopsida;class;;ferns and horsetails;felci ed equiseti;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;bryophyta;phylum;;mosses;muschi;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;bryopsida;class;;true mosses;briopside;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;marchantiophyta;phylum;;liverworts;epatiche;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;marchantiopsida;class;;thallose liverworts;epatiche tallose;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;basidiomycota;phylum;;club fungi;basidiomiceti;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;agaricomycetes;class;;mushrooms and bracket fungi;funghi a cappello e polipori;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;ascomycota;phylum;;ascomycete fungi;ascomiceti;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;lecanoromycetes;class;;common lichens;licheni;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;sordariomycetes;class;;pyrenomycetes;pirenomiceti;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"

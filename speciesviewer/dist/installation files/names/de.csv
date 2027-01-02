@@ -289,6 +289,7 @@ agapornis swindernianus;Grünköpfchen;IOC 15.2
 agapornis taranta;Tarantapapagei;IOC 15.2
 agaricaceae;Champignonverwandte;Wikidata
 agaricales;Champignonartige;Wikidata
+agaricomycetes;Hutpilze und Porlinge;hand
 agelaioides badius;Graustärling;IOC 15.2
 agelaioides fringillarius;Braunstärling;IOC 15.2
 agelaius assimilis;Rotschulterstärling;IOC 15.2
@@ -1673,6 +1674,7 @@ brotogeris versicolurus;Weißflügelsittich;IOC 15.2
 brunhilda charmosyna;Feenastrild;IOC 15.2
 brunhilda erythronotos;Elfenastrild;IOC 15.2
 bryophyta;Laubmoose;Wikidata
+bryopsida;Echte Laubmoose;hand
 bubalornis albirostris;Alektoweber;IOC 15.2
 bubalornis niger;Büffelweber;IOC 15.2
 bubalus bubalis;Wasserbüffel;Wikidata
@@ -3662,6 +3664,7 @@ crocidura viaria;Große Savannen-Weißzahnspitzmaus;Wikidata
 crocidura xantippe;Xantippes Spitzmaus;Wikidata
 crocidura zaphiri;Zaphirs Spitzmaus;Wikidata
 crocidura zimmeri;Upemba-Spitzmaus;Wikidata
+crocodylia;Krokodile;hand
 crocodylidae;Echte Krokodile;Wikidata
 crocodylus niloticus;Nilkrokodil;Wikidata
 crocothemis erythraea;Feuerlibelle;Wikidata
@@ -6977,6 +6980,7 @@ lathyrus clymenum;Purpur-Platterbse;Wikidata
 laticilla burnesii;Schweifpriniendrossling;IOC 15.2
 laticilla cinerascens;Sumpfpriniendrossling;IOC 15.2
 latidens salimalii;Salim-Ali-Fruchtfledermaus;Wikidata
+lecanoromycetes;Flechten;hand
 legatus leucophaius;Kurzschnabel-Maskentyrann;IOC 15.2
 leggadina forresti;Zentrale Australien-Zwergmaus;Wikidata
 leimacomys buettneri;Furchenzahn-Waldmaus;Wikidata
@@ -7696,6 +7700,7 @@ manucodia comrii;Kräuselparadieskrähe;IOC 15.2
 manucodia jobiensis;Jobiparadieskrähe;IOC 15.2
 marchantia polymorpha;Brunnenlebermoos;Wikidata
 marchantiophyta;Lebermoose;Wikidata
+marchantiopsida;Thallose Lebermoose;hand
 mareca americana;Kanadapfeifente;IOC 15.2
 mareca falcata;Sichelente;IOC 15.2
 mareca marecula;Amsterdamente;IOC 15.2
@@ -11282,7 +11287,7 @@ polyplectron malacense;Malaienpfaufasan;IOC 15.2
 polyplectron napoleonis;Palawanpfaufasan;IOC 15.2
 polyplectron schleiermacheri;Borneopfaufasan;IOC 15.2
 polypodiales;Tüpfelfarnartige;Wikidata
-polypodiopsida;Echte Farne;Wikidata
+polypodiopsida;Farne und Schachtelhalme;hand
 polyporaceae;Stielporlingsverwandte;Wikidata
 polyporales;Stielporlingsartige;Wikidata
 polysticta stelleri;Scheckente;IOC 15.2
@@ -13175,6 +13180,7 @@ somatochlora meridionalis;Balkan-Smaragdlibelle;Wikidata
 somatochlora metallica;Glänzende Smaragdlibelle;Wikidata
 sonchus oleraceus;Gemüse-Gänsedistel;Wikidata
 sooretamys angouya;Paraguay-Reisratte;Wikidata
+sordariomycetes;Kernpilze;hand
 sorex alpinus;Alpenspitzmaus;Wikidata
 sorex antinorii;Valais-Spitzmaus;Wikidata
 sorex araneus;Waldspitzmaus;Wikidata
@@ -14379,6 +14385,7 @@ toxostoma ocellatum;Tropfenspottdrossel;IOC 15.2
 toxostoma redivivum;Kalifornienspottdrossel;IOC 15.2
 toxostoma rufum;Rotspottdrossel;IOC 15.2
 trachemys scripta;Nordamerikanische Buchstaben-Schmuckschildkröte;Wikidata
+tracheophyta;Gefäßpflanzen;hand
 trachops cirrhosus;Fransenlippenfledermaus;Wikidata
 trachylaemus purpuratus;Gelbschnabel-Bartvogel;IOC 15.2
 trachylepis striata;Streifenskink;Wikidata
@@ -14431,6 +14438,7 @@ tremarctos ornatus;Brillenbär;Wikidata
 tremella mesenterica;Goldgelber Zitterling;Wikidata
 tremellaceae;Zitterlingsverwandte;GBIF
 tremellales;Zitterlingsartige;Wikidata
+tremellomycetes;Gallertpilze;hand
 treron affinis;Graustirn-Grüntaube;IOC 15.2
 treron apicauda;Spitzschwanz-Grüntaube;IOC 15.2
 treron aromaticus;Burugrüntaube;IOC 15.2

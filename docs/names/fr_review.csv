@@ -33,7 +33,7 @@ fill;bufonidae;family;amphibia;bufonids;bufonidés;GBIF (3x);"starts like the sc
 fill;hyla orientalis;species;amphibia;caucasian treefrog;rainette orientale;GBIF;"one GBIF source; pictured species"
 fill;hylidae;family;amphibia;hylid frogs;hylidés;GBIF (3x);"starts like the scientific name; GBIF also: hylidés arboricoles; pictured species"
 fill;phyllomedusidae;family;amphibia;new world leaf-nosed bats;phyllomédusidés;GBIF (2x);"starts like the scientific name; pictured species"
-fill;arachnida;class;arachnida;arachnids;araignées;GBIF;"one GBIF source; GBIF also: Arachnides; pictured species"
+fill;arachnida;class;arachnida;arachnids;arachnides;hand;"group name set by hand 2027-01-02 (SVQ0058); was: araignées"
 fill;araneae;order;arachnida;spiders;araignée;Wikidata;"GBIF: araignées (2x); pictured species"
 fill;araneus diadematus;species;arachnida;cross orbweaver;aranea diadematus;Wikidata;"starts like the scientific name; GBIF: épeire diadème (2x); pictured species"
 fill;macaroeris nidicolens;species;arachnida;;saltique nidicole;GBIF;"one GBIF source; GBIF also: Saltique à sourcils; pictured species"
@@ -299,7 +299,7 @@ fill;crocodylidae;family;crocodylia;crocodile;crocodylidés;GBIF (2x);"starts li
 fill;crocodylus niloticus;species;crocodylia;nile crocodile;crocodile du nil;Wikidata;"starts like the scientific name; GBIF: crocodil du nil (2x); pictured species"
 fill;cepaea nemoralis;species;gastropoda;grovesnail;escargot des bois;Wikidata;"GBIF: escargot des haies (2x); pictured species"
 fill;cornu aspersum;species;gastropoda;brown garden snail;escargot petit-gris;GBIF (2x);"GBIF also: Petit-gris; pictured species"
-fill;gastropoda;class;gastropoda;snails;limaces;GBIF (2x);"GBIF also: Gastéropodes, escargots; pictured species"
+fill;gastropoda;class;gastropoda;snails;gastéropodes;hand;"group name set by hand 2027-01-02 (SVQ0058); was: limaces"
 fill;limacidae;family;gastropoda;keelback slugs;limacidés;GBIF;"starts like the scientific name; one GBIF source; pictured species"
 fill;trochulus hispidus;species;gastropoda;hairy snail;veloutée commune;GBIF (2x);"GBIF also: Veloutée des Préalpes, Veloutée déprimée; pictured species"
 check;achlyodes thraso;species;insecta;sickle-winged skipper;achlyodes mithridates;Wikidata;starts like the scientific name
@@ -6116,12 +6116,12 @@ check;zyzomys maini;species;mammalia;arnhem land rock rat;zyzomys de main;GBIF;"
 check;zyzomys palatalis;species;mammalia;carpentarian rock rat;zyzomys de wollogorang;GBIF;"starts like the scientific name; one GBIF source"
 check;zyzomys pedunculatus;species;mammalia;central australian rock rat;rat à grosse queue;GBIF (2x);GBIF also: Rat � grosse queue, Zyzomys pédonculé
 check;zyzomys woodwardi;species;mammalia;kimberley rock rat;zyzomys de woodward;GBIF;"starts like the scientific name; one GBIF source"
-fill;marchantiopsida;class;marchantiopsida;liverwort;hépatiques;GBIF;"one GBIF source; pictured species"
+fill;marchantiopsida;class;marchantiopsida;liverwort;hépatiques à thalle;hand;"group name set by hand 2027-01-02 (SVQ0058); was: hépatiques; no everyday name in Wikipedia or Wikidata"
 fill;cupressaceae;family;pinopsida;cypress;cupressacées;GBIF (3x);"starts like the scientific name; pictured species"
 fill;juniperus phoenicea;species;pinopsida;phoenician juniper;genévrier de phénicie;Wikidata;"GBIF: genévrier rouge (3x); pictured species"
 fill;pinaceae;family;pinopsida;pine family;pinacées;GBIF (3x);"starts like the scientific name; pictured species"
 fill;pinales;order;pinopsida;pines;pinales;GBIF;"starts like the scientific name; one GBIF source; pictured species"
-fill;pinopsida;class;pinopsida;conifers;pinopsdées;GBIF;"starts like the scientific name; one GBIF source; pictured species"
+fill;pinopsida;class;pinopsida;conifers;conifères;hand;"group name set by hand 2027-01-02 (SVQ0058); was: pinopsdées"
 fill;aspleniaceae;family;polypodiopsida;spleenwort family;aspléniacées;GBIF (3x);"GBIF also: Aspleniacées; pictured species"
 fill;asplenium ceterach;species;polypodiopsida;rustyback;cétérach officinal;GBIF (3x);"GBIF also: Asplénie céterac, Asplénie cétérac, Céterac, Cétérach; pictured species: GBIF"
 fill;dryopteridaceae;family;polypodiopsida;buckler-fern family;dryoptéridacées;GBIF (3x);"starts like the scientific name; pictured species"
@@ -18460,12 +18460,22 @@ fill;zenkerella insignis;species;mammalia;zenkerella;anomalure aptère;Wikidata;
 fill;marchantia polymorpha;species;marchantiopsida;common liverwort;hépatique des fontaines;Wikidata;
 fill;pinus sylvestris;species;pinopsida;scots pine;pin sylvestre;Wikidata;
 fill;equisetum arvense;species;polypodiopsida;field horsetail;prêle des champs;Wikidata;
-fill;polypodiopsida;class;polypodiopsida;leptosporangiate ferns;filicopsida;Wikidata;
+fill;polypodiopsida;class;polypodiopsida;leptosporangiate ferns;fougères et prêles;hand;"group name set by hand 2027-01-02 (SVQ0058); was: filicopsida"
 fill;xylaria polymorpha;species;sordariomycetes;dead man's fingers;xylaire polymorphe;Wikidata;
 fill;chamaeleonidae;family;squamata;chameleons;caméléons;GBIF (2x);
 fill;trachylepis striata;species;squamata;african striped mabuya;scinque strié;Wikidata;
 fill;geoemydidae;family;testudines;;géoémydidés;GBIF (2x);
 fill;stigmochelys pardalis;species;testudines;leopard tortoise;tortue léopard;Wikidata;
-fill;testudines;class;testudines;turtle;tortue;Wikidata;
+fill;testudines;class;testudines;turtle;tortues;hand;"group name set by hand 2027-01-02 (SVQ0058); was: tortue"
 fill;testudo hermanni;species;testudines;hermann's tortoise;tortue d'hermann;Wikidata;
 fill;tremella mesenterica;species;tremellomycetes;yellow brain;trémelle mésentérique;Wikidata;
+fill;squamata;class;;squamates;squamates;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;crocodylia;class;;crocodilians;crocodiliens;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;magnoliopsida;class;;dicotyledons;dicotylédones;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;liliopsida;class;;monocotyledons;monocotylédones;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;bryopsida;class;;true mosses;bryopsides;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;marchantiophyta;phylum;;liverworts;hépatiques;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;agaricomycetes;class;;mushrooms and bracket fungi;champignons à chapeau et polypores;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;tremellomycetes;class;;jelly fungi;trémelles;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;lecanoromycetes;class;;common lichens;lichens;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;sordariomycetes;class;;pyrenomycetes;pyrénomycètes;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"

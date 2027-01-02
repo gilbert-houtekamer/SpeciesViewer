@@ -4250,7 +4250,7 @@ fill;testudo hermanni;species;testudines;hermann's tortoise;tortuga mediterráne
 fill;trachemys scripta;species;testudines;pond slider;tortuga gravada;GBIF (2x);"GBIF also: Hicotea; Icotea; Jicotea, Icotea, Jicotea de orejas rojas, Tortuga de orejas rojas; pictured species"
 fill;tremella mesenterica;species;tremellomycetes;yellow brain;tremella;GBIF;"starts like the scientific name; one GBIF source; GBIF also: Hongo temblón amarillo; pictured species"
 fill;arthropoda;phylum;;arthropoda;artrópodos;Wikidata;
-fill;bryophyta;phylum;;bryophytes;musgo;Wikidata;
+fill;bryophyta;phylum;;bryophytes;musgos;hand;"group name set by hand 2027-01-02 (SVQ0058); was: musgo"
 fill;chordata;phylum;;chordate;cordados;Wikidata;
 fill;mollusca;phylum;;molluscs;moluscos;Wikidata;
 fill;arachnida;class;arachnida;arachnids;arácnidos;Wikidata;
@@ -15859,3 +15859,24 @@ fill;pinus sylvestris;species;pinopsida;scots pine;pino sylvestris;GBIF (2x);
 fill;mauremys leprosa;species;testudines;spanish terrapin;galápago leproso;GBIF (2x);
 fill;animalia;kingdom;;animals;animales;hand;"kingdom: no source had it; added by hand"
 fill;fungi;kingdom;;fungi;hongos;hand;"kingdom: no source had it; added by hand"
+fill;aves;class;;birds;aves;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;squamata;class;;squamates;escamosos;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;testudines;class;;turtles;tortugas;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;crocodylia;class;;crocodilians;crocodilios;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;amphibia;class;;amphibians;anfibios;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;malacostraca;class;;malacostracans;malacostráceos;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;bivalvia;class;;bivalves;bivalvos;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;tracheophyta;phylum;;vascular plants;plantas vasculares;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;magnoliopsida;class;;dicotyledons;dicotiledóneas;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;liliopsida;class;;monocotyledons;monocotiledóneas;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;pinopsida;class;;conifers;coníferas;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;polypodiopsida;class;;ferns and horsetails;helechos y equisetos;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;bryopsida;class;;true mosses;briópsidas;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;marchantiophyta;phylum;;liverworts;hepáticas;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;marchantiopsida;class;;thallose liverworts;hepáticas talosas;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;basidiomycota;phylum;;club fungi;basidiomicetos;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;agaricomycetes;class;;mushrooms and bracket fungi;setas y hongos yesqueros;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;tremellomycetes;class;;jelly fungi;hongos gelatinosos;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;ascomycota;phylum;;ascomycete fungi;ascomicetos;hand;group name set by hand 2027-01-02 (SVQ0058)
+fill;lecanoromycetes;class;;common lichens;líquenes;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
+fill;sordariomycetes;class;;pyrenomycetes;pirenomicetos;hand;"group name set by hand 2027-01-02 (SVQ0058); no everyday name in Wikipedia or Wikidata"
