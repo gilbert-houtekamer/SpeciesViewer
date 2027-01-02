@@ -149,6 +149,25 @@ def _gps_from_row(row) -> tuple | None:
     return (lat, lon) if (lat is not None and lon is not None) else None
 
 
+def _in_the_picture(path) -> bool:
+    """`path`, a picture's "meta" file, is the picture itself: a HEIC / PNG, or a
+    JPG on its own (_set_meta). What is set here is then stored in the picture."""
+    return path is not None and Path(path).suffix.lower() in _SELF_DESCRIBING | JPEG
+
+
+def _merge_rows(first: dict, second: dict) -> dict:
+    """`first`, with what it leaves empty taken from `second`. No stars counts as
+    empty. A position is one fact in several fields: all from one file."""
+    row = dict(first)
+    own_gps = _gps_from_row(first) is not None
+    for k, v in second.items():
+        if k.startswith("GPS") and own_gps:
+            continue
+        if row.get(k) in (None, "", [], 0, "0"):
+            row[k] = v
+    return row
+
+
 def _read_sidecar_rows(xmp_paths: list, *, quiet_stats: dict | None = None,
                        caches: dict | None = None) -> tuple[dict, dict]:
     """Cache-first metadata load.
@@ -708,6 +727,7 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         self._rows, self._caches = _read_sidecar_rows(
             [g["meta"] for g in self._groups.values() if g.get("meta")],
             quiet_stats=_stats)
+        self._complete_jpg_rows()
         _mark("read_sidecar_rows" + (f" [{_stats.get('cached', '?')} cached, "
                                      f"{_stats.get('stale', '?')} via exiftool]"
                                      if _stats else ""))
@@ -762,13 +782,70 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
                         grp["xmp"] = src
 
     def _set_meta(self) -> None:
-        """The file each picture's annotations live in (see the note in __init__)."""
-        for g in self._groups.values():
+        """The file each picture's annotations live in (see the note in __init__).
+
+        A JPG without a RAW here is one too: PhotoLab, Lightroom and others keep
+        the name, colour, stars and place inside it, and do not look at an .xmp
+        beside a JPG. So it is read from the JPG and stored in the JPG, as the
+        trip viewers do (GH, 2027-01-02). Without a RAW in the FOLDER: an album
+        opened on its JPGs only is given no RAWs, but they are there."""
+        with_raw: dict[Path, set] = {}
+
+        def raw_beside(stem, jpg) -> bool:
+            folder = Path(jpg).parent
+            if folder not in with_raw:
+                try:
+                    with_raw[folder] = {deriveUniquePictureName(p.name)
+                                        for p in folder.iterdir()
+                                        if p.suffix.lower() in _CARD_SOURCE_EXTS}
+                except OSError:
+                    with_raw[folder] = set()
+            return stem in with_raw[folder]
+
+        for stem, g in self._groups.items():
             own = g.get("raw") or g.get("jpg")
-            if own is not None and Path(own).suffix.lower() in _SELF_DESCRIBING:
+            if (own is not None and _in_the_picture(own)
+                    and (g.get("raw") or not raw_beside(stem, own))):
                 g["meta"] = own
             elif g.get("xmp"):
                 g["meta"] = g["xmp"]
+
+    def _jpg_sidecar(self, g: dict):
+        """The .xmp beside a JPG on its own (made by an earlier version, or come
+        along with the picture), else None. It is read and written WITH the JPG,
+        so the two never say different things."""
+        meta = g.get("meta")
+        if meta is None or Path(meta).suffix.lower() not in JPEG:
+            return None
+        return Path(g["xmp"]) if g.get("xmp") else None
+
+    def _complete_jpg_rows(self) -> None:
+        """Finish the rows of the JPGs on their own: old keywords as the name (as
+        Read & Summarize does), and what the .xmp beside the JPG knows more. Where
+        both say something, the file written last is right."""
+        jpgs = [g for g in self._groups.values()
+                if g.get("meta") and Path(g["meta"]).suffix.lower() in JPEG]
+        beside = [x for x in map(self._jpg_sidecar, jpgs) if x]
+        xmp_rows = self._source_rows(beside) if beside else {}
+
+        def written(p):
+            try:
+                return Path(p).stat().st_mtime_ns
+            except OSError:
+                return 0
+        for g in jpgs:
+            jpg, xmp = g["meta"], self._jpg_sidecar(g)
+            row = dict(self._rows.get(_norm(jpg), {}))    # a copy: the cache keeps the file's
+            other = xmp_rows.get(_norm(xmp)) if xmp else None
+            if other:
+                row = (_merge_rows(other, row) if written(xmp) >= written(jpg)
+                       else _merge_rows(row, other))
+            if not row:
+                continue
+            if not row.get("Subject") and row.get("Keywords"):
+                row["Subject"] = row["Keywords"]
+            row["SourceFile"] = str(jpg)
+            self._rows[_norm(jpg)] = row
 
     def add_new_files(self, paths) -> set:
         """Take in the pictures among `paths` that are not here yet (copied into
@@ -818,6 +895,8 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
                 if better_jpg(have, p) is not have:
                     g["jpg"] = p
                     gained.add(deriveUniquePictureName(p.name))
+        if gained:
+            self._set_meta()                 # a JPG on its own: the better one now
         return gained
 
     def _build_gps_map(self) -> dict[str, tuple]:
@@ -1043,7 +1122,8 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         if self.readonly and not self.allow_geotag:
             return []
         g = self._groups.get(key, {})
-        return [g[k] for k in ("meta", "jpg") if g.get(k)]
+        files = [g.get("meta"), g.get("jpg"), self._jpg_sidecar(g)]
+        return list(dict.fromkeys(f for f in files if f))
 
     def gps_is_derived(self, key: str) -> bool:
         """True when a HUMAN placed this coordinate (map drag / copy-paste-GPS /
@@ -1239,6 +1319,7 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         labels_before = {k: r.get("Label") for k, r in self._rows.items() if r.get("Label")}
         self._rows, self._caches = _read_sidecar_rows(
             [g["meta"] for g in self._groups.values() if g.get("meta")])
+        self._complete_jpg_rows()
         # Colour/rating live in the DxO .dop (PhotoLab's channel), NOT the .xmp,
         # unless the user opted into the .xmp channel — so the .xmp rows just read
         # carry a STALE Label/Rating. Overlay the .dop's values (our write channel
@@ -2169,10 +2250,11 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         # flag for the whole batch would have silently dropped every HEIC colour
         # in a mixed selection.
         targets, deferred = [], []
+        beside = []          # the .xmp files next to JPGs on their own: written too
         for stem in stems:
             grp = self._groups.get(stem, {})
             xmp = grp.get("meta")
-            own = xmp is not None and Path(xmp).suffix.lower() in _SELF_DESCRIBING
+            own = _in_the_picture(xmp)
             if xmp is None:
                 src = self._source_file(stem)
                 if not src:
@@ -2181,7 +2263,12 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
                 if not gate_off:
                     grp["xmp"] = xmp
                     grp["meta"] = xmp
-            (deferred if (gate_off and not own) else targets).append(Path(xmp))
+            if gate_off and not own:
+                deferred.append(Path(xmp))
+            else:
+                targets.append(Path(xmp))
+                if own:
+                    beside += [x for x in [self._jpg_sidecar(grp)] if x]
 
         # Gated value lives in the .dop; keep it in memory so this session shows it.
         for xmp in deferred:
@@ -2192,7 +2279,7 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
         from engine.exif_writer import run_exiftool_files
         try:
             res = run_exiftool_files([f"-{tag}={value}", "-overwrite_original"],
-                                     [str(t) for t in targets])
+                                     [str(t) for t in targets + beside])
             if getattr(res, "returncode", 0):
                 reason = f"exiftool exit {res.returncode}: {(res.stderr or '').strip()[:200]}"
                 logger.warning(f"Sidecar batch write reported a problem over "
@@ -2211,7 +2298,7 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
 
         from engine.sidecar_cache import SidecarCache
         touched = set()
-        for xmp in targets:
+        for xmp in targets + beside:
             self._rows.setdefault(_norm(xmp), {"SourceFile": str(xmp)})[row_key] = value
             folder = xmp.parent
             if folder not in self._caches:
@@ -2220,7 +2307,15 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
             touched.add(folder)
         for folder in touched:
             self._caches[folder].save()      # once per folder, not once per file
+        for stem in stems:
+            self._own_write_done(stem)
         return len(targets) + len(deferred)
+
+    def _own_write_done(self, stem: str) -> None:
+        """We stored something in the picture itself: its file is newer, its image
+        is not. Without this the next refresh decodes the picture again."""
+        if _in_the_picture(self._groups.get(stem, {}).get("meta")):
+            self._image_sigs[stem] = self._image_sig(stem)
 
     def apply_many(self, upn_keys, *, new_stars: int | None = None,
                    new_color: str | None = None, progress=None) -> int:
@@ -2237,7 +2332,9 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
             progress(len(keys), len(keys))
         return len(keys)
 
-    _CHANNEL_NAME = {"XMP:Label": "colour", "XMP:Rating": "rating"}
+    _CHANNEL_NAME = {"XMP:Label": "colour", "XMP:Rating": "rating",
+                     "XMP:Subject": "species", "XMP:Description": "description",
+                     "XMP:Headline": "title"}
 
     def _refuse_if_unplugged(self, stem: str, tag: str, value: str) -> bool:
         """True (and the user told) when this picture's drive is not attached.
@@ -2346,18 +2443,18 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
 
         grp = self._groups.get(stem, {})
         xmp = grp.get("meta")
-        # A self-describing file (HEIC/PNG) IS the channel — the value goes into
+        # A self-describing file (HEIC/PNG, a JPG on its own) IS the channel — the value goes into
         # the picture, which is where PhotoLab and Lightroom look. The .xmp gate
         # below must not apply to it: that gate exists because PL mistreats
         # colour/rating in a RAW's .xmp, and with it on, a HEIC's colour would be
         # kept in memory for the session and then lost, having reached nothing.
-        own = xmp is not None and Path(xmp).suffix.lower() in _SELF_DESCRIBING
+        own = _in_the_picture(xmp)
 
         # .xmp sidecar: colour/rating is gated (default off); text always writes.
         suppress = is_colorrating and not color_rating_to_xmp_enabled() and not own
 
         if xmp is None:
-            # No sidecar yet (e.g. a JPG-only group) — drop one beside the source.
+            # No sidecar yet — drop one beside the source.
             src = self._source_file(stem)
             if not src:
                 if is_colorrating:
@@ -2375,14 +2472,14 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
             self._rows.setdefault(_norm(xmp), {"SourceFile": str(xmp)})[row_key] = value
             return
         ok, reason = self._write_sidecar_tag(xmp, tag, value)
+        beside = self._jpg_sidecar(grp)
+        if ok and beside:
+            ok, reason = self._write_sidecar_tag(beside, tag, value)
         if not ok:
             # Keep the value in memory so the session view stays consistent, but
             # the user must know it never reached disk.
             self._rows.setdefault(_norm(Path(xmp)), {"SourceFile": str(xmp)})[row_key] = value
-            if is_colorrating:
-                self._note_write_failure(stem, tag, value, reason)
-            else:
-                logger.error(f"Sidecar write failed for {Path(xmp).name}: {reason}")
+            self._note_write_failure(stem, tag, value, reason)
             return
         # Update in-memory row
         self._rows.setdefault(_norm(xmp), {"SourceFile": str(xmp)})[row_key] = value
@@ -2393,4 +2490,7 @@ class SidecarCollection(MasterCardOpsMixin, PictureCollection):
             from engine.sidecar_cache import SidecarCache
             self._caches[folder] = SidecarCache(folder)
         self._caches[folder].put_field(xmp_path, row_key, value)
+        if beside:
+            self._caches[folder].put_field(beside, row_key, value)
         self._caches[folder].save()
+        self._own_write_done(stem)

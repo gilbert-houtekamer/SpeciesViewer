@@ -280,7 +280,8 @@ def derive_prefixes(card_names, laptop_names, sample=40) -> list[str]:
 
 
 def _label_of(picture: Path, caches: dict) -> str:
-    """The colour on a picture's XMP sidecar, '' when it has none.
+    """The colour on a picture's XMP sidecar, '' when it has none. A JPG on its
+    own keeps its colour inside, so without a sidecar the JPG itself is asked.
 
     Read through the per-folder sidecar cache, so a day already opened in the
     culling viewer costs a dict lookup rather than an exiftool run. The sidecar
@@ -304,7 +305,9 @@ def _label_of(picture: Path, caches: dict) -> str:
     cache, names = entry
     xmp = names.get(f"{picture.stem}.xmp".lower())
     if xmp is None:
-        return ""
+        if picture.suffix.lower() not in RENDER_EXTS:
+            return ""
+        xmp = picture
     row = cache.get(xmp)
     if row is None:
         from engine.sidecar_cache import read_xmp_rows
@@ -313,6 +316,16 @@ def _label_of(picture: Path, caches: dict) -> str:
         if row:
             cache.put(xmp, row)
     return str((row or {}).get("Label") or "").strip().lower()
+
+
+def _same_as_on_card(copy: Path, on_card: Path, size) -> bool:
+    """`copy` holds the picture that is on the card: the same size, or a JPG that
+    differs only in the name, colour or place stored in it since."""
+    from engine.jpeg_same import same_picture
+    try:
+        return copy.stat().st_size == size or same_picture(copy, on_card)
+    except OSError:
+        return False
 
 
 # ── The gate ──────────────────────────────────────────────────────────────────
@@ -415,7 +428,8 @@ def classify_card(card_root, project_root, logger_=None) -> dict:
             # Same name, different size: the match is wrong, and a wrong match
             # is worse than none — it would let a frame be called "kept" on the
             # strength of a different file. Block and say so.
-            if on_disk is not None and entry.get("size") and on_disk != entry["size"]:
+            if (on_disk is not None and entry.get("size")
+                    and not _same_as_on_card(path, Path(card_root) / rel, entry["size"])):
                 row["verdict"] = MISMATCH
             else:
                 label = _label_of(path, caches)
@@ -866,7 +880,8 @@ def plan_delete(card_root, report, keeper_root, trip_name, card_label) -> dict:
             where = (base / day / name if verdict == KEEPER
                      else base / "condemned" / day / name)
             try:
-                ok = where.exists() and where.stat().st_size == on_card.stat().st_size
+                ok = where.exists() and _same_as_on_card(where, on_card,
+                                                         on_card.stat().st_size)
             except OSError:
                 ok = False
             (out["delete"] if ok else out["unverified"]).append(str(on_card))

@@ -50,6 +50,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from utils.disk_space import check_free_space
+from engine.jpeg_same import same_picture
 from utils.raw_extensions import RAW, SELF_DESCRIBING, KNOWN_UNREADABLE, is_raw, is_video
 from utils.exiftool_path import exe as exiftool_exe
 from utils.day_folders import day_folder, day_of
@@ -1746,7 +1747,10 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
                     continue
                 # Newer wins for a rendered JPG (trip import only): the later
                 # render replaces the one here, an older one is left alone.
-                if newer_wins and target.exists() and _is_render(target.name):
+                # The same for a JPG that differs only in what is stored in it
+                # (name, colour, place).
+                same_shot = target.exists() and same_picture(src, target)
+                if newer_wins and target.exists() and (_is_render(target.name) or same_shot):
                     if _clearly_newer(src, target):
                         replace_pictures.add(target)
                         reserved.add(target)
@@ -1755,6 +1759,13 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
                     else:
                         summary["older_kept"] = summary.get("older_kept", 0) + 1
                         _tally(src, "skipped")
+                    continue
+                if same_shot:
+                    # Here already, with marks made since: keep those, no second copy.
+                    summary["skipped"] += 1
+                    _tally(src, "skipped")
+                    _present(src, target)
+                    _plan_sidecars(src, target)
                     continue
                 # Same name, different content (dual-slot cameras that restart frame
                 # numbers, or two new files with the same target name queued in this

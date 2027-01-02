@@ -12,7 +12,7 @@ from pathlib import Path
 logger = logging.getLogger("speciesviewer")
 
 _FILENAME = ".sv_sidecar_cache.json"
-_VERSION = 6   # v6 adds GPSAltitude (shown after the coordinates in the Editor). v2 added location text; v3 adds CountryCode so the cached row is a
+_VERSION = 7   # v7 adds IPTC:Keywords, for a JPG on its own (see _usable). v6 adds GPSAltitude (shown after the coordinates in the Editor). v2 added location text; v3 adds CountryCode so the cached row is a
                # complete substitute for a read_location() exiftool spawn; v4 adds
                # GPSProcessingMethod — WITHOUT the bump, an existing cache is only
                # re-read when a file's mtime changes, so a picture seeded from a place
@@ -26,7 +26,7 @@ _VERSION = 6   # v6 adds GPSAltitude (shown after the coordinates in the Editor)
 
 # Tags exiftool reads from each XMP — must stay in sync with usage in sidecar_provider.
 _CACHE_TAGS = [
-    "-Subject", "-Rating", "-Label", "-Description", "-Headline",
+    "-Subject", "-IPTC:Keywords", "-Rating", "-Label", "-Description", "-Headline",
     "-DateTimeOriginal", "-ISO", "-FNumber", "-ExposureTime", "-FocalLength",
     "-Make", "-Model", "-LensModel", "-SubjectDistance", "-ImageWidth", "-ImageHeight",
     "-GPSPosition", "-GPSLatitude", "-GPSLongitude", "-GPSAltitude",
@@ -40,6 +40,18 @@ _CACHE_TAGS = [
     # batched read). Municipality reads fine without -config.
     "-Location", "-City", "-Municipality", "-State", "-Country", "-CountryCode",
 ]
+
+
+def _usable(raw: dict) -> dict | None:
+    """The entries of a saved cache that still hold, or None. v6 lacks only
+    IPTC:Keywords, which no .xmp has: its other entries stay good, so no day is
+    read again for it; the JPG entries go."""
+    files = raw.get("files", {})
+    if raw.get("version") == _VERSION:
+        return files
+    if raw.get("version") == 6:
+        return {k: v for k, v in files.items() if not k.endswith((".jpg", ".jpeg"))}
+    return None
 
 
 def cache_file_for(folder: Path) -> Path:
@@ -86,8 +98,9 @@ class SidecarCache:
             if self._path.exists():
                 with open(self._path, encoding="utf-8") as f:
                     raw = json.load(f)
-                if raw.get("version") == _VERSION:
-                    self._data = raw.get("files", {})
+                files = _usable(raw)
+                if files is not None:
+                    self._data = files
                     return
         except Exception:
             self._data = {}
@@ -98,8 +111,9 @@ class SidecarCache:
             if self._legacy.exists():
                 with open(self._legacy, encoding="utf-8") as f:
                     raw = json.load(f)
-                if raw.get("version") == _VERSION:
-                    self._data = raw.get("files", {})
+                files = _usable(raw)
+                if files is not None:
+                    self._data = files
                     self._dirty = True
                     logger.info(f"Sidecar cache: migrating {self._folder.name} out of "
                                 f"the picture folder into the app-data cache.")

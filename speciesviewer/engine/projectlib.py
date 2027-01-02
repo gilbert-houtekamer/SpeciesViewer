@@ -868,7 +868,7 @@ class Project:
         """
         val = self.findBestItem(filelist, column, ("XMP", "JPG"))
         if val == "":
-            val = self.findBestItem(filelist, column, ("HEIC", "PNG"))
+            val = self.findBestItem(filelist, column, ("HEIC", "PNG", "JPEG"))
         return val
     def findDNGItem(self, filelist, column):
         return self.findBestItem(filelist, column, ("DNG"))

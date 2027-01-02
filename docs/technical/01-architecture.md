@@ -198,6 +198,10 @@ the **end**: frozen CSVs are re-headed by position.
   `.xmp` via the one shared stay-open ExifTool; crop and exposure also to the
   `.dop`, except while PhotoLab is running. The in-memory value and the cache
   entry are updated in the same step. There is no buffer to flush on close.
+- **A JPG without a RAW is its own record.** Like a HEIC, it is read from the file
+  and written into the file (`SidecarCollection._set_meta`); an `.xmp` that is
+  already beside it is written along. So a marked JPG no longer equals the one on
+  the card byte for byte: compare with `engine/jpeg_same.py`, never by size alone.
 - **Two sidecars, one crop.** PhotoLab writes a crop only to the `.dop`, so after a
   re-crop there the `.xmp` still holds ours. `sidecarlib.current_edits()` is the one
   place that weighs them: the `.dop` counts, unless our crop is still waiting for
