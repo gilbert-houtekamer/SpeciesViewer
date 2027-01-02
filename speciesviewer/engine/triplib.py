@@ -1,4 +1,5 @@
 import os
+import tempfile
 import io
 import re
 from pathlib import Path
@@ -409,9 +410,32 @@ class Trip:
         # biotatrip = MyProject.getBiotaTripDir()
         fromfile = self.getTripAdminFile()
         toweb = sftp.remotePrefix() + path
-        sftp.upload(fromfile, toweb)
+        with tempfile.TemporaryDirectory() as folder:
+            public = os.path.join(folder, os.path.basename(fromfile))
+            write_public_trip_admin(fromfile, public)
+            sftp.upload(public, toweb)
         print(f'Uploaded {fromfile} to {path}')
         return
+
+
+#: Columns that name folders on the user's own computer.
+_PRIVATE_COLUMNS = ("master_repository_disk", "picture_root")
+
+
+def write_public_trip_admin(source, target):
+    """Write the trip list as it goes on the website: everything in `source`,
+    with the folders of the user's computer left empty — anyone can open that
+    file, and a folder often holds the user's name. Columns and their order
+    stay, as older versions read this file back. `source` is not changed."""
+    with open(source, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f, delimiter=";")
+        fields, rows = reader.fieldnames or [], list(reader)
+    private = [c for c in _PRIVATE_COLUMNS if c in fields]
+    with open(target, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fields, delimiter=";", extrasaction="ignore")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({**row, **dict.fromkeys(private, "")})
 
 
 # A group link in a template: '%%90%%biota/plantae/plantae-en.html'.
