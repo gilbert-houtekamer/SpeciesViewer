@@ -140,7 +140,10 @@ BSD-2-Clause. <https://leafletjs.com>. Self-hosted deliberately, so published si
 depend on a CDN.
 
 The photographs, icons and stylesheets under the same folder are the work of the
-SpeciesViewer author unless stated otherwise, and are covered by the repository licence.
+SpeciesViewer author unless stated otherwise, and are covered by the repository licence. On
+a website made with SpeciesViewer they, and the page templates, may be used without any
+conditions (`NOTICE.md`, 2027-01-02): every published website contains them, so without this
+permission the GPL could be read as applying to the user's own site.
 
 ---
 

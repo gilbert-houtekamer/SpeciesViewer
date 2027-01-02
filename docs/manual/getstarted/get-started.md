@@ -747,6 +747,14 @@ Two steps finish the trip:
 
 Now you can click around in your own pictures!
 
+**Your pictures stay yours.** SpeciesViewer is free software (GPL-3), but that
+is about the program. Your pictures, your texts and the website you make are
+your own, and you don't have to mention SpeciesViewer. If you want your name and
+copyright in your pictures, fill them in under *File ▸ Settings ▸ Author &
+rights* and tick the box there before you read your card. This works for RAW
+pictures; for JPGs, use the Editor. Another box there puts a small line with your
+name, such as “Photos © Jan Jansen”, at the foot of every page of your website.
+
 ## The master and albums
 
 You have now finished a trip of one day. A real trip often covers two weeks or

@@ -92,7 +92,9 @@ writing its `.dop` sidecar files; no DxO software is included.
 another website.
 
 The photographs, icons and stylesheets that come with SpeciesViewer are the work of its author
-and are covered by the same licence as the program.
+and are covered by the same licence as the program. **On a website you make with SpeciesViewer
+you may use them, and the design of the pages, without any conditions:** you need not mention
+SpeciesViewer or its author, and the GPL does not apply to your website.
 
 ---
 

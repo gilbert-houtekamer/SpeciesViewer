@@ -119,5 +119,5 @@ may use it, for any purpose, at no cost — see [`LICENSE`](LICENSE). It builds 
 [`NOTICE.md`](NOTICE.md), which the program also shows under *Help ▸ About ▸ Licences and
 credits*.
 
-Copyright © 2023–2026 Gilbert Houtekamer. The pictures in the program and this repository are
+Copyright © 2023–2027 Gilbert Houtekamer. The pictures in the program and this repository are
 the author's own.
