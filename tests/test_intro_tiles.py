@@ -1,9 +1,12 @@
 """The intro page shows a tile only for groups the site has pictures of, and an
 album gets the "no photos of this group yet" pages a trip gets."""
+import re
 from types import SimpleNamespace
 
+import pytest
+
 from engine.projectlib import _without_empty_tiles
-from engine.webtemplates import TEMPLATES
+from engine.webtemplates import TEMPLATES, template_lines
 
 
 TEMPLATE = [
@@ -38,10 +41,33 @@ def test_no_species_tree_keeps_every_tile():
     assert all(t in out for t in ("birds tile", "plants tile", "dragonflies tile"))
 
 
-def test_both_intro_templates_mark_their_seven_tiles():
-    for name in ("intro-en.html", "intro-nl.html"):
-        text = (TEMPLATES / name).read_text(encoding="utf-8")
-        assert text.count("<!-- group: ") == 7 == text.count("<!-- /group -->"), name
+#: Every language the website has a word list for, so no visitor gets an English page first.
+LANGUAGES = sorted(p.stem for p in (TEMPLATES / "words").glob("*.ini"))
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_every_intro_page_marks_its_seven_tiles(lang):
+    text = (TEMPLATES / f"intro-{lang}.html").read_text(encoding="utf-8")
+    assert text.count("<!-- group: ") == 7 == text.count("<!-- /group -->")
+
+
+@pytest.mark.parametrize("lang", [code for code in LANGUAGES if code != "en"])
+def test_every_intro_page_links_like_the_english_one(lang):
+    """Same tokens and links as the English page, each to its own language."""
+    def links(slot, second):
+        lines = template_lines(f"intro-{slot}.html", second, lambda s: "en" if s == "en" else second)
+        text = "".join(lines)
+        assert f'<html lang="{second if slot == "nl" else "en"}">' in text
+        assert f">{second.upper()}</a>" in text and ">EN</a>" in text
+        found = re.findall(r'(?:href|src)="([^"]+)"', text)
+        return [x for x in found if "wikipedia.org" not in x], sorted(re.findall(r"%%\d+%%", text))
+    own, own_tokens = links("nl", lang)
+    english, english_tokens = links("en", lang)
+    assert own_tokens == english_tokens
+    switch = [f"%%90%%intro-{lang}.html", "%%90%%intro-en.html"]
+    assert [x for x in own if x not in switch] == [
+        x.replace("-en.html", f"-{lang}.html") for x in english if x not in switch]
+    assert own.count("%%90%%intro-en.html") == 1                 # only the EN button
 
 
 def test_an_album_gets_stand_in_pages_but_keeps_real_ones(tmp_path):
