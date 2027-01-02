@@ -345,7 +345,6 @@ class _CardCache:
         self._data: dict[str, dict] = {}
         self._reads: list[dict] = []
         self._load()
-        self._make_reserve()
 
     def _load(self):
         try:
@@ -450,10 +449,14 @@ class _CardCache:
     # read, and the card holds the only original copy of the pictures. Here the
     # destructive step exists only on the one path where it is what saves you.
     #
-    # The reserve is laid down at load time, i.e. at the start of a read,
+    # The reserve is laid down at the start of a read (scan_days, copy_card),
     # because that is when the card is most likely to still have room: a card
     # read at lunch and again that evening gets its reserve while it is half
-    # empty and spends it when it is full.
+    # empty and spends it when it is full. NOT when the cache is merely opened:
+    # card_history only looks, and looking must not write.
+    #
+    # Only on a camera's card. An ordinary folder has no use for it, and was
+    # left with a stray 1 MB file in it (found 2027-01-02).
 
     @property
     def _reserve_path(self) -> Path:
@@ -463,7 +466,10 @@ class _CardCache:
         """Lay down the reserve if it is not already there. Failure is a normal
         condition and stays silent: a write-protected card cannot have one, and
         neither can a card that is already too full. Nothing is lost either
-        way — the reserve is an optimisation, never a prerequisite."""
+        way — the reserve is an optimisation, never a prerequisite.
+        Never in an ordinary folder: see above."""
+        if not is_camera_card(self._root):
+            return False
         path = self._reserve_path
         try:
             if path.exists() and path.stat().st_size >= self._RESERVE_BYTES:
@@ -983,6 +989,8 @@ def scan_days(source, tz_offset_hours=0.0, use_card_cache=True, logger=None,
     log.info(f"Found {total} picture(s) on the card.")
 
     cache = _CardCache(source, logger=log) if use_card_cache else None
+    if cache:
+        cache._make_reserve()
     offset = timedelta(hours=tz_offset_hours or 0)
     buckets: dict[str, str] = {}
     need_exif: list[Path] = []
@@ -1579,6 +1587,8 @@ def copy_card(source, dest, prefix="", bucket_by_date=False, tz_offset_hours=0.0
     _warn_ignored(ignored, source, log)
 
     cache = _CardCache(source, logger=log) if use_card_cache else None
+    if cache:
+        cache._make_reserve()
     summary["previous_reads"] = cache.history() if cache else []
 
     # ── Resolve date buckets ──────────────────────────────────────────────
