@@ -6,6 +6,9 @@ this is the short list to choose from. Item numbers are kept, so old references 
 
 Size: **S** = an hour or two · **M** = a day · **L** = several days or a design decision first.
 
+**Closed on 2 January 2027: kept as an archive, no longer updated.** What is still open moved to one new list,
+which Gilbert keeps outside GitHub. Wishes from users go to GitHub Issues.
+
 ---
 
 ## 1. Found while writing the manual (19 Nov)

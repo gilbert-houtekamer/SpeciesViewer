@@ -59,7 +59,7 @@ Never write `from speciesviewer.engine …`.
 
 Other top-level: `tests/` (pytest), `tools/` (`svr_*` maintenance/audit scripts, many with
 `--dry-run`; `SpeciesViewer.spec` for PyInstaller), `docs/` (manual, plans in `docs/plans/`,
-backlog HTML), `build/` (git-ignored output).
+old backlogs: archive, closed 2 Jan 2027), `build/` (git-ignored output).
 
 ## Core concepts
 
